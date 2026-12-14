@@ -95,7 +95,7 @@ export function SiteHeader({ children, wide = false }: { children?: ReactNode; w
         <div className={cn("mx-auto flex max-w-[600px] items-center justify-between gap-2 px-4 py-1.5 md:py-4", wide && "lg:max-w-[1400px]")}>
           <Link to={session ? "/tournois" : "/"} className="px-serve flex min-h-11 shrink-0 items-center gap-2 font-brand text-lg leading-none min-[400px]:text-xl">
             <BallMark className="px-serve-ball" />
-            Tiebreakers
+            Tennis Draft
           </Link>
           <div className="flex items-center gap-2 min-[400px]:gap-3">
             {children}
@@ -115,7 +115,7 @@ export function SiteFooter({ className }: { className?: string }) {
     <footer className={cn("relative z-10", className)}>
       <div aria-hidden="true" className="wall-band rotate-180" />
       <div className="wall flex h-16 items-center justify-center gap-4">
-        <span className="font-brand text-sm leading-none opacity-45">Tiebreakers</span>
+        <span className="font-brand text-sm leading-none opacity-45">Tennis Draft</span>
         <Link to="/regles" className="inline-flex min-h-11 items-center text-xs font-medium text-chalk/80 underline underline-offset-4 hover:text-chalk">
           {t("shell.rules")}
         </Link>
