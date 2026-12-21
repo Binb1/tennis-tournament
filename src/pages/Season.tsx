@@ -6,7 +6,7 @@ import { LeagueScope, useLeagueScope } from "@/components/court/LeagueScope"
 import { ClimbArrow, PixelPodium } from "@/components/pixel/Animations"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
-import { fetchLastReset, fetchSeasons, rankSeason, rankSuffix, seasonsOf, type SeasonRow } from "@/lib/season"
+import { fetchLastReset, fetchSeasons, isPreSeason, rankSeason, rankSuffix, seasonsOf, type Seasons, type SeasonRow } from "@/lib/season"
 import { readSeen, writeSeen } from "@/lib/seen"
 import { displayName, formatDate } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
@@ -15,6 +15,7 @@ export default function Season() {
   const { session } = useAuth()
   const uid = session?.user.id
   const [rows, setRows] = useState<SeasonRow[] | null>(null)
+  const [latest, setLatest] = useState<Seasons["latest"]>(null)
   const [resetAt, setResetAt] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
@@ -33,9 +34,10 @@ export default function Season() {
   useEffect(() => {
     let active = true
     Promise.all([fetchSeasons(), fetchLastReset()])
-      .then(([r, at]) => {
+      .then(([{ rows: r, latest: l }, at]) => {
         if (!active) return
         setRows(r)
+        setLatest(l)
         setResetAt(at)
       })
       .catch((e: Error) => active && setError(e.message))
@@ -49,9 +51,11 @@ export default function Season() {
   const members = scope.members
   const ranked = rankSeason((rows ?? []).filter((r) => r.season === season && (!members || members.has(r.user_id))))
   const me = ranked.find((r) => r.user_id === uid)
+  // Before the first tournament everyone signed up is listed at 0: no ranks, podium or climb yet.
+  const preSeason = isPreSeason(rows ?? [], season)
   // The climb arrow compares overall ranks only: a league rank is another ladder.
-  const climb = me && !members && prevRanks[season] > me.rank ? prevRanks[season] - me.rank : 0
-  const myRank = members ? undefined : me?.rank
+  const climb = me && !members && !preSeason && prevRanks[season] > me.rank ? prevRanks[season] - me.rank : 0
+  const myRank = members || preSeason ? undefined : me?.rank
   useEffect(() => {
     if (myRank == null) return
     let saved: Record<string, number> = {}
@@ -74,6 +78,11 @@ export default function Season() {
           {t("season.howToScore")}
         </Link>
       </p>
+      {rows && preSeason && latest?.season === season && ranked.length > 0 && (
+        <p className="-mt-3 mb-6 border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
+          {t("season.startsOn", { year: season, date: formatDate(latest.opensAt) })}
+        </p>
+      )}
       {resetAt && new Date(resetAt).getFullYear() === season && (
         <p className="-mt-3 mb-6 border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
           {t("season.resetNote", { date: formatDate(resetAt) })}
@@ -107,9 +116,9 @@ export default function Season() {
           <div>
             <span className="micro-label">{t("season.myRank")}</span>
             <p className="mt-1 font-display text-4xl leading-none tabular-nums">
-              {me.rank}
-              <span className="text-xl">{rankSuffix(me.rank)}</span>
-              {me.tied && <span className="ml-2 align-middle text-sm font-sans">{t("season.tied")}</span>}
+              {preSeason ? "–" : me.rank}
+              {!preSeason && <span className="text-xl">{rankSuffix(me.rank)}</span>}
+              {!preSeason && me.tied && <span className="ml-2 align-middle text-sm font-sans">{t("season.tied")}</span>}
               {climb > 0 && (
                 <span className="ml-2 inline-flex items-center gap-1 align-middle font-sans text-sm font-bold">
                   <ClimbArrow />+{climb}
@@ -134,7 +143,7 @@ export default function Season() {
         </p>
       )}
 
-      {ranked.length >= 3 && (
+      {ranked.length >= 3 && !preSeason && (
         <Box className="mb-6 px-4 pt-4 pb-3">
           <PixelPodium
             names={[displayName(ranked[0]), displayName(ranked[1]), displayName(ranked[2])]}
@@ -173,7 +182,7 @@ export default function Season() {
                 )}
                 style={rising ? ({ "--from": `${Math.min(climb, 6) * 66}px` } as CSSProperties) : undefined}
               >
-                <span className="w-7 shrink-0 text-sm font-bold tabular-nums">{r.rank}</span>
+                <span className="w-7 shrink-0 text-sm font-bold tabular-nums">{preSeason ? "–" : r.rank}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">
                     {displayName(r)}

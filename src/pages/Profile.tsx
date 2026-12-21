@@ -17,7 +17,7 @@ import {
   type Tournament,
 } from "@/lib/supabase"
 import { MyState } from "@/pages/Tournaments"
-import { fetchSeasons, rankOrdinal, rankSeason, seasonsOf, type EntryPoints, type Ranked } from "@/lib/season"
+import { fetchSeasons, isPreSeason, rankOrdinal, rankSeason, seasonsOf, type EntryPoints, type Ranked } from "@/lib/season"
 import { HandleField, SocialLinks, parseSocials } from "@/components/court/Socials"
 
 /** Public X / Instagram handles: shown as links, editable in place. */
@@ -108,11 +108,12 @@ export default function Profile() {
   useEffect(() => {
     const uid = session!.user.id
     Promise.all([fetchSeasons(), supabase.from("season_entry_points").select("*").eq("user_id", uid)])
-      .then(([all, ep]) => {
+      .then(([{ rows: all }, ep]) => {
         if (ep.error) throw new Error(ep.error.message)
         const mine: Ranked[] = []
         const players: Record<number, number> = {}
-        for (const s of seasonsOf(all)) {
+        // A season not started yet is everyone at 0: no place to show until its first tournament.
+        for (const s of seasonsOf(all).filter((s) => !isPreSeason(all, s))) {
           const ranked = rankSeason(all.filter((r) => r.season === s))
           players[s] = ranked.length
           const me = ranked.find((r) => r.user_id === uid)

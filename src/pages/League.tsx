@@ -7,7 +7,7 @@ import { AppShell, Box, ChalkButton, ErrorBox, Field, LineButton, Loading, PageT
 import { useAuth } from "@/lib/auth"
 import { dbError, locale, t } from "@/lib/i18n"
 import { fetchMyLeagues, inviteUrl, memberIds, type League } from "@/lib/leagues"
-import { fetchSeasons, rankSeason, seasonsOf, type SeasonRow } from "@/lib/season"
+import { fetchSeasons, isPreSeason, rankSeason, seasonsOf, type SeasonRow } from "@/lib/season"
 import { displayName, supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
 
@@ -25,7 +25,7 @@ export default function LeaguePage() {
   const reload = useCallback(() => {
     setError(null)
     return Promise.all([fetchMyLeagues(), fetchSeasons()])
-      .then(([ls, rows]) => {
+      .then(([ls, { rows }]) => {
         setLeague(ls.find((l) => l.id === id) ?? null)
         setSeasonRows(rows)
       })
@@ -60,7 +60,8 @@ export default function LeaguePage() {
   const season = seasonsOf(seasonRows)[0] ?? new Date().getFullYear()
   const ids = memberIds(league)
   const ranked = rankSeason(seasonRows.filter((r) => r.season === season && ids.has(r.user_id)))
-  const rankOf = new Map(ranked.map((r) => [r.user_id, r]))
+  // Before the season's first tournament everyone is at 0: no ranks yet, members by name.
+  const rankOf = new Map(isPreSeason(seasonRows, season) ? [] : ranked.map((r) => [r.user_id, r]))
   // Members without points this season yet go last, by name.
   const members = [...league.league_members].sort(
     (a, b) =>
