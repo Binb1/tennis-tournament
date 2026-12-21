@@ -56,12 +56,68 @@ export function rankSeason(rows: SeasonRow[]): Ranked[] {
   return sorted.map((r, i) => ({ ...r, rank: ranks[i], tied: ranks.filter((x) => x === ranks[i]).length > 1 }))
 }
 
-/** Every season's rows (a few hundred at most), so pages can offer past seasons. */
-export function fetchSeasons(): Promise<SeasonRow[]> {
-  return fetchAll<SeasonRow>((a, b) =>
-    supabase.from("season_standings").select("*").order("season", { ascending: false }).order("user_id").range(a, b),
-  )
+export type Seasons = {
+  rows: SeasonRow[]
+  /** The newest season on the calendar and its first tournament's start, or null when none is scheduled. */
+  latest: { season: number; opensAt: string } | null
 }
+
+/**
+ * Every season's rows (a few hundred at most), so pages can offer past seasons.
+ * The newest season on the calendar also lists every player with an account, at 0 points until they score:
+ * signing up is enough to appear in it, even before its first tournament starts.
+ */
+export async function fetchSeasons(): Promise<Seasons> {
+  const [rows, latest, profiles] = await Promise.all([
+    fetchAll<SeasonRow>((a, b) =>
+      supabase.from("season_standings").select("*").order("season", { ascending: false }).order("user_id").range(a, b),
+    ),
+    fetchLatestSeason(),
+    fetchAll<{ id: string; username: string }>((a, b) =>
+      supabase.from("profiles").select("id, username").is("deleted_at", null).order("id").range(a, b),
+    ),
+  ])
+  if (!latest) return { rows, latest }
+  const ranked = new Set(rows.filter((r) => r.season === latest.season).map((r) => r.user_id))
+  const roster = profiles.filter((p) => !ranked.has(p.id)).map((p) => emptyRow(latest.season, p.id, p.username))
+  return { rows: [...rows, ...roster], latest }
+}
+
+const emptyRow = (season: number, user_id: string, username: string): SeasonRow => ({
+  season,
+  user_id,
+  username,
+  deleted_at: null,
+  points: 0,
+  rounds_won: 0,
+  tournaments_won: 0,
+  tournaments_played: 0,
+  round_points: 0,
+  winner_bonus: 0,
+  champion_bonus: 0,
+  champions_predicted: 0,
+})
+
+/** Season = UTC year of the start, as in season_entry_points. Test and draft tournaments don't make a season. */
+async function fetchLatestSeason(): Promise<Seasons["latest"]> {
+  const from = `${new Date().getUTCFullYear()}-01-01T00:00:00Z`
+  const { data, error } = await supabase
+    .from("tournaments")
+    .select("starts_at")
+    .eq("test", false)
+    .neq("status", "draft")
+    .gte("starts_at", from)
+    .order("starts_at")
+  if (error) throw new Error(error.message)
+  const starts = (data as { starts_at: string }[]).map((r) => r.starts_at)
+  if (!starts.length) return null
+  const season = Math.max(...starts.map((s) => new Date(s).getUTCFullYear()))
+  return { season, opensAt: starts.find((s) => new Date(s).getUTCFullYear() === season)! }
+}
+
+/** Before a season's first tournament starts nobody has played it: every row is a 0-point placeholder. */
+export const isPreSeason = (rows: SeasonRow[], season: number) =>
+  !rows.some((r) => r.season === season && r.tournaments_played > 0)
 
 /**
  * Latest season points reset (migration 0015), or null: points count from rounds locked after it.
