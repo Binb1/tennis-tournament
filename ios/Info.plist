@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Archivo-ExtraBold.ttf</string>
+		<string>ArchivoCondensed-Bold.ttf</string>
+		<string>ArchivoCondensed-ExtraBold.ttf</string>
+		<string>BarlowCondensed-Bold.ttf</string>
+		<string>Cinzel.ttf</string>
+		<string>DMSerifDisplay-Regular.ttf</string>
+		<string>JosefinSans.ttf</string>
+		<string>Limelight-Regular.ttf</string>
+		<string>Outfit.ttf</string>
+		<string>PlayfairDisplay-Italic.ttf</string>
+		<string>Shrikhand-Regular.ttf</string>
+	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
+</dict>
+</plist>
