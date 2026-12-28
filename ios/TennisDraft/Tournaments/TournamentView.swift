@@ -11,30 +11,25 @@ struct TournamentView: View {
         let theme = tournament.theme.flatMap(Theme.ID.init).map { Theme[$0] } ?? playerTheme
         TournamentPage(tournament: tournament, userID: userID)
             .environment(\.theme, theme)
-            .tint(theme.accent)
     }
 }
 
 private struct TournamentPage: View {
     enum Tab { case pick, board, draw }
 
-    let userID: UUID
-    @State private var tournament: Tournament
-    @State private var detail: TournamentDetail?
-    @State private var error: String?
-    @State private var now = Date.now
+    @State private var store: TournamentStore
+    @State private var sheet: TournamentSheet?
     @State private var tab = Tab.pick
     @State private var joining = false
     @State private var joinError: String?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
 
     init(tournament: Tournament, userID: UUID) {
-        _tournament = State(initialValue: tournament)
-        self.userID = userID
+        _store = State(initialValue: TournamentStore(tournament: tournament, userID: userID))
     }
 
-    /// The next lock: when it passes the page reads the tournament again, so the current round flips by itself.
-    private var nextLock: Date? { detail?.rounds.first { $0.locksAt > now }?.locksAt }
+    private var tournament: Tournament { store.tournament }
 
     var body: some View {
         CourtList {
@@ -45,8 +40,8 @@ private struct TournamentPage: View {
             .foregroundStyle(.white)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4))
-            if let error { ErrorRow(message: error, retry: reload) }
-            if let detail {
+            if let error = store.error { ErrorRow(message: error) { await store.reload() } }
+            if let detail = store.detail {
                 if !tournament.test, !detail.rounds.isEmpty { StakeCard(detail: detail) }
                 join(detail)
                 Section {
@@ -65,52 +60,49 @@ private struct TournamentPage: View {
                     .listRowSeparator(.hidden)
                 }
                 switch tab {
-                case .pick: MyPickView(detail: detail)
+                case .pick: MyPickView(store: store, detail: detail, sheet: $sheet)
                 case .board: LeaderboardView(detail: detail)
                 case .draw: DrawView(detail: detail)
                 }
-            } else if error == nil {
+            } else if store.error == nil {
                 LoadingView()
             }
         }
         .contentMargins(.top, 0, for: .scrollContent)
         .navigationTitle("") // the heading row is the title
         .navigationBarTitleDisplayMode(.inline)
-        .refreshable { await reload() }
-        .task { await reload() }
-        .task(id: nextLock) {
-            guard let nextLock else { return }
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
+            case .round(let round): PlayerPicker(store: store, round: round)
+            case .fill: FillRounds(store: store)
+            case .champion: ChampionPicker(store: store)
+            }
+        }
+        .saveFailure(store, active: sheet == nil)
+        .refreshable { await store.reload() }
+        // On opening, and on coming back to the app: results and locks may have moved.
+        .task(id: scenePhase) { if scenePhase == .active { await store.reload() } }
+        // When a round locks, the current round moves on by itself.
+        .task(id: store.nextLock) {
+            guard let nextLock = store.nextLock else { return }
             try? await Task.sleep(until: .now + .seconds(max(0, nextLock.timeIntervalSinceNow) + 0.05), clock: .continuous)
             if Task.isCancelled { return }
-            now = .now
-            await reload()
+            await store.reload()
         }
         .trackScreen("tournament")
     }
 
     @ViewBuilder private func join(_ detail: TournamentDetail) -> some View {
-        if tournament.canJoin(rounds: detail.rounds, now: now), detail.me == nil {
+        if tournament.canJoin(rounds: detail.rounds, now: store.now), detail.me == nil {
             Section {
                 PrimaryButton(title: joining ? .tournamentJoining : .tournamentJoin, busy: joining) { Task { await join() } }
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
-            if tournament.status == .live, let round = detail.rounds.first(where: { $0.locksAt > now }) {
+            if tournament.status == .live, let round = detail.rounds.first(where: { $0.locksAt > store.now }) {
                 Section { Text(.tournamentLateJoin(round: roundName(round.name))).foregroundStyle(.quiet) }
             }
             if let joinError { Section { Text(joinError).foregroundStyle(.danger) } }
-        }
-    }
-
-    private func reload() async {
-        do {
-            let fresh = try await TournamentDetail.load(id: tournament.id, userID: userID)
-            detail = fresh
-            tournament = fresh.tournament
-            error = nil
-            now = .now
-        } catch {
-            if !wasCancelled(error) { self.error = error.localizedDescription }
         }
     }
 
@@ -120,7 +112,7 @@ private struct TournamentPage: View {
         do {
             try await TournamentDetail.join(tournament.id)
             Analytics.track(.tournamentJoined(tournament))
-            await reload()
+            await store.reload()
         } catch {
             joinError = dbError((error as? PostgrestError)?.message ?? error.localizedDescription)
         }

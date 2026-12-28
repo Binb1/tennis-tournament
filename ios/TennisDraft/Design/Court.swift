@@ -14,13 +14,7 @@ struct Court: View {
     }
 
     /// Off at the accessibility text sizes, where white titles are wide enough to run over a white line.
-    private var lines: Bool {
-        #if DEBUG
-        // Launch argument "-court plain": the surface alone, for comparison.
-        if UserDefaults.standard.string(forKey: "court") == "plain" { return false }
-        #endif
-        return !typeSize.isAccessibilitySize
-    }
+    private var lines: Bool { !typeSize.isAccessibilitySize }
 }
 
 /// A long line leaning across the lower right, and another meeting it from the right edge.
@@ -39,11 +33,13 @@ private nonisolated struct CourtLines: Shape {
 /// A list of frosted cards on the court. Titles above the cards sit on the court itself: see `CourtHeader`.
 struct CourtList<Content: View>: View {
     @Environment(\.cardScheme) private var scheme
+    @Environment(\.theme) private var theme
     @ViewBuilder let content: Content
 
     var body: some View {
         List {
             Group { content }
+                .tint(theme.accent)
                 .environment(\.colorScheme, scheme)
                 .listRowSeparatorTint(scheme == .dark ? .white.opacity(0.2) : .black.opacity(0.12))
                 .listRowBackground(Frost())
@@ -79,15 +75,17 @@ struct CourtHeader: View {
 
 /// A navigation stack on the court: its titles and the status bar are white, in light mode as in dark.
 struct CourtStack<Content: View>: View {
+    /// Opened as a sheet from another stack, which already hides the player's mode.
+    var isSheet = false
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.theme) private var theme
+    @Environment(\.cardScheme) private var cardScheme
     @ViewBuilder let content: Content
 
     var body: some View {
         NavigationStack { content }
-            .tint(theme.accent)
+            .tint(.primary) // the bars and the alerts; the cards of a `CourtList` have the accent
             .environment(\.colorScheme, .dark)
-            .environment(\.cardScheme, scheme)
+            .environment(\.cardScheme, isSheet ? cardScheme : scheme)
     }
 }
 
@@ -99,6 +97,21 @@ private extension EnvironmentValues {
 extension View {
     /// Puts a screen of a `CourtStack` on the court. When it scrolls, the navigation bar takes the court's colour.
     func onCourt() -> some View { modifier(OnCourt()) }
+
+    /// Attaches an alert to a screen: `.alertOffCourt { $0.alert(...) { ... } }`. It takes the player's light or dark mode, not
+    /// the one of the court's bars, which would leave its buttons unreadable.
+    func alertOffCourt(@ViewBuilder _ alert: (Color) -> some View) -> some View {
+        modifier(OffCourt(alert: alert(Color.clear)))
+    }
+}
+
+private struct OffCourt<Alert: View>: ViewModifier {
+    @Environment(\.cardScheme) private var scheme
+    let alert: Alert
+
+    func body(content: Content) -> some View {
+        content.background { alert.environment(\.colorScheme, scheme) }
+    }
 }
 
 private struct OnCourt: ViewModifier {

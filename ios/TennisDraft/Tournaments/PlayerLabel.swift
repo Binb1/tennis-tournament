@@ -1,0 +1,61 @@
+import SwiftUI
+
+extension Player {
+    /// "🇮🇹 Jannik Sinner".
+    var title: String { [flag, name].compactMap { $0 }.joined(separator: " ") }
+    var shortName: String { name.split(separator: " ").last.map(String.init) ?? name }
+}
+
+extension TournamentDetail {
+    /// A player's match in a round: "vs Flavio Cobolli (#18) · 30 Dec, 14:00", or how it went.
+    func matchLine(_ player: Player, in round: Round) -> String? {
+        guard let match = match(of: player, in: round), !match.isBye else { return nil }
+        let other = match.playerIDs.first { $0 != player.id }.flatMap { draw.players[$0] }
+        let ranking = other?.ranking.map { " (#\($0))" } ?? ""
+        let opponent = (other?.name ?? String(localized: .matchTbd)) + ranking
+        let parts: [String?] = if match.status == .done, let winner = match.winnerID {
+            [String(localized: winner == player.id ? .matchBeat(opp: opponent) : .matchBeatenBy(opp: opponent)), match.score]
+        } else {
+            [match.status == .live ? String(localized: .matchLive) : nil, String(localized: .matchVs(opp: opponent)),
+             match.scheduledAt.map(formatMatchTime)]
+        }
+        return parts.compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
+extension TournamentDetail.MyPick {
+    /// "Meets Sinner · Quarter-finals".
+    var meetsShort: String { String(localized: .tournamentClashAt(player: player.shortName, round: roundName(round.name))) }
+}
+
+/// A player in a row: flag, name, seed and ranking, one line about him, and what picking him changes.
+struct PlayerLabel: View {
+    let player: Player
+    var subtitle: String?
+    var notes: [String] = []
+    /// Notes about a sure loss, in red.
+    var warnings: [String] = []
+    /// My pick, which a tap changes.
+    var change = false
+
+    var body: some View {
+        AdaptiveStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(Text(player.title).font(.headline))\(Text(verbatim: seed).foregroundStyle(.quiet))")
+                ForEach([subtitle].compactMap { $0 } + notes, id: \.self) { Text($0).font(.subheadline).foregroundStyle(.quiet) }
+                ForEach(warnings, id: \.self) { Text($0).font(.subheadline).foregroundStyle(.danger) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if change {
+                Text(.tournamentChange).font(.subheadline).foregroundStyle(.tint)
+            } else if let ranking = player.ranking {
+                Text(verbatim: "#\(ranking)").font(.subheadline).monospacedDigit().foregroundStyle(.quiet)
+            }
+        }
+        .foregroundStyle(Color.primary)
+        .rowPadding()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var seed: String { player.seed.map { "  [\($0)]" } ?? "" }
+}

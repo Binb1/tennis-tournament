@@ -7,11 +7,13 @@ enum Analytics {
     enum Event {
         case signedUp
         case tournamentJoined(Tournament)
+        case pickMade(Tournament, Round, isChange: Bool)
 
         var name: String {
             switch self {
             case .signedUp: "signed_up"
             case .tournamentJoined: "tournament_joined"
+            case .pickMade: "pick_made"
             }
         }
 
@@ -19,6 +21,7 @@ enum Analytics {
             switch self {
             case .signedUp: [:]
             case .tournamentJoined(let t): ["tournament_id": t.id.uuidString.lowercased(), "tournament_name": t.name, "category": t.category.rawValue]
+            case .pickMade(let t, let round, let isChange): ["tournament_id": t.id.uuidString.lowercased(), "round_name": round.name, "is_change": isChange]
             }
         }
     }
