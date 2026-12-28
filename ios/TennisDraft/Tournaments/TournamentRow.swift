@@ -17,6 +17,7 @@ struct CategoryBadge: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
             .background(category.color, in: .capsule)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -32,7 +33,7 @@ struct TournamentRow: View {
         let left = open.map { $0.locksAt.timeIntervalSince(now) } ?? 0
         NavigationLink(value: tournament) {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline) {
+                AdaptiveStack(spacing: 8) {
                     Text(title).font(.headline)
                     Spacer(minLength: 8)
                     if let me { MyState(tournament: tournament, me: me).fixedSize() }

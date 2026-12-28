@@ -41,7 +41,7 @@ private struct TournamentPage: View {
     var body: some View {
         List {
             Text(title)
-                .font(.largeTitle.bold())
+                .font(.title.bold())
                 .accessibilityAddTraits(.isHeader)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))

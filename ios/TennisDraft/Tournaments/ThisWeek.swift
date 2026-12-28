@@ -15,7 +15,7 @@ struct ThisWeek: View {
             Section(String(localized: .tournamentsThisWeek)) {
                 ForEach(Category.allCases, id: \.self) { category in
                     let names = week.filter { $0.category == category }.map(\.name)
-                    HStack {
+                    AdaptiveStack(spacing: 8) {
                         CategoryBadge(category: category)
                         Text(names.isEmpty ? String(localized: .tournamentsWeekNone) : String(localized: .tournamentsWeekCount(count: names.count)))
                             .foregroundStyle(.secondary)
@@ -52,20 +52,22 @@ struct ToDo: View {
             Section(picks.isEmpty ? String(localized: .tournamentsJoinOpen) : String(localized: .tournamentsToDo)) {
                 ForEach(picks, id: \.0.id) { tournament, round, left in
                     NavigationLink(value: tournament) {
-                        Label {
+                        HStack(alignment: .top, spacing: 12) {
+                            ball
                             VStack(alignment: .leading) {
                                 Text(.tournamentsPickPlayer(round: roundName(round.name))).font(.headline)
                                 Text(.tournamentsLocksIn(name: [tournament.flag, tournament.name].compactMap { $0 }.joined(separator: " "), left: formatLeft(left)))
                                     .font(.subheadline).foregroundStyle(.secondary)
                             }
-                        } icon: { ball }
+                        }
                     }
                 }
                 ForEach(joinable) { tournament in
                     NavigationLink(value: tournament) {
-                        Label {
+                        HStack(alignment: .top, spacing: 12) {
+                            ball
                             Text(.tournamentsJoin(name: [tournament.flag, tournament.name].compactMap { $0 }.joined(separator: " "))).font(.headline)
-                        } icon: { ball }
+                        }
                     }
                 }
             }
@@ -73,6 +75,6 @@ struct ToDo: View {
     }
 
     private var ball: some View {
-        Image(systemName: "tennisball.fill").foregroundStyle(Theme.ball)
+        Image(systemName: "tennisball.fill").font(.system(size: 22)).foregroundStyle(Theme.ball)
     }
 }

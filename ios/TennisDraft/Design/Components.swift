@@ -105,3 +105,17 @@ extension View {
         if typeSize.isAccessibilitySize { pickerStyle(.menu) } else { pickerStyle(.segmented) }
     }
 }
+
+/// Items side by side; stacked at the accessibility text sizes, where they no longer fit in a line.
+struct AdaptiveStack<Content: View>: View {
+    var spacing: CGFloat?
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: spacing))
+        layout { content }
+    }
+}
