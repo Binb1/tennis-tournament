@@ -11,15 +11,31 @@
 		7D0000000000000000000022 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = 7D0000000000000000000032 /* PostHog */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		7D0000000000000000000065 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7D0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7D0000000000000000000010;
+			remoteInfo = TennisDraft;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		7D0000000000000000000005 /* TennisDraft.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TennisDraft.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7D0000000000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		7D0000000000000000000061 /* TennisDraftTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TennisDraftTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		7D0000000000000000000004 /* TennisDraft */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TennisDraft;
+			sourceTree = "<group>";
+		};
+		7D0000000000000000000062 /* TennisDraftTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TennisDraftTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -41,6 +57,7 @@
 			isa = PBXGroup;
 			children = (
 				7D0000000000000000000004 /* TennisDraft */,
+				7D0000000000000000000062 /* TennisDraftTests */,
 				7D0000000000000000000006 /* Info.plist */,
 				7D0000000000000000000003 /* Products */,
 			);
@@ -50,6 +67,7 @@
 			isa = PBXGroup;
 			children = (
 				7D0000000000000000000005 /* TennisDraft.app */,
+				7D0000000000000000000061 /* TennisDraftTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -80,6 +98,25 @@
 			productName = TennisDraft;
 			productReference = 7D0000000000000000000005 /* TennisDraft.app */;
 			productType = "com.apple.product-type.application";
+		};
+		7D0000000000000000000060 /* TennisDraftTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7D0000000000000000000066 /* Build configuration list for PBXNativeTarget "TennisDraftTests" */;
+			buildPhases = (
+				7D0000000000000000000063 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7D0000000000000000000064 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7D0000000000000000000062 /* TennisDraftTests */,
+			);
+			name = TennisDraftTests;
+			productName = TennisDraftTests;
+			productReference = 7D0000000000000000000061 /* TennisDraftTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -112,6 +149,7 @@
 			projectRoot = "";
 			targets = (
 				7D0000000000000000000010 /* TennisDraft */,
+				7D0000000000000000000060 /* TennisDraftTests */,
 			);
 		};
 /* End PBXProject section */
@@ -134,7 +172,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7D0000000000000000000063 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7D0000000000000000000064 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7D0000000000000000000010 /* TennisDraft */;
+			targetProxy = 7D0000000000000000000065 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		7D0000000000000000000054 /* Debug */ = {
@@ -222,6 +275,36 @@
 			};
 			name = Release;
 		};
+		7D0000000000000000000067 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = LRH789K7HF;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tennisdraft.moqa.studio.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TennisDraft.app/TennisDraft";
+			};
+			name = Debug;
+		};
+		7D0000000000000000000068 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = LRH789K7HF;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tennisdraft.moqa.studio.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TennisDraft.app/TennisDraft";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -239,6 +322,15 @@
 			buildConfigurations = (
 				7D0000000000000000000054 /* Debug */,
 				7D0000000000000000000055 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7D0000000000000000000066 /* Build configuration list for PBXNativeTarget "TennisDraftTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7D0000000000000000000067 /* Debug */,
+				7D0000000000000000000068 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
