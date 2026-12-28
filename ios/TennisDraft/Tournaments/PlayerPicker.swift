@@ -46,6 +46,7 @@ struct FillRounds: View {
                 .id(rounds[step].id)
                 // A bar of its own under the list: no row slides beneath the buttons.
                 .safeAreaInset(edge: .bottom, spacing: 0) {
+                    // Short at any text size, so it never takes the room of the rows.
                     HStack(spacing: 12) {
                         Button { roundID = rounds[step - 1].id } label: { Text(.pickPrevious).frame(maxWidth: .infinity, minHeight: 36) }
                             .buttonStyle(.glass)
@@ -57,6 +58,8 @@ struct FillRounds: View {
                             Button(.tournamentFinish) { dismiss() }.buttonStyle(.primary)
                         }
                     }
+                    .lineLimit(1)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .padding(.horizontal)
                     .padding(.vertical, 12)
                     .background(.bar)
@@ -90,7 +93,7 @@ struct ChampionPicker: View {
                         Section { Text(.tournamentChampionEditable).font(.subheadline).foregroundStyle(.quiet) }
                     }
                     if let champion = detail.champion, champion.matches(query) {
-                        CurrentPick(store: store, player: champion, savingID: detail.tournament.id, remove: .tournamentRemove) {
+                        CurrentPick(store: store, player: champion, savingID: detail.tournament.id, remove: .tournamentRemovePick) {
                             await store.predict(nil)
                         }
                     }
@@ -172,22 +175,42 @@ private struct PlayerList<Header: View>: View {
         }
         .playerSearch($query)
         .navigationTitle(roundName(round.name))
-        .alertOffCourt { view in
-            view.alert(
-                toConfirm?.player.name ?? "", isPresented: Binding(get: { toConfirm != nil }, set: { if !$0 { toConfirm = nil } }),
-                presenting: toConfirm
-            ) { choice in
-                Button(.pickConfirm) { pick(choice.player) }
-                Button(.profileCancel, role: .cancel) {}
-            } message: { choice in
-                Text(choice.effects.map(\.explanation).joined(separator: "\n\n"))
-            }
+        .sheet(item: $toConfirm) { choice in
+            ConfirmPick(choice: choice) { pick(choice.player) }
         }
     }
 
     private func pick(_ player: Player) {
         let wasEmpty = store.detail?.pick(in: round) == nil
         Task { if await store.pick(player, in: round) { onPicked(wasEmpty) } }
+    }
+}
+
+/// What picking a player changes, before it happens. A sheet and not an alert: an alert's message cannot be given a readable colour.
+private struct ConfirmPick: View {
+    let choice: TournamentDetail.Choice
+    let confirm: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        CourtStack(isSheet: true) {
+            CourtList {
+                Section {
+                    Text(choice.effects.map(\.explanation).joined(separator: "\n\n"))
+                }
+                Section {
+                    PrimaryButton(title: .pickConfirm) { dismiss(); confirm() }
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                    Button(role: .cancel) { dismiss() } label: {
+                        Text(.profileCancel).frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .navigationTitle(choice.player.name)
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 

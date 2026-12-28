@@ -41,7 +41,7 @@ extension ShapeStyle where Self == Color {
     /// Second-level text on a card. The system's secondary grey is too light to read on frosted glass.
     static var quiet: Color { .white.opacity(0.82) }
     /// Errors and actions that cannot be undone: the system's red is too light on a light card.
-    static var danger: Color { Color(hex: 0xff9f97) }
+    static var danger: Color { Color(hex: 0xffb8b0) }
 }
 
 struct LoadingView: View {
