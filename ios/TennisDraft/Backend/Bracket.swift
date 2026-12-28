@@ -3,8 +3,8 @@ import Foundation
 // The draw as a bracket: `myPath` and `inPlayFrom` in src/pages/Tournament.tsx, and src/components/court/Bracket.tsx.
 
 /// One match of the bracket, or its place while it is not known yet.
-struct BracketMatch: Identifiable {
-    struct Side {
+struct BracketMatch: Identifiable, Equatable {
+    struct Side: Equatable {
         /// nil: not known yet, not in our list of players, or the empty side of a bye.
         var player: Player?
         /// He is only here because I picked him: no result says so yet.
