@@ -88,7 +88,12 @@ struct Leaderboard {
         }
         var waived: [UUID: Set<UUID>] = [:]
         for waiver in try await waivers { waived[waiver.entry_id, default: []].insert(waiver.round_id) }
-        let champion = Dictionary(try await champions.map { ($0.entry_id, $0.player_id) }, uniquingKeysWith: { a, _ in a })
+        // Admins can read every prediction before the lock: others' show once round 1 locks, as for picks.
+        let predictionsOpen = detail.rounds.first { $0.idx == 1 }.map { $0.locksAt <= now } ?? false
+        let champion = Dictionary(
+            try await champions.filter { predictionsOpen || $0.entry_id == mine }.map { ($0.entry_id, $0.player_id) },
+            uniquingKeysWith: { a, _ in a }
+        )
 
         let all = rows.map { row in
             Entry(

@@ -19,6 +19,7 @@ private struct TournamentPage: View {
 
     @State private var store: TournamentStore
     @State private var board = BoardStore()
+    @State private var query = ""
     @State private var sheet: TournamentSheet?
     @State private var tab = Tab.pick
     @State private var showBracket = false
@@ -63,7 +64,7 @@ private struct TournamentPage: View {
                 }
                 switch tab {
                 case .pick: MyPickView(store: store, detail: detail, sheet: $sheet)
-                case .board: LeaderboardView(store: store, detail: detail, board: board)
+                case .board: LeaderboardView(store: store, detail: detail, board: board, query: query)
                 case .draw: DrawView(detail: detail, showBracket: $showBracket)
                 }
             } else if store.error == nil {
@@ -71,6 +72,7 @@ private struct TournamentPage: View {
             }
         }
         .contentMargins(.top, 0, for: .scrollContent)
+        .boardSearch($query, active: tab == .board && board.board?.entries.isEmpty == false)
         .navigationTitle("") // the heading row is the title
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheet) { sheet in
@@ -126,5 +128,18 @@ private struct TournamentPage: View {
             joinError = dbError((error as? PostgrestError)?.message ?? error.localizedDescription)
         }
         joining = false
+    }
+}
+
+private extension View {
+    /// The ranking's search bar, there only while the Leaderboard tab shows a ranking.
+    @ViewBuilder func boardSearch(_ query: Binding<String>, active: Bool) -> some View {
+        if active {
+            searchable(text: query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text(.tournamentSearchBoard))
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+        } else {
+            self
+        }
     }
 }
