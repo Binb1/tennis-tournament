@@ -3,9 +3,10 @@ import { Link, useNavigate } from "react-router-dom"
 import { ChevronRight } from "lucide-react"
 
 import { AppShell, Box, ChalkButton, ErrorBox, Field, Loading, PageTitle, Tag } from "@/components/court/AppShell"
-import { formatDate, groupTournaments, hasDraw, statusLabel, supabase, type WithDraw } from "@/lib/supabase"
+import { displayName, formatDate, groupTournaments, hasDraw, statusLabel, supabase, type WithDraw } from "@/lib/supabase"
 import { Flag } from "@/components/court/PlayerLabel"
 import { suggestCountry } from "@/lib/flags"
+import { fetchLeagues, type League } from "@/lib/leagues"
 import { CATEGORIES, suggestCategory, type Category } from "@/lib/scoring"
 import { suggestTheme, THEME_GROUPS, THEMES } from "@/lib/theme"
 
@@ -271,6 +272,69 @@ export default function AdminHome() {
           </form>
         </Box>
       </section>
+
+      <AdminLeagues />
     </AppShell>
+  )
+}
+
+/** Every friend league, newest first (read-only); opening one lists its members, oldest first. */
+function AdminLeagues() {
+  const [leagues, setLeagues] = useState<League[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [reload, setReload] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    setError(null)
+    fetchLeagues()
+      .then((l) => active && setLeagues(l.reverse()))
+      .catch((e: Error) => active && setError(e.message))
+    return () => {
+      active = false
+    }
+  }, [reload])
+
+  return (
+    <section className="mt-10">
+      <h2 className="micro-label mb-3">Ligues{leagues && ` (${leagues.length})`}</h2>
+      {error && <ErrorBox message={error} onRetry={() => setReload((n) => n + 1)} />}
+      {!leagues && !error && <Loading />}
+      {leagues && leagues.length === 0 && <p className="py-4 text-chalk/85">Aucune ligue pour l'instant.</p>}
+      {leagues && leagues.length > 0 && (
+        <Box>
+          {leagues.map((l) => {
+            const members = [...l.league_members].sort((a, b) => a.joined_at.localeCompare(b.joined_at))
+            const owner = members.find((m) => m.user_id === l.owner_id)
+            return (
+              <details key={l.id} className="group border-t-2 border-chalk/50 first:border-t-0">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-chalk/10 [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-display text-xl leading-tight">{l.name}</span>
+                    <span className="block text-xs text-chalk/80">
+                      {displayName(owner?.profiles)} · {members.length} {members.length > 1 ? "membres" : "membre"} · {formatDate(l.created_at)}
+                    </span>
+                  </span>
+                  <ChevronRight className="size-5 shrink-0 text-chalk/80 transition-transform group-open:rotate-90" aria-hidden="true" />
+                </summary>
+                <div className="px-4 pb-4 text-sm">
+                  <p className="mb-2 text-chalk/85">
+                    Code <span className="font-num tracking-[0.2em]">{l.code}</span>
+                  </p>
+                  <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
+                    {members.map((m) => (
+                      <li key={m.user_id} className="truncate">
+                        {displayName(m.profiles)}
+                        {m.user_id === l.owner_id && <span className="ml-1.5 text-xs opacity-75">· Créateur</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+            )
+          })}
+        </Box>
+      )}
+    </section>
   )
 }

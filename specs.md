@@ -230,7 +230,7 @@ A league is a group of friends with an invite code, and only a filter: same entr
 - A logged-out invite shows the league's name and owner, then login; the code is kept on the device so sign-up / login comes back to it.
 - The season ranking and each tournament's leaderboard get an "Everyone / my leagues" switch (last choice remembered on the device). The league page ranks its members on the current season.
 - Owner: rename, remove a member, draw a new code (the old one stops working). Leaving as owner hands the league to the longest-standing member; the last member out deletes it.
-- Members only see their own leagues; writes only through the functions (create_league, join_league, leave_league, rename_league, remove_league_member, reset_league_code; league_by_code for the invite page).
+- Members only see their own leagues; the admin page lists every league (owner, code, members), while "My leagues" and the ranking switch only ever show the ones the admin joined. Writes only through the functions (create_league, join_league, leave_league, rename_league, remove_league_member, reset_league_code; league_by_code for the invite page).
 
 ## Out of scope / later
 

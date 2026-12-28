@@ -22,14 +22,21 @@ export type League = {
   league_members: LeagueMember[]
 }
 
-/** My leagues with their members (RLS: members only see their own leagues), oldest first. */
-export async function fetchMyLeagues(): Promise<League[]> {
+/** Every league I can read, oldest first. RLS: a player's own leagues, but all of them for an admin (admin page). */
+export async function fetchLeagues(): Promise<League[]> {
   const { data, error } = await supabase
     .from("leagues")
     .select("id, name, code, owner_id, created_at, league_members(user_id, joined_at, profiles(username, deleted_at))")
     .order("created_at")
   if (error) throw new Error(error.message)
   return (data ?? []) as unknown as League[]
+}
+
+/** The leagues I'm a member of, oldest first. */
+export async function fetchMyLeagues(): Promise<League[]> {
+  const [{ data }, leagues] = await Promise.all([supabase.auth.getSession(), fetchLeagues()])
+  const uid = data.session?.user.id
+  return leagues.filter((l) => l.league_members.some((m) => m.user_id === uid))
 }
 
 export const memberIds = (l: League) => new Set(l.league_members.map((m) => m.user_id))
