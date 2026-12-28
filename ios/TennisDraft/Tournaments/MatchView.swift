@@ -1,106 +1,151 @@
 import SwiftUI
 
-/// A match: its two players, the winner in bold, with the games of each set; or when it is played.
-struct MatchView: View {
-    enum Size {
-        /// A row of a list.
-        case row
-        /// A card of the bracket: short names.
-        case card
-        /// The next round, beside the cards: only who comes there.
-        case brief
-    }
-
+/// A match in a list: the two players with the games of each set, and on the side when it is played.
+struct MatchRow: View {
     let match: BracketMatch
-    var size = Size.row
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric private var setWidth = 18
 
     var body: some View {
-        VStack(alignment: .leading, spacing: size == .row ? 6 : 2) {
+        AdaptiveStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 7) {
+                MatchSide(match: match, index: 0, fullName: true)
+                MatchSide(match: match, index: 1, fullName: true)
+            }
+            .frame(maxWidth: .infinity)
+            if !typeSize.isAccessibilitySize { Rectangle().fill(.white.opacity(0.2)).frame(width: 1) }
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .center, spacing: 3) {
+                ForEach(match.status, id: \.self) { Text($0) }
+            }
+            .font(.caption.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(match.winner == nil ? .white : .quiet)
+            .frame(minWidth: 52)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .font(.subheadline)
+        .rowPadding()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(match.sentence)
+    }
+}
+
+/// A match in the bracket: when it is played, then the two players. Flat, not glass: the biggest draw has 127.
+struct MatchCard: View {
+    let match: BracketMatch
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(match.status.joined(separator: " · "))
+                .font(.caption2.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(.quiet)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.white.opacity(0.06))
             side(0)
-            side(1)
-            if size != .brief, let when = match.when {
-                Text(when).font(size == .row ? .subheadline : .caption).foregroundStyle(.quiet).padding(.horizontal, inset)
+            // A bye has one player.
+            if !match.isBye {
+                Rectangle().fill(.white.opacity(0.15)).frame(height: 1).padding(.horizontal, 8)
+                side(1)
             }
         }
-        .font(size == .row ? .body : .subheadline)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .font(.caption)
+        .lineLimit(1)
+        .background { Frost(flat: true) }
+        .clipShape(.rect(cornerRadius: 12))
+        .overlay {
+            if match.match == nil {
+                RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4]))
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(match.sentence)
     }
 
-    private var inset: CGFloat { size == .row ? 0 : 8 }
-
     private func side(_ index: Int) -> some View {
+        let shown = match.isBye ? match.sides.firstIndex { $0.player != nil } ?? 0 : index
+        return MatchSide(match: match, index: shown, fullName: false)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background { if match.sides[shown].isMine { Color.white.opacity(0.2) } }
+    }
+}
+
+/// One player of a match: the winner in bold, the loser dimmed, a "?" until he is known.
+private struct MatchSide: View {
+    let match: BracketMatch
+    let index: Int
+    /// "Alejandro Davidovich Fokina", or "Davidovich Fokina".
+    let fullName: Bool
+    @ScaledMetric(relativeTo: .caption) private var setWidth = 14
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
         let side = match.sides[index], won = match.winner == index, lost = match.winner != nil && !won
-        return AdaptiveStack(spacing: 4) {
-            HStack(spacing: 6) {
-                name(index, struck: lost && side.isMine)
-                if size != .brief, let seed = side.player?.seed {
-                    Text(verbatim: "[\(seed)]").font(.footnote).foregroundStyle(.quiet).fixedSize()
+        AdaptiveStack(spacing: 4) {
+            name(struck: lost && side.isMine).frame(maxWidth: .infinity, alignment: .leading)
+            if won || lost, let sets = match.match?.sets, !sets.isEmpty {
+                HStack(spacing: 0) {
+                    ForEach(Array(sets.enumerated()), id: \.offset) { _, set in
+                        Text(set[won ? 0 : 1]).monospacedDigit().fixedSize().frame(width: fullName ? setWidth * 1.3 : setWidth, alignment: .leading)
+                    }
                 }
+                .fixedSize()
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if size != .brief { score(won: won, lost: lost) }
         }
-        .lineLimit(size == .row && typeSize.isAccessibilitySize ? nil : 1)
-        .minimumScaleFactor(size == .row ? 0.8 : 1)
-        .fontWeight(won ? .semibold : .regular)
-        .foregroundStyle(won || match.winner == nil && side.player != nil ? .white : .quiet)
-        .padding(.leading, inset) // the last set leaves its own room on the other side
-        .padding(.vertical, size == .row ? 0 : 3)
-        .background { if side.isMine { RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.24)) } }
+        .fontWeight(won ? .bold : .regular)
+        .foregroundStyle((lost || side.player == nil) && !side.isMine ? .quiet : .white)
     }
 
-    /// "🇪🇸 Alejandro Davidovich Fokina", "🇪🇸 A. Davidovich Fokina" or "🇪🇸 Davidovich Fokina"; or why there is no player.
-    private func name(_ index: Int, struck: Bool) -> Text {
-        guard let player = match.sides[index].player else { return Text(match.missing(index)) }
-        let family = player.name.split(separator: " ").dropFirst().joined(separator: " ")
-        let name = size == .row || family.isEmpty ? player.name : size == .card ? "\(player.name.prefix(1)). \(family)" : family
-        return Text("\(player.flag.map { "\($0) " } ?? "")\(Text(name).strikethrough(struck))")
-    }
-
-    @ViewBuilder private func score(won: Bool, lost: Bool) -> some View {
-        if won || lost, let result = match.match {
-            HStack(spacing: 0) {
-                if lost, let note = result.note { Text(note).font(.footnote).padding(.trailing, 6) }
-                ForEach(Array(result.sets.enumerated()), id: \.offset) { _, set in
-                    Text(set[won ? 0 : 1]).monospacedDigit().frame(width: setWidth, alignment: .leading)
+    @ViewBuilder private func name(struck: Bool) -> some View {
+        if let player = match.sides[index].player {
+            let family = player.name.split(separator: " ").dropFirst().joined(separator: " ")
+            let name = Text("\(player.flag.map { "\($0) " } ?? "")\(Text(fullName || family.isEmpty ? player.name : family).strikethrough(struck))")
+            let seeded = Text("\(name)\(Text(player.seed.map { "  [\($0)]" } ?? "").font(.caption2).foregroundStyle(.quiet))")
+            if fullName {
+                seeded.lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.75)
+            } else {
+                ViewThatFits(in: .horizontal) { // the seed goes first when there is no room for both
+                    seeded
+                    name
                 }
             }
-            .fixedSize()
+        } else {
+            HStack(spacing: 6) {
+                Text(verbatim: "?").font(.caption2.bold()).padding(.horizontal, 5).background(.white.opacity(0.15), in: .capsule)
+                Text(match.missing)
+            }
         }
     }
 }
 
 extension BracketMatch {
     /// Why a side has no player.
-    fileprivate func missing(_ index: Int) -> LocalizedStringResource {
-        if isBye { return index == 0 && sides[1].player == nil ? .drawUnknown : .drawBye }
-        return match?.status == .done ? .drawUnknown : .matchTbd
-    }
+    fileprivate var missing: LocalizedStringResource { match?.status == .done ? .drawUnknown : .matchTbd }
 
-    /// "Live", or "30 Dec, 14:00", until it is played.
-    fileprivate var when: String? {
-        switch match?.status {
-        case .live: String(localized: .matchLive)
-        case .scheduled: match?.scheduledAt.map(formatMatchTime)
-        default: nil
+    /// "30 Dec" and "14:00", "Live", "6 Oct" and "ret.", or where the match stands without a date.
+    fileprivate var status: [String] {
+        if isBye { return [String(localized: .drawBye)] }
+        guard let match else {
+            return [sides.contains(where: \.isPredicted) ? String(localized: .drawPredicted) : String(localized: .commonDateTbd)]
         }
+        if match.status == .live { return [String(localized: .matchLive)] }
+        guard let date = match.scheduledAt else { return [match.note ?? String(localized: .commonDateTbd)] }
+        return [formatMatchDay(date), match.status == .done ? match.note : formatMatchHour(date)].compactMap { $0 }
     }
 
     /// What VoiceOver reads: "Jannik Sinner beat Alexei Popyrin 6-4 6-3".
     fileprivate var sentence: String {
-        let names = (0...1).map { sides[$0].player?.name ?? String(localized: missing($0)) }
+        let names = sides.map { $0.player?.name ?? String(localized: missing) }
         let mine = sides.first(where: \.isMine)?.player?.name
-        if isBye { return names.joined(separator: ", ") }
+        if isBye { return "\(sides.compactMap(\.player?.name).first ?? names[0]), \(String(localized: .drawBye))" }
         if let winner {
             let result = [names[winner], String(localized: .matchBeat(opp: names[1 - winner])), match?.score].compactMap { $0 }.joined(separator: " ")
             return [result, mine.map { "\(String(localized: .tournamentMyPick)): \($0)" }].compactMap { $0 }.joined(separator: ". ")
         }
         return [
-            "\(names[0]) \(String(localized: .matchVs(opp: names[1])))", when,
+            "\(names[0]) \(String(localized: .matchVs(opp: names[1])))", status.joined(separator: ", "),
             mine.map { "\($0) \(String(localized: .bracketThroughPlanned))" },
         ].compactMap { $0 }.joined(separator: ", ")
     }

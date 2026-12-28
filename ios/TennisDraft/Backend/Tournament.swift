@@ -288,9 +288,17 @@ func formatDateTime(_ date: Date) -> String {
 /// "30 Dec, 14:00"; the day alone when the schedule has no time yet (midnight UTC).
 func formatMatchTime(_ date: Date) -> String {
     let day = Date.FormatStyle.dateTime.day().month(.abbreviated)
-    return date.formatted(date.timeIntervalSince1970.truncatingRemainder(dividingBy: 86400) == 0 ? day : day.hour().minute())
+    return date.formatted(hasTime(date) ? day.hour().minute() : day)
         .replacing(" ", with: "\u{a0}") // one block, so a long line breaks before it
 }
+
+/// "30 Dec".
+func formatMatchDay(_ date: Date) -> String { date.formatted(.dateTime.day().month(.abbreviated)) }
+
+/// "14:00"; nil when the schedule has no time yet.
+func formatMatchHour(_ date: Date) -> String? { hasTime(date) ? date.formatted(.dateTime.hour().minute()) : nil }
+
+private func hasTime(_ date: Date) -> Bool { date.timeIntervalSince1970.truncatingRemainder(dividingBy: 86400) != 0 }
 
 /// The database raises its refusals in French; shown in the player's language, or as they come when unknown.
 func dbError(_ message: String) -> String {

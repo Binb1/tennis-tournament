@@ -461,6 +461,29 @@
         }
       }
     },
+    "draw.predicted": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon pronostic"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My prediction"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi pronóstico"
+          }
+        }
+      }
+    },
     "draw.round": {
       "extractionState": "manual",
       "localizations": {
@@ -2931,52 +2954,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Te unes con el torneo en marcha: las rondas ya jugadas no cuentan, empiezas en %(round)@."
-          }
-        }
-      }
-    },
-    "tournament.legendMine": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "mon choix"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "my pick"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "mi elección"
-          }
-        }
-      }
-    },
-    "tournament.legendPredicted": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "passe selon moi"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "goes through, my prediction"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "pasa, según mi pronóstico"
           }
         }
       }

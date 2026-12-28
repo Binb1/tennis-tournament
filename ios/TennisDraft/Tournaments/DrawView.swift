@@ -25,7 +25,7 @@ struct DrawView: View {
             // A bye is not a match: the bracket shows them.
             let matches = detail.bracket(withMyPicks: false).joined().filter { $0.round.id == selected.id && $0.isKnown && !$0.isBye }
             Section {
-                ForEach(matches) { MatchView(match: $0).rowPadding() }
+                ForEach(matches) { MatchRow(match: $0) }
                 if matches.isEmpty { Text(.tournamentNoQualified) }
             }
         }

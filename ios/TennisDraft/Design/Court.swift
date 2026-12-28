@@ -48,13 +48,15 @@ struct CourtList<Content: View>: View {
 }
 
 /// Frosted glass behind the rows of a card. In dark mode the system's glass turns grey: a touch of the court keeps its colour.
-private struct Frost: View {
+struct Frost: View {
+    /// The same colour without the blur, where there are too many cards for it.
+    var flat = false
     @Environment(\.theme) private var theme
     @Environment(\.cardScheme) private var scheme
 
     var body: some View {
         Rectangle()
-            .fill(.ultraThinMaterial)
+            .fill(flat ? AnyShapeStyle(Color(white: 0.16).opacity(0.5)) : AnyShapeStyle(.ultraThinMaterial))
             .overlay { theme.court(scheme).opacity(0.35) }
             .overlay { Color.black.opacity(0.2) } // keeps second-level text at 4.5:1 on the lightest courts
             .environment(\.colorScheme, .dark)
