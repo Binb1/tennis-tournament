@@ -18,6 +18,7 @@ private struct TournamentPage: View {
     enum Tab { case pick, board, draw }
 
     @State private var store: TournamentStore
+    @State private var board = BoardStore()
     @State private var sheet: TournamentSheet?
     @State private var tab = Tab.pick
     @State private var showBracket = false
@@ -62,7 +63,7 @@ private struct TournamentPage: View {
                 }
                 switch tab {
                 case .pick: MyPickView(store: store, detail: detail, sheet: $sheet)
-                case .board: LeaderboardView(detail: detail)
+                case .board: LeaderboardView(store: store, detail: detail, board: board)
                 case .draw: DrawView(detail: detail, showBracket: $showBracket)
                 }
             } else if store.error == nil {
@@ -92,6 +93,12 @@ private struct TournamentPage: View {
             await store.reload()
         }
         .trackScreen("tournament")
+        .onChange(of: tab) { _, tab in if tab == .board { Analytics.screen("leaderboard") } }
+        // The leaderboard is read when its tab opens, and again each time the page reloads.
+        .task(id: tab == .board ? store.now : nil) {
+            guard tab == .board, let detail = store.detail else { return }
+            await board.load(detail: detail, userID: store.userID, now: store.now)
+        }
     }
 
     @ViewBuilder private func join(_ detail: TournamentDetail) -> some View {
