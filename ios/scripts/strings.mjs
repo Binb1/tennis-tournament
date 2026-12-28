@@ -17,9 +17,14 @@ for (const key of process.argv.slice(2)) {
   const localizations = {}
   for (const lang of ["fr", "en", "es"]) {
     const text = messages[lang][name]
-    if (typeof text !== "string") throw new Error(`${key} (${lang}): missing, or a plural to add by hand`)
-    // "{email}" becomes "%(email)@": Xcode turns it into a named argument.
-    localizations[lang] = { stringUnit: { state: "translated", value: text.replace(/\{(\w+)\}/g, "%($1)@") } }
+    // "{email}" becomes "%(email)@": Xcode turns it into a named argument. A plural's {count} is a number.
+    const convert = (value) => value.replace(/\{count\}/g, "%(count)lld").replace(/\{(\w+)\}/g, "%($1)@")
+    if (typeof text === "string") {
+      localizations[lang] = { stringUnit: { state: "translated", value: convert(text) } }
+    } else if (text && typeof text.other === "string") {
+      const plural = Object.fromEntries(Object.entries(text).map(([form, value]) => [form, { stringUnit: { state: "translated", value: convert(value) } }]))
+      localizations[lang] = { variations: { plural } }
+    } else throw new Error(`${key} (${lang}): missing`)
   }
   catalog.strings[key] = { extractionState: "manual", localizations }
 }

@@ -19,6 +19,8 @@ struct PrimaryButton: View {
 
 /// A white capsule, for the main action or link on the court.
 struct PrimaryButtonStyle: ButtonStyle {
+    /// White, or the light red of what cannot be undone.
+    var color = Color.white
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -28,13 +30,14 @@ struct PrimaryButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .padding()
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(.white, in: .capsule)
+            .background(color, in: .capsule)
             .opacity(enabled ? configuration.isPressed ? 0.8 : 1 : 0.6)
     }
 }
 
 extension ButtonStyle where Self == PrimaryButtonStyle {
     static var primary: Self { PrimaryButtonStyle() }
+    static var destructive: Self { PrimaryButtonStyle(color: .danger) }
 }
 
 extension ShapeStyle where Self == Color {
@@ -145,5 +148,37 @@ struct AdaptiveStack<Content: View>: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
             : AnyLayout(HStackLayout(spacing: spacing))
         layout { content }
+    }
+}
+
+/// A question before something happens, as a small sheet: an alert's message cannot be given a readable colour.
+/// Confirm and Cancel are two buttons; confirming closes the sheet and runs `action`.
+struct ConfirmSheet: View {
+    let title: String
+    var message: String?
+    let confirm: LocalizedStringResource
+    var destructive = false
+    let action: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        CourtStack(isSheet: true) {
+            CourtList {
+                if let message { Section { Text(message) } }
+                Section {
+                    VStack(spacing: 12) {
+                        Button { dismiss(); action() } label: { Text(confirm) }
+                            .buttonStyle(destructive ? .destructive : .primary)
+                        Button { dismiss() } label: { Text(.profileCancel).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 52) }
+                            .buttonStyle(.glass)
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .presentationDetents([.height(message == nil ? 260 : 340), .large])
     }
 }
