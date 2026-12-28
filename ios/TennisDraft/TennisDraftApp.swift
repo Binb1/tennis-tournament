@@ -5,6 +5,7 @@ struct TennisDraftApp: App {
     @State private var session = Session()
     @State private var themes = ThemeStore()
     @State private var blocked = BlockedPlayers()
+    @AppStorage(WebLink.pendingKey) private var pendingLink: URL?
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -20,6 +21,7 @@ struct TennisDraftApp: App {
                 .environment(\.theme, themes.current)
                 .tint(themes.current.accent)
                 .task { await session.listen() }
+                .onOpenURL { if WebLink($0) != nil { pendingLink = $0 } } // MainTabs opens it, once signed in
         }
         .onChange(of: scenePhase, initial: true) {
             if scenePhase == .active { Task { await themes.loadLiveMasters() } }

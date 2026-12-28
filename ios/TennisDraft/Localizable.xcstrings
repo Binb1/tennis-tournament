@@ -898,52 +898,6 @@
         }
       }
     },
-    "errors.offline" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas de connexion à Internet."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No internet connection."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin conexión a Internet."
-          }
-        }
-      }
-    },
-    "errors.timeout" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le serveur met trop de temps à répondre."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The server is taking too long to answer."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El servidor tarda demasiado en responder."
-          }
-        }
-      }
-    },
     "errors.loginRequired": {
       "extractionState": "manual",
       "localizations": {
@@ -986,6 +940,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "No estás inscrito en este torneo"
+          }
+        }
+      }
+    },
+    "errors.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de connexion à Internet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No internet connection."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión a Internet."
           }
         }
       }
@@ -1174,6 +1151,29 @@
         }
       }
     },
+    "errors.timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur met trop de temps à répondre."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server is taking too long to answer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor tarda demasiado en responder."
+          }
+        }
+      }
+    },
     "errors.tournamentNotFound": {
       "extractionState": "manual",
       "localizations": {
@@ -1262,6 +1262,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Idioma"
+          }
+        }
+      }
+    },
+    "leagues.alreadyIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes déjà dans cette ligue."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're already in this league."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya estás en esta liga."
+          }
+        }
+      }
+    },
+    "leagues.badCode": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien d'invitation ne marche plus : demandez le nouveau code à votre ami."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This invite link no longer works: ask your friend for the new code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este enlace de invitación ya no funciona: pide el nuevo código a tu amigo."
           }
         }
       }
@@ -1496,6 +1542,29 @@
         }
       }
     },
+    "leagues.invitedBy": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(owner)@ vous invite dans sa ligue"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(owner)@ invites you to their league"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(owner)@ te invita a su liga"
+          }
+        }
+      }
+    },
     "leagues.join": {
       "extractionState": "manual",
       "localizations": {
@@ -1630,29 +1699,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eres el creador: la liga pasará al miembro más antiguo (se borra si estás solo)."
-          }
-        }
-      }
-    },
-    "leagues.me": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "(moi)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "(you)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "(tú)"
           }
         }
       }
@@ -1850,6 +1896,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta liga no existe o ya no formas parte de ella."
+          }
+        }
+      }
+    },
+    "leagues.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir la ligue"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the league"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver la liga"
           }
         }
       }
@@ -3694,29 +3763,6 @@
         }
       }
     },
-    "profile.deleting": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suppression…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deleting…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eliminando…"
-          }
-        }
-      }
-    },
     "profile.editSocials": {
       "extractionState": "manual",
       "localizations": {
@@ -3993,29 +4039,6 @@
         }
       }
     },
-    "profile.saving": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enregistrement…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saving…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guardando…"
-          }
-        }
-      }
-    },
     "profile.socialsHint": {
       "extractionState": "manual",
       "localizations": {
@@ -4068,19 +4091,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Joueur : %(player)@\nTournoi : %(tournament)@\n\nCe qui ne va pas :\n"
+            "value": "Joueur : %(player)@\nVu dans : %(place)@\n\nCe qui ne va pas :\n"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Player: %(player)@\nTournament: %(tournament)@\n\nWhat is wrong:\n"
+            "value": "Player: %(player)@\nSeen in: %(place)@\n\nWhat is wrong:\n"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jugador: %(player)@\nTorneo: %(tournament)@\n\nQué ocurre:\n"
+            "value": "Jugador: %(player)@\nVisto en: %(place)@\n\nQué ocurre:\n"
           }
         }
       }
@@ -6138,29 +6161,6 @@
         }
       }
     },
-    "sponsor.write": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nous écrire"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Email us"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escríbenos"
-          }
-        }
-      }
-    },
     "stake.goodChampion": {
       "extractionState": "manual",
       "localizations": {
@@ -6529,29 +6529,6 @@
         }
       }
     },
-    "tournament.boardView": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Affichage du classement"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How to show the standings"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vista de la clasificación"
-          }
-        }
-      }
-    },
     "tournament.boldest": {
       "extractionState": "manual",
       "localizations": {
@@ -6617,29 +6594,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pronóstico del campeón"
-          }
-        }
-      }
-    },
-    "tournament.championColon": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pronostic du vainqueur :"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Champion prediction:"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pronóstico del campeón:"
           }
         }
       }
@@ -7738,29 +7692,6 @@
         }
       }
     },
-    "tournament.roundByRound": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tour par tour"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Round by round"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ronda a ronda"
-          }
-        }
-      }
-    },
     "tournament.runInPlay": {
       "extractionState": "manual",
       "localizations": {
@@ -8027,29 +7958,6 @@
         }
       }
     },
-    "tournament.tabBoardHint": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "de ce jeu"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "this game"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "de este juego"
-          }
-        }
-      }
-    },
     "tournament.tabDraw": {
       "extractionState": "manual",
       "localizations": {
@@ -8069,29 +7977,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cuadro oficial"
-          }
-        }
-      }
-    },
-    "tournament.tabDrawHint": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "vrais résultats"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "real results"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "resultados reales"
           }
         }
       }
@@ -8230,29 +8115,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tabla"
-          }
-        }
-      }
-    },
-    "tournament.viewList": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liste"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "List"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lista"
           }
         }
       }
@@ -8644,29 +8506,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "País"
-          }
-        }
-      }
-    },
-    "welcome.optional": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "facultatif"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "optional"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "opcional"
           }
         }
       }

@@ -1,14 +1,25 @@
 import SwiftUI
 
-/// The pages reached from the Season tab.
+/// How the season works: pages opened from the Season tab and from Settings, and from one another.
 enum SeasonPage: Hashable { case points, rules }
+
+extension View {
+    func seasonPages() -> some View {
+        navigationDestination(for: SeasonPage.self) { page in
+            switch page {
+            case .points: PointsView().trackScreen("points")
+            case .rules: RulesView().trackScreen("rules")
+            }
+        }
+    }
+}
 
 /// The Season tab (src/pages/Season.tsx): every player's points of the year, my rank first.
 struct SeasonView: View {
     @Environment(BlockedPlayers.self) private var blocked
     let store: SeasonStore
-    /// The league the ranking is cut to, as on the website; empty is everyone.
-    @AppStorage("leagueScope") private var scopeID = ""
+    /// The league the ranking is cut to, as on the website; empty is everyone. The leaderboards use the same.
+    @AppStorage("league-scope") private var scopeID = ""
     @State private var chosen: Int?
     @State private var query = ""
 
@@ -28,14 +39,10 @@ struct SeasonView: View {
         .navigationTitle(store.season == nil ? .shellNavSeason : .seasonTitle(year: String(season)))
         .toolbar { if let data = store.season { filters(data) } }
         .searchable(text: $query, prompt: Text(.seasonSearch))
-        .refreshable { await store.loadSeason(refresh: true); await store.loadLeagues(refresh: true) }
-        .task { await store.loadSeason(); await store.loadLeagues() }
-        .navigationDestination(for: SeasonPage.self) { page in
-            switch page {
-            case .points: PointsView().trackScreen("points")
-            case .rules: RulesView().trackScreen("rules")
-            }
-        }
+        .refreshable { await store.refresh() }
+        .task { await store.loadSeason() }
+        .task { await store.loadLeagues() }
+        .seasonPages()
     }
 
     private var season: Int { chosen ?? store.season?.current ?? 0 }
@@ -58,16 +65,15 @@ struct SeasonView: View {
             NavigationLink(.seasonHowToScore, value: SeasonPage.points)
             NavigationLink(.pointsRules, value: SeasonPage.rules)
         }
-        let shown = query.isEmpty ? ranked : ranked.filter { blocked.name(of: $0.id, $0.row.name).localizedCaseInsensitiveContains(query.trimmingCharacters(in: .whitespaces)) }
+        let shown = query.isEmpty ? ranked : ranked.filter { blocked.name(of: $0.id, $0.row.name).localizedStandardContains(query.trimmingCharacters(in: .whitespaces)) }
         if !ranked.isEmpty && shown.isEmpty { Section { Text(.seasonNoneFound) } }
         // Before the first tournament everyone is at 0: no ranks yet.
         Section {
             ForEach(shown) { entry in
                 StandingRow(
-                    rank: preSeason ? "–" : String(entry.rank), name: blocked.name(of: entry.id, entry.row.name), detail: detail(entry.row),
-                    points: entry.row.points, mine: entry.id == store.userID
+                    rank: preSeason ? "–" : String(entry.rank), id: entry.id, name: entry.row.name, detail: detail(entry.row),
+                    points: entry.row.points, mine: entry.id == store.userID, place: String(localized: .seasonTitle(year: String(season)))
                 )
-                .standingBackground(mine: entry.id == store.userID)
             }
         }
     }

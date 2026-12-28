@@ -19,13 +19,6 @@ struct Leaderboard {
         let champion: UUID?
     }
 
-    /// A friend league of mine: a filter on the ranking.
-    struct League: Identifiable, Hashable {
-        let id: UUID
-        let name: String
-        let members: Set<UUID>
-    }
-
     /// An entry and its place. Entries with the same standing share a rank.
     struct Ranked: Identifiable {
         let entry: Entry
@@ -36,20 +29,12 @@ struct Leaderboard {
 
     /// Best first: alive, then rounds survived, then name.
     let entries: [Entry]
-    let leagues: [League]
 
     /// The ranking of everyone, or of a league's members only: ranks are counted again among them.
-    func ranking(in league: League?) -> [Ranked] {
-        let list = league.map { league in entries.filter { $0.userID.map(league.members.contains) ?? false } } ?? entries
-        var firstOfRank: [Int] = []
-        for (i, entry) in list.enumerated() {
-            let same = i > 0 && list[i - 1].alive == entry.alive && list[i - 1].survived == entry.survived
-            firstOfRank.append(same ? firstOfRank[i - 1] : i)
-        }
-        let sizes = Dictionary(grouping: firstOfRank, by: { $0 }).mapValues(\.count)
-        return list.enumerated().map { i, entry in
-            Ranked(entry: entry, rank: firstOfRank[i] + 1, tied: sizes[firstOfRank[i]]! > 1)
-        }
+    func ranking(among members: Set<UUID>?) -> [Ranked] {
+        let list = members.map { members in entries.filter { $0.userID.map(members.contains) ?? false } } ?? entries
+        return zip(list, ranks(list) { $0.alive == $1.alive && $0.survived == $1.survived })
+            .map { Ranked(entry: $0, rank: $1.rank, tied: $1.tied) }
     }
 
     static func load(detail: TournamentDetail, userID: UUID, now: Date) async throws -> Leaderboard {
@@ -77,7 +62,6 @@ struct Leaderboard {
             supabase.from("champion_picks").select("entry_id, player_id, entries!inner(tournament_id)")
                 .eq("entries.tournament_id", value: id).order("entry_id").range(from: $0, to: $1)
         }
-        async let leagues = myLeagues(userID: userID)
 
         let rows = try await entries
         let mine = rows.first { $0.user_id == userID }?.id
@@ -109,20 +93,7 @@ struct Leaderboard {
             if $0.survived != $1.survived { return $0.survived > $1.survived }
             return $0.name.localizedCompare($1.name) == .orderedAscending
         }
-        return Leaderboard(entries: all, leagues: await leagues)
-    }
-
-    /// No league, or none that could be read, is no failure: the ranking then shows everyone.
-    private static func myLeagues(userID: UUID) async -> [League] {
-        nonisolated struct Row: Decodable, Sendable {
-            nonisolated struct Member: Decodable, Sendable { let user_id: UUID }
-            let id: UUID
-            let name: String
-            let league_members: [Member]
-        }
-        let rows: [Row] = (try? await supabase.from("leagues").select("id, name, league_members(user_id)").order("created_at").execute().value) ?? []
-        return rows.filter { $0.league_members.contains { $0.user_id == userID } }
-            .map { League(id: $0.id, name: $0.name, members: Set($0.league_members.map(\.user_id))) }
+        return Leaderboard(entries: all)
     }
 }
 
@@ -152,12 +123,15 @@ final class BoardStore {
     private(set) var error: String?
     /// When the board shown comes from the offline copy: from when.
     private(set) var offlineSince: Date?
+    /// The read of the page this board goes with (`TournamentStore.readAt`).
+    private(set) var readAt: Date?
 
     func load(detail: TournamentDetail, userID: UUID, now: Date) async {
         do {
             let (loaded, since) = try await Offline.read { try await Leaderboard.load(detail: detail, userID: userID, now: now) }
             board = loaded
             offlineSince = since
+            readAt = now
             error = nil
         } catch {
             if !wasCancelled(error) { self.error = errorText(error) }
@@ -173,12 +147,7 @@ extension TournamentDetail {
     func run(of entry: Leaderboard.Entry, now: Date) -> [Step] {
         let out = entry.eliminatedRound ?? .max
         let current = rounds.first { $0.locksAt > now }
-        return rounds.filter { $0.idx <= out && ($0.locksAt <= now || $0.id == current?.id) }.map { round in
-            guard let player = entry.picks[round.id].flatMap({ draw.players[$0] }) else {
-                return Step(round: round, state: round.locksAt > now ? .open : entry.waived.contains(round.id) ? .waived : .missed, player: nil)
-            }
-            let result = result(of: player, in: round)
-            return Step(round: round, state: result == "won" ? .won : result == "lost" ? .lost : .inPlay, player: player)
-        }
+        return rounds.filter { $0.idx <= out && ($0.locksAt <= now || $0.id == current?.id) }
+            .map { step($0, player: entry.picks[$0.id].flatMap { draw.players[$0] }, waived: entry.waived, now: now) }
     }
 }

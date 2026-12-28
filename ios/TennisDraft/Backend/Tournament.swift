@@ -11,7 +11,7 @@ nonisolated struct Count: Codable, Hashable, Sendable {
     let count: Int
 }
 
-/// A row of `tournaments`, with the embedded counts of entries and players (`*, entries(count), players(count)`).
+/// A row of `tournaments`, with the embedded count of players.
 nonisolated struct Tournament: Codable, Hashable, Identifiable, Sendable {
     let id: UUID
     let name: String
@@ -27,19 +27,17 @@ nonisolated struct Tournament: Codable, Hashable, Identifiable, Sendable {
     let test: Bool
     let category: Category
     let country: String?
-    let entries: [Count]
     let players: [Count]
 
-    static let select = "*, entries(count), players(count)"
+    static let select = "*, players(count)"
 
     enum CodingKeys: String, CodingKey {
-        case id, name, tour, status, theme, test, category, country, entries, players
+        case id, name, tour, status, theme, test, category, country, players
         case drawSize = "draw_size"
         case startsAt = "starts_at"
         case lateJoin = "late_join"
     }
 
-    var entryCount: Int { entries.first?.count ?? 0 }
     /// Registration without an imported draw is shown as "draw coming soon".
     var hasDraw: Bool { (players.first?.count ?? 0) > 0 }
     var flag: String? { Flag.emoji(country) }
@@ -294,20 +292,22 @@ func formatDateTime(_ date: Date) -> String {
 
 /// "30 Dec, 14:00"; the day alone when the schedule has no time yet (midnight UTC).
 func formatMatchTime(_ date: Date) -> String {
-    let day = Date.FormatStyle.dateTime.day().month(.abbreviated)
-    return date.formatted(hasTime(date) ? day.hour().minute() : day)
+    (hasTime(date) ? date.formatted(.dateTime.day().month(.abbreviated).hour().minute()) : formatMatchDay(date))
         .replacing(" ", with: "\u{a0}") // one block, so a long line breaks before it
 }
 
-/// "30 Dec".
-func formatMatchDay(_ date: Date) -> String { date.formatted(.dateTime.day().month(.abbreviated)) }
+/// "30 Dec". Without a time the date is a day, not a moment: the same everywhere.
+func formatMatchDay(_ date: Date) -> String {
+    var day = Date.FormatStyle.dateTime.day().month(.abbreviated)
+    if !hasTime(date) { day.timeZone = .gmt }
+    return date.formatted(day)
+}
 
 /// "14:00"; nil when the schedule has no time yet.
 func formatMatchHour(_ date: Date) -> String? { hasTime(date) ? date.formatted(.dateTime.hour().minute()) : nil }
 
 private func hasTime(_ date: Date) -> Bool { date.timeIntervalSince1970.truncatingRemainder(dividingBy: 86400) != 0 }
 
-/// The database raises its refusals in French; shown in the player's language, or as they come when unknown.
 /// An error as the player reads it: no network and a time-out in our own words (the system's are always in English).
 func errorText(_ error: Error) -> String {
     switch (error as? URLError)?.code {
@@ -317,6 +317,7 @@ func errorText(_ error: Error) -> String {
     }
 }
 
+/// The database raises its refusals in French; shown in the player's language, or as they come when unknown.
 func dbError(_ message: String) -> String {
     if inFrench { return message }
     let known: [(String, LocalizedStringResource)] = [

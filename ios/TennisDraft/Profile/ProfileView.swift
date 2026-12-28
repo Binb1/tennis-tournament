@@ -2,6 +2,9 @@ import SwiftUI
 
 /// The Profile tab (src/pages/Profile.tsx): who I am, my seasons, my tournaments. Settings are one tap away.
 struct ProfileView: View {
+    /// The way to the settings. (A link that holds its view would lose them when a page opens from there.)
+    private enum Page { case settings }
+
     let profile: Profile
     let seasons: SeasonStore
     @State private var store: ProfileStore
@@ -29,12 +32,10 @@ struct ProfileView: View {
         }
         .navigationTitle(profile.username)
         .toolbar {
-            NavigationLink {
-                SettingsView(store: store)
-            } label: {
-                Label(.settingsTitle, systemImage: "gearshape")
-            }
+            NavigationLink(value: Page.settings) { Label(.settingsTitle, systemImage: "gearshape") }
         }
+        .navigationDestination(for: Page.self) { _ in SettingsView(store: store) }
+        .seasonPages()
         .refreshable { await store.load(); await seasons.loadSeason(refresh: true) }
         .task { await seasons.loadSeason() }
         .task { await store.load() }

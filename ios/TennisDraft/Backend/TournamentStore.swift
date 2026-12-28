@@ -20,8 +20,10 @@ final class TournamentStore {
     private(set) var error: String?
     /// When what the page shows comes from the offline copy: from when. nil when it was all read live.
     private(set) var offlineSince: Date?
-    /// The time the rounds are judged by: moves at each load, so at each lock.
+    /// The time the rounds are judged by: moves at each load, and at each lock even when nothing can be loaded.
     private(set) var now = Date.now
+    /// When the page was last read. The leaderboard is read and judged as of then.
+    private(set) var readAt: Date?
     /// What is being saved: a player, or the round being cleared. One change at a time.
     private(set) var saving: UUID?
     var failure: Failure?
@@ -43,14 +45,19 @@ final class TournamentStore {
         self.loader = loader
     }
 
-    /// The next lock. When it passes, the page reads the tournament again.
-    var nextLock: Date? { detail?.rounds.first { $0.locksAt > now }?.locksAt }
+    /// The first lock the page has not read past: once it is over, the page has to read the tournament again.
+    var nextLock: Date? { readAt.flatMap { read in detail?.rounds.first { $0.locksAt > read }?.locksAt } }
     var openRounds: [Round] { detail?.openRounds(now: now) ?? [] }
+
+    /// A round locks while the page is open: it closes at once, whatever the network does.
+    func lockPassed() { now = .now }
 
     /// False when it could not load; the page then keeps what it had, with the error.
     @discardableResult func reload() async -> Bool {
         loads += 1
         let load = loads
+        // Taken before the read: a round that locks meanwhile is not judged on an answer from before its lock.
+        let start = Date.now
         do {
             let (fresh, since) = try await Offline.read { try await loader(tournament.id, userID) }
             // A slow, older answer never replaces a newer one.
@@ -59,7 +66,8 @@ final class TournamentStore {
             offlineSince = since
             if since == nil { outdated = nil }
             tournament = fresh.tournament
-            now = .now
+            now = max(now, start) // a round that locked during the read stays closed
+            readAt = start
             error = nil
             return true
         } catch {

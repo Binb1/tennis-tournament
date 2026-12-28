@@ -52,7 +52,8 @@ nonisolated enum Offline {
 
     /// After a change of a pick: the copies of picks are outdated, going offline must not show the previous one.
     static func forgetPicks() {
-        for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [] where name.hasPrefix("picks-") || name.hasPrefix("champion_picks-") {
+        let tables = ["picks-", "champion_picks-", "entries-"] // my entry is read along with its picks
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [] where tables.contains(where: name.hasPrefix) {
             try? FileManager.default.removeItem(at: directory.appending(path: name))
         }
     }

@@ -40,10 +40,10 @@ struct SettingsView: View {
                 }
             }
             Section {
-                NavigationLink { RulesView().trackScreen("rules") } label: { Text(.pointsRules) }.frame(minHeight: 44)
-                NavigationLink { PointsView().trackScreen("points") } label: { Text(.seasonHowToScore) }.frame(minHeight: 44)
+                NavigationLink(.pointsRules, value: SeasonPage.rules).frame(minHeight: 44)
+                NavigationLink(.seasonHowToScore, value: SeasonPage.points).frame(minHeight: 44)
                 NavigationLink { PrivacyView() } label: { Text(.loginPrivacyTitle) }.frame(minHeight: 44)
-                Button { draft = MailDraft() } label: { RowLabel(title: String(localized: .sponsorContactTitle), subtitle: Contact.email) }
+                Button { draft = MailDraft(isContact: true) } label: { RowLabel(title: String(localized: .sponsorContactTitle), subtitle: Contact.email) }
             }
             if !blocked.names.isEmpty {
                 Section {
@@ -131,8 +131,8 @@ private struct SocialsForm: View {
     var body: some View {
         CourtList {
             Section {
-                handle("X (Twitter)", $x)
-                handle("Instagram", $instagram)
+                HandleField(network: "X (Twitter)", text: $x).frame(minHeight: 44)
+                HandleField(network: "Instagram", text: $instagram).frame(minHeight: 44)
             } footer: {
                 Text(.profileSocialsHint).foregroundStyle(.quiet)
             }
@@ -150,19 +150,6 @@ private struct SocialsForm: View {
             x = store.xHandle ?? ""
             instagram = store.instagramHandle ?? ""
         }
-    }
-
-    private func handle(_ network: String, _ text: Binding<String>) -> some View {
-        LabeledContent(network) {
-            HStack(spacing: 2) {
-                Text(verbatim: "@").foregroundStyle(.quiet)
-                TextField(network, text: text, prompt: Text(.profileOptional))
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-            }
-            .multilineTextAlignment(.leading)
-        }
-        .frame(minHeight: 44)
     }
 
     private func save() {

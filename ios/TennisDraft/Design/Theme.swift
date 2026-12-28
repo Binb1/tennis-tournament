@@ -52,9 +52,4 @@ extension Color {
             blue: Double(hex & 0xff) / 255
         )
     }
-
-    init(light: Color, dark: Color) {
-        let light = UIColor(light), dark = UIColor(dark)
-        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
-    }
 }

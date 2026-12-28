@@ -9,8 +9,10 @@ enum Analytics {
         case tournamentJoined(Tournament)
         case pickMade(Tournament, Round, isChange: Bool)
         case leagueCreated
-        /// With the code typed in; the invitation link comes with a later version.
-        case leagueJoined
+        /// "code" typed in, or invitation "link".
+        case leagueJoined(via: String)
+        /// The contact address: "email" written to, or "copy".
+        case sponsorContactClicked(via: String)
 
         var name: String {
             switch self {
@@ -19,13 +21,14 @@ enum Analytics {
             case .pickMade: "pick_made"
             case .leagueCreated: "league_created"
             case .leagueJoined: "league_joined"
+            case .sponsorContactClicked: "sponsor_contact_clicked"
             }
         }
 
         var properties: [String: Any] {
             switch self {
             case .signedUp, .leagueCreated: [:]
-            case .leagueJoined: ["via": "code"]
+            case .leagueJoined(let via), .sponsorContactClicked(let via): ["via": via]
             case .tournamentJoined(let t): ["tournament_id": t.id.uuidString.lowercased(), "tournament_name": t.name, "category": t.category.rawValue]
             case .pickMade(let t, let round, let isChange): ["tournament_id": t.id.uuidString.lowercased(), "round_name": round.name, "is_change": isChange]
             }
@@ -45,6 +48,8 @@ enum Analytics {
         config.captureScreenViews = false // SwiftUI screens are named with `trackScreen`
         config.captureElementInteractions = false
         config.sessionReplay = false
+        config.surveys = false
+        config.preloadFeatureFlags = false
         config.rageClickConfig.enabled = false
         config.setBeforeSend { event in
             event.properties["platform"] = "ios"

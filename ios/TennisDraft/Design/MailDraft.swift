@@ -9,6 +9,8 @@ enum Contact {
 struct MailDraft: Equatable {
     var subject = ""
     var body = ""
+    /// The contact row of the settings, counted as on the website; a report is not.
+    var isContact = false
 
     var url: URL? {
         var parts = URLComponents()
@@ -28,18 +30,22 @@ extension View {
 private struct MailDraftSheet: ViewModifier {
     @Binding var draft: MailDraft?
     @State private var noMail = false
+    @State private var isContact = false
     @Environment(\.openURL) private var openURL
 
     func body(content: Content) -> some View {
         content
             .onChange(of: draft) {
-                guard let url = draft?.url else { return }
-                draft = nil
+                guard let draft, let url = draft.url else { return }
+                isContact = draft.isContact
+                self.draft = nil
+                if isContact { Analytics.track(.sponsorContactClicked(via: "email")) }
                 openURL(url) { accepted in noMail = !accepted }
             }
             .sheet(isPresented: $noMail) {
                 ConfirmSheet(title: String(localized: .reportNoMailTitle), message: String(localized: .reportNoMailText(email: Contact.email)), confirm: .sponsorCopy, done: .sponsorCopied) {
                     UIPasteboard.general.string = Contact.email
+                    if isContact { Analytics.track(.sponsorContactClicked(via: "copy")) }
                 }
             }
     }

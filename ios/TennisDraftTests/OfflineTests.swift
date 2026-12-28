@@ -122,7 +122,7 @@ import Testing
         TournamentDetail(
             tournament: Tournament(
                 id: UUID(), name: "Test", tour: "ATP", drawSize: 8, status: .live, startsAt: .now, theme: nil,
-                lateJoin: true, test: true, category: .atp250, country: nil, entries: [], players: []
+                lateJoin: true, test: true, category: .atp250, country: nil, players: []
             ),
             rounds: [], players: [], results: [], matches: [], me: nil
         )
