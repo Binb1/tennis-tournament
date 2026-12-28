@@ -14,6 +14,7 @@ struct LeaderboardView: View {
     @State private var showStats = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.theme) private var theme
+    @Environment(BlockedPlayers.self) private var blocked
 
     var body: some View {
         if let error = board.error {
@@ -68,7 +69,7 @@ struct LeaderboardView: View {
     // MARK: The ranking
 
     @ViewBuilder private func list(_ ranked: [Leaderboard.Ranked], winners: Int) -> some View {
-        let shown = ranked.filter { $0.entry.matches(query, in: detail) }
+        let shown = ranked.filter { $0.entry.matches(query, as: blocked.name(of: $0.entry.userID, $0.entry.name), in: detail) }
         Section {
             ForEach(shown) { row in
                 NavigationLink { entryPage(row, winners: winners) } label: {
@@ -77,7 +78,7 @@ struct LeaderboardView: View {
                         HStack(spacing: 12) {
                             Text(verbatim: "\(row.rank)").font(.headline).monospacedDigit().foregroundStyle(.quiet)
                                 .frame(minWidth: 36, alignment: .leading)
-                            Text(row.entry.name).font(me ? .headline.bold() : .headline).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                            Text(blocked.name(of: row.entry.userID, row.entry.name)).font(me ? .headline.bold() : .headline).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                             if me { Text(.tournamentMe).font(.subheadline).foregroundStyle(.quiet).fixedSize() }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -105,7 +106,7 @@ struct LeaderboardView: View {
     }
 
     private func entryPage(_ row: Leaderboard.Ranked, winners: Int) -> some View {
-        EntryPicksView(row: row, detail: detail, status: status(row.entry, winners: winners), now: store.now)
+        EntryPicksView(row: row, detail: detail, status: status(row.entry, winners: winners), now: store.now, myID: store.userID)
             .environment(\.theme, theme)
     }
 }
@@ -122,10 +123,10 @@ extension TournamentDetail {
 }
 
 extension Leaderboard.Entry {
-    /// A name, or a player the entry picked, as on the website.
-    func matches(_ query: String, in detail: TournamentDetail) -> Bool {
+    /// A name (as shown: a blocked player's real name stays out of the search), or a player the entry picked, as on the website.
+    func matches(_ query: String, as shownName: String, in detail: TournamentDetail) -> Bool {
         guard let needle = query.trimmedOrNil else { return true }
-        return name.localizedStandardContains(needle)
+        return shownName.localizedStandardContains(needle)
             || picks.values.contains { detail.draw.players[$0]?.name.localizedStandardContains(needle) ?? false }
     }
 }
@@ -140,6 +141,7 @@ private struct GridPage: View {
     @State private var roundID: UUID?
     @State private var query = ""
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(BlockedPlayers.self) private var blocked
 
     var body: some View {
         let locked = detail.rounds.filter { $0.locksAt <= now }
@@ -155,7 +157,7 @@ private struct GridPage: View {
                     .frame(minHeight: 44)
                 }
                 // Out before this round: not in it.
-                let shown = ranked.map(\.entry).filter { ($0.eliminatedRound.map { round.idx <= $0 } ?? true) && $0.matches(query, in: detail) }
+                let shown = ranked.map(\.entry).filter { ($0.eliminatedRound.map { round.idx <= $0 } ?? true) && $0.matches(query, as: blocked.name(of: $0.userID, $0.name), in: detail) }
                 Section {
                     ForEach(shown) { row($0, in: round).listRowBackground(Frost(flat: true)) }
                     if shown.isEmpty { Text(.tournamentNoResults) }
@@ -173,8 +175,9 @@ private struct GridPage: View {
     private func row(_ entry: Leaderboard.Entry, in round: Round) -> some View {
         let step = detail.run(of: entry, now: now).first { $0.round.id == round.id }
         let pick = step?.player.map { "\($0.flag.map { "\($0) " } ?? "")\($0.shortName)" }
+        let name = blocked.name(of: entry.userID, entry.name)
         return AdaptiveStack(spacing: 12) {
-            Text(entry.name).font(.headline).lineLimit(typeSize.isAccessibilitySize ? nil : 1).frame(maxWidth: .infinity, alignment: .leading)
+            Text(name).font(.headline).lineLimit(typeSize.isAccessibilitySize ? nil : 1).frame(maxWidth: .infinity, alignment: .leading)
             if let step {
                 if let pick {
                     Text(pick).strikethrough(step.state == .lost).fontWeight(step.state == .won ? .bold : .regular)
@@ -187,7 +190,7 @@ private struct GridPage: View {
         .font(.subheadline)
         .rowPadding()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [entry.name, pick, step.map { String(localized: $0.state.label) }].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityLabel(Text(verbatim: [name, pick, step.map { String(localized: $0.state.label) }].compactMap { $0 }.joined(separator: ", ")))
     }
 }
 
@@ -269,12 +272,17 @@ private struct EntryPicksView: View {
     let detail: TournamentDetail
     let status: String
     let now: Date
+    let myID: UUID
+    @Environment(BlockedPlayers.self) private var blocked
+    @State private var draft: MailDraft?
+    @State private var confirmBlock = false
 
     var body: some View {
         let entry = row.entry
+        let name = blocked.name(of: entry.userID, entry.name)
         CourtList {
             Section {
-                RowLabel(title: status, subtitle: entry.name, value: "\(row.rank)" + (row.tied ? String(localized: .tournamentTied) : ""))
+                RowLabel(title: status, subtitle: name, value: "\(row.rank)" + (row.tied ? String(localized: .tournamentTied) : ""))
             }
             Section {
                 ForEach(detail.run(of: entry, now: now)) { step in
@@ -296,8 +304,37 @@ private struct EntryPicksView: View {
                 }
             }
         }
-        .navigationTitle(entry.name)
+        .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { if let id = entry.userID, id != myID { moreMenu(id, entry: entry) } }
+        .mailDraft($draft)
+        .alertOffCourt { view in
+            view.alert(Text(.playerBlockTitle), isPresented: $confirmBlock) {
+                Button(.playerBlockButton, role: .destructive) { entry.userID.map { blocked.block($0, name: entry.name) } }
+                Button(.profileCancel, role: .cancel) {}
+            } message: {
+                Text(.playerBlockText)
+            }
+        }
+    }
+
+    /// Report (a draft e-mail to the website's contact address) and block (this phone only).
+    private func moreMenu(_ id: UUID, entry: Leaderboard.Entry) -> some View {
+        Menu {
+            Button(.playerReport) {
+                draft = MailDraft(
+                    subject: String(localized: .reportSubject),
+                    body: String(localized: .reportBody(player: entry.name, tournament: detail.tournament.name))
+                )
+            }
+            if blocked.isBlocked(id) {
+                Button(.settingsUnblock) { blocked.unblock(id.uuidString) }
+            } else {
+                Button(.playerBlock, role: .destructive) { confirmBlock = true }
+            }
+        } label: {
+            Label(.playerMore, systemImage: "ellipsis")
+        }
     }
 }
 

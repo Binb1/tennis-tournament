@@ -21,7 +21,11 @@ struct MainTabs: View {
                 CourtStack { PlaceholderView(title: .shellNavLeagues).trackScreen("leagues") }
             }
             Tab(.shellNavProfile, systemImage: "person") {
-                CourtStack { ProfileView(profile: profile).trackScreen("profile") }
+                CourtStack {
+                    ProfileView(profile: profile)
+                        .navigationDestination(for: Tournament.self) { TournamentView(tournament: $0, userID: profile.id) }
+                        .trackScreen("profile")
+                }
             }
         }
         .tint(.white)

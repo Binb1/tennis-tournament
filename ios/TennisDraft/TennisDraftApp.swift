@@ -4,6 +4,7 @@ import SwiftUI
 struct TennisDraftApp: App {
     @State private var session = Session()
     @State private var themes = ThemeStore()
+    @State private var blocked = BlockedPlayers()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -15,6 +16,7 @@ struct TennisDraftApp: App {
             RootView()
                 .environment(session)
                 .environment(themes)
+                .environment(blocked)
                 .environment(\.theme, themes.current)
                 .tint(themes.current.accent)
                 .task { await session.listen() }
