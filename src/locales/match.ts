@@ -23,4 +23,18 @@ export default ns(
     beat: "ganó a {opp}",
     beatenBy: "perdió con {opp}",
   },
+  {
+    tbd: "da definire",
+    live: "In corso",
+    vs: "vs {opp}",
+    beat: "ha battuto {opp}",
+    beatenBy: "ha perso con {opp}",
+  },
+  {
+    tbd: "待定",
+    live: "进行中",
+    vs: "对阵 {opp}",
+    beat: "击败 {opp}",
+    beatenBy: "不敌 {opp}",
+  },
 )

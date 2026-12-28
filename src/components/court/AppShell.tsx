@@ -114,13 +114,16 @@ export function SiteFooter({ className }: { className?: string }) {
   return (
     <footer className={cn("relative z-10", className)}>
       <div aria-hidden="true" className="wall-band rotate-180" />
-      <div className="wall flex h-16 items-center justify-center gap-4">
+      <div className="wall flex h-16 items-center justify-center gap-3 min-[360px]:gap-4">
         <span className="font-brand text-sm leading-none opacity-45">Tennis Draft</span>
         <Link to="/regles" className="inline-flex min-h-11 items-center text-xs font-medium text-chalk/80 underline underline-offset-4 hover:text-chalk">
           {t("shell.rules")}
         </Link>
         <Link to="/points" className="inline-flex min-h-11 items-center text-xs font-medium text-chalk/80 underline underline-offset-4 hover:text-chalk">
           {t("shell.points")}
+        </Link>
+        <Link to="/sponsoring" className="inline-flex min-h-11 items-center text-xs font-medium text-chalk/80 underline underline-offset-4 hover:text-chalk">
+          {t("shell.sponsors")}
         </Link>
       </div>
     </footer>
@@ -175,16 +178,14 @@ export function Box({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("border-2 border-chalk/90", className)} {...props} />
 }
 
+/** Chalk button look, for links that act as buttons. */
+export const CHALK_BUTTON =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[2px] bg-chalk px-5 py-3 text-[13px] font-bold tracking-[0.14em] text-button-ink uppercase outline outline-1 outline-offset-[3px] outline-chalk/70 transition-colors [font-stretch:85%] hover:bg-white disabled:opacity-60"
+
 /** Chalk button, same as the landing CTA. */
 export function ChalkButton({ className, ...props }: ComponentProps<"button">) {
   return (
-    <button
-      className={cn(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-[2px] bg-chalk px-5 py-3 text-[13px] font-bold tracking-[0.14em] text-button-ink uppercase outline outline-1 outline-offset-[3px] outline-chalk/70 transition-colors [font-stretch:85%] hover:bg-white disabled:opacity-60",
-        className,
-      )}
-      {...props}
-    />
+    <button className={cn(CHALK_BUTTON, className)} {...props} />
   )
 }
 

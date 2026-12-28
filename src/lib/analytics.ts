@@ -1,6 +1,6 @@
 import posthog from "posthog-js"
 
-// Usage volume and retention only: pageviews, who is active, and the few actions that make a player.
+// Usage volume and retention only: pageviews, who is active, the few actions that make a player, and sponsor contacts.
 // Without a key (local dev by default) nothing is sent.
 const key = import.meta.env.VITE_POSTHOG_KEY as string | undefined
 const enabled = !!key
@@ -31,6 +31,7 @@ type Events = {
   pick_made: { tournament_id: string; round_name: string; is_change: boolean }
   league_created: Record<string, never>
   league_joined: { via: "code" | "link" }
+  sponsor_contact_clicked: { via: "email" | "copy" }
 }
 
 export function track<E extends keyof Events>(event: E, props: Events[E]) {

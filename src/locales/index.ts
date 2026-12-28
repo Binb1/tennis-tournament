@@ -1,4 +1,4 @@
-/* Every namespace, one file each with its three languages. Add a namespace: create the file, import it here. */
+/* Every namespace, one file each with all its languages. Add a namespace: create the file, import it here. */
 import round from "@/locales/round"
 import errors from "@/locales/errors"
 import lang from "@/locales/lang"
@@ -22,13 +22,14 @@ import theme from "@/locales/theme"
 import category from "@/locales/category"
 import time from "@/locales/time"
 import leagues from "@/locales/leagues"
+import sponsor from "@/locales/sponsor"
 
-const all = { round, errors, lang, tournament, bracket, match, stake, landing, login, welcome, rules, points, auth, common, tournaments, season, profile, shell, socials, theme, category, time, leagues }
+const all = { round, errors, lang, tournament, bracket, match, stake, landing, login, welcome, rules, points, auth, common, tournaments, season, profile, shell, socials, theme, category, time, leagues, sponsor }
 
 type All = typeof all
 export type Messages = { [N in keyof All]: All[N]["fr"] }
-type Lang = "fr" | "en" | "es"
+type Lang = "fr" | "en" | "es" | "it" | "zh"
 
 export const messages = Object.fromEntries(
-  (["fr", "en", "es"] as const).map((l) => [l, Object.fromEntries(Object.entries(all).map(([n, m]) => [n, m[l]]))]),
+  (["fr", "en", "es", "it", "zh"] as const).map((l) => [l, Object.fromEntries(Object.entries(all).map(([n, m]) => [n, m[l]]))]),
 ) as Record<Lang, Messages>

@@ -15,6 +15,7 @@ import Points from "@/pages/Points"
 import Profile from "@/pages/Profile"
 import Rules from "@/pages/Rules"
 import Season from "@/pages/Season"
+import Sponsor from "@/pages/Sponsor"
 import TournamentPage from "@/pages/Tournament"
 import Tournaments from "@/pages/Tournaments"
 import Welcome from "@/pages/Welcome"
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/tournois/:id" element={<Protected><TournamentPage /></Protected>} />
         <Route path="/regles" element={<Rules />} />
         <Route path="/points" element={<Points />} />
+        <Route path="/sponsoring" element={<Sponsor />} />
         <Route path="/saison" element={<Protected><Season /></Protected>} />
         <Route path="/ligues" element={<Protected><Leagues /></Protected>} />
         <Route path="/ligues/:id" element={<Protected><LeaguePage /></Protected>} />

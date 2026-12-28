@@ -130,7 +130,7 @@ export async function fetchLastReset(): Promise<string | null> {
 
 export const seasonsOf = (rows: { season: number }[]) => [...new Set(rows.map((r) => r.season))].sort((a, b) => b - a)
 
-/** Rank suffix in the current language: "er" / "e" (1er, 2e), "st" / "nd" / "rd" / "th", ".º". */
+/** Rank suffix in the current language: "er" / "e" (1er, 2e), "st" / "nd" / "rd" / "th", ".º", "º", "名". */
 export function rankSuffix(rank: number): string {
   const form = new Intl.PluralRules(locale(), { type: "ordinal" }).select(rank)
   return form === "one" ? t("common.ordOne") : form === "two" ? t("common.ordTwo") : form === "few" ? t("common.ordFew") : t("common.ordOther")
