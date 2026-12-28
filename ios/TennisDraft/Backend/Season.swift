@@ -13,11 +13,12 @@ nonisolated struct SeasonRow: Codable, Hashable, Sendable, Identifiable {
     let roundsWon: Int
     let tournamentsWon: Int
     let tournamentsPlayed: Int
+    let championsPredicted: Int
 
     var id: UUID { userID }
     var name: String { deletedAt == nil ? username : String(localized: .commonDeletedUser) }
 
-    static let select = "season, user_id, username, deleted_at, points, rounds_won, tournaments_won, tournaments_played"
+    static let select = "season, user_id, username, deleted_at, points, rounds_won, tournaments_won, tournaments_played, champions_predicted"
 
     enum CodingKeys: String, CodingKey {
         case season, username, points
@@ -26,6 +27,7 @@ nonisolated struct SeasonRow: Codable, Hashable, Sendable, Identifiable {
         case roundsWon = "rounds_won"
         case tournamentsWon = "tournaments_won"
         case tournamentsPlayed = "tournaments_played"
+        case championsPredicted = "champions_predicted"
     }
 
     /// Someone signed up who has not scored yet: listed at 0 until they do.
@@ -33,7 +35,7 @@ nonisolated struct SeasonRow: Codable, Hashable, Sendable, Identifiable {
         self.init(season: season, userID: userID, username: username, deletedAt: nil, points: 0, roundsWon: 0, tournamentsWon: 0, tournamentsPlayed: 0)
     }
 
-    init(season: Int, userID: UUID, username: String, deletedAt: String?, points: Int, roundsWon: Int, tournamentsWon: Int, tournamentsPlayed: Int) {
+    init(season: Int, userID: UUID, username: String, deletedAt: String?, points: Int, roundsWon: Int, tournamentsWon: Int, tournamentsPlayed: Int, championsPredicted: Int = 0) {
         self.season = season
         self.userID = userID
         self.username = username
@@ -42,6 +44,7 @@ nonisolated struct SeasonRow: Codable, Hashable, Sendable, Identifiable {
         self.roundsWon = roundsWon
         self.tournamentsWon = tournamentsWon
         self.tournamentsPlayed = tournamentsPlayed
+        self.championsPredicted = championsPredicted
     }
 
     /// Equal on all four of these means the same rank.

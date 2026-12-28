@@ -79,10 +79,10 @@ struct LeaderboardView: View {
                             Text(verbatim: "\(row.rank)").font(.headline).monospacedDigit().foregroundStyle(.quiet)
                                 .frame(minWidth: 36, alignment: .leading)
                             Text(blocked.name(of: row.entry.userID, row.entry.name)).font(me ? .headline.bold() : .headline).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                            if me { Text(.tournamentMe).font(.subheadline).foregroundStyle(.quiet).fixedSize() }
+                            if me { Text(.tournamentMe).font(.subheadline).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(status(row.entry, winners: winners)).font(.subheadline).foregroundStyle(.quiet).fixedSize()
+                        Text(status(row.entry, winners: winners)).font(.subheadline).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                     }
                     .rowPadding()
                     .accessibilityElement(children: .combine)
@@ -181,16 +181,16 @@ private struct GridPage: View {
             if let step {
                 if let pick {
                     Text(pick).strikethrough(step.state == .lost).fontWeight(step.state == .won ? .bold : .regular)
-                        .foregroundStyle(step.state == .lost ? .quiet : Color.primary).fixedSize()
+                        .foregroundStyle(step.state == .lost ? .quiet : Color.primary).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                 } else {
-                    Text(step.state.label).foregroundStyle(.quiet).fixedSize()
+                    Text(step.state.word).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                 }
             }
         }
         .font(.subheadline)
         .rowPadding()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [name, pick, step.map { String(localized: $0.state.label) }].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityLabel(Text(verbatim: [name, pick, step.map { $0.state.word }].compactMap { $0 }.joined(separator: ", ")))
     }
 }
 
@@ -220,7 +220,7 @@ private struct StatsPage: View {
                         ForEach(round.top) { pick in
                             RowLabel(
                                 title: pick.player.title,
-                                subtitle: pick.result.map { String(localized: $0 == "won" ? .tournamentChipWon : .tournamentChipLost) },
+                                subtitle: pick.result.map { String(localized: $0 == "won" ? .shellResultWon : .shellResultLost) },
                                 value: "\(pick.count) · \(percent(pick.count, of: round.picks))"
                             )
                         }
@@ -254,14 +254,17 @@ private struct StatsPage: View {
 extension TournamentDetail.Step.State {
     var label: LocalizedStringResource {
         switch self {
-        case .won: .tournamentChipWon
-        case .lost: .tournamentChipLost
-        case .inPlay: .tournamentChipPending
+        case .won: .shellResultWon
+        case .lost: .shellResultLost
+        case .inPlay: .tournamentRunInPlay
         case .missed: .tournamentChipMissing
         case .waived: .tournamentChipWaived
         case .open: .tournamentChipOpen
         }
     }
+
+    /// As in My picks: "Through", "Out", "No pick", "Reprieved".
+    var word: String { String(localized: label).firstCapitalized }
 }
 
 // MARK: - One player's picks
@@ -286,11 +289,8 @@ private struct EntryPicksView: View {
             }
             Section {
                 ForEach(detail.run(of: entry, now: now)) { step in
-                    RowLabel(
-                        title: step.player?.title ?? String(localized: step.state.label),
-                        subtitle: roundName(step.round.name),
-                        value: step.player == nil ? nil : String(localized: step.state.label)
-                    )
+                    let round = roundName(step.round.name)
+                    RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: step.state.word)
                 }
             }
             // As on the website, predictions show once round 1 locks.
@@ -299,7 +299,7 @@ private struct EntryPicksView: View {
                 Section {
                     RowLabel(
                         title: champion.title, subtitle: String(localized: .tournamentChampion),
-                        value: detail.championResult(champion).map { String(localized: $0 == "won" ? .tournamentChipWon : .tournamentChipLost) }
+                        value: String(localized: detail.championResult(champion) == "won" ? .shellResultWon : detail.championResult(champion) == "lost" ? .shellResultLost : .shellResultPending)
                     )
                 }
             }
