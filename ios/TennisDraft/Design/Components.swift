@@ -25,6 +25,7 @@ struct PrimaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.headline)
             .foregroundStyle(.black)
+            .multilineTextAlignment(.center)
             .padding()
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(.white, in: .capsule)

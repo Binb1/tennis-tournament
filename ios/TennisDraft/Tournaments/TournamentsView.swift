@@ -146,7 +146,7 @@ private func groupByMonth(_ rows: [Tournament]) -> [(start: Date, title: String,
     }
 }
 
-private extension String {
+extension String {
     /// "mayo de 2026" becomes "Mayo de 2026": only the first letter.
     var firstCapitalized: String { prefix(1).uppercased() + dropFirst() }
 }

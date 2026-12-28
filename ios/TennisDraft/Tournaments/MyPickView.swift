@@ -92,7 +92,8 @@ struct MyPickView: View {
                         }
                     } action: { sheet = .round(step.round) }
                 } else {
-                    RowLabel(title: step.player?.title ?? "–", subtitle: roundName(step.round.name), value: String(localized: word(step.state)))
+                    let round = roundName(step.round.name), state = String(localized: word(step.state))
+                    RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: state.firstCapitalized)
                 }
             }
         } header: {
@@ -166,7 +167,7 @@ private struct OpenRoundRow<Label: View>: View {
             .opacity(store.saving == round.id ? 0.5 : 1)
             .swipeActions(allowsFullSwipe: false) {
                 if player != nil {
-                    Button(.tournamentRemove, role: .destructive) { Task { await store.clear(round) } }
+                    Button(.tournamentRemove, role: .destructive) { Task { await store.clear(round) } }.tint(.red)
                 }
             }
     }
