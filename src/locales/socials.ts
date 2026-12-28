@@ -20,4 +20,16 @@ export default ns(
     xLink: "X: @{handle}",
     instagramLink: "Instagram: @{handle}",
   },
+  {
+    invalidX: "Nome utente X non valido (lettere, cifre, _ e . ; max 30).",
+    invalidInstagram: "Nome utente Instagram non valido (lettere, cifre, _ e . ; max 30).",
+    xLink: "X: @{handle}",
+    instagramLink: "Instagram: @{handle}",
+  },
+  {
+    invalidX: "X 账号无效（仅限字母、数字、_ 和 .，最多 30 个字符）。",
+    invalidInstagram: "Instagram 账号无效（仅限字母、数字、_ 和 .，最多 30 个字符）。",
+    xLink: "X：@{handle}",
+    instagramLink: "Instagram：@{handle}",
+  },
 )

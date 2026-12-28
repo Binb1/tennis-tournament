@@ -29,4 +29,22 @@ export default ns(
     accountDeleted: "Esta cuenta ha sido eliminada.",
     signOut: "Cerrar sesión",
   },
+  {
+    invalidCredentials: "E-mail o password errati",
+    emailExists: "Esiste già un account con questa e-mail",
+    weakPassword: "Password troppo corta (minimo 8 caratteri)",
+    rateLimit: "Troppe richieste, riprova tra qualche minuto",
+    profileUnavailable: "Profilo non disponibile: {error}",
+    accountDeleted: "Questo account è stato eliminato.",
+    signOut: "Esci",
+  },
+  {
+    invalidCredentials: "邮箱或密码错误",
+    emailExists: "该邮箱已注册账号",
+    weakPassword: "密码太短（至少 8 个字符）",
+    rateLimit: "请求过于频繁，请过几分钟再试",
+    profileUnavailable: "无法加载个人资料：{error}",
+    accountDeleted: "该账号已被删除。",
+    signOut: "退出登录",
+  },
 )

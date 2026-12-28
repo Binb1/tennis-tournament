@@ -32,4 +32,25 @@ export default ns(
     dynamic: "Dinámico",
     dynamicHint: "El Masters 1000 en juego o, si no, el próximo Grand Slam",
   },
+  {
+    groupSlam: "Grande Slam",
+    groupMasters: "Masters 1000",
+    ao: "Australian Open",
+    rome: "Roma",
+    surface: "Superficie",
+    surfaceCurrent: "Superficie: {name}",
+    dynamic: "Dinamica",
+    dynamicHint: "Il Masters 1000 in corso, altrimenti il prossimo Grande Slam",
+  },
+  {
+    groupSlam: "大满贯",
+    groupMasters: "1000 大师赛",
+    // Latin, like the other tournament names (lib/theme.ts).
+    ao: "Australian Open",
+    rome: "Rome",
+    surface: "场地",
+    surfaceCurrent: "场地：{name}",
+    dynamic: "自动",
+    dynamicHint: "正在进行的 1000 大师赛，否则为下一项大满贯",
+  },
 )

@@ -4,19 +4,22 @@ import { messages, type Messages } from "@/locales"
 import type { Msg } from "@/locales/ns"
 
 /**
- * French, English, Spanish. French is the source (src/locales/fr), en and es must have the same keys (type-checked).
+ * French, English, Spanish, Italian, Mandarin (simplified). French is the source (src/locales), the others must have the
+ * same keys (type-checked).
  * Language: the visitor's saved choice, else the first of the browser's languages we have, else English.
  * index.html sets <html lang> before first paint with the same logic. Changing language remounts the app (App.tsx),
  * so plain t() calls anywhere (components, lib helpers) are always in the current language.
  */
 
-export type Lang = "fr" | "en" | "es"
+export type Lang = "fr" | "en" | "es" | "it" | "zh"
 export const LANGS: { id: Lang; label: string; name: string }[] = [
   { id: "fr", label: "FR", name: "Français" },
   { id: "en", label: "EN", name: "English" },
   { id: "es", label: "ES", name: "Español" },
+  { id: "it", label: "IT", name: "Italiano" },
+  { id: "zh", label: "中文", name: "简体中文" },
 ]
-const LOCALE: Record<Lang, string> = { fr: "fr-FR", en: "en-GB", es: "es-ES" }
+const LOCALE: Record<Lang, string> = { fr: "fr-FR", en: "en-GB", es: "es-ES", it: "it-IT", zh: "zh-CN" }
 const KEY = "tiebreakers-lang"
 
 const isLang = (l: unknown): l is Lang => LANGS.some((x) => x.id === l)
@@ -41,7 +44,7 @@ const listeners = new Set<() => void>()
 if (typeof document !== "undefined") document.documentElement.lang = lang
 
 export const getLang = () => lang
-/** BCP 47 locale for dates and numbers: "fr-FR", "en-GB", "es-ES". */
+/** BCP 47 locale for dates and numbers: "fr-FR", "en-GB", "zh-CN"… */
 export const locale = () => LOCALE[lang]
 
 /** The visitor's choice: saved on this device, applied everywhere. */

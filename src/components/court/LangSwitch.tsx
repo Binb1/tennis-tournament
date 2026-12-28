@@ -3,7 +3,7 @@ import { Languages } from "lucide-react"
 import { LANGS, setLang, t, useLang, type Lang } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-/** FR / EN / ES: a native select (phone pickers for free), shown as the short code. Saved on this device. */
+/** The language: a native select (phone pickers for free), shown as the short code. Saved on this device. */
 export function LangSwitch({ className }: { className?: string }) {
   const lang = useLang()
   return (
