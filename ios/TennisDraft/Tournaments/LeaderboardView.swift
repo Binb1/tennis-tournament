@@ -10,6 +10,8 @@ struct LeaderboardView: View {
     let query: String
     /// The league the ranking is limited to: its id, or empty for everyone. Kept on the device, as on the website.
     @AppStorage("league-scope") private var scope = ""
+    @State private var showGrid = false
+    @State private var showStats = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.theme) private var theme
 
@@ -33,33 +35,33 @@ struct LeaderboardView: View {
     @ViewBuilder private func content(_ data: Leaderboard) -> some View {
         let league = data.leagues.first { $0.id.uuidString == scope }
         let ranked = data.ranking(in: league)
-        let winners = detail.tournament.status == .finished ? ranked.count { $0.entry.alive } : 0
+        let alive = ranked.count { $0.entry.alive }
+        let winners = detail.tournament.status == .finished ? alive : 0
         Section {
             if let me = ranked.first(where: { $0.entry.userID == store.userID }) {
                 NavigationLink { entryPage(me, winners: winners) } label: {
                     RowLabel(
                         title: String(localized: .tournamentMyRanking),
-                        subtitle: status(me.entry, winners: winners),
+                        subtitle: "\(status(me.entry, winners: winners)) · \(alive) / \(ranked.count) \(String(localized: .tournamentStillAlive).lowercased())",
                         value: "\(me.rank)\(me.tied ? String(localized: .tournamentTied) : "") / \(ranked.count)"
                     )
                 }
+            } else {
+                RowLabel(title: String(localized: .tournamentStillAlive), value: "\(alive) / \(ranked.count)")
             }
-            RowLabel(title: String(localized: .tournamentStillAlive), value: "\(ranked.count { $0.entry.alive }) / \(ranked.count)")
             if !data.leagues.isEmpty {
                 Picker(selection: $scope) {
                     Text(.leaguesScopeAll).tag("")
                     ForEach(data.leagues) { Text($0.name).tag($0.id.uuidString) }
                 } label: {
-                    Text(.leaguesScopeLabel)
+                    Text(.shellNavLeagues)
                 }
                 .pickerStyle(.menu)
                 .frame(minHeight: 44)
             }
         }
-        Section {
-            NavigationLink(.tournamentViewGrid) { GridPage(ranked: ranked, detail: detail, now: store.now).environment(\.theme, theme) }
-            NavigationLink(.tournamentViewStats) { StatsPage(ranked: ranked, detail: detail, now: store.now).environment(\.theme, theme) }
-        }
+        .navigationDestination(isPresented: $showGrid) { GridPage(ranked: ranked, detail: detail, now: store.now).environment(\.theme, theme) }
+        .navigationDestination(isPresented: $showStats) { StatsPage(ranked: ranked, detail: detail, now: store.now).environment(\.theme, theme) }
         list(ranked, winners: winners)
     }
 
@@ -87,6 +89,13 @@ struct LeaderboardView: View {
                 .listRowBackground(Frost(flat: true))
             }
             if shown.isEmpty { Text(.tournamentNoResults) }
+        } header: {
+            AdaptiveStack(spacing: 20) {
+                Spacer(minLength: 0)
+                Button(.tournamentViewGrid) { showGrid = true }
+                Button(.tournamentViewStats) { showStats = true }
+            }
+            .font(.headline).foregroundStyle(.white).textCase(nil).frame(minHeight: 44)
         }
     }
 
@@ -135,7 +144,7 @@ private struct GridPage: View {
     var body: some View {
         let locked = detail.rounds.filter { $0.locksAt <= now }
         CourtList {
-            if let round = locked.first(where: { $0.id == roundID }) ?? locked.last {
+            if let round = locked.first(where: { $0.id == roundID }) ?? (detail.tournament.status == .finished ? locked.first : locked.last) {
                 Section {
                     Picker(selection: Binding(get: { round.id }, set: { roundID = $0 })) {
                         ForEach(locked) { Text(roundName($0.name)).tag($0.id) }

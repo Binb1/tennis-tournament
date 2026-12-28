@@ -45,7 +45,7 @@ private struct TournamentPage: View {
             .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4))
             if let error = store.error { ErrorRow(message: error) { await store.reload() } }
             if let detail = store.detail {
-                if !tournament.test, !detail.rounds.isEmpty { StakeCard(detail: detail) }
+                if tab == .pick, !tournament.test, !detail.rounds.isEmpty { StakeCard(detail: detail) }
                 join(detail)
                 Section {
                     Picker(selection: $tab) {
@@ -135,7 +135,8 @@ private extension View {
     /// The ranking's search bar, there only while the Leaderboard tab shows a ranking.
     @ViewBuilder func boardSearch(_ query: Binding<String>, active: Bool) -> some View {
         if active {
-            searchable(text: query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text(.tournamentSearchBoard))
+            searchable(text: query, prompt: Text(.tournamentSearchBoard))
+                .searchToolbarBehavior(.minimize)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
         } else {
