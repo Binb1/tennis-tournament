@@ -8,7 +8,6 @@ struct TournamentsView: View {
     @State private var chosenYear: Int?
     /// Months the player opened or closed by hand.
     @State private var opened: [String: Bool] = [:]
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
@@ -25,30 +24,33 @@ struct TournamentsView: View {
         }
         .courtWash()
         .navigationTitle(.tournamentsTitle)
+        .toolbar {
+            if let list, years(list.tournaments).count > 1 {
+                let rows = list.tournaments
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Picker(.tournamentsSeason, selection: Binding(get: { year(rows) }, set: { chosenYear = $0 })) {
+                            ForEach(years(rows), id: \.self) { Text(String($0)).tag($0) }
+                        }
+                    } label: {
+                        Text(String(year(rows))).bold()
+                    }
+                }
+            }
+        }
         .refreshable { await load() }
         .task { await load() }
     }
 
     @ViewBuilder private func content(_ list: TournamentList, now: Date) -> some View {
         let rows = list.tournaments
-        let year = chosenYear ?? defaultYear(rows)
-        let years = Set(rows.compactMap { $0.startsAt.map(yearOf) }).sorted()
+        let year = year(rows)
         if rows.isEmpty {
             ContentUnavailableView(String(localized: .tournamentsEmpty), systemImage: "trophy")
                 .listRowBackground(Color.clear)
         }
-        if years.count > 1 {
-            Section {
-                Picker(.tournamentsSeason, selection: Binding(get: { year }, set: { chosenYear = $0 })) {
-                    ForEach(years, id: \.self) { Text(String($0)).tag($0) }
-                }
-                .segmentedOrMenu(typeSize)
-            } header: {
-                Text(.tournamentsEyebrow(year: String(year)))
-            }
-        }
-        ThisWeek(rows: rows, now: now)
         ToDo(list: list, now: now)
+        ThisWeek(rows: rows, now: now)
         // Undated tournaments stay with the default season.
         let shown = rows.filter { $0.startsAt.map(yearOf) ?? defaultYear(rows) == year }
         let months = groupByMonth(shown, now: now)
@@ -81,6 +83,9 @@ struct TournamentsView: View {
             if !wasCancelled(error) { self.error = error.localizedDescription }
         }
     }
+
+    private func years(_ rows: [Tournament]) -> [Int] { Set(rows.compactMap { $0.startsAt.map(yearOf) }).sorted() }
+    private func year(_ rows: [Tournament]) -> Int { chosenYear ?? defaultYear(rows) }
 
     private func yearOf(_ date: Date) -> Int { Calendar.current.component(.year, from: date) }
 

@@ -35,22 +35,34 @@ private struct TournamentPage: View {
 
     private var title: String { [tournament.flag, tournament.name].compactMap { $0 }.joined(separator: " ") }
 
+    private func fact(_ text: String, _ symbol: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: symbol).imageScale(.small)
+            Text(text)
+        }
+        .fixedSize()
+    }
+
     /// The next lock: when it passes the page reads the tournament again, so the current round flips by itself.
     private var nextLock: Date? { detail?.rounds.first { $0.locksAt > now }?.locksAt }
 
     var body: some View {
         List {
-            Text(title)
-                .font(.title.bold())
-                .accessibilityAddTraits(.isHeader)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-            if let detail { recap(detail) }
-            Section {
-                Label(tournament.statusLabel + " · " + tournament.tour, systemImage: "flag.checkered")
-                Label(formatDate(tournament.startsAt), systemImage: "calendar")
-                Label(String(localized: .tournamentEntries(count: tournament.entryCount)), systemImage: "person.2")
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title)
+                    .font(.title.bold())
+                    .accessibilityAddTraits(.isHeader)
+                Flow(spacing: 12) {
+                    fact(tournament.statusLabel + " · " + tournament.tour, "flag.checkered")
+                    fact(formatDate(tournament.startsAt), "calendar")
+                    fact(String(localized: .tournamentEntries(count: tournament.entryCount)), "person.2")
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 4, trailing: 4))
+            if let detail { recap(detail) }
             if let error {
                 Section {
                     Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
@@ -72,6 +84,7 @@ private struct TournamentPage: View {
                     .labelsHidden()
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
                 }
                 switch tab {
                 case .pick: MyPickView(detail: detail)
@@ -83,6 +96,8 @@ private struct TournamentPage: View {
             }
         }
         .courtWash()
+        .listSectionSpacing(.compact)
+        .contentMargins(.top, 0, for: .scrollContent)
         .navigationTitle("") // the heading row is the title
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await reload() }

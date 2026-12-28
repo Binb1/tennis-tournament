@@ -39,7 +39,7 @@ struct LoginView: View {
                 form
             }
         }
-        .navigationTitle(signUp ? .loginSignupTitle : .loginSigninTitle)
+        .navigationTitle(signUp ? .loginSwitchToSignup : .loginSignIn)
         .navigationBarTitleDisplayMode(.large)
         .trackScreen("login")
     }

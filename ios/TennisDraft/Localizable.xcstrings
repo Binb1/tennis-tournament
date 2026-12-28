@@ -921,52 +921,6 @@
         }
       }
     },
-    "login.signinTitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entre sur le court"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step onto the court"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Salta a la pista"
-          }
-        }
-      }
-    },
-    "login.signupTitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crée ton compte"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create your account"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea tu cuenta"
-          }
-        }
-      }
-    },
     "login.switchToSignup": {
       "extractionState": "manual",
       "localizations": {
@@ -2750,29 +2704,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "tournaments.weekNone": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ninguno"
           }
         }
       }

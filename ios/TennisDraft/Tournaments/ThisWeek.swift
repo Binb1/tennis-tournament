@@ -13,16 +13,15 @@ struct ThisWeek: View {
         }
         if !week.isEmpty {
             Section(String(localized: .tournamentsThisWeek)) {
-                ForEach(Category.allCases, id: \.self) { category in
+                ForEach(Category.allCases.filter { c in week.contains { $0.category == c } }, id: \.self) { category in
                     let names = week.filter { $0.category == category }.map(\.name)
                     AdaptiveStack(spacing: 8) {
                         CategoryBadge(category: category)
-                        Text(names.isEmpty ? String(localized: .tournamentsWeekNone) : String(localized: .tournamentsWeekCount(count: names.count)))
+                        Text(.tournamentsWeekCount(count: names.count))
                             .foregroundStyle(.secondary)
                         Spacer()
                         Text(verbatim: "×\(category.multiplier)").bold()
                     }
-                    .opacity(names.isEmpty ? 0.45 : 1)
                     .accessibilityElement(children: .combine)
                     .accessibilityHint(names.joined(separator: ", "))
                 }
@@ -55,9 +54,17 @@ struct ToDo: View {
                         HStack(alignment: .top, spacing: 12) {
                             ball
                             VStack(alignment: .leading) {
-                                Text(.tournamentsPickPlayer(round: roundName(round.name))).font(.headline)
-                                Text(.tournamentsLocksIn(name: [tournament.flag, tournament.name].compactMap { $0 }.joined(separator: " "), left: formatLeft(left)))
-                                    .font(.subheadline).foregroundStyle(.secondary)
+                                // Before the draw is out there is nobody to pick yet: no call to action.
+                                let name = [tournament.flag, tournament.name].compactMap { $0 }.joined(separator: " ")
+                                if tournament.hasDraw {
+                                    Text(.tournamentsPickPlayer(round: roundName(round.name))).font(.headline)
+                                    Text(.tournamentsLocksIn(name: name, left: formatLeft(left)))
+                                        .font(.subheadline).foregroundStyle(.secondary)
+                                } else {
+                                    Text(name).font(.headline)
+                                    Text("\(String(localized: .commonStatusNoDraw)) · \(String(localized: .tournamentsLocksIn(name: roundName(round.name), left: formatLeft(left))))")
+                                        .font(.subheadline).foregroundStyle(.secondary)
+                                }
                             }
                         }
                     }
