@@ -174,7 +174,7 @@ private struct Pool {
         return TournamentDetail(
             tournament: Tournament(
                 id: tournamentID, name: "Test", tour: "ATP", drawSize: 8, status: status, startsAt: now, theme: nil,
-                lateJoin: true, test: true, category: .atp250, country: nil, entries: [], players: []
+                lateJoin: true, test: true, category: .atp250, country: nil, players: []
             ),
             rounds: (1...3).map { round($0, locked: locked) },
             players: (Array(1...8) + (extra.map { [$0] } ?? [])).map(player),

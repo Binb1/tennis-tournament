@@ -64,10 +64,15 @@ nonisolated func rankSeason(_ rows: [SeasonRow]) -> [Ranked] {
         if a.score != b.score { return b.score.lexicographicallyPrecedes(a.score) }
         return a.username.localizedCompare(b.username) == .orderedAscending
     }
+    return zip(sorted, ranks(sorted) { $0.score == $1.score }).map { Ranked(row: $0, rank: $1.rank, tied: $1.tied) }
+}
+
+/// The ranks of a sorted list: equal neighbours share one, and the next one skips.
+nonisolated func ranks<T>(_ sorted: [T], equal: (T, T) -> Bool) -> [(rank: Int, tied: Bool)] {
     var ranks: [Int] = []
-    for (i, row) in sorted.enumerated() { ranks.append(i > 0 && sorted[i - 1].score == row.score ? ranks[i - 1] : i + 1) }
+    for i in sorted.indices { ranks.append(i > 0 && equal(sorted[i - 1], sorted[i]) ? ranks[i - 1] : i + 1) }
     let shared = Dictionary(grouping: ranks, by: { $0 }).mapValues(\.count)
-    return sorted.enumerated().map { Ranked(row: $1, rank: ranks[$0], tied: shared[ranks[$0]]! > 1) }
+    return ranks.map { ($0, shared[$0]! > 1) }
 }
 
 /// Every season's rows, and what the page says about the calendar.

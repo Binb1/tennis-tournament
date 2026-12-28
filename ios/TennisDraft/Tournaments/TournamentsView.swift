@@ -9,6 +9,7 @@ struct TournamentsView: View {
     @State private var list: TournamentList?
     @State private var error: String?
     @State private var offlineSince: Date?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
@@ -25,7 +26,8 @@ struct TournamentsView: View {
         .navigationTitle(.tournamentsTitle)
         .navigationDestination(for: Past.self) { _ in if let list { PastTournamentsView(list: list) } }
         .refreshable { await load() }
-        .task { await load() }
+        // On opening, and on coming back to the app: a round may have locked and the next one opened.
+        .task(id: scenePhase) { if scenePhase == .active { await load() } }
     }
 
     @ViewBuilder private func content(_ list: TournamentList, now: Date) -> some View {

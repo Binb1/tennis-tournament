@@ -78,12 +78,9 @@ struct TournamentDetail {
     }
 
     static func load(id: UUID, userID: UUID) async throws -> TournamentDetail {
-        let found: [Tournament] = try await supabase.from("tournaments").select(Tournament.select).eq("id", value: id).execute().value
-        guard let tournament = found.first else { throw Missing() }
-        let rounds: [Round] = try await supabase.from("rounds").select().eq("tournament_id", value: id).order("idx").execute().value
-        let roundIDs = rounds.map(\.id)
-
         nonisolated struct Points: Decodable, Sendable { let points: Int }
+        async let found: [Tournament] = supabase.from("tournaments").select(Tournament.select).eq("id", value: id).execute().value
+        async let rounds: [Round] = supabase.from("rounds").select().eq("tournament_id", value: id).order("idx").execute().value
         async let points: [Points] = supabase.from("season_entry_points").select("points")
             .eq("tournament_id", value: id).eq("user_id", value: userID).limit(1).execute().value
         async let players: [Player] = fetchAll {
@@ -91,13 +88,14 @@ struct TournamentDetail {
                 .order("name").order("id").range(from: $0, to: $1)
         }
         async let results: [PlayerResult] = fetchAll {
-            supabase.from("player_results").select("player_id, round_id, result").in("round_id", values: roundIDs)
+            supabase.from("player_results").select("player_id, round_id, result, rounds!inner()").eq("rounds.tournament_id", value: id)
                 .order("player_id").order("round_id").range(from: $0, to: $1)
         }
         async let matches: [Match] = fetchAll {
             supabase.from("matches").select().eq("tournament_id", value: id).order("id").range(from: $0, to: $1)
         }
         async let me = loadMe(tournamentID: id, userID: userID)
+        guard let tournament = try await found.first else { throw Missing() }
         return try await TournamentDetail(
             tournament: tournament, rounds: rounds, players: players, results: results, matches: matches, me: me,
             myPoints: points.first?.points ?? 0
@@ -109,22 +107,26 @@ struct TournamentDetail {
     }
 
     private static func loadMe(tournamentID: UUID, userID: UUID) async throws -> Me? {
-        nonisolated struct Entry: Decodable, Sendable { let id: UUID }
-        nonisolated struct Pick: Decodable, Sendable { let round_id: UUID; let player_id: UUID }
-        nonisolated struct Waiver: Decodable, Sendable { let round_id: UUID }
-        nonisolated struct Champion: Decodable, Sendable { let player_id: UUID }
+        nonisolated struct Entry: Decodable, Sendable {
+            nonisolated struct Pick: Decodable, Sendable { let round_id: UUID; let player_id: UUID }
+            nonisolated struct Waiver: Decodable, Sendable { let round_id: UUID }
+            nonisolated struct Champion: Decodable, Sendable { let player_id: UUID }
+            let id: UUID
+            let picks: [Pick]
+            let pick_waivers: [Waiver]
+            let champion_picks: Champion?
+        }
 
-        let entries: [Entry] = try await supabase.from("entries").select("id")
+        async let entries: [Entry] = supabase.from("entries")
+            .select("id, picks(round_id, player_id), pick_waivers(round_id), champion_picks(player_id)")
             .eq("tournament_id", value: tournamentID).eq("user_id", value: userID).limit(1).execute().value
-        guard let entry = entries.first else { return nil }
-        async let status: [EntryStatus] = supabase.from("entry_status").select().eq("entry_id", value: entry.id).execute().value
-        async let picks: [Pick] = supabase.from("picks").select("round_id, player_id").eq("entry_id", value: entry.id).execute().value
-        async let waivers: [Waiver] = supabase.from("pick_waivers").select("round_id").eq("entry_id", value: entry.id).execute().value
-        async let champion: [Champion] = supabase.from("champion_picks").select("player_id").eq("entry_id", value: entry.id).execute().value
+        async let status: [EntryStatus] = supabase.from("entry_status").select()
+            .eq("tournament_id", value: tournamentID).eq("user_id", value: userID).limit(1).execute().value
+        guard let entry = try await entries.first else { return nil }
         return try await Me(
             entryID: entry.id, status: status.first,
-            picks: Dictionary(picks.map { ($0.round_id, $0.player_id) }, uniquingKeysWith: { a, _ in a }),
-            waived: Set(waivers.map(\.round_id)), champion: champion.first?.player_id
+            picks: Dictionary(entry.picks.map { ($0.round_id, $0.player_id) }, uniquingKeysWith: { a, _ in a }),
+            waived: Set(entry.pick_waivers.map(\.round_id)), champion: entry.champion_picks?.player_id
         )
     }
 

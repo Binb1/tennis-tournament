@@ -25,6 +25,7 @@ private struct TournamentPage: View {
     @State private var showBracket = false
     @State private var joining = false
     @State private var joinError: String?
+    @Environment(SeasonStore.self) private var seasons
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
 
@@ -93,14 +94,25 @@ private struct TournamentPage: View {
         .sensoryFeedback(.success, trigger: store.saved)
         .sensoryFeedback(.error, trigger: store.refused)
         .refreshable { await store.reload() }
-        // On opening, and on coming back to the app: results and locks may have moved.
-        .task(id: scenePhase) { if scenePhase == .active { await store.reload() } }
-        // When a round locks, the current round moves on by itself.
-        .task(id: store.nextLock) {
-            guard let nextLock = store.nextLock else { return }
-            try? await Task.sleep(until: .now + .seconds(max(0, nextLock.timeIntervalSinceNow) + 0.05), clock: .continuous)
-            if Task.isCancelled { return }
+        // On opening, not each time a page above this one closes.
+        .task {
+            guard store.detail == nil else { return }
+            Analytics.screen("tournament")
             await store.reload()
+        }
+        // On coming back to the app: results and locks may have moved. (`scenePhase` does not reach a page under another.)
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in Task { await store.reload() } }
+        // When a round locks it closes here at once, then the page is read again: two seconds later, for a phone whose
+        // clock is a little ahead of the database's, and until it could be read.
+        .task(id: store.detail?.rounds) {
+            while let nextLock = store.nextLock {
+                try? await Task.sleep(until: .now + .seconds(max(0, nextLock.timeIntervalSinceNow) + 0.05), clock: .continuous)
+                if Task.isCancelled { return }
+                store.lockPassed()
+                try? await Task.sleep(for: .seconds(2))
+                if Task.isCancelled { return }
+                if !(await store.reload()) { try? await Task.sleep(for: .seconds(10)) }
+            }
         }
         // Until the page is read live again, it tries again every few seconds.
         .task(id: store.outdated != nil) {
@@ -110,13 +122,13 @@ private struct TournamentPage: View {
                 if scenePhase == .active { await store.reload() }
             }
         }
-        .trackScreen("tournament")
         .onChange(of: tab) { _, tab in if tab == .board { Analytics.screen("leaderboard") } }
-        // The leaderboard is read when its tab opens, and again each time the page reloads.
-        .task(id: tab == .board ? store.now : nil) {
-            guard tab == .board, let detail = store.detail else { return }
-            await board.load(detail: detail, userID: store.userID, now: store.now)
+        // The leaderboard is read when its tab opens, and again after each time the page is.
+        .task(id: tab == .board ? store.readAt : nil) {
+            guard tab == .board, let detail = store.detail, let readAt = store.readAt, board.readAt != readAt else { return }
+            await board.load(detail: detail, userID: store.userID, now: readAt)
         }
+        .task(id: tab) { if tab == .board { await seasons.loadLeagues() } }
     }
 
     @ViewBuilder private func join(_ detail: TournamentDetail) -> some View {

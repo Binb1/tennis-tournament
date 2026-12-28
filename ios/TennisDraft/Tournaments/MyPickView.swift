@@ -127,22 +127,11 @@ struct MyPickView: View {
 
     /// A played round of my run: who, how it went, and for the latest result the little animation.
     private func resultRow(_ step: TournamentDetail.Step) -> some View {
-        let round = roundName(step.round.name), state = String(localized: word(step.state))
+        let round = roundName(step.round.name)
         let kind: PixelResult.Kind? = step.round.id == latest?.round.id ? (step.state == .won ? .won : .lost) : nil
         return AdaptiveStack(spacing: 12) {
-            RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: state.firstCapitalized)
+            RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: step.state.word)
             if let kind { PixelResult(kind: kind, id: "\(detail.me?.entryID.uuidString ?? "")/\(step.round.id)") }
-        }
-    }
-
-    private func word(_ state: TournamentDetail.Step.State) -> LocalizedStringResource {
-        switch state {
-        case .won: .shellResultWon
-        case .lost: .shellResultLost
-        case .inPlay: .tournamentRunInPlay
-        case .missed: .tournamentChipMissing
-        case .waived: .tournamentChipWaived
-        case .open: .tournamentChipOpen
         }
     }
 

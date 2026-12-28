@@ -42,5 +42,13 @@ final class SeasonStore {
         }
     }
 
+    /// Back in the app: what was already read may have moved. It stays on screen meanwhile.
+    func refresh() async {
+        let seasonOpened = season != nil || seasonError != nil, leaguesOpened = leagues != nil || leaguesError != nil
+        async let season: Void = seasonOpened ? loadSeason(refresh: true) : ()
+        async let leagues: Void = leaguesOpened ? loadLeagues(refresh: true) : ()
+        _ = await (season, leagues)
+    }
+
     func league(_ id: UUID) -> League? { leagues?.first { $0.id == id } }
 }

@@ -15,16 +15,15 @@ import Testing
         let board = Leaderboard(entries: [
             entry("a", alive: true, survived: 2), entry("b", alive: true, survived: 2),
             entry("c", alive: false, survived: 2), entry("d", alive: false, survived: 1),
-        ], leagues: [])
-        let ranked = board.ranking(in: nil)
+        ])
+        let ranked = board.ranking(among: nil)
         #expect(ranked.map(\.rank) == [1, 1, 3, 4])
         #expect(ranked.map(\.tied) == [true, true, false, false])
     }
 
     @Test func aLeagueCountsRanksAgain() {
         let friend = UUID()
-        let board = Leaderboard(entries: [entry("a", alive: true, survived: 2), entry("b", alive: false, survived: 1, user: friend)], leagues: [])
-        let league = Leaderboard.League(id: UUID(), name: "x", members: [friend])
-        #expect(board.ranking(in: league).map(\.rank) == [1])
+        let board = Leaderboard(entries: [entry("a", alive: true, survived: 2), entry("b", alive: false, survived: 1, user: friend)])
+        #expect(board.ranking(among: [friend]).map(\.rank) == [1])
     }
 }

@@ -5,6 +5,7 @@ struct MainTabs: View {
     let profile: Profile
     @State private var seasonStore: SeasonStore
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.scenePhase) private var scenePhase
 
     init(profile: Profile) {
         self.profile = profile
@@ -37,5 +38,7 @@ struct MainTabs: View {
         .tint(.white)
         .environment(\.playerScheme, scheme)
         .environment(\.colorScheme, .dark) // neutral dark glass for the tab bar; the court keeps the player's mode
+        .environment(seasonStore)
+        .onChange(of: scenePhase) { if scenePhase == .active { Task { await seasonStore.refresh() } } }
     }
 }

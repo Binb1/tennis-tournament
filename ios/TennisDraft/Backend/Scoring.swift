@@ -45,6 +45,3 @@ nonisolated enum Category: String, Codable, CaseIterable, Sendable {
         (0..<rounds).map { Self.weight(left: $0) }.reduce(0, +) * multiplier + 2 * bonusPoints
     }
 }
-
-/// Rounds of a draw before its rounds exist.
-nonisolated func roundsOfDraw(_ drawSize: Int) -> Int { max(1, Int(log2(Double(drawSize)).rounded())) }

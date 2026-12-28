@@ -15,11 +15,14 @@ struct LeaderboardView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.theme) private var theme
     @Environment(BlockedPlayers.self) private var blocked
+    @Environment(SeasonStore.self) private var seasons
+    /// The board shows the rounds as they were when it was read: until then a round that just locked has no picks to show.
+    private var now: Date { board.readAt ?? store.now }
 
     var body: some View {
         OfflineNote(since: board.offlineSince)
         if let error = board.error {
-            ErrorRow(message: error) { await board.load(detail: detail, userID: store.userID, now: store.now) }
+            ErrorRow(message: error) { await board.load(detail: detail, userID: store.userID, now: store.readAt ?? store.now) }
         }
         if let data = board.board {
             if data.entries.isEmpty {
@@ -35,8 +38,8 @@ struct LeaderboardView: View {
     // MARK: The page
 
     @ViewBuilder private func content(_ data: Leaderboard) -> some View {
-        let league = data.leagues.first { $0.id.uuidString == scope }
-        let ranked = data.ranking(in: league)
+        let leagues = seasons.leagues ?? []
+        let ranked = data.ranking(among: leagues.first { $0.id.uuidString == scope }?.memberIDs)
         let alive = ranked.count { $0.entry.alive }
         let winners = detail.tournament.status == .finished ? alive : 0
         Section {
@@ -44,17 +47,17 @@ struct LeaderboardView: View {
                 NavigationLink { entryPage(me, winners: winners) } label: {
                     RowLabel(
                         title: String(localized: .tournamentMyRanking),
-                        subtitle: "\(status(me.entry, winners: winners)) · \(alive) / \(ranked.count) \(String(localized: .tournamentStillAlive).lowercased())",
+                        subtitle: "\(detail.status(of: me.entry, winners: winners)) · \(alive) / \(ranked.count) \(String(localized: .tournamentStillAlive).lowercased())",
                         value: "\(me.rank)\(me.tied ? String(localized: .tournamentTied) : "") / \(ranked.count)"
                     )
                 }
             } else {
                 RowLabel(title: String(localized: .tournamentStillAlive), value: "\(alive) / \(ranked.count)")
             }
-            if !data.leagues.isEmpty {
+            if !leagues.isEmpty {
                 Picker(selection: $scope) {
                     Text(.leaguesScopeAll).tag("")
-                    ForEach(data.leagues) { Text($0.name).tag($0.id.uuidString) }
+                    ForEach(leagues) { Text($0.name).tag($0.id.uuidString) }
                 } label: {
                     Text(.shellNavLeagues)
                 }
@@ -62,8 +65,8 @@ struct LeaderboardView: View {
                 .frame(minHeight: 44)
             }
         }
-        .navigationDestination(isPresented: $showGrid) { GridPage(ranked: ranked, detail: detail, now: store.now).environment(\.theme, theme) }
-        .navigationDestination(isPresented: $showStats) { StatsPage(ranked: ranked, detail: detail, now: store.now).environment(\.theme, theme) }
+        .navigationDestination(isPresented: $showGrid) { GridPage(ranked: ranked, detail: detail, now: now).environment(\.theme, theme) }
+        .navigationDestination(isPresented: $showStats) { StatsPage(ranked: ranked, detail: detail, now: now).environment(\.theme, theme) }
         list(ranked, winners: winners)
     }
 
@@ -83,7 +86,7 @@ struct LeaderboardView: View {
                             if me { Text(.tournamentMe).font(.subheadline).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(status(row.entry, winners: winners)).font(.subheadline).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+                        Text(detail.status(of: row.entry, winners: winners)).font(.subheadline).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                     }
                     .rowPadding()
                     .accessibilityElement(children: .combine)
@@ -101,13 +104,8 @@ struct LeaderboardView: View {
         }
     }
 
-    /// Won, alive, or out in a round.
-    private func status(_ entry: Leaderboard.Entry, winners: Int) -> String {
-        detail.status(of: entry, winners: winners)
-    }
-
     private func entryPage(_ row: Leaderboard.Ranked, winners: Int) -> some View {
-        EntryPicksView(row: row, detail: detail, status: status(row.entry, winners: winners), now: store.now, myID: store.userID)
+        EntryPicksView(row: row, detail: detail, status: detail.status(of: row.entry, winners: winners), now: now, myID: store.userID)
             .environment(\.theme, theme)
     }
 }
@@ -253,8 +251,9 @@ private struct StatsPage: View {
 }
 
 extension TournamentDetail.Step.State {
-    var label: LocalizedStringResource {
-        switch self {
+    /// "Through", "Out", "No pick", "Reprieved".
+    var word: String {
+        let word: LocalizedStringResource = switch self {
         case .won: .shellResultWon
         case .lost: .shellResultLost
         case .inPlay: .tournamentRunInPlay
@@ -262,10 +261,8 @@ extension TournamentDetail.Step.State {
         case .waived: .tournamentChipWaived
         case .open: .tournamentChipOpen
         }
+        return String(localized: word).firstCapitalized
     }
-
-    /// As in My picks: "Through", "Out", "No pick", "Reprieved".
-    var word: String { String(localized: label).firstCapitalized }
 }
 
 // MARK: - One player's picks

@@ -120,14 +120,15 @@ extension TournamentDetail {
     func run(now: Date) -> [Step] {
         guard let me else { return [] }
         let out = me.status?.eliminatedRound ?? .max
-        let locked = rounds.filter { $0.locksAt <= now && $0.idx <= out }.map { round in
-            guard let player = pick(in: round) else {
-                return Step(round: round, state: me.waived.contains(round.id) ? .waived : .missed, player: nil)
-            }
-            let result = result(of: player, in: round)
-            return Step(round: round, state: result == "won" ? .won : result == "lost" ? .lost : .inPlay, player: player)
-        }
-        return locked + openRounds(now: now).map { Step(round: $0, state: .open, player: pick(in: $0)) }
+        return rounds.filter { $0.locksAt <= now && $0.idx <= out }.map { step($0, player: pick(in: $0), waived: me.waived) }
+            + openRounds(now: now).map { Step(round: $0, state: .open, player: pick(in: $0)) }
+    }
+
+    /// How a round went with this player picked, or without a pick.
+    func step(_ round: Round, player: Player?, waived: Set<UUID>) -> Step {
+        guard let player else { return Step(round: round, state: waived.contains(round.id) ? .waived : .missed, player: nil) }
+        let result = result(of: player, in: round)
+        return Step(round: round, state: result == "won" ? .won : result == "lost" ? .lost : .inPlay, player: player)
     }
 
     /// A player who lost in an earlier round never plays this one: a pick on him is lost.

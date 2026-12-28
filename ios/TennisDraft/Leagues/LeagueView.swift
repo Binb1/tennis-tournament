@@ -47,8 +47,9 @@ struct LeagueView: View {
                 Task { await run(confirm) }
             }
         }
-        .refreshable { await store.loadLeagues(refresh: true); await store.loadSeason(refresh: true) }
-        .task { await store.loadLeagues(); await store.loadSeason() }
+        .refreshable { await store.refresh() }
+        .task { await store.loadLeagues() }
+        .task { await store.loadSeason() }
     }
 
     @ViewBuilder private func content(_ league: League) -> some View {

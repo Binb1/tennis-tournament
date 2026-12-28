@@ -24,8 +24,8 @@ struct OnboardingView: View {
                 Text(.welcomeUsernameHint).font(.footnote).foregroundStyle(.quiet)
             }
             Section {
-                handle("X (Twitter)", $x)
-                handle("Instagram", $instagram)
+                HandleField(network: "X (Twitter)", text: $x)
+                HandleField(network: "Instagram", text: $instagram)
                 Text(.welcomeSocialsHint).font(.footnote).foregroundStyle(.quiet)
             }
             Section {
@@ -48,18 +48,6 @@ struct OnboardingView: View {
         .navigationTitle(.welcomeTitle)
         .toolbar { Button(.authSignOut) { Task { await session.signOut() } } }
         .trackScreen("welcome")
-    }
-
-    private func handle(_ network: String, _ text: Binding<String>) -> some View {
-        LabeledContent(network) {
-            HStack(spacing: 2) {
-                Text(verbatim: "@").foregroundStyle(.quiet)
-                TextField(network, text: text, prompt: Text(.welcomeOptional))
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-            }
-            .multilineTextAlignment(.leading)
-        }
     }
 
     private func submit() {
@@ -117,6 +105,24 @@ private nonisolated struct PrivateRow: Encodable {
     let city: String?
     /// Required column, which defaults to France: always sent, empty when unknown.
     let country: String
+}
+
+/// An optional X or Instagram name, after its "@".
+struct HandleField: View {
+    let network: String
+    @Binding var text: String
+
+    var body: some View {
+        LabeledContent(network) {
+            HStack(spacing: 2) {
+                Text(verbatim: "@").foregroundStyle(.quiet)
+                TextField(network, text: $text, prompt: Text(.profileOptional))
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            }
+            .multilineTextAlignment(.leading)
+        }
+    }
 }
 
 /// "@name" or a full profile link becomes "name"; nil when empty.
