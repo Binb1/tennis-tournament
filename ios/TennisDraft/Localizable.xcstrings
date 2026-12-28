@@ -162,6 +162,29 @@
         }
       }
     },
+    "bracket.throughPlanned": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "passe (prévu)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "goes through (predicted)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pasa (previsto)"
+          }
+        }
+      }
+    },
     "category.atp250": {
       "extractionState": "manual",
       "localizations": {
@@ -388,6 +411,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abierto"
+          }
+        }
+      }
+    },
+    "draw.bye": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exempté (bye)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bye"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exento (bye)"
+          }
+        }
+      }
+    },
+    "draw.full": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir tout le tableau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the whole bracket"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver todo el cuadro"
+          }
+        }
+      }
+    },
+    "draw.round": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tour"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ronda"
+          }
+        }
+      }
+    },
+    "draw.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joueur inconnu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown player"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jugador desconocido"
           }
         }
       }
@@ -2820,6 +2935,52 @@
         }
       }
     },
+    "tournament.legendMine": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mon choix"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "my pick"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mi elección"
+          }
+        }
+      }
+    },
+    "tournament.legendPredicted": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "passe selon moi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "goes through, my prediction"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pasa, según mi pronóstico"
+          }
+        }
+      }
+    },
     "tournament.lockFirst": {
       "extractionState": "manual",
       "localizations": {
@@ -2935,6 +3096,29 @@
         }
       }
     },
+    "tournament.noMatches": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les matchs ne sont pas encore publiés."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The matches aren't out yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los partidos aún no están publicados."
+          }
+        }
+      }
+    },
     "tournament.noOpenRound": {
       "extractionState": "manual",
       "localizations": {
@@ -3000,6 +3184,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ningún jugador."
+          }
+        }
+      }
+    },
+    "tournament.noQualified": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun joueur qualifié pour ce tour pour l'instant."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No player through to this round yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay ningún jugador clasificado para esta ronda."
           }
         }
       }
@@ -3496,6 +3703,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ya elegido · %(round)@"
+          }
+        }
+      }
+    },
+    "tournament.viewBracket": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tableau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bracket"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuadro"
           }
         }
       }
