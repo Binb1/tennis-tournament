@@ -9,8 +9,8 @@ enum Analytics {
         case tournamentJoined(Tournament)
         case pickMade(Tournament, Round, isChange: Bool)
         case leagueCreated
-        /// With the code typed in.
-        case leagueJoined
+        /// "code" typed in, or invitation "link".
+        case leagueJoined(via: String)
         /// The contact address: "email" written to, or "copy".
         case sponsorContactClicked(via: String)
 
@@ -28,8 +28,7 @@ enum Analytics {
         var properties: [String: Any] {
             switch self {
             case .signedUp, .leagueCreated: [:]
-            case .leagueJoined: ["via": "code"]
-            case .sponsorContactClicked(let via): ["via": via]
+            case .leagueJoined(let via), .sponsorContactClicked(let via): ["via": via]
             case .tournamentJoined(let t): ["tournament_id": t.id.uuidString.lowercased(), "tournament_name": t.name, "category": t.category.rawValue]
             case .pickMade(let t, let round, let isChange): ["tournament_id": t.id.uuidString.lowercased(), "round_name": round.name, "is_change": isChange]
             }

@@ -3,7 +3,8 @@ import SwiftUI
 /// The Leagues tab (src/pages/Leagues.tsx): the leagues I joined, then join one with a code or create one.
 struct LeaguesView: View {
     let store: SeasonStore
-    @State private var form: LeagueForm?
+    /// The sheet open, held by the tabs: an invitation link opens it from anywhere.
+    @Binding var form: LeagueForm?
     /// The league just created or joined, opened as the website does.
     @State private var opened: League?
 
@@ -26,7 +27,7 @@ struct LeaguesView: View {
                     Section { Text(.leaguesFull(max: String(League.maximum))) }
                 } else {
                     Section {
-                        Button(.leaguesJoinTitle) { form = .join }
+                        Button(.leaguesJoinTitle) { form = .join() }
                         Button(.leaguesCreateTitle) { form = .create }
                     }
                 }
@@ -41,7 +42,8 @@ struct LeaguesView: View {
             LeagueFormView(form: form, store: store) { id in opened = id.flatMap(store.league) }
         }
         .refreshable { await store.loadLeagues(refresh: true) }
-        .task { await store.loadLeagues(); await store.loadSeason() }
+        .task { await store.loadLeagues() }
+        .task { await store.loadSeason() }
     }
 
     private func subtitle(_ league: League) -> String {

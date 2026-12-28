@@ -1266,6 +1266,52 @@
         }
       }
     },
+    "leagues.alreadyIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes déjà dans cette ligue."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're already in this league."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya estás en esta liga."
+          }
+        }
+      }
+    },
+    "leagues.badCode": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien d'invitation ne marche plus : demandez le nouveau code à votre ami."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This invite link no longer works: ask your friend for the new code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este enlace de invitación ya no funciona: pide el nuevo código a tu amigo."
+          }
+        }
+      }
+    },
     "leagues.cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -1492,6 +1538,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invitar amigos"
+          }
+        }
+      }
+    },
+    "leagues.invitedBy": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(owner)@ vous invite dans sa ligue"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(owner)@ invites you to their league"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(owner)@ te invita a su liga"
           }
         }
       }
@@ -1827,6 +1896,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta liga no existe o ya no formas parte de ella."
+          }
+        }
+      }
+    },
+    "leagues.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir la ligue"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the league"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver la liga"
           }
         }
       }

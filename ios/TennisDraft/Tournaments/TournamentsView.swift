@@ -6,6 +6,9 @@ struct TournamentsView: View {
     private enum Past { case all }
 
     let userID: UUID
+    /// The tournament of a link of the website, to open once the list is there.
+    @Binding var linked: UUID?
+    @State private var opened: Tournament?
     @State private var list: TournamentList?
     @State private var error: String?
     @State private var offlineSince: Date?
@@ -25,9 +28,17 @@ struct TournamentsView: View {
         }
         .navigationTitle(.tournamentsTitle)
         .navigationDestination(for: Past.self) { _ in if let list { PastTournamentsView(list: list) } }
+        .navigationDestination(item: $opened) { TournamentView(tournament: $0, userID: userID) }
         .refreshable { await load() }
         // On opening, and on coming back to the app: a round may have locked and the next one opened.
         .task(id: scenePhase) { if scenePhase == .active { await load() } }
+        .onChange(of: linked) { openLinked() }
+    }
+
+    private func openLinked() {
+        guard let linked, let tournament = list?.tournaments.first(where: { $0.id == linked }) else { return }
+        opened = tournament
+        self.linked = nil
     }
 
     @ViewBuilder private func content(_ list: TournamentList, now: Date) -> some View {
@@ -113,6 +124,8 @@ struct TournamentsView: View {
             list = loaded
             offlineSince = since
             error = nil
+            openLinked()
+            linked = nil
         } catch {
             if !wasCancelled(error) { self.error = errorText(error) }
         }
