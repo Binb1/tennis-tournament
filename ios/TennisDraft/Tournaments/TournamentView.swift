@@ -20,6 +20,7 @@ private struct TournamentPage: View {
     @State private var store: TournamentStore
     @State private var sheet: TournamentSheet?
     @State private var tab = Tab.pick
+    @State private var showBracket = false
     @State private var joining = false
     @State private var joinError: String?
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -52,7 +53,7 @@ private struct TournamentPage: View {
                     } label: {
                         Text(.tournamentTabPick)
                     }
-                    .segmentedOrMenu(typeSize)
+                    .segmentedOrMenu(typeSize, current: tab == .pick ? .tournamentTabPick : tab == .board ? .tournamentTabBoard : .tournamentTabDraw)
                     .labelsHidden()
                     .environment(\.colorScheme, .dark) // it sits on the court
                     .listRowBackground(Color.clear)
@@ -62,7 +63,7 @@ private struct TournamentPage: View {
                 switch tab {
                 case .pick: MyPickView(store: store, detail: detail, sheet: $sheet)
                 case .board: LeaderboardView(detail: detail)
-                case .draw: DrawView(detail: detail)
+                case .draw: DrawView(detail: detail, showBracket: $showBracket)
                 }
             } else if store.error == nil {
                 LoadingView()
@@ -78,6 +79,7 @@ private struct TournamentPage: View {
             case .champion: ChampionPicker(store: store)
             }
         }
+        .fullScreenCover(isPresented: $showBracket) { BracketView(store: store) }
         .saveFailure(store, active: sheet == nil)
         .refreshable { await store.reload() }
         // On opening, and on coming back to the app: results and locks may have moved.

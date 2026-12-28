@@ -24,6 +24,7 @@ struct PlayerPicker: View {
 struct FillRounds: View {
     let store: TournamentStore
     @State private var roundID: UUID?
+    @State private var showBracket = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -65,6 +66,8 @@ struct FillRounds: View {
                     .background(.bar)
                 }
                 .onAppear { roundID = rounds[step].id }
+                .toolbar { Button(.tournamentViewBracket) { showBracket = true } }
+                .fullScreenCover(isPresented: $showBracket) { BracketView(store: store, pick: rounds[step]) }
             }
         }
     }
@@ -202,7 +205,7 @@ private struct ConfirmPick: View {
                     VStack(spacing: 12) {
                         Button { dismiss(); confirm() } label: { Text(.pickConfirm) }
                             .buttonStyle(.primary)
-                        Button { dismiss() } label: { Text(.profileCancel).frame(maxWidth: .infinity, minHeight: 52) }
+                        Button { dismiss() } label: { Text(.profileCancel).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 52) }
                             .buttonStyle(.glass)
                     }
                     .listRowInsets(EdgeInsets())

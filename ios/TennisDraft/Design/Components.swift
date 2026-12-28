@@ -117,8 +117,20 @@ private struct WholeHeight: Layout {
 
 extension View {
     /// A segmented control; at the accessibility text sizes, where segments no longer fit, a menu.
-    @ViewBuilder func segmentedOrMenu(_ typeSize: DynamicTypeSize) -> some View {
-        if typeSize.isAccessibilitySize { pickerStyle(.menu).tint(.white) } else { pickerStyle(.segmented) }
+    @ViewBuilder func segmentedOrMenu(_ typeSize: DynamicTypeSize, current: LocalizedStringResource) -> some View {
+        if typeSize.isAccessibilitySize {
+            // Not `.pickerStyle(.menu)`: in a list it cuts a name that takes two lines.
+            Menu { pickerStyle(.inline) } label: {
+                HStack {
+                    Text(current).multilineTextAlignment(.leading)
+                    Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            pickerStyle(.segmented)
+        }
     }
 }
 
