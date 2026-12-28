@@ -308,6 +308,15 @@ func formatMatchHour(_ date: Date) -> String? { hasTime(date) ? date.formatted(.
 private func hasTime(_ date: Date) -> Bool { date.timeIntervalSince1970.truncatingRemainder(dividingBy: 86400) != 0 }
 
 /// The database raises its refusals in French; shown in the player's language, or as they come when unknown.
+/// An error as the player reads it: no network and a time-out in our own words (the system's are always in English).
+func errorText(_ error: Error) -> String {
+    switch (error as? URLError)?.code {
+    case .notConnectedToInternet, .networkConnectionLost: String(localized: .errorsOffline)
+    case .timedOut: String(localized: .errorsTimeout)
+    default: error.localizedDescription
+    }
+}
+
 func dbError(_ message: String) -> String {
     if inFrench { return message }
     let known: [(String, LocalizedStringResource)] = [

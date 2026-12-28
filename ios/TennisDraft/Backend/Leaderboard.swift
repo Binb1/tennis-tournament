@@ -160,7 +160,7 @@ final class BoardStore {
             offlineSince = since
             error = nil
         } catch {
-            if !wasCancelled(error) { self.error = error.localizedDescription }
+            if !wasCancelled(error) { self.error = errorText(error) }
         }
     }
 }

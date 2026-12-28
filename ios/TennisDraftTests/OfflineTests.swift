@@ -165,4 +165,22 @@ import Testing
         let saved = await store.save(UUID(), retry: { false }, write: { throw URLError(.notConnectedToInternet) }, check: { _ in .yes })
         #expect(!saved && reads == 1 && store.failure != nil && store.outdated == nil)
     }
+
+    @MainActor @Test func aSecondWriteLostWithoutNetworkNeverSaysNotSaved() async {
+        let detail = page()
+        var reachable = true
+        let store = TournamentStore(tournament: detail.tournament, userID: UUID()) { _, _ in
+            if reachable { return detail }
+            throw URLError(.notConnectedToInternet)
+        }
+        await store.reload()
+        // The first write went through, the network drops before the second: the pick is in.
+        let saved = await store.save(UUID(), retry: { false }, write: {
+            store.stepped = true
+            reachable = false
+            throw URLError(.notConnectedToInternet)
+        }, check: { _ in .yes })
+        #expect(!saved && store.outdated != nil)
+        #expect(String(localized: store.failure?.title ?? .pickNotSaved) != String(localized: .pickNotSaved))
+    }
 }

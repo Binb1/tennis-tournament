@@ -141,7 +141,7 @@ private struct TournamentPage: View {
             Analytics.track(.tournamentJoined(tournament))
             await store.reload()
         } catch {
-            joinError = dbError((error as? PostgrestError)?.message ?? error.localizedDescription)
+            joinError = dbError((error as? PostgrestError)?.message ?? errorText(error))
         }
         joining = false
     }

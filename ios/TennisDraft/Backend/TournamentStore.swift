@@ -31,6 +31,8 @@ final class TournamentStore {
     /// Set when a change may be in the database but the page could not read it back: until a live read succeeds, what the
     /// page shows is not current. The text is the line to show.
     private(set) var outdated: LocalizedStringResource?
+    /// Set by a change made of several writes once the first went through: the rest failing no longer means "nothing sent".
+    var stepped = false
     private var loads = 0
     private let loader: (UUID, UUID) async throws -> TournamentDetail
 
@@ -61,7 +63,7 @@ final class TournamentStore {
             error = nil
             return true
         } catch {
-            if load == loads, !wasCancelled(error) { self.error = error.localizedDescription }
+            if load == loads, !wasCancelled(error) { self.error = errorText(error) }
             return false
         }
     }
@@ -75,6 +77,7 @@ final class TournamentStore {
         let removed = detail.choice(player, in: round, now: now).removed
         return await save(player.id, retry: { await self.pick(player, in: round) }) {
             try await TournamentDetail.makePick(player.id, in: round.id)
+            self.stepped = true
             if before != player {
                 Analytics.track(.pickMade(self.tournament, round, isChange: before != nil))
             }
@@ -109,6 +112,7 @@ final class TournamentStore {
         saving = id
         failure = nil
         defer { saving = nil }
+        stepped = false
         // What the page shows is not current: read again first, and let the player choose on what is really there.
         if outdated != nil {
             if !(await Offline.live { await reload() }) {
@@ -120,9 +124,9 @@ final class TournamentStore {
         var problem: Error?
         do { try await write() } catch { problem = error }
         // Without a network the change never left the phone: say so at once, there is nothing to read back.
-        if let problem = problem as? URLError, problem.code == .notConnectedToInternet {
+        if let problem = problem as? URLError, problem.code == .notConnectedToInternet, !stepped {
             refused += 1
-            failure = Failure(title: .pickNotSaved, reason: problem.localizedDescription, retry: retry)
+            failure = Failure(title: .pickNotSaved, reason: errorText(problem), retry: retry)
             return false
         }
         // The copies of picks are outdated now.
@@ -138,7 +142,8 @@ final class TournamentStore {
             }
             return read
         }
-        let outcome = read ? detail.map(check) ?? .no : .no
+        // Read back nothing, but a first write went through: the pick is in, the rest is not known.
+        let outcome = read ? detail.map(check) ?? .no : stepped ? .partly : .no
         if outcome == .yes {
             saved += 1
             return true
@@ -149,7 +154,7 @@ final class TournamentStore {
         if !read, refusal == nil { outdated = .pickNotConfirmed }
         failure = Failure(
             title: outcome == .partly ? .pickPartlySaved : read || refusal != nil ? .pickNotSaved : .pickNotConfirmed,
-            reason: refusal.map(dbError) ?? problem.localizedDescription,
+            reason: refusal.map(dbError) ?? errorText(problem),
             retry: refusal == nil || outcome == .partly ? retry : nil
         )
         return false

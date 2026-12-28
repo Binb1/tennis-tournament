@@ -36,7 +36,7 @@ final class ProfileStore {
             points = tournaments.mine.reduce(into: [:]) { $0[$1.key] = byEntry[$1.value.entryID] }
             error = nil
         } catch {
-            if !wasCancelled(error) { self.error = error.localizedDescription }
+            if !wasCancelled(error) { self.error = errorText(error) }
         }
     }
 

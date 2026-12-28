@@ -96,7 +96,7 @@ struct OnboardingView: View {
         } catch let error as PostgrestError where error.code == "23505" {
             self.error = String(localized: .welcomeUsernameTaken)
         } catch {
-            self.error = error.localizedDescription
+            self.error = errorText(error)
         }
     }
 }

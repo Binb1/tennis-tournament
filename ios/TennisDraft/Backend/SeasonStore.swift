@@ -26,7 +26,7 @@ final class SeasonStore {
             seasonOffline = since
             seasonError = nil
         } catch {
-            if !wasCancelled(error) { seasonError = error.localizedDescription }
+            if !wasCancelled(error) { seasonError = errorText(error) }
         }
     }
 
@@ -38,7 +38,7 @@ final class SeasonStore {
             leaguesOffline = since
             leaguesError = nil
         } catch {
-            if !wasCancelled(error) { leaguesError = error.localizedDescription }
+            if !wasCancelled(error) { leaguesError = errorText(error) }
         }
     }
 
