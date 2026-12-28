@@ -278,8 +278,6 @@ private struct EntryPicksView: View {
     let now: Date
     let myID: UUID
     @Environment(BlockedPlayers.self) private var blocked
-    @State private var draft: MailDraft?
-    @State private var confirmBlock = false
 
     var body: some View {
         let entry = row.entry
@@ -307,31 +305,10 @@ private struct EntryPicksView: View {
         }
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { if let id = entry.userID, id != myID { moreMenu(id, entry: entry) } }
-        .mailDraft($draft)
-        .sheet(isPresented: $confirmBlock) {
-            ConfirmSheet(
-                title: String(localized: .playerBlockTitle), message: String(localized: .playerBlockText), confirm: .playerBlockButton, destructive: true
-            ) { entry.userID.map { blocked.block($0, name: entry.name) } }
-        }
-    }
-
-    /// Report (a draft e-mail to the website's contact address) and block (this phone only).
-    private func moreMenu(_ id: UUID, entry: Leaderboard.Entry) -> some View {
-        Menu {
-            Button(.playerReport) {
-                draft = MailDraft(
-                    subject: String(localized: .reportSubject),
-                    body: String(localized: .reportBody(player: entry.name, tournament: detail.tournament.name))
-                )
+        .toolbar {
+            if let id = entry.userID, id != myID {
+                PlayerMenu(id: id, name: entry.name, place: detail.tournament.title) { Label(.playerMore, systemImage: "ellipsis") }
             }
-            if blocked.isBlocked(id) {
-                Button(.settingsUnblock) { blocked.unblock(id.uuidString) }
-            } else {
-                Button(.playerBlock, role: .destructive) { confirmBlock = true }
-            }
-        } label: {
-            Label(.playerMore, systemImage: "ellipsis")
         }
     }
 }

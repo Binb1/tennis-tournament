@@ -898,48 +898,48 @@
         }
       }
     },
-    "errors.offline" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas de connexion à Internet."
+    "errors.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de connexion à Internet."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No internet connection."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No internet connection."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin conexión a Internet."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión a Internet."
           }
         }
       }
     },
-    "errors.timeout" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le serveur met trop de temps à répondre."
+    "errors.timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur met trop de temps à répondre."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The server is taking too long to answer."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server is taking too long to answer."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El servidor tarda demasiado en responder."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor tarda demasiado en responder."
           }
         }
       }
@@ -4068,19 +4068,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Joueur : %(player)@\nTournoi : %(tournament)@\n\nCe qui ne va pas :\n"
+            "value": "Joueur : %(player)@\nVu dans : %(place)@\n\nCe qui ne va pas :\n"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Player: %(player)@\nTournament: %(tournament)@\n\nWhat is wrong:\n"
+            "value": "Player: %(player)@\nSeen in: %(place)@\n\nWhat is wrong:\n"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jugador: %(player)@\nTorneo: %(tournament)@\n\nQué ocurre:\n"
+            "value": "Jugador: %(player)@\nVisto en: %(place)@\n\nQué ocurre:\n"
           }
         }
       }

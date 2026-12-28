@@ -64,10 +64,9 @@ struct SeasonView: View {
         Section {
             ForEach(shown) { entry in
                 StandingRow(
-                    rank: preSeason ? "–" : String(entry.rank), name: blocked.name(of: entry.id, entry.row.name), detail: detail(entry.row),
-                    points: entry.row.points, mine: entry.id == store.userID
+                    rank: preSeason ? "–" : String(entry.rank), id: entry.id, name: entry.row.name, detail: detail(entry.row),
+                    points: entry.row.points, mine: entry.id == store.userID, place: String(localized: .seasonTitle(year: String(season)))
                 )
-                .standingBackground(mine: entry.id == store.userID)
             }
         }
     }
