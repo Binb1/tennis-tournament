@@ -43,7 +43,7 @@ struct SettingsView: View {
                 NavigationLink(.pointsRules, value: SeasonPage.rules).frame(minHeight: 44)
                 NavigationLink(.seasonHowToScore, value: SeasonPage.points).frame(minHeight: 44)
                 NavigationLink { PrivacyView() } label: { Text(.loginPrivacyTitle) }.frame(minHeight: 44)
-                Button { draft = MailDraft() } label: { RowLabel(title: String(localized: .sponsorContactTitle), subtitle: Contact.email) }
+                Button { draft = MailDraft(isContact: true) } label: { RowLabel(title: String(localized: .sponsorContactTitle), subtitle: Contact.email) }
             }
             if !blocked.names.isEmpty {
                 Section {
