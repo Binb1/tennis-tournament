@@ -163,4 +163,36 @@ private enum Sprites {
     ]
 
     static let ball = [".bb.", "bbbb", "bbbb", ".bb."]
+
+    static let ballBoy = [
+        [
+            "...kkk....", "..kssss...", "...sss....", "..pppp....", ".spppps...", "..pppp....", "..ww.ww...", ".ss...ss..", "kk.....kk.",
+        ],
+        [
+            "...kkk....", "..kssss...", "...sss....", "..pppp....", "..ppppss..", ".spppp....", "...www....", "...ss.....", "...kk.....",
+        ],
+    ]
+}
+
+/// A ball boy running along the lock row in the last hour before a lock, as on the website. Still (so: absent) with
+/// Reduce Motion.
+struct BallBoyRun: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if !reduceMotion {
+            let unit = CGFloat(PixelResult.Moment.unit)
+            TimelineView(.animation) { context in
+                Canvas { canvas, size in
+                    let time = context.date.timeIntervalSinceReferenceDate
+                    // Across the row in five seconds, taking a step every 0.3 s.
+                    let progress = time.truncatingRemainder(dividingBy: 5) / 5
+                    let x = Int(-16 + (size.width / unit + 24) * progress)
+                    canvas.sprite(Sprites.ballBoy[Int(time / 0.3) % 2], x: x, y: 0)
+                }
+            }
+            .frame(height: 9 * unit)
+            .accessibilityHidden(true)
+        }
+    }
 }

@@ -8,11 +8,12 @@ struct TournamentsView: View {
     let userID: UUID
     @State private var list: TournamentList?
     @State private var error: String?
+    @State private var offlineSince: Date?
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             CourtList {
-                OfflineNote()
+                OfflineNote(since: offlineSince)
                 if let error { ErrorRow(message: error, retry: load) }
                 if let list {
                     content(list, now: context.date)
@@ -106,7 +107,9 @@ struct TournamentsView: View {
 
     private func load() async {
         do {
-            list = try await TournamentList.load(userID: userID)
+            let (loaded, since) = try await Offline.read { try await TournamentList.load(userID: userID) }
+            list = loaded
+            offlineSince = since
             error = nil
         } catch {
             if !wasCancelled(error) { self.error = error.localizedDescription }

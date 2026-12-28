@@ -22,6 +22,6 @@ nonisolated let supabase = SupabaseClient(
             emitLocalSessionAsInitialSession: true
         ),
         // Reads fall back on their last answer when the network fails (see Offline).
-        global: .init(session: OfflineReads.session)
+        global: .init(session: Offline.session)
     )
 )

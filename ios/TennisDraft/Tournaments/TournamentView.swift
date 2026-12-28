@@ -43,7 +43,7 @@ private struct TournamentPage: View {
             .foregroundStyle(.white)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4))
-            OfflineNote()
+            OfflineNote(since: store.offlineSince)
             if let error = store.error { ErrorRow(message: error) { await store.reload() } }
             if let detail = store.detail {
                 if tab == .pick, !tournament.test, !detail.rounds.isEmpty { StakeCard(detail: detail) }

@@ -18,6 +18,8 @@ final class TournamentStore {
     private(set) var detail: TournamentDetail?
     /// Why the page could not load.
     private(set) var error: String?
+    /// When what the page shows comes from the offline copy: from when. nil when it was all read live.
+    private(set) var offlineSince: Date?
     /// The time the rounds are judged by: moves at each load, so at each lock.
     private(set) var now = Date.now
     /// What is being saved: a player, or the round being cleared. One change at a time.
@@ -42,10 +44,11 @@ final class TournamentStore {
         loads += 1
         let load = loads
         do {
-            let fresh = try await TournamentDetail.load(id: tournament.id, userID: userID)
+            let (fresh, since) = try await Offline.read { try await TournamentDetail.load(id: tournament.id, userID: userID) }
             // A slow, older answer never replaces a newer one.
             guard load == loads else { return true }
             detail = fresh
+            offlineSince = since
             tournament = fresh.tournament
             now = .now
             error = nil
@@ -101,8 +104,10 @@ final class TournamentStore {
         defer { saving = nil }
         var problem: Error?
         do { try await write() } catch { problem = error }
-        // An answer read from the offline copy confirms nothing.
-        let read = await reload() && Offline.shared.since == nil
+        // The copies of picks are outdated now (unless the change never left the phone).
+        if (problem as? URLError)?.code != .notConnectedToInternet { Offline.forgetPicks() }
+        // What confirms a change is read live: an answer from the offline copy confirms nothing.
+        let read = await Offline.live { await reload() }
 
         guard let problem else {
             saved += 1

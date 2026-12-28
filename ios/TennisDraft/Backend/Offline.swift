@@ -1,42 +1,120 @@
+import CryptoKit
 import Foundation
 import SwiftUI
 
 /// Reading without a network. The database's answers to reads (GET /rest/v1) are kept as they come in; when the
-/// network fails, the last one is served again and `Offline.since` says from when it is. Writes and sign-in never go
-/// through it: a pick is never shown as saved when it is not.
+/// network fails, the last one is served again, and the screen that asked is told from when its content is
+/// (`Offline.read`). Writes and sign-in never go through it.
 ///
 /// (A plain URLCache is not enough: the API sends no cache headers, so URLCache neither stores nor serves its answers.)
-@MainActor @Observable
-final class Offline {
-    static let shared = Offline()
+nonisolated enum Offline {
+    /// The network behind the copy. Tests replace it.
+    nonisolated(unsafe) static var network = URLSession(configuration: .ephemeral)
 
-    /// The date of the oldest answer served from the copy; nil while everything is read live.
-    private(set) var since: Date?
-
-    func served(_ date: Date) { since = min(since ?? date, date) }
-    func live() { since = nil }
-
-    /// On sign-out and account deletion: nothing of this player stays on the device.
-    static func clear() {
-        OfflineReads.cache.removeAllCachedResponses()
-        Offline.shared.live()
-    }
-}
-
-/// The URL session of the Supabase client.
-nonisolated enum OfflineReads {
-    /// Stored under the bare URL: the sign-in token, sent in a header, is never kept.
-    static let cache = URLCache(memoryCapacity: 0, diskCapacity: 50_000_000, directory: nil)
-
+    /// The URL session of the Supabase client.
     static let session: URLSession = {
         let configuration = URLSessionConfiguration.default
         configuration.protocolClasses = [ReadProtocol.self] + (configuration.protocolClasses ?? [])
         return URLSession(configuration: configuration)
     }()
+
+    // MARK: What a screen shows
+
+    /// Runs the reads of one screen, and says from when its content is: nil when all of it was read live, else the
+    /// date of the oldest answer that came from the copy. Another screen's reads do not change it.
+    static func read<T>(_ work: () async throws -> T) async throws -> (value: T, since: Date?) {
+        let start = state.mark()
+        let value = try await work()
+        return (value, state.oldestServed(since: start))
+    }
+
+    /// Runs reads that must be live: the copy is not used, so without a network they fail. For what confirms a change.
+    static func live<T>(_ work: () async throws -> T) async rethrows -> T {
+        state.withLock { $0.live += 1 }
+        defer { state.withLock { $0.live -= 1 } }
+        return try await work()
+    }
+
+    // MARK: The copy
+
+    /// On sign-out and account deletion: nothing of this player stays on the device. A read still in flight does not
+    /// write into the emptied copy.
+    static func clear() {
+        state.withLock { $0.generation += 1 }
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    /// After a change of a pick: the copies of picks are outdated, going offline must not show the previous one.
+    static func forgetPicks() {
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [] where name.hasPrefix("picks-") || name.hasPrefix("champion_picks-") {
+            try? FileManager.default.removeItem(at: directory.appending(path: name))
+        }
+    }
+
+    private static let directory = URL.cachesDirectory.appending(path: "OfflineReads")
+
+    private struct Copy: Codable {
+        let date: Date
+        let headers: [String: String]
+        let body: Data
+    }
+
+    /// "picks-3f2a…": the table first, so a table can be dropped.
+    private static func file(_ url: URL) -> URL {
+        let table = url.pathComponents.dropFirst(3).first ?? "other"
+        let hash = SHA256.hash(data: Data(url.absoluteString.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
+        return directory.appending(path: "\(table)-\(hash)")
+    }
+
+    fileprivate static func save(_ response: HTTPURLResponse, _ body: Data, of url: URL, generation: Int) {
+        guard state.withLock({ $0.generation == generation }) else { return }
+        let headers = ["Content-Type", "Content-Range"].reduce(into: [String: String]()) { $0[$1] = response.value(forHTTPHeaderField: $1) }
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try? JSONEncoder().encode(Copy(date: .now, headers: headers, body: body)).write(to: file(url))
+    }
+
+    /// The last answer to this read, if there is one and the screen may use it.
+    fileprivate static func copy(of url: URL) -> (response: HTTPURLResponse, body: Data)? {
+        guard state.withLock({ $0.live == 0 }), let data = try? Data(contentsOf: file(url)),
+              let copy = try? JSONDecoder().decode(Copy.self, from: data),
+              let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: copy.headers)
+        else { return nil }
+        state.withLock {
+            $0.serves.append((id: $0.counter, date: copy.date))
+            $0.serves = Array($0.serves.suffix(200))
+        }
+        return (response, copy.body)
+    }
+
+    fileprivate static var generation: Int { state.withLock { $0.generation } }
+
+    // MARK: State
+
+    private struct State {
+        var generation = 0
+        var live = 0
+        var counter = 0
+        var serves: [(id: Int, date: Date)] = []
+    }
+
+    private final class Box: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value = State()
+
+        func withLock<R>(_ body: (inout State) -> R) -> R {
+            lock.lock()
+            defer { lock.unlock() }
+            return body(&value)
+        }
+
+        func mark() -> Int { withLock { $0.counter += 1; return $0.counter } }
+        func oldestServed(since start: Int) -> Date? { withLock { $0.serves.filter { $0.id >= start }.map(\.date).min() } }
+    }
+
+    private static let state = Box()
 }
 
 private nonisolated final class ReadProtocol: URLProtocol, @unchecked Sendable {
-    private static let network = URLSession(configuration: .ephemeral)
     private var loading: Task<Void, Never>?
 
     override class func canInit(with request: URLRequest) -> Bool {
@@ -47,24 +125,17 @@ private nonisolated final class ReadProtocol: URLProtocol, @unchecked Sendable {
 
     override func startLoading() {
         guard let url = request.url else { return }
-        let key = URLRequest(url: url)
-        let request = request
+        let request = request, generation = Offline.generation
         loading = Task {
             do {
-                let (data, response) = try await Self.network.data(for: request)
-                if (response as? HTTPURLResponse)?.statusCode == 200 {
-                    OfflineReads.cache.storeCachedResponse(
-                        CachedURLResponse(response: response, data: data, userInfo: ["date": Date.now], storagePolicy: .allowed), for: key
-                    )
-                    await Offline.shared.live()
+                let (data, response) = try await Offline.network.data(for: request)
+                if let response = response as? HTTPURLResponse, response.statusCode == 200 {
+                    Offline.save(response, data, of: url, generation: generation)
                 }
                 finish(response, data)
             } catch let error as URLError where error.code != .cancelled {
-                guard let copy = OfflineReads.cache.cachedResponse(for: key), let date = copy.userInfo?["date"] as? Date else {
-                    return client?.urlProtocol(self, didFailWithError: error) ?? ()
-                }
-                await Offline.shared.served(date)
-                finish(copy.response, copy.data)
+                guard let copy = Offline.copy(of: url) else { return client?.urlProtocol(self, didFailWithError: error) ?? () }
+                finish(copy.response, copy.body)
             } catch {
                 client?.urlProtocol(self, didFailWithError: error)
             }
@@ -82,8 +153,10 @@ private nonisolated final class ReadProtocol: URLProtocol, @unchecked Sendable {
 
 /// One discreet line at the top of a screen showing a copy: that it is offline, and from when.
 struct OfflineNote: View {
+    let since: Date?
+
     var body: some View {
-        if let since = Offline.shared.since {
+        if let since {
             Section {
                 Text(.shellOffline(date: since.formatted(date: .abbreviated, time: .shortened)))
                     .font(.footnote)

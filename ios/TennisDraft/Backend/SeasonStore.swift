@@ -6,6 +6,8 @@ final class SeasonStore {
     let userID: UUID
     private(set) var season: SeasonData?
     private(set) var seasonError: String?
+    /// When the season shown comes from the offline copy: from when.
+    private(set) var seasonOffline: Date?
     private(set) var leagues: [League]?
     private(set) var leaguesError: String?
 
@@ -15,7 +17,9 @@ final class SeasonStore {
     func loadSeason(refresh: Bool = false) async {
         guard refresh || season == nil else { return }
         do {
-            season = try await SeasonData.load()
+            let (loaded, since) = try await Offline.read { try await SeasonData.load() }
+            season = loaded
+            seasonOffline = since
             seasonError = nil
         } catch {
             if !wasCancelled(error) { seasonError = error.localizedDescription }

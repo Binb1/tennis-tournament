@@ -20,7 +20,7 @@ struct ProfileView: View {
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4))
                 }
-                OfflineNote()
+                OfflineNote(since: [store.offlineSince, seasons.seasonOffline].compactMap { $0 }.min())
                 if let error = store.error { ErrorRow(message: error) { await store.load() } }
                 socials
                 season
