@@ -61,7 +61,6 @@ struct LeagueView: View {
         if let error { Section { Text(error).foregroundStyle(.danger) } }
         Section {
             VStack(alignment: .leading, spacing: 12) {
-                Text(.leaguesInviteBody).foregroundStyle(.quiet)
                 Text(verbatim: league.code)
                     .font(.system(.largeTitle, design: .monospaced).bold())
                     .tracking(4)

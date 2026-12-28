@@ -54,7 +54,7 @@ struct SeasonView: View {
         }
         filters(data)
         Section {
-            NavigationLink(value: SeasonPage.points) { RowLabel(title: String(localized: .seasonHowToScore), subtitle: String(localized: .seasonIntro)) }
+            NavigationLink(.seasonHowToScore, value: SeasonPage.points)
             NavigationLink(.pointsRules, value: SeasonPage.rules)
         }
         let shown = query.isEmpty ? ranked : ranked.filter { $0.row.name.localizedCaseInsensitiveContains(query.trimmingCharacters(in: .whitespaces)) }

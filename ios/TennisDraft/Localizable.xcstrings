@@ -1381,29 +1381,6 @@
         }
       }
     },
-    "leagues.inviteBody": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ils scannent le QR code, ouvrent le lien ou tapent le code dans « Ligues »."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "They scan the QR code, open the link or type the code under “Leagues”."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanean el código QR, abren el enlace o escriben el código en «Ligas»."
-          }
-        }
-      }
-    },
     "leagues.inviteTitle": {
       "extractionState": "manual",
       "localizations": {
@@ -4449,29 +4426,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cómo sumar puntos"
-          }
-        }
-      }
-    },
-    "season.intro": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plus le tour est avancé et le tournoi prestigieux, plus il rapporte."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The deeper the round and the bigger the tournament, the more it's worth."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuanto más avanzada la ronda y más prestigioso el torneo, más puntos da."
           }
         }
       }
