@@ -3,10 +3,12 @@ import SwiftUI
 /// The Profile tab (src/pages/Profile.tsx): who I am, my seasons, my tournaments. Settings are one tap away.
 struct ProfileView: View {
     let profile: Profile
+    let seasons: SeasonStore
     @State private var store: ProfileStore
 
-    init(profile: Profile) {
+    init(profile: Profile, seasons: SeasonStore) {
         self.profile = profile
+        self.seasons = seasons
         _store = State(initialValue: ProfileStore(userID: profile.id))
     }
 
@@ -20,7 +22,7 @@ struct ProfileView: View {
                 }
                 if let error = store.error { ErrorRow(message: error) { await store.load() } }
                 socials
-                if let current = store.seasons.first { season(current) }
+                season
                 if let list = store.list { tournaments(list, now: context.date) } else if store.error == nil { LoadingView() }
             }
         }
@@ -32,7 +34,8 @@ struct ProfileView: View {
                 Label(.settingsTitle, systemImage: "gearshape")
             }
         }
-        .refreshable { await store.load() }
+        .refreshable { await store.load(); await seasons.loadSeason(refresh: true) }
+        .task { await seasons.loadSeason() }
         .task { await store.load() }
     }
 
@@ -53,28 +56,34 @@ struct ProfileView: View {
 
     // MARK: Seasons
 
-    /// The current season in full, the past ones as a line each.
-    @ViewBuilder private func season(_ current: SeasonSummary) -> some View {
-        Section {
-            RowLabel(title: String(localized: .profileRanking), value: place(current))
-            RowLabel(title: String(localized: .profilePoints), value: "\(current.points)")
-            RowLabel(title: String(localized: .profilePlayed), value: "\(current.tournamentsPlayed)")
-            RowLabel(title: String(localized: .profileRoundsWon), value: "\(current.roundsWon)")
-            RowLabel(title: String(localized: .profileWon), value: "\(current.tournamentsWon)")
-            RowLabel(title: String(localized: .profileChampions), value: "\(current.championsPredicted)")
-            ForEach(store.seasons.dropFirst()) { past in
-                Text(.profilePastSeason(year: "\(past.season)", rank: ordinal(past.rank), count: "\(past.players)", points: "\(past.points)"))
-                    .font(.subheadline).foregroundStyle(.quiet).rowPadding()
+    /// My place in each season already started, newest first: the current one in full, the past ones as a line each.
+    @ViewBuilder private var season: some View {
+        if let data = seasons.season {
+            let mine = data.seasons.filter { !data.isPreSeason($0) }.compactMap { season in
+                data.everyone[season]?.first { $0.id == profile.id }.map { (season, $0, data.everyone[season]!.count) }
             }
-        } header: {
-            CourtHeader(String(localized: .profileMySeason(year: "\(current.season)")))
+            if let (year, me, players) = mine.first {
+                Section {
+                    RowLabel(title: String(localized: .profileRanking), value: place(me, of: players))
+                    RowLabel(title: String(localized: .profilePoints), value: "\(me.row.points)")
+                    RowLabel(title: String(localized: .profilePlayed), value: "\(me.row.tournamentsPlayed)")
+                    RowLabel(title: String(localized: .profileRoundsWon), value: "\(me.row.roundsWon)")
+                    RowLabel(title: String(localized: .profileWon), value: "\(me.row.tournamentsWon)")
+                    ForEach(mine.dropFirst(), id: \.0) { year, me, players in
+                        Text(.profilePastSeason(year: "\(year)", rank: rankOrdinal(me.rank), count: "\(players)", points: "\(me.row.points)"))
+                            .font(.subheadline).foregroundStyle(.quiet).rowPadding()
+                    }
+                } header: {
+                    CourtHeader(String(localized: .profileMySeason(year: "\(year)")))
+                }
+            }
         }
     }
 
     /// "3rd out of 120", with "tied" when others share the rank.
-    private func place(_ season: SeasonSummary) -> String {
-        let text = "\(ordinal(season.rank)) \(String(localized: .profileOutOf(count: "\(season.players)")))"
-        return season.tied ? text + String(localized: .tournamentTied) : text
+    private func place(_ me: Ranked, of players: Int) -> String {
+        let text = "\(rankOrdinal(me.rank)) \(String(localized: .profileOutOf(count: "\(players)")))"
+        return me.tied ? text + String(localized: .tournamentTied) : text
     }
 
     // MARK: Tournaments
@@ -88,12 +97,4 @@ struct ProfileView: View {
             CourtHeader(.profileMyTournaments)
         }
     }
-}
-
-/// "1er", "2nd", "3.º": the rank with its suffix, by the language's own rule.
-private func ordinal(_ rank: Int) -> String {
-    let format = NumberFormatter()
-    format.numberStyle = .ordinal
-    format.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
-    return format.string(from: rank as NSNumber) ?? "\(rank)"
 }

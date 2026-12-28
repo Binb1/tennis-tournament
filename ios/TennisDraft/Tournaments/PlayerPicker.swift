@@ -179,43 +179,15 @@ private struct PlayerList<Header: View>: View {
         .playerSearch($query)
         .navigationTitle(roundName(round.name))
         .sheet(item: $toConfirm) { choice in
-            ConfirmPick(choice: choice) { pick(choice.player) }
+            ConfirmSheet(
+                title: choice.player.name, message: choice.effects.map(\.explanation).joined(separator: "\n\n"), confirm: .pickConfirm
+            ) { pick(choice.player) }
         }
     }
 
     private func pick(_ player: Player) {
         let wasEmpty = store.detail?.pick(in: round) == nil
         Task { if await store.pick(player, in: round) { onPicked(wasEmpty) } }
-    }
-}
-
-/// What picking a player changes, before it happens. A sheet and not an alert: an alert's message cannot be given a readable colour.
-private struct ConfirmPick: View {
-    let choice: TournamentDetail.Choice
-    let confirm: () -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        CourtStack(isSheet: true) {
-            CourtList {
-                Section {
-                    Text(choice.effects.map(\.explanation).joined(separator: "\n\n"))
-                }
-                Section {
-                    VStack(spacing: 12) {
-                        Button { dismiss(); confirm() } label: { Text(.pickConfirm) }
-                            .buttonStyle(.primary)
-                        Button { dismiss() } label: { Text(.profileCancel).frame(maxWidth: .infinity, minHeight: 52) }
-                            .buttonStyle(.glass)
-                    }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                }
-            }
-            .navigationTitle(choice.player.name)
-            .navigationBarTitleDisplayMode(.inline)
-        }
-        .presentationDetents([.height(340), .large])
     }
 }
 

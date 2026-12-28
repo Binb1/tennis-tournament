@@ -40,6 +40,8 @@ struct SettingsView: View {
                 }
             }
             Section {
+                NavigationLink { RulesView().trackScreen("rules") } label: { Text(.pointsRules) }.frame(minHeight: 44)
+                NavigationLink { PointsView().trackScreen("points") } label: { Text(.seasonHowToScore) }.frame(minHeight: 44)
                 NavigationLink { PrivacyView() } label: { Text(.loginPrivacyTitle) }.frame(minHeight: 44)
                 Button { draft = MailDraft() } label: { RowLabel(title: String(localized: .sponsorContactTitle), subtitle: Contact.email) }
             }
@@ -60,6 +62,7 @@ struct SettingsView: View {
             }
             Section { LabeledContent(String(localized: .settingsVersion), value: version).frame(minHeight: 44) }
             Section { SignOutButton().frame(minHeight: 44) }
+            if let deleteError { Section { Text(deleteError).foregroundStyle(.danger) } }
             Section {
                 Button(role: .destructive) { confirmDelete = true } label: {
                     Text(.profileDeleteAccount).foregroundStyle(.danger)
@@ -73,20 +76,11 @@ struct SettingsView: View {
         .navigationTitle(.settingsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .mailDraft($draft)
-        .alertOffCourt { view in
-            view.alert(Text(.profileDeleteTitle), isPresented: $confirmDelete) {
-                Button(.profileDelete) { Task { await deleteAccount() } }
-                Button(.profileCancel, role: .cancel) {}
-            } message: {
-                Text(.profileDeleteText(name: String(localized: .commonDeletedUser)))
-            }
-        }
-        .alertOffCourt { view in
-            view.alert(Text(.profileDeleteTitle), isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {
-                Button(.tournamentClose, role: .cancel) {}
-            } message: {
-                Text(deleteError ?? "")
-            }
+        .sheet(isPresented: $confirmDelete) {
+            ConfirmSheet(
+                title: String(localized: .profileDeleteTitle), message: String(localized: .profileDeleteText(name: String(localized: .commonDeletedUser))),
+                confirm: .profileDelete, destructive: true
+            ) { Task { await deleteAccount() } }
         }
         .trackScreen("settings")
     }
@@ -111,9 +105,10 @@ struct SettingsView: View {
         return "\(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))"
     }
 
-    /// Only the confirmation's Delete button calls this. The database erases the personal data, then the player is signed out.
+    /// Only the confirmation sheet's Delete button calls this. The database erases the personal data, then the player is signed out.
     private func deleteAccount() async {
         deleting = true
+        deleteError = nil
         do {
             try await supabase.rpc("delete_my_account").execute()
             await session.signOut()

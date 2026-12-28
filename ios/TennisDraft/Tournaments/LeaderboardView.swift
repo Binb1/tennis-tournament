@@ -308,13 +308,10 @@ private struct EntryPicksView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { if let id = entry.userID, id != myID { moreMenu(id, entry: entry) } }
         .mailDraft($draft)
-        .alertOffCourt { view in
-            view.alert(Text(.playerBlockTitle), isPresented: $confirmBlock) {
-                Button(.playerBlockButton) { entry.userID.map { blocked.block($0, name: entry.name) } }
-                Button(.profileCancel, role: .cancel) {}
-            } message: {
-                Text(.playerBlockText)
-            }
+        .sheet(isPresented: $confirmBlock) {
+            ConfirmSheet(
+                title: String(localized: .playerBlockTitle), message: String(localized: .playerBlockText), confirm: .playerBlockButton, destructive: true
+            ) { entry.userID.map { blocked.block($0, name: entry.name) } }
         }
     }
 

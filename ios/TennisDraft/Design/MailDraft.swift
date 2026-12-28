@@ -37,12 +37,9 @@ private struct MailDraftSheet: ViewModifier {
                 draft = nil
                 openURL(url) { accepted in noMail = !accepted }
             }
-            .alertOffCourt { view in
-                view.alert(Text(.reportNoMailTitle), isPresented: $noMail) {
-                    Button(.sponsorCopy) { UIPasteboard.general.string = Contact.email }
-                    Button(.profileCancel, role: .cancel) {}
-                } message: {
-                    Text(.reportNoMailText(email: Contact.email))
+            .sheet(isPresented: $noMail) {
+                ConfirmSheet(title: String(localized: .reportNoMailTitle), message: String(localized: .reportNoMailText(email: Contact.email)), confirm: .sponsorCopy) {
+                    UIPasteboard.general.string = Contact.email
                 }
             }
     }
