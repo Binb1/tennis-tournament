@@ -8,7 +8,7 @@ struct Court: View {
 
     var body: some View {
         theme.court(scheme)
-            .overlay { if lines { CourtLines().fill(.white.opacity(scheme == .dark ? 0.3 : 0.9)) } }
+            .overlay { if lines { CourtLines().fill(.white.opacity(0.3)) } }
             .ignoresSafeArea()
             .accessibilityHidden(true)
     }
@@ -32,7 +32,6 @@ private nonisolated struct CourtLines: Shape {
 
 /// A list of frosted cards on the court. Titles above the cards sit on the court itself: see `CourtHeader`.
 struct CourtList<Content: View>: View {
-    @Environment(\.cardScheme) private var scheme
     @Environment(\.theme) private var theme
     @ViewBuilder let content: Content
 
@@ -40,8 +39,8 @@ struct CourtList<Content: View>: View {
         List {
             Group { content }
                 .tint(theme.accent)
-                .environment(\.colorScheme, scheme)
-                .listRowSeparatorTint(scheme == .dark ? .white.opacity(0.2) : .black.opacity(0.12))
+                .environment(\.colorScheme, .dark)
+                .listRowSeparatorTint(.white.opacity(0.2))
                 .listRowBackground(Frost())
         }
         .onCourt()
@@ -55,9 +54,10 @@ private struct Frost: View {
 
     var body: some View {
         Rectangle()
-            .fill(scheme == .dark ? .ultraThinMaterial : .regularMaterial)
-            .overlay { if scheme == .dark { theme.court(.light).opacity(0.35) } }
-            .environment(\.colorScheme, scheme)
+            .fill(.ultraThinMaterial)
+            .overlay { theme.court(scheme).opacity(0.35) }
+            .overlay { Color.black.opacity(0.1) } // keeps second-level text at 4.5:1 on the lightest courts
+            .environment(\.colorScheme, .dark)
     }
 }
 
@@ -77,9 +77,11 @@ struct CourtHeader: View {
 struct CourtStack<Content: View>: View {
     /// Opened as a sheet from another stack, which already hides the player's mode.
     var isSheet = false
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorScheme) private var systemScheme
+    @Environment(\.playerScheme) private var playerScheme
     @Environment(\.cardScheme) private var cardScheme
     @ViewBuilder let content: Content
+    private var scheme: ColorScheme { playerScheme ?? systemScheme }
 
     var body: some View {
         NavigationStack { content }
@@ -89,9 +91,12 @@ struct CourtStack<Content: View>: View {
     }
 }
 
-private extension EnvironmentValues {
+extension EnvironmentValues {
+    /// The player's light or dark mode, when an ancestor has already forced the whole tree dark (the tab bar).
+    @Entry var playerScheme: ColorScheme? = nil
+
     /// The player's light or dark mode, which `CourtStack` hides from the bars and `onCourt` gives back to the screen.
-    @Entry var cardScheme = ColorScheme.light
+    @Entry fileprivate var cardScheme = ColorScheme.light
 }
 
 extension View {

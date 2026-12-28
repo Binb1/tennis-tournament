@@ -10,29 +10,33 @@ struct Theme: Identifiable {
     }
 
     let id: ID
-    private let surface: Color
-    /// Buttons, links and marks on a card: the court, deep enough on a light card and light enough on a dark one.
+    private let day: Color
+    private let night: Color
+    /// Buttons, links and marks on a card, which is always dark glass: a light tint of the court.
     let accent: Color
 
-    private init(id: ID, surface: Color) {
+    private init(id: ID, day: UInt32, night: UInt32) {
         self.id = id
-        self.surface = surface
-        accent = Color(light: surface.mix(with: .black, by: 0.3), dark: surface.mix(with: .white, by: 0.6))
+        self.day = Color(hex: day)
+        self.night = Color(hex: night)
+        accent = Color(hex: day).mix(with: .white, by: 0.6)
     }
 
-    /// The playing surface, as on the website; darker in dark mode. White text on it is always 4.5:1 or more.
-    func court(_ scheme: ColorScheme) -> Color { scheme == .dark ? surface.mix(with: .black, by: 0.35) : surface }
+    /// The playing surface: palette "Deep" in light mode, "Evening" in dark mode. White text on it is always 4.5:1 or more.
+    func court(_ scheme: ColorScheme) -> Color { scheme == .dark ? night : day }
 
     /// "Tennis Draft" on the welcome screen.
     static func brand(_ size: CGFloat) -> Font { .custom("Shrikhand-Regular", size: size, relativeTo: .largeTitle) }
 
     static subscript(id: ID) -> Theme { all[id]! }
-    private static let all = Dictionary(uniqueKeysWithValues: ID.allCases.map { ($0, Theme(id: $0, surface: Color(hex: hex[$0]!))) })
+    private static let all = Dictionary(uniqueKeysWithValues: ID.allCases.map { ($0, Theme(id: $0, day: courts[$0]!.day, night: courts[$0]!.night)) })
 
-    private static let hex: [ID: UInt32] = [
-        .clay: 0xbc5128, .usopen: 0x3c638e, .ao: 0x1b74b3, .wimbledon: 0x437230,
-        .indianwells: 0x3d64a3, .miami: 0x2b6ca6, .montecarlo: 0xad5028, .madrid: 0xb24a27, .rome: 0xa8552e,
-        .canada: 0x2f5e9c, .cincinnati: 0x2e5a92, .shanghai: 0x5d4192, .paris: 0x1e2940,
+    /// Every court's colour, by day and by night. The one place to change them.
+    private static let courts: [ID: (day: UInt32, night: UInt32)] = [
+        .clay: (0x8a4024, 0x542919), .usopen: (0x213e66, 0x142744), .ao: (0x154468, 0x0c2b42), .wimbledon: (0x25522f, 0x16361f),
+        .indianwells: (0x1c4167, 0x102943), .miami: (0x19475b, 0x0e2d3a), .montecarlo: (0x793820, 0x4a2416),
+        .madrid: (0x7b3d33, 0x4b2722), .rome: (0x7e4225, 0x4d2b1a), .canada: (0x2b3b67, 0x1a2443),
+        .cincinnati: (0x1c3558, 0x11223a), .shanghai: (0x443268, 0x291e42), .paris: (0x0f1c2e, 0x09121f),
     ]
 }
 
