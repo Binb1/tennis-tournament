@@ -22,6 +22,7 @@ final class Session {
         for await (event, session) in supabase.auth.authStateChanges {
             switch event {
             case .signedOut:
+                Offline.clear()
                 Analytics.reset()
                 userID = nil
                 state = .signedOut

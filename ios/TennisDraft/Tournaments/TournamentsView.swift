@@ -12,6 +12,7 @@ struct TournamentsView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             CourtList {
+                OfflineNote()
                 if let error { ErrorRow(message: error, retry: load) }
                 if let list {
                     content(list, now: context.date)

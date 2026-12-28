@@ -5862,6 +5862,29 @@
         }
       }
     },
+    "shell.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors ligne · données du %(date)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline · as of %(date)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión · datos del %(date)@"
+          }
+        }
+      }
+    },
     "shell.resultLost": {
       "extractionState": "manual",
       "localizations": {

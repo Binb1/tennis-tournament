@@ -20,6 +20,8 @@ nonisolated let supabase = SupabaseClient(
             // With the SDK's default (.pkce) only this app could finish them.
             flowType: .implicit,
             emitLocalSessionAsInitialSession: true
-        )
+        ),
+        // Reads fall back on their last answer when the network fails (see Offline).
+        global: .init(session: OfflineReads.session)
     )
 )

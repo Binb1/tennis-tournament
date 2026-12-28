@@ -153,14 +153,15 @@ struct TournamentList {
         let (tournaments, statuses) = try await (all, status)
 
         let playing = tournaments.filter { $0.status == .registration || $0.status == .live }.map(\.id)
-        let now = Date.now.formatted(.iso8601)
+        // The same request each time (no date in it), so an offline copy can answer it; the date is applied here.
         async let upcoming: [Round] = playing.isEmpty ? [] : fetchAll {
-            supabase.from("rounds").select().in("tournament_id", values: playing).gt("locks_at", value: now)
+            supabase.from("rounds").select().in("tournament_id", values: playing)
                 .order("tournament_id").order("idx").range(from: $0, to: $1)
         }
         async let picks = lastPicks(of: statuses)
         var open: [UUID: Round] = [:]
-        for round in try await upcoming where open[round.tournamentID] == nil { open[round.tournamentID] = round }
+        let now = Date.now
+        for round in try await upcoming where round.locksAt > now && open[round.tournamentID] == nil { open[round.tournamentID] = round }
 
         return TournamentList(
             tournaments: tournaments,
@@ -178,7 +179,7 @@ struct TournamentList {
         let rows: [PickRow] = try await fetchAll {
             supabase.from("picks")
                 .select("entry_id, round_id, player_id, players(name, country), rounds(idx, name, locks_at)")
-                .in("entry_id", values: Array(outAt.keys)).order("entry_id").order("round_id").range(from: $0, to: $1)
+                .in("entry_id", values: outAt.keys.sorted { $0.uuidString < $1.uuidString }).order("entry_id").order("round_id").range(from: $0, to: $1)
         }
         let now = Date.now
         func locked(_ r: PickRow) -> Bool { r.rounds.map { $0.locksAt <= now } ?? false }
