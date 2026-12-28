@@ -22,7 +22,7 @@ struct Theme: Identifiable {
         accent = Color(hex: day).mix(with: .white, by: 0.8)
     }
 
-    /// The playing surface: palette "Deep" in light mode, "Evening" in dark mode. White text on it is always 4.5:1 or more.
+    /// The playing surface: palette "Natural" in light mode, "Evening" in dark mode. White text on it is always 4.5:1 or more.
     func court(_ scheme: ColorScheme) -> Color { scheme == .dark ? night : day }
 
     /// "Tennis Draft" on the welcome screen.
@@ -33,10 +33,10 @@ struct Theme: Identifiable {
 
     /// Every court's colour, by day and by night. The one place to change them.
     private static let courts: [ID: (day: UInt32, night: UInt32)] = [
-        .clay: (0x8a4024, 0x542919), .usopen: (0x213e66, 0x142744), .ao: (0x154468, 0x0c2b42), .wimbledon: (0x25522f, 0x16361f),
-        .indianwells: (0x1c4167, 0x102943), .miami: (0x19475b, 0x0e2d3a), .montecarlo: (0x793820, 0x4a2416),
-        .madrid: (0x7b3d33, 0x4b2722), .rome: (0x7e4225, 0x4d2b1a), .canada: (0x2b3b67, 0x1a2443),
-        .cincinnati: (0x1c3558, 0x11223a), .shanghai: (0x443268, 0x291e42), .paris: (0x0f1c2e, 0x09121f),
+        .clay: (0xae5f3e, 0x542919), .usopen: (0x3f6189, 0x142744), .ao: (0x3a7299, 0x0c2b42), .wimbledon: (0x4a7547, 0x16361f),
+        .indianwells: (0x3d6990, 0x102943), .miami: (0x3e7387, 0x0e2d3a), .montecarlo: (0x9b5437, 0x4a2416),
+        .madrid: (0xa05e51, 0x4b2722), .rome: (0xa46340, 0x4d2b1a), .canada: (0x4a5e8b, 0x1a2443),
+        .cincinnati: (0x365376, 0x11223a), .shanghai: (0x675791, 0x291e42), .paris: (0x1c2c3e, 0x09121f),
     ]
 }
 
