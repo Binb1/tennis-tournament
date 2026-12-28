@@ -32,7 +32,7 @@ struct SettingsView: View {
                 .pickerStyle(.menu)
                 .frame(minHeight: 44)
             } footer: {
-                Text(.themeDynamicHint)
+                Text(.themeDynamicHint).foregroundStyle(.quiet)
             }
             Section {
                 Button { openURL(URL(string: UIApplication.openSettingsURLString)!) } label: {
@@ -55,7 +55,7 @@ struct SettingsView: View {
                 } header: {
                     CourtHeader(.settingsBlocked)
                 } footer: {
-                    Text(.settingsBlockedHint)
+                    Text(.settingsBlockedHint).foregroundStyle(.quiet)
                 }
             }
             Section { LabeledContent(String(localized: .settingsVersion), value: version).frame(minHeight: 44) }
@@ -75,7 +75,7 @@ struct SettingsView: View {
         .mailDraft($draft)
         .alertOffCourt { view in
             view.alert(Text(.profileDeleteTitle), isPresented: $confirmDelete) {
-                Button(.profileDelete, role: .destructive) { Task { await deleteAccount() } }
+                Button(.profileDelete) { Task { await deleteAccount() } }
                 Button(.profileCancel, role: .cancel) {}
             } message: {
                 Text(.profileDeleteText(name: String(localized: .commonDeletedUser)))
@@ -139,7 +139,7 @@ private struct SocialsForm: View {
                 handle("X (Twitter)", $x)
                 handle("Instagram", $instagram)
             } footer: {
-                Text(.profileSocialsHint)
+                Text(.profileSocialsHint).foregroundStyle(.quiet)
             }
             if let error { Section { Text(error).foregroundStyle(.danger) } }
             Section {

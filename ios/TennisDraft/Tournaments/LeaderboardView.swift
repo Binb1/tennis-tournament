@@ -310,7 +310,7 @@ private struct EntryPicksView: View {
         .mailDraft($draft)
         .alertOffCourt { view in
             view.alert(Text(.playerBlockTitle), isPresented: $confirmBlock) {
-                Button(.playerBlockButton, role: .destructive) { entry.userID.map { blocked.block($0, name: entry.name) } }
+                Button(.playerBlockButton) { entry.userID.map { blocked.block($0, name: entry.name) } }
                 Button(.profileCancel, role: .cancel) {}
             } message: {
                 Text(.playerBlockText)
