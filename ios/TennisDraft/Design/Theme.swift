@@ -10,11 +10,6 @@ struct Theme: Identifiable {
         case indianwells, miami, montecarlo, madrid, rome, canada, cincinnati, shanghai, paris
     }
 
-    struct Face {
-        let name: String
-        var width = Font.Width.standard
-    }
-
     /// The scoreboard: landing steps, countdowns.
     struct Board {
         let background, edge, digits, label: Color
@@ -37,8 +32,9 @@ struct Theme: Identifiable {
     /// Text on chalk buttons.
     let buttonInk: Color
     let board: Board
-    let displayFace: Face
-    let numberFace: Face
+    /// Font names. The files are in Fonts/ and listed in Info.plist.
+    let displayFace: String
+    let numberFace: String
     var uppercase = false
 
     /// Optic yellow, small accents only. The same on every court.
@@ -46,14 +42,9 @@ struct Theme: Identifiable {
 
     var isClay: Bool { [.clay, .montecarlo, .madrid, .rome].contains(id) }
 
-    /// Page titles.
-    func display(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
-        .custom(displayFace.name, size: size, relativeTo: style).width(displayFace.width)
-    }
-
     /// Countdowns, scores, points.
     func number(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        .custom(numberFace.name, size: size, relativeTo: style).width(numberFace.width)
+        .custom(numberFace, size: size, relativeTo: style)
     }
 
     /// "Tennis Draft": the same face on every court.
@@ -107,7 +98,7 @@ private extension Theme {
                 wall: Color(hex: 0x062a4d), band: [(Color(hex: 0x00b4e6), 4)],
                 buttonInk: Color(hex: 0x062a4d),
                 board: Board(background: Color(hex: 0x062a4d), edge: Color(hex: 0x00b4e6), digits: .white, label: Color(hex: 0x7fdcf6)),
-                displayFace: Face(name: "Outfit-Thin_Bold"), numberFace: Face(name: "Outfit-Thin_SemiBold")
+                displayFace: "Outfit-Thin_Bold", numberFace: "Outfit-Thin_SemiBold"
             )
         case .wimbledon:
             Theme(
@@ -125,7 +116,7 @@ private extension Theme {
                 wall: Color(hex: 0x1b3a2b), band: [(Color(hex: 0xd9bb8b), 4), (Color(hex: 0xb8905a), 1)],
                 buttonInk: Color(hex: 0x1b3a2b),
                 board: Board(background: Color(hex: 0x1b3a2b), edge: Color(hex: 0xd9bb8b), digits: Color(hex: 0xecd3a4), label: Color(hex: 0xcfe0d5)),
-                displayFace: Face(name: "JosefinSansRoman-Bold"), numberFace: Face(name: "JosefinSansRoman-Bold")
+                displayFace: "JosefinSansRoman-Bold", numberFace: "JosefinSansRoman-Bold"
             )
         case .miami:
             Theme(
@@ -134,7 +125,7 @@ private extension Theme {
                 wall: Color(hex: 0x0a3140), band: [(Color(hex: 0xff7f6e), 3), (Color(hex: 0x0a3140), 1), (Color(hex: 0x42cfc4), 2)],
                 buttonInk: Color(hex: 0x0a3140),
                 board: Board(background: Color(hex: 0x0a3140), edge: Color(hex: 0xff7f6e), digits: Color(hex: 0xff9a8b), label: Color(hex: 0x9fe3dd)),
-                displayFace: Face(name: "Limelight-Regular"), numberFace: Face(name: "Limelight-Regular")
+                displayFace: "Limelight-Regular", numberFace: "Limelight-Regular"
             )
         case .montecarlo:
             Theme(
@@ -143,7 +134,7 @@ private extension Theme {
                 wall: Color(hex: 0x0a2d5c), band: [(Color(hex: 0xce1126), 3), (.white, 3)],
                 buttonInk: Color(hex: 0x0a2d5c),
                 board: Board(background: Color(hex: 0x0a2d5c), edge: Color(hex: 0xce1126), digits: .white, label: Color(hex: 0xbcd0ea)),
-                displayFace: Face(name: "PlayfairDisplayItalic-Bold"), numberFace: Face(name: "PlayfairDisplayItalic-Bold")
+                displayFace: "PlayfairDisplayItalic-Bold", numberFace: "PlayfairDisplayItalic-Bold"
             )
         case .madrid:
             Theme(
@@ -152,7 +143,7 @@ private extension Theme {
                 wall: Color(hex: 0x2a0a1f), band: [(Color(hex: 0xe0197d), 4), (Color(hex: 0x2a0a1f), 1)],
                 buttonInk: Color(hex: 0x2a0a1f),
                 board: Board(background: Color(hex: 0x2a0a1f), edge: Color(hex: 0xe0197d), digits: Color(hex: 0xff6fb5), label: Color(hex: 0xf2c6dc)),
-                displayFace: Face(name: "ArchivoRoman-ExtraBold"), numberFace: Face(name: "ArchivoRoman-ExtraBold"), uppercase: true
+                displayFace: "Archivo-ExtraBold", numberFace: "Archivo-ExtraBold", uppercase: true
             )
         case .rome:
             Theme(
@@ -161,7 +152,7 @@ private extension Theme {
                 wall: Color(hex: 0x1a3a2a), band: [(Color(hex: 0xf1e9d8), 2), (Color(hex: 0x1a3a2a), 1), (Color(hex: 0x0a8f4a), 2), (Color(hex: 0xf1e9d8), 1), (Color(hex: 0xcf2e3a), 2)],
                 buttonInk: Color(hex: 0x1a3a2a),
                 board: Board(background: Color(hex: 0x1a3a2a), edge: Color(hex: 0xf1e9d8), digits: Color(hex: 0xf1e9d8), label: Color(hex: 0xcfdcd0)),
-                displayFace: Face(name: "CinzelRoman-Bold"), numberFace: Face(name: "CinzelRoman-Bold")
+                displayFace: "CinzelRoman-Bold", numberFace: "CinzelRoman-Bold"
             )
         case .canada:
             Theme(
@@ -179,7 +170,7 @@ private extension Theme {
                 wall: Color(hex: 0x13301f), band: [(Color(hex: 0xd52b2b), 4), (.white, 1)],
                 buttonInk: Color(hex: 0x13301f),
                 board: Board(background: Color(hex: 0x13301f), edge: Color(hex: 0xd52b2b), digits: .white, label: Color(hex: 0xf3b6b0)),
-                displayFace: Face(name: "Outfit-Thin_Bold"), numberFace: Face(name: "Outfit-Thin_SemiBold")
+                displayFace: "Outfit-Thin_Bold", numberFace: "Outfit-Thin_SemiBold"
             )
         case .shanghai:
             Theme(
@@ -197,12 +188,12 @@ private extension Theme {
                 wall: Color(hex: 0x07090f), band: [(Color(hex: 0x8da2c8), 2), (Color(hex: 0x07090f), 2), (Color(hex: 0x3b4a6b), 1)],
                 buttonInk: Color(hex: 0x111a2e),
                 board: Board(background: Color(hex: 0x07090f), edge: Color(hex: 0x3b4a6b), digits: .white, label: Color(hex: 0x9fb0cf)),
-                displayFace: Face(name: "ArchivoRoman-ExtraBold", width: .condensed), numberFace: Face(name: "ArchivoRoman-Bold", width: .condensed), uppercase: true
+                displayFace: "ArchivoCondensed-ExtraBold", numberFace: "ArchivoCondensed-Bold", uppercase: true
             )
         }
     }
 
-    static let shrikhand = Face(name: "Shrikhand-Regular")
-    static let barlow = Face(name: "BarlowCondensed-Bold")
-    static let dmSerif = Face(name: "DMSerifDisplay-Regular")
+    static let shrikhand = "Shrikhand-Regular"
+    static let barlow = "BarlowCondensed-Bold"
+    static let dmSerif = "DMSerifDisplay-Regular"
 }

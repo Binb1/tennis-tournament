@@ -82,7 +82,7 @@ struct LoginView: View {
 
     private func noticeCard(_ notice: Notice) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(notice.title).font(theme.display(24, relativeTo: .title))
+            Text(notice.title).displayFont(24, relativeTo: .title)
             Text(notice.body)
             Button(.loginBackToLogin) {
                 self.notice = nil

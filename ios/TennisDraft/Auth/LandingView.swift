@@ -19,12 +19,12 @@ struct LandingView: View {
             .padding(.horizontal, 28)
             .padding(.vertical, 20)
         }
-        .defaultScrollAnchor(.center, for: .alignment)
         .scrollBounceBehavior(.basedOnSize)
         .background { CourtBackground(outside: true) }
         .foregroundStyle(theme.chalk)
         .wordmarkBar()
         .toolbar { NavigationLink(.landingLogin) { LoginView(mode: .signIn) } }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge) // the court is drawn to scale
         .trackScreen("landing")
     }
 
@@ -83,8 +83,7 @@ struct LandingView: View {
         VStack(spacing: 4) {
             Text(verbatim: number).microLabel().foregroundStyle(theme.board.label)
             Text(title)
-                .font(theme.display(22, relativeTo: .title2))
-                .textCase(theme.uppercase ? .uppercase : nil)
+                .displayFont(22, relativeTo: .title2)
                 .foregroundStyle(theme.board.digits)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

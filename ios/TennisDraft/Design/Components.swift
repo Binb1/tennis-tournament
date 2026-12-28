@@ -22,14 +22,12 @@ struct CourtPage<Content: View>: View {
 struct PageTitle: View {
     var eyebrow: LocalizedStringResource?
     let title: String
-    @Environment(\.theme) private var theme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let eyebrow { Text(eyebrow).microLabel() }
             Text(title)
-                .font(theme.display(36))
-                .textCase(theme.uppercase ? .uppercase : nil)
+                .displayFont(36)
                 .accessibilityAddTraits(.isHeader)
             Net().padding(.top, 8)
         }
@@ -156,6 +154,11 @@ struct ErrorBanner: View {
 }
 
 extension View {
+    /// Titles, in the court's face (some courts set them in capitals).
+    func displayFont(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> some View {
+        modifier(DisplayFont(size: size, style: style))
+    }
+
     /// Content card: a court box, outlined in chalk.
     func card() -> some View { modifier(Card()) }
 
@@ -174,6 +177,18 @@ extension View {
     }
 }
 
+private struct DisplayFont: ViewModifier {
+    let size: CGFloat
+    let style: Font.TextStyle
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .font(.custom(theme.displayFace, size: size, relativeTo: style))
+            .textCase(theme.uppercase ? .uppercase : nil)
+    }
+}
+
 private struct Card: ViewModifier {
     @Environment(\.theme) private var theme
 
@@ -181,7 +196,7 @@ private struct Card: ViewModifier {
         content
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.brick.opacity(0.2))
+            .background(theme.ink.opacity(0.15))
             .border(theme.chalk.opacity(0.9), width: 2)
     }
 }
