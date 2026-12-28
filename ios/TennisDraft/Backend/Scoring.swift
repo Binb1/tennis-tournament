@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Season points (src/lib/scoring.ts, mirror of migration 0014): a round won is worth its weight, counted back
 /// from the final, times the tournament's multiplier. The pool winner and a right champion prediction: +10 × multiplier each.
@@ -17,16 +17,6 @@ nonisolated enum Category: String, Codable, CaseIterable, Sendable {
         case .atp500: 3
         case .masters1000: 5
         case .grandSlam: 8
-        }
-    }
-
-    /// The category's code colour: light tones, dark text, readable on any background. Warmer up the ladder.
-    var color: Color {
-        switch self {
-        case .atp250: Color(hex: 0xa3e4c5)
-        case .atp500: Color(hex: 0x9fd0f5)
-        case .masters1000: Color(hex: 0xd2b8ff)
-        case .grandSlam: Color(hex: 0xf6c945)
         }
     }
 

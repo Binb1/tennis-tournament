@@ -5,6 +5,6 @@ struct DrawView: View {
     let detail: TournamentDetail
 
     var body: some View {
-        Section { Text(.tournamentTabDrawHint).foregroundStyle(.secondary) }
+        Section { Text(.tournamentTabDrawHint).foregroundStyle(.quiet) }
     }
 }

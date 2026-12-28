@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The main action of a screen. Shows a spinner while `busy`.
+/// The main action of a screen, white on the court. Shows a spinner while `busy`.
 struct PrimaryButton: View {
     let title: LocalizedStringResource
     var busy = false
@@ -9,35 +9,60 @@ struct PrimaryButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .bold()
                 .opacity(busy ? 0 : 1)
-                .overlay { if busy { ProgressView() } }
-                .frame(maxWidth: .infinity)
+                .overlay { if busy { ProgressView().tint(.black) } }
         }
-        .buttonStyle(.glassProminent)
-        .controlSize(.extraLarge)
+        .buttonStyle(.primary)
         .disabled(busy)
     }
 }
 
-struct LoadingView: View {
-    var body: some View {
-        ProgressView(.shellLoading)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 40)
+/// A white capsule, for the main action or link on the court.
+struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(.black)
+            .padding()
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(.white, in: .capsule)
+            .opacity(enabled ? configuration.isPressed ? 0.8 : 1 : 0.6)
     }
 }
 
-/// A screen that could not load, with a retry.
-struct ErrorView: View {
+extension ButtonStyle where Self == PrimaryButtonStyle {
+    static var primary: Self { PrimaryButtonStyle() }
+}
+
+extension ShapeStyle where Self == Color {
+    /// Second-level text on a card. The system's secondary grey is too light to read on frosted glass.
+    static var quiet: Color { .primary.opacity(0.72) }
+    /// Errors and actions that cannot be undone: the system's red is too light on a light card.
+    static var danger: Color { Color(light: Color(hex: 0xa81e18), dark: Color(hex: 0xffa198)) }
+}
+
+struct LoadingView: View {
+    var body: some View {
+        ProgressView()
+            .tint(.white)
+            .accessibilityLabel(Text(.shellLoading))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 40)
+            .listRowBackground(Color.clear)
+    }
+}
+
+/// Something could not load: why, and a retry.
+struct ErrorRow: View {
     let message: String
-    var retry: (() async -> Void)?
+    let retry: () async -> Void
 
     var body: some View {
-        ContentUnavailableView {
-            Label(message, systemImage: "exclamationmark.triangle")
-        } actions: {
-            if let retry { Button(.shellRetry) { Task { await retry() } }.buttonStyle(.glass) }
+        Section {
+            Text(message)
+            Button(.shellRetry) { Task { await retry() } }
         }
     }
 }
@@ -46,63 +71,53 @@ struct SignOutButton: View {
     @Environment(Session.self) private var session
 
     var body: some View {
-        Button(.authSignOut, role: .destructive) { Task { await session.signOut() } }
+        Button(role: .destructive) { Task { await session.signOut() } } label: {
+            Text(.authSignOut).foregroundStyle(.danger)
+        }
     }
 }
 
-/// Small coloured label: a status, my state.
-struct Tag: View {
-    let text: String
-    var color: Color = .secondary
+/// The content of a list row: a title, one line under it, and one value on the trailing side.
+struct RowLabel: View {
+    let title: String
+    var subtitle: String?
+    var value: String?
 
     var body: some View {
-        Text(text)
-            .font(.caption.bold())
-            .foregroundStyle(color)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background(color.opacity(0.15), in: .capsule)
+        AdaptiveStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.headline)
+                if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.quiet) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let value { Text(value).font(.subheadline).monospacedDigit().foregroundStyle(.quiet) }
+        }
+        .rowPadding()
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Items side by side, wrapping onto the next line when they do not fit.
-struct Flow: Layout {
-    var spacing: CGFloat = 6
+extension View {
+    /// Room above and below a row's content, for a whole number of points in all: on a fraction, a hairline of court
+    /// shows between two frosted rows.
+    func rowPadding() -> some View { WholeHeight { self }.padding(.vertical, 4) }
+}
 
+private struct WholeHeight: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        arrange(proposal.width ?? .infinity, subviews).size
+        let size = subviews[0].sizeThatFits(proposal)
+        return CGSize(width: size.width, height: size.height.rounded(.up))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let spots = arrange(bounds.width, subviews).origins
-        for (view, origin) in zip(subviews, spots) {
-            view.place(at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y), proposal: .unspecified)
-        }
-    }
-
-    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (size: CGSize, origins: [CGPoint]) {
-        var origins: [CGPoint] = []
-        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, widest: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x > 0, x + size.width > width {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            origins.append(CGPoint(x: x, y: y))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-            widest = max(widest, x - spacing)
-        }
-        return (CGSize(width: widest, height: y + rowHeight), origins)
+        subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 
 extension View {
     /// A segmented control; at the accessibility text sizes, where segments no longer fit, a menu.
     @ViewBuilder func segmentedOrMenu(_ typeSize: DynamicTypeSize) -> some View {
-        if typeSize.isAccessibilitySize { pickerStyle(.menu) } else { pickerStyle(.segmented) }
+        if typeSize.isAccessibilitySize { pickerStyle(.menu).tint(.white) } else { pickerStyle(.segmented) }
     }
 }
 
@@ -115,7 +130,7 @@ struct AdaptiveStack<Content: View>: View {
     var body: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: spacing))
+            : AnyLayout(HStackLayout(spacing: spacing))
         layout { content }
     }
 }

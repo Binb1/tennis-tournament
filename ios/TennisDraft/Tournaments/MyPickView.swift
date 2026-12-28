@@ -5,6 +5,6 @@ struct MyPickView: View {
     let detail: TournamentDetail
 
     var body: some View {
-        Section { Text(.tournamentTabPickHint).foregroundStyle(.secondary) }
+        Section { Text(.tournamentTabPickHint).foregroundStyle(.quiet) }
     }
 }

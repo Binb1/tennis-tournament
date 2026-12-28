@@ -16,30 +16,27 @@ struct OnboardingView: View {
     @State private var error: String?
 
     var body: some View {
-        Form {
+        CourtList {
             Section {
                 TextField(.welcomeUsername, text: $username)
                     .textContentType(.nickname)
                     .autocorrectionDisabled()
-            } footer: {
-                Text(.welcomeUsernameHint)
+                Text(.welcomeUsernameHint).font(.footnote).foregroundStyle(.quiet)
             }
             Section {
                 handle("X (Twitter)", $x)
                 handle("Instagram", $instagram)
-            } footer: {
-                Text(.welcomeSocialsHint)
+                Text(.welcomeSocialsHint).font(.footnote).foregroundStyle(.quiet)
             }
             Section {
                 TextField(.welcomeRanking, text: $ranking, prompt: Text(.welcomeRankingPlaceholder))
                 TextField(.welcomeRegion, text: $region).textContentType(.addressState)
                 TextField(.welcomeCity, text: $city).textContentType(.addressCity)
                 TextField(.welcomeCountry, text: $country).textContentType(.countryName)
-            } footer: {
-                Text(.welcomePrivateNote)
+                Text(.welcomePrivateNote).font(.footnote).foregroundStyle(.quiet)
             }
             if let error {
-                Section { Text(error).foregroundStyle(.red) }
+                Section { Text(error).foregroundStyle(.danger) }
             }
             Section {
                 PrimaryButton(title: .welcomeSubmit, busy: busy, action: submit)
@@ -48,7 +45,6 @@ struct OnboardingView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .courtWash()
         .navigationTitle(.welcomeTitle)
         .toolbar { Button(.authSignOut) { Task { await session.signOut() } } }
         .trackScreen("welcome")
@@ -57,7 +53,7 @@ struct OnboardingView: View {
     private func handle(_ network: String, _ text: Binding<String>) -> some View {
         LabeledContent(network) {
             HStack(spacing: 2) {
-                Text(verbatim: "@").foregroundStyle(.secondary)
+                Text(verbatim: "@").foregroundStyle(.quiet)
                 TextField(network, text: text, prompt: Text(.welcomeOptional))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()

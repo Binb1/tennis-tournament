@@ -4,11 +4,10 @@ struct ProfileView: View {
     let profile: Profile
 
     var body: some View {
-        List {
-            Section { Text(profile.username).font(.title2.bold()) }
+        CourtList {
+            Section { RowLabel(title: profile.username, subtitle: String(localized: .welcomeUsername)) }
             Section { SignOutButton() }
         }
-        .courtWash()
         .navigationTitle(.shellNavProfile)
     }
 }

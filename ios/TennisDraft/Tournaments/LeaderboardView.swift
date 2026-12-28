@@ -5,6 +5,6 @@ struct LeaderboardView: View {
     let detail: TournamentDetail
 
     var body: some View {
-        Section { Text(.tournamentTabBoardHint).foregroundStyle(.secondary) }
+        Section { Text(.tournamentTabBoardHint).foregroundStyle(.quiet) }
     }
 }

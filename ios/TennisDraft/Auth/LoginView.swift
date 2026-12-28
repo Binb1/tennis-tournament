@@ -25,9 +25,9 @@ struct LoginView: View {
         Group {
             if let notice {
                 ContentUnavailableView {
-                    Label(notice.title, systemImage: "envelope")
+                    Text(notice.title)
                 } description: {
-                    Text(notice.body)
+                    Text(notice.body).foregroundStyle(.white)
                 } actions: {
                     Button(.loginBackToLogin) {
                         self.notice = nil
@@ -35,6 +35,8 @@ struct LoginView: View {
                     }
                     .buttonStyle(.glass)
                 }
+                .foregroundStyle(.white)
+                .onCourt()
             } else {
                 form
             }
@@ -45,9 +47,9 @@ struct LoginView: View {
     }
 
     private var form: some View {
-        Form {
+        CourtList {
             Section {
-                TextField(.loginEmail, text: $email, prompt: Text(.loginEmailPlaceholder))
+                TextField(.loginEmail, text: $email, prompt: Text(.loginEmailPlaceholder).foregroundStyle(.quiet))
                     .textContentType(.username)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
@@ -55,16 +57,15 @@ struct LoginView: View {
                     .focused($focus, equals: .email)
                     .submitLabel(.next)
                     .onSubmit { focus = .password }
-                SecureField(.loginPassword, text: $password)
+                SecureField(.loginPassword, text: $password, prompt: Text(.loginPassword).foregroundStyle(.quiet))
                     .textContentType(signUp ? .newPassword : .password)
                     .focused($focus, equals: .password)
                     .submitLabel(.go)
                     .onSubmit(submit)
-            } footer: {
-                if signUp { Text(.loginPasswordHint) }
+                if signUp { Text(.loginPasswordHint).font(.footnote).foregroundStyle(.quiet) }
             }
             if let error {
-                Section { Text(error).foregroundStyle(.red) }
+                Section { Text(error).foregroundStyle(.danger) }
             }
             Section {
                 PrimaryButton(title: signUp ? .loginCreateAccount : .loginSignIn, busy: busy, action: submit)
@@ -78,12 +79,10 @@ struct LoginView: View {
                     mode = signUp ? .signIn : .signUp
                     error = nil
                 }
-            } footer: {
-                Text(.loginPrivacyBody)
             }
+            if signUp { Section { Text(.loginPrivacyBody).font(.footnote).foregroundStyle(.quiet) } }
         }
         .scrollDismissesKeyboard(.interactively)
-        .courtWash()
     }
 
     private func submit() {

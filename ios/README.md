@@ -21,10 +21,12 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
 
 - `TennisDraft/Backend`: Supabase client and public keys, `Session` (who is signed in), analytics, the models and
   reads (`Tournament`, `TournamentDetail`), scoring, flags.
-- `TennisDraft/Design`: `Theme` (the 13 courts, each one a colour: the app tint, and a wash behind the top of a screen;
-  read with `@Environment(\.theme)`), `ThemeStore` (which one to paint), shared components.
-- `TennisDraft/Auth`, `TennisDraft/Tabs`, `TennisDraft/Tournaments`: the screens. Standard iOS components: `List`,
-  `Form`, large titles, the system's light and dark. A tournament's page wears its own court's colour.
+- `TennisDraft/Design`: `Theme` (the 13 courts: a surface and an accent; read with `@Environment(\.theme)`), `Court`
+  (the background of every screen, and `CourtStack` and `CourtList`, a navigation stack and a list of frosted cards on
+  it), `ThemeStore` (which court to paint), shared components.
+- `TennisDraft/Auth`, `TennisDraft/Tabs`, `TennisDraft/Tournaments`: the screens. Standard iOS components on the court:
+  lists, large titles, the system's light and dark. A tournament's page wears its own court. Launch argument
+  `-court plain` hides the court's lines (debug builds).
 - `TennisDraft/Localizable.xcstrings`: French (source), English, Spanish. Keys are the website's:
   `login.email` is `Text(.loginEmail)`. Copy strings from the website with
   `node ios/scripts/strings.mjs login.email login.password`.
