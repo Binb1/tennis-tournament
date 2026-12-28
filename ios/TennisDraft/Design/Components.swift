@@ -152,14 +152,17 @@ struct AdaptiveStack<Content: View>: View {
 }
 
 /// A question before something happens, as a small sheet: an alert's message cannot be given a readable colour.
-/// Confirm and Cancel are two buttons; confirming closes the sheet and runs `action`.
+/// Confirm and Cancel are two buttons; confirming runs `action` and closes the sheet.
 struct ConfirmSheet: View {
     let title: String
     var message: String?
     let confirm: LocalizedStringResource
     var destructive = false
+    /// Said in the button for a moment once it is done, before the sheet closes (a copy); nil closes at once.
+    var done: LocalizedStringResource?
     let action: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var finished = false
     /// The height of the content, bars included: the sheet is as tall as that, and the large detent scrolls when it is not enough.
     @State private var height: CGFloat = 340
 
@@ -169,7 +172,7 @@ struct ConfirmSheet: View {
                 if let message { Section { Text(message) } }
                 Section {
                     VStack(spacing: 12) {
-                        Button { dismiss(); action() } label: { Text(confirm) }
+                        Button { tap() } label: { Text(finished ? done ?? confirm : confirm) }
                             .buttonStyle(destructive ? .destructive : .primary)
                         Button { dismiss() } label: { Text(.profileCancel).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 52) }
                             .buttonStyle(.glass)
@@ -179,9 +182,21 @@ struct ConfirmSheet: View {
                 }
             }
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom } action: { _, new in height = new }
+            .contentMargins(.top, 0, for: .scrollContent)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
         }
+        .sensoryFeedback(.success, trigger: finished) { _, new in new }
         .presentationDetents([.height(height), .large])
+    }
+
+    private func tap() {
+        action()
+        guard done != nil else { return dismiss() }
+        finished = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            dismiss()
+        }
     }
 }

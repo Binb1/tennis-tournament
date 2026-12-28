@@ -6644,29 +6644,6 @@
         }
       }
     },
-    "tournament.chipLost": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "perdu"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "lost"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "perdido"
-          }
-        }
-      }
-    },
     "tournament.chipMissing": {
       "extractionState": "manual",
       "localizations": {
@@ -6755,29 +6732,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "repescado"
-          }
-        }
-      }
-    },
-    "tournament.chipWon": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "gagné"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "won"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ganado"
           }
         }
       }

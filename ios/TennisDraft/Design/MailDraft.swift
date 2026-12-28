@@ -38,7 +38,7 @@ private struct MailDraftSheet: ViewModifier {
                 openURL(url) { accepted in noMail = !accepted }
             }
             .sheet(isPresented: $noMail) {
-                ConfirmSheet(title: String(localized: .reportNoMailTitle), message: String(localized: .reportNoMailText(email: Contact.email)), confirm: .sponsorCopy) {
+                ConfirmSheet(title: String(localized: .reportNoMailTitle), message: String(localized: .reportNoMailText(email: Contact.email)), confirm: .sponsorCopy, done: .sponsorCopied) {
                     UIPasteboard.general.string = Contact.email
                 }
             }
