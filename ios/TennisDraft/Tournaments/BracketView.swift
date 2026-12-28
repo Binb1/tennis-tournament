@@ -81,11 +81,8 @@ private struct RoundPage: View {
     @State private var position = ScrollPosition()
     /// How far this page can scroll.
     @State private var range = 0.0
-    @ScaledMetric(relativeTo: .caption) private var scaledSlot = 104
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    /// The room of a match. At the accessibility text sizes the sets go under each name.
-    private var slot: CGFloat { scaledSlot * (typeSize.isAccessibilitySize ? 1.4 : 1) }
+    /// The room of a match, enough for the sets under each name at the accessibility text sizes.
+    @ScaledMetric(relativeTo: .caption) private var slot = 104
 
     var body: some View {
         ScrollView {

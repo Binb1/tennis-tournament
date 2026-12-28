@@ -109,7 +109,7 @@ private struct MatchSide: View {
             let name = Text("\(player.flag.map { "\($0) " } ?? "")\(Text(fullName || family.isEmpty ? player.name : family).strikethrough(struck))")
             let seeded = Text("\(name)\(Text(player.seed.map { "  [\($0)]" } ?? "").font(.caption2).foregroundStyle(.quiet))")
             if fullName {
-                seeded.lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.75)
+                seeded.lineLimit(typeSize < .xxLarge ? 1 : nil).minimumScaleFactor(0.75)
             } else {
                 ViewThatFits(in: .horizontal) { // the seed goes first when there is no room for both
                     seeded
