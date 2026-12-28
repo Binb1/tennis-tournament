@@ -25,7 +25,6 @@ struct FillRounds: View {
     let store: TournamentStore
     @State private var roundID: UUID?
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.theme) private var theme
 
     var body: some View {
         let rounds = store.openRounds
@@ -45,26 +44,26 @@ struct FillRounds: View {
                     .padding(.vertical, 4)
                 }
                 .id(rounds[step].id)
-                .toolbar {
-                    ToolbarItemGroup(placement: .bottomBar) {
-                        stepButton(.pickPrevious) { roundID = rounds[step - 1].id }.disabled(step == 0)
-                        Spacer()
+                // A bar of its own under the list: no row slides beneath the buttons.
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    HStack(spacing: 12) {
+                        Button { roundID = rounds[step - 1].id } label: { Text(.pickPrevious).frame(maxWidth: .infinity, minHeight: 36) }
+                            .buttonStyle(.glass)
+                            .controlSize(.large)
+                            .disabled(step == 0)
                         if step < rounds.count - 1 {
-                            stepButton(.pickNext) { roundID = rounds[step + 1].id }
+                            Button(.pickNext) { roundID = rounds[step + 1].id }.buttonStyle(.primary)
                         } else {
-                            stepButton(.tournamentFinish) { dismiss() }
+                            Button(.tournamentFinish) { dismiss() }.buttonStyle(.primary)
                         }
                     }
+                    .padding(.horizontal)
+                    .padding(.vertical, 12)
+                    .background(.bar)
                 }
                 .onAppear { roundID = rounds[step].id }
             }
         }
-    }
-
-    private func stepButton(_ title: LocalizedStringResource, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Text(title).foregroundStyle(.white) }
-            .buttonStyle(.glassProminent)
-            .tint(theme.court(.light))
     }
 
     private func isEmpty(_ round: Round) -> Bool { store.detail?.pick(in: round) == nil }
@@ -256,6 +255,7 @@ private struct SheetStack<Content: View>: View {
                 }
         }
         .interactiveDismissDisabled(store.saving != nil)
+        .preferredColorScheme(.dark) // the sheet's alerts are dark glass too
         .saveFailure(store)
     }
 }

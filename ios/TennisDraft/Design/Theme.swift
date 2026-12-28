@@ -19,7 +19,7 @@ struct Theme: Identifiable {
         self.id = id
         self.day = Color(hex: day)
         self.night = Color(hex: night)
-        accent = Color(hex: day).mix(with: .white, by: 0.6)
+        accent = Color(hex: day).mix(with: .white, by: 0.8)
     }
 
     /// The playing surface: palette "Deep" in light mode, "Evening" in dark mode. White text on it is always 4.5:1 or more.

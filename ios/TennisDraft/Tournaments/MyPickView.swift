@@ -82,22 +82,26 @@ struct MyPickView: View {
 
     // MARK: My run
 
-    private var run: some View {
-        Section {
-            ForEach(detail.run(now: store.now)) { step in
-                if step.state == .open {
-                    OpenRoundRow(store: store, round: step.round, player: step.player) {
-                        TimelineView(.periodic(from: .now, by: 30)) { context in
-                            openLabel(step, now: context.date)
-                        }
-                    } action: { sheet = .round(step.round) }
-                } else {
-                    let round = roundName(step.round.name), state = String(localized: word(step.state))
-                    RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: state.firstCapitalized)
+    @ViewBuilder private var run: some View {
+        // The open round has its own card above: it does not come back as the first row of the run.
+        let steps = detail.run(now: store.now).filter { !($0.state == .open && $0.round.id == store.openRounds.first?.id) }
+        if !steps.isEmpty {
+            Section {
+                ForEach(steps) { step in
+                    if step.state == .open {
+                        OpenRoundRow(store: store, round: step.round, player: step.player) {
+                            TimelineView(.periodic(from: .now, by: 30)) { context in
+                                openLabel(step, now: context.date)
+                            }
+                        } action: { sheet = .round(step.round) }
+                    } else {
+                        let round = roundName(step.round.name), state = String(localized: word(step.state))
+                        RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: state.firstCapitalized)
+                    }
                 }
+            } header: {
+                CourtHeader(.tournamentMyPath)
             }
-        } header: {
-            CourtHeader(.tournamentMyPath)
         }
     }
 
@@ -167,7 +171,7 @@ private struct OpenRoundRow<Label: View>: View {
             .opacity(store.saving == round.id ? 0.5 : 1)
             .swipeActions(allowsFullSwipe: false) {
                 if player != nil {
-                    Button(.tournamentRemove, role: .destructive) { Task { await store.clear(round) } }.tint(.red)
+                    Button(.tournamentRemove, role: .destructive) { Task { await store.clear(round) } }.tint(Color(hex: 0xa8312b)) // deep red under white text
                 }
             }
     }

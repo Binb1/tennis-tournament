@@ -103,19 +103,17 @@ extension View {
     /// Puts a screen of a `CourtStack` on the court. When it scrolls, the navigation bar takes the court's colour.
     func onCourt() -> some View { modifier(OnCourt()) }
 
-    /// Attaches an alert to a screen: `.alertOffCourt { $0.alert(...) { ... } }`. It takes the player's light or dark mode, not
-    /// the one of the court's bars, which would leave its buttons unreadable.
+    /// Attaches an alert to a screen: `.alertOffCourt { $0.alert(...) { ... } }`. It is dark glass with white text, like the cards.
     func alertOffCourt(@ViewBuilder _ alert: (Color) -> some View) -> some View {
         modifier(OffCourt(alert: alert(Color.clear)))
     }
 }
 
 private struct OffCourt<Alert: View>: ViewModifier {
-    @Environment(\.cardScheme) private var scheme
     let alert: Alert
 
     func body(content: Content) -> some View {
-        content.background { alert.environment(\.colorScheme, scheme) }
+        content.background { alert.environment(\.colorScheme, .dark) }
     }
 }
 
