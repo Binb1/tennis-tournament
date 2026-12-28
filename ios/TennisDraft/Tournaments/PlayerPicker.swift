@@ -88,7 +88,6 @@ struct ChampionPicker: View {
     var body: some View {
         SheetStack(store: store) {
             CourtList {
-                PlayerSearch(query: $query)
                 if let detail = store.detail {
                     if query.isEmpty {
                         Section { Text(.tournamentChampionEditable).font(.subheadline).foregroundStyle(.quiet) }
@@ -109,6 +108,7 @@ struct ChampionPicker: View {
                     }
                 }
             }
+            .playerSearch($query)
             .navigationTitle(.tournamentChampion)
         }
         .onChange(of: store.detail?.championOpen(now: store.now)) { _, open in if open == false { dismiss() } }
@@ -128,7 +128,6 @@ private struct PlayerList<Header: View>: View {
 
     var body: some View {
         CourtList {
-            PlayerSearch(query: $query)
             if let detail = store.detail {
                 let mine = detail.pick(in: round)
                 let choices = detail.choices(for: round, now: store.now).filter { $0.player != mine && $0.player.matches(query) }
@@ -174,6 +173,7 @@ private struct PlayerList<Header: View>: View {
                 }
             }
         }
+        .playerSearch($query)
         .navigationTitle(roundName(round.name))
         .sheet(item: $toConfirm) { choice in
             ConfirmPick(choice: choice) { pick(choice.player) }
@@ -199,18 +199,20 @@ private struct ConfirmPick: View {
                     Text(choice.effects.map(\.explanation).joined(separator: "\n\n"))
                 }
                 Section {
-                    PrimaryButton(title: .pickConfirm) { dismiss(); confirm() }
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                    Button(role: .cancel) { dismiss() } label: {
-                        Text(.profileCancel).frame(maxWidth: .infinity)
+                    VStack(spacing: 12) {
+                        Button { dismiss(); confirm() } label: { Text(.pickConfirm) }
+                            .buttonStyle(.primary)
+                        Button { dismiss() } label: { Text(.profileCancel).frame(maxWidth: .infinity, minHeight: 52) }
+                            .buttonStyle(.glass)
                     }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
             }
             .navigationTitle(choice.player.name)
             .navigationBarTitleDisplayMode(.inline)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.height(340), .large])
     }
 }
 
@@ -299,18 +301,10 @@ extension View {
             }
         }
     }
-}
 
-/// The search field, as the first row of the list. The system's search bar is a lighter glass than the court, with a placeholder too faint to read.
-private struct PlayerSearch: View {
-    @Binding var query: String
-
-    var body: some View {
-        Section {
-            TextField(text: $query, prompt: Text(.tournamentSearchPlayer).foregroundStyle(.quiet)) { Text(.tournamentSearchPlayer) }
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-        }
+    fileprivate func playerSearch(_ query: Binding<String>) -> some View {
+        searchable(text: query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.tournamentSearchPlayer))
+            .autocorrectionDisabled()
     }
 }
 
