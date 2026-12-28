@@ -18,6 +18,8 @@ enum LeagueForm: Identifiable {
 struct LeagueFormView: View {
     let form: LeagueForm
     let store: SeasonStore
+    /// Called once it went through, with the league's id when the call returns it (create, join).
+    var onDone: (UUID?) -> Void = { _ in }
     @State private var text = ""
     @State private var busy = false
     @State private var error: String?
@@ -99,10 +101,11 @@ struct LeagueFormView: View {
         error = nil
         Task {
             do {
-                try await action.run()
+                let id = try await action.run()
                 if let event = action.event { Analytics.track(event) }
                 await store.loadLeagues(refresh: true)
                 dismiss()
+                onDone(id)
             } catch {
                 self.error = leagueError(error)
             }

@@ -7,7 +7,12 @@ struct PointsView: View {
     /// Typical draw by category: 28 or 32 players for a 250 and a 500, 96 or 128 for a Masters 1000 and a Slam.
     private var rounds: Int { category == .atp250 || category == .atp500 ? 5 : 7 }
 
-    private static let names: [LocalizedStringResource] = [.pointsEnd0, .pointsEnd1, .pointsEnd2, .pointsEnd3, .pointsEnd4, .pointsEnd5, .pointsEnd6]
+    /// The name the database gives a round: counted back from the final, then "1er tour", "2e tour"...
+    private func name(left: Int) -> String {
+        let last = ["Finale", "Demies", "Quarts", "8es de finale"]
+        let n = rounds - left
+        return roundName(left < last.count ? last[left] : n == 1 ? "1er tour" : "\(n)e tour")
+    }
 
     var body: some View {
         CourtList {
@@ -24,7 +29,7 @@ struct PointsView: View {
                     ForEach(Category.allCases, id: \.self) { Text($0.label).tag($0) }
                 } label: { Text(.pointsCategoryLabel) }
                 ForEach((0..<rounds).reversed(), id: \.self) { left in
-                    RowLabel(title: String(localized: Self.names[left]), value: points(Category.weight(left: left) * category.multiplier))
+                    RowLabel(title: name(left: left), value: points(Category.weight(left: left) * category.multiplier))
                 }
                 Text(.pointsStep1Note).foregroundStyle(.quiet)
             } header: {

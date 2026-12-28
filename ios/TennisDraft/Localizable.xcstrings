@@ -1381,6 +1381,29 @@
         }
       }
     },
+    "leagues.inviteBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ils scannent le QR code, ouvrent le lien ou tapent le code dans « Ligues »."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They scan the QR code, open the link or type the code under “Leagues”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanean el código QR, abren el enlace o escriben el código en «Ligas»."
+          }
+        }
+      }
+    },
     "leagues.inviteTitle": {
       "extractionState": "manual",
       "localizations": {
@@ -1781,6 +1804,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Creador"
+          }
+        }
+      }
+    },
+    "leagues.qrLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR code d'invitation à %(name)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite QR code for %(name)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código QR de invitación a %(name)@"
           }
         }
       }
@@ -2908,167 +2954,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 semifinal de Grand Slam"
-          }
-        }
-      }
-    },
-    "points.end0": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Finale"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Final"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Final"
-          }
-        }
-      }
-    },
-    "points.end1": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demies"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semis"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semis"
-          }
-        }
-      }
-    },
-    "points.end2": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quarts"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quarters"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuartos"
-          }
-        }
-      }
-    },
-    "points.end3": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "8es"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "R16"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Octavos"
-          }
-        }
-      }
-    },
-    "points.end4": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "16es"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "R32"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "16avos"
-          }
-        }
-      }
-    },
-    "points.end5": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "32es"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "R64"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "32avos"
-          }
-        }
-      }
-    },
-    "points.end6": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "64es"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "R128"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "64avos"
           }
         }
       }
@@ -4915,29 +4800,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "shell.findMe": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Me trouver"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Find me"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscarme"
           }
         }
       }

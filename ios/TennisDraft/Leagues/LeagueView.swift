@@ -40,16 +40,9 @@ struct LeagueView: View {
             }
         }
         .sheet(item: $form) { LeagueFormView(form: $0, store: store) }
-        .alertOffCourt { view in
-            view.alert(
-                Text(confirm.map { title($0) } ?? .leaguesLeave),
-                isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
-                presenting: confirm
-            ) { confirm in
-                Button(button(confirm), role: .destructive) { Task { await run(confirm) } }
-                Button(.leaguesCancel, role: .cancel) {}
-            } message: { confirm in
-                if case .leave = confirm, store.league(id)?.ownerID == store.userID { Text(.leaguesLeaveOwner) }
+        .sheet(item: $confirm) { confirm in
+            ConfirmSheet(title: title(confirm), message: message(confirm), confirm: button(confirm), destructive: true) {
+                Task { await run(confirm) }
             }
         }
         .refreshable { await store.loadLeagues(refresh: true); await store.loadSeason(refresh: true) }
@@ -60,7 +53,11 @@ struct LeagueView: View {
         let owner = league.ownerID == store.userID
         if let error { Section { Text(error).foregroundStyle(.danger) } }
         Section {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(spacing: 16) {
+                Text(.leaguesInviteBody).foregroundStyle(.quiet).frame(maxWidth: .infinity, alignment: .leading)
+                QRCode(text: league.inviteURL.absoluteString)
+                    .frame(width: 180, height: 180)
+                    .accessibilityLabel(Text(.leaguesQrLabel(name: league.name)))
                 Text(verbatim: league.code)
                     .font(.system(.largeTitle, design: .monospaced).bold())
                     .tracking(4)
@@ -71,7 +68,7 @@ struct LeagueView: View {
                 .buttonStyle(.primary)
             }
             .rowPadding()
-            if owner { Button(.leaguesNewCode) { confirm = .newCode } }
+            if owner { Button { confirm = .newCode } label: { Text(.leaguesNewCode).font(.subheadline).foregroundStyle(.quiet) } }
         } header: {
             CourtHeader(.leaguesInviteTitle)
         }
@@ -116,12 +113,17 @@ struct LeagueView: View {
         }
     }
 
-    private func title(_ confirm: Confirm) -> LocalizedStringResource {
+    private func title(_ confirm: Confirm) -> String {
         switch confirm {
-        case .newCode: .leaguesNewCode
-        case .leave: .leaguesLeave
-        case .remove: .leaguesRemoveConfirm
+        case .newCode: String(localized: .leaguesNewCode)
+        case .leave: String(localized: .leaguesLeave)
+        case .remove: String(localized: .leaguesRemoveConfirm)
         }
+    }
+
+    private func message(_ confirm: Confirm) -> String? {
+        if case .leave = confirm, store.league(id)?.ownerID == store.userID { return String(localized: .leaguesLeaveOwner) }
+        return nil
     }
 
     private func button(_ confirm: Confirm) -> LocalizedStringResource {

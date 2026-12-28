@@ -4,6 +4,8 @@ import SwiftUI
 struct LeaguesView: View {
     let store: SeasonStore
     @State private var form: LeagueForm?
+    /// The league just created or joined, opened as the website does.
+    @State private var opened: League?
 
     var body: some View {
         CourtList {
@@ -33,7 +35,10 @@ struct LeaguesView: View {
         }
         .navigationTitle(.leaguesTitle)
         .navigationDestination(for: League.self) { LeagueView(store: store, id: $0.id).trackScreen("league") }
-        .sheet(item: $form) { LeagueFormView(form: $0, store: store) }
+        .navigationDestination(item: $opened) { LeagueView(store: store, id: $0.id).trackScreen("league") }
+        .sheet(item: $form) { form in
+            LeagueFormView(form: form, store: store) { id in opened = id.flatMap(store.league) }
+        }
         .refreshable { await store.loadLeagues(refresh: true) }
         .task { await store.loadLeagues(); await store.loadSeason() }
     }

@@ -16,18 +16,15 @@ struct SeasonView: View {
             CourtList {
                 if let error = store.seasonError { ErrorRow(message: error) { await store.loadSeason(refresh: true) } }
                 if let data = store.season {
-                    content(data)
+                    content(data, proxy: proxy)
                 } else if store.seasonError == nil {
                     LoadingView()
                 }
             }
-            .toolbar {
-                if let me = ranked.first(where: { $0.id == store.userID }) {
-                    Button(.shellFindMe) { query = ""; withAnimation { proxy.scrollTo(me.id, anchor: .center) } }
-                }
-            }
         }
+        .listSectionSpacing(16)
         .navigationTitle(store.season == nil ? .shellNavSeason : .seasonTitle(year: String(season)))
+        .toolbar { if let data = store.season { filters(data) } }
         .searchable(text: $query, prompt: Text(.seasonSearch))
         .refreshable { await store.loadSeason(refresh: true); await store.loadLeagues(refresh: true) }
         .task { await store.loadSeason(); await store.loadLeagues() }
@@ -42,17 +39,19 @@ struct SeasonView: View {
     private var season: Int { chosen ?? store.season?.current ?? 0 }
     private var league: League? { store.leagues?.first { $0.id.uuidString == scopeID } }
 
-    private var ranked: [Ranked] { store.season?.ranking(of: season, among: league?.memberIDs) ?? [] }
-
-    @ViewBuilder private func content(_ data: SeasonData) -> some View {
-        let ranked = ranked
+    @ViewBuilder private func content(_ data: SeasonData, proxy: ScrollViewProxy) -> some View {
+        let ranked = data.ranking(of: season, among: league?.memberIDs)
         let preSeason = data.isPreSeason(season)
-        let me = ranked.first { $0.id == store.userID }
         notes(data, preSeason: preSeason, empty: ranked.isEmpty)
-        if let me {
-            Section { MyRank(me: me, preSeason: preSeason, count: ranked.count) }
+        if let me = ranked.first(where: { $0.id == store.userID }) {
+            Section {
+                // Tapping it scrolls to my row.
+                Button { query = ""; proxy.scrollTo(me.id, anchor: .center) } label: {
+                    MyRank(me: me, preSeason: preSeason, count: ranked.count)
+                }
+                .buttonStyle(.plain)
+            }
         }
-        filters(data)
         Section {
             NavigationLink(.seasonHowToScore, value: SeasonPage.points)
             NavigationLink(.pointsRules, value: SeasonPage.rules)
@@ -66,40 +65,49 @@ struct SeasonView: View {
                     rank: preSeason ? "–" : String(entry.rank), name: entry.row.name, detail: detail(entry.row),
                     points: entry.row.points, mine: entry.id == store.userID
                 )
-                .id(entry.id)
                 .standingBackground(mine: entry.id == store.userID)
             }
         }
     }
 
+    /// Small notes under the title, not cards of their own.
     @ViewBuilder private func notes(_ data: SeasonData, preSeason: Bool, empty: Bool) -> some View {
         let reset = data.resetAt.flatMap { Calendar.current.component(.year, from: $0) == season ? $0 : nil }
         let starts = preSeason && data.latest?.season == season && !empty ? data.latest?.opensAt : nil
         if starts != nil || reset != nil || empty {
-            Section {
+            VStack(alignment: .leading, spacing: 4) {
                 if let starts { Text(.seasonStartsOn(year: String(season), date: formatDate(starts))) }
                 if let reset { Text(.seasonResetNote(date: formatDate(reset))) }
                 if empty { Text(.seasonNoPoints) }
             }
+            .font(.footnote)
             .foregroundStyle(.quiet)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 4, trailing: 4))
         }
     }
 
-    /// The season to see and the league to see it in, when there is a choice.
-    @ViewBuilder private func filters(_ data: SeasonData) -> some View {
+    /// One menu in the bar: the season to see and the league to see it in, when there is a choice.
+    @ToolbarContentBuilder private func filters(_ data: SeasonData) -> some ToolbarContent {
         let leagues = store.leagues ?? []
         if data.seasons.count > 1 || !leagues.isEmpty {
-            Section {
-                if data.seasons.count > 1 {
-                    Picker(selection: Binding(get: { season }, set: { chosen = $0 })) {
-                        ForEach(data.seasons, id: \.self) { Text(String($0)).tag($0) }
-                    } label: { Text(.shellNavSeason) }
-                }
-                if !leagues.isEmpty {
-                    Picker(selection: Binding(get: { league?.id.uuidString ?? "" }, set: { scopeID = $0 })) {
-                        Text(.leaguesScopeAll).tag("")
-                        ForEach(leagues) { Text($0.name).tag($0.id.uuidString) }
-                    } label: { Text(.leaguesScopeLabel) }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if data.seasons.count > 1 {
+                        Picker(selection: Binding(get: { season }, set: { chosen = $0 })) {
+                            ForEach(data.seasons, id: \.self) { Text(String($0)).tag($0) }
+                        } label: { Text(.shellNavSeason) }
+                        .pickerStyle(.inline)
+                    }
+                    if !leagues.isEmpty {
+                        Picker(selection: Binding(get: { league?.id.uuidString ?? "" }, set: { scopeID = $0 })) {
+                            Text(.leaguesScopeAll).tag("")
+                            ForEach(leagues) { Text($0.name).tag($0.id.uuidString) }
+                        } label: { Text(.leaguesScopeLabel) }
+                        .pickerStyle(.inline)
+                    }
+                } label: {
+                    Text(verbatim: "\(season) · \(league?.name ?? String(localized: .leaguesScopeAll))")
                 }
             }
         }
@@ -136,7 +144,9 @@ private struct MyRank: View {
                 Text(.seasonPoints).font(.subheadline).foregroundStyle(.quiet)
             }
         }
+        .foregroundStyle(.white)
         .rowPadding()
+        .contentShape(.rect) // the whole card is the button
         .accessibilityElement(children: .combine)
     }
 }
