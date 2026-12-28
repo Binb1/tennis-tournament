@@ -16,7 +16,7 @@ struct TennisDraftApp: App {
                 .environment(session)
                 .environment(themes)
                 .environment(\.theme, themes.current)
-                .tint(themes.current.chalk)
+                .tint(themes.current.color)
                 .task { await session.listen() }
         }
         .onChange(of: scenePhase, initial: true) {
@@ -32,9 +32,11 @@ private struct RootView: View {
     var body: some View {
         switch session.state {
         case .loading:
-            LoadingView()
-                .frame(maxHeight: .infinity)
-                .background { CourtBackground() }
+            // The launch screen's mark stays up while the session is restored.
+            Image(.ballMark).resizable().scaledToFit().frame(width: 96, height: 96)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(.systemGroupedBackground))
+                .accessibilityLabel(Text(.shellLoading))
         case .signedOut:
             NavigationStack { LandingView() }
         case .onboarding(let user):
@@ -42,26 +44,13 @@ private struct RootView: View {
         case .signedIn(let profile):
             MainTabs(profile: profile)
         case .deleted:
-            CourtPage {
-                ErrorBanner(message: String(localized: .authAccountDeleted))
+            ContentUnavailableView {
+                Label(.authAccountDeleted, systemImage: "person.crop.circle.badge.xmark")
+            } actions: {
                 SignOutButton()
             }
         case .failed(let error):
-            CourtPage {
-                ErrorBanner(message: String(localized: .authProfileUnavailable(error: error)), retry: session.reload)
-            }
+            ErrorView(message: String(localized: .authProfileUnavailable(error: error)), retry: session.reload)
         }
-    }
-}
-
-struct SignOutButton: View {
-    @Environment(Session.self) private var session
-
-    var body: some View {
-        Button { Task { await session.signOut() } } label: {
-            Text(.authSignOut).bold().frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.glass)
-        .controlSize(.extraLarge)
     }
 }

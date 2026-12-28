@@ -6,21 +6,16 @@
 	<string>en</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIImageName</key>
+		<string>BallMark</string>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
 	<key>UIAppFonts</key>
 	<array>
-		<string>Archivo-ExtraBold.ttf</string>
-		<string>ArchivoCondensed-Bold.ttf</string>
-		<string>ArchivoCondensed-ExtraBold.ttf</string>
-		<string>BarlowCondensed-Bold.ttf</string>
-		<string>Cinzel.ttf</string>
-		<string>DMSerifDisplay-Regular.ttf</string>
-		<string>JosefinSans.ttf</string>
-		<string>Limelight-Regular.ttf</string>
-		<string>Outfit.ttf</string>
-		<string>PlayfairDisplay-Italic.ttf</string>
 		<string>Shrikhand-Regular.ttf</string>
 	</array>
-	<key>UIUserInterfaceStyle</key>
-	<string>Dark</string>
 </dict>
 </plist>

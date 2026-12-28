@@ -1,0 +1,295 @@
+import Foundation
+import Supabase
+
+// What the tournaments list and a tournament page read: same tables, views and RPCs as src/lib/supabase.ts.
+
+nonisolated enum TournamentStatus: String, Codable, Sendable {
+    case draft, registration, live, finished
+}
+
+nonisolated struct Count: Codable, Hashable, Sendable {
+    let count: Int
+}
+
+/// A row of `tournaments`, with the embedded counts of entries and players (`*, entries(count), players(count)`).
+nonisolated struct Tournament: Codable, Hashable, Identifiable, Sendable {
+    let id: UUID
+    let name: String
+    let tour: String
+    let drawSize: Int
+    let status: TournamentStatus
+    let startsAt: Date?
+    /// The court painted on this tournament's page; nil is the player's own.
+    let theme: String?
+    /// People can join while live, as long as a round is still open.
+    let lateJoin: Bool
+    /// Admin-only test tournament: no season points.
+    let test: Bool
+    let category: Category
+    let country: String?
+    let entries: [Count]
+    let players: [Count]
+
+    static let select = "*, entries(count), players(count)"
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, tour, status, theme, test, category, country, entries, players
+        case drawSize = "draw_size"
+        case startsAt = "starts_at"
+        case lateJoin = "late_join"
+    }
+
+    var entryCount: Int { entries.first?.count ?? 0 }
+    /// Registration without an imported draw is shown as "draw coming soon".
+    var hasDraw: Bool { (players.first?.count ?? 0) > 0 }
+    var flag: String? { Flag.emoji(country) }
+
+    var statusLabel: String {
+        switch status {
+        case .registration where !hasDraw: String(localized: .commonStatusNoDraw)
+        case .registration: String(localized: .commonStatusRegistration)
+        case .live: String(localized: .commonStatusLive)
+        case .finished: String(localized: .commonStatusFinished)
+        case .draft: String(localized: .commonStatusDraft)
+        }
+    }
+
+    /// Joining: during registration, or while live with late sign-ups on and a round still open.
+    func canJoin(rounds: [Round], now: Date) -> Bool {
+        status == .registration || (status == .live && lateJoin && rounds.contains { $0.locksAt > now })
+    }
+}
+
+nonisolated struct Round: Codable, Hashable, Identifiable, Sendable {
+    let id: UUID
+    let tournamentID: UUID
+    let idx: Int
+    let name: String
+    let locksAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case id, idx, name
+        case tournamentID = "tournament_id"
+        case locksAt = "locks_at"
+    }
+}
+
+/// A row of the view `entry_status`: one entry's standing.
+nonisolated struct EntryStatus: Codable, Hashable, Sendable {
+    let entryID: UUID
+    let tournamentID: UUID
+    let alive: Bool
+    let eliminatedRound: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case alive
+        case entryID = "entry_id"
+        case tournamentID = "tournament_id"
+        case eliminatedRound = "eliminated_round"
+    }
+}
+
+nonisolated struct PlayerResult: Decodable, Sendable {
+    let playerID: UUID
+    let roundID: UUID
+    let result: String?
+
+    enum CodingKeys: String, CodingKey {
+        case result
+        case playerID = "player_id"
+        case roundID = "round_id"
+    }
+}
+
+/// Fetches every row of a query past the API's 1,000-row cap, one page at a time.
+func fetchAll<T: Decodable & Sendable>(_ query: (Int, Int) -> PostgrestTransformBuilder) async throws -> [T] {
+    let size = 1000
+    var rows: [T] = []
+    while true {
+        let page: [T] = try await query(rows.count, rows.count + size - 1).execute().value
+        rows += page
+        if page.count < size { return rows }
+    }
+}
+
+/// A request that was only cancelled (the screen went away), not a failure to show.
+func wasCancelled(_ error: Error) -> Bool {
+    error is CancellationError || (error as? URLError)?.code == .cancelled
+}
+
+// MARK: - The list
+
+/// My latest pick in an entry, with the player's result in that round.
+nonisolated struct LastPick: Sendable {
+    let roundID: UUID
+    let roundIdx: Int
+    let roundName: String
+    let player: String
+    let country: String?
+    /// nil: not played yet.
+    let result: String?
+    /// Every round with a pick, queued ones included.
+    let picked: Set<UUID>
+}
+
+/// Everything the tournaments list shows.
+struct TournamentList {
+    let tournaments: [Tournament]
+    /// My entry in each tournament I joined, by tournament id.
+    let mine: [UUID: EntryStatus]
+    /// The first round not locked yet of each tournament being played, by tournament id.
+    let openRound: [UUID: Round]
+    /// By entry id.
+    let lastPicks: [UUID: LastPick]
+
+    static func load(userID: UUID) async throws -> TournamentList {
+        async let all: [Tournament] = fetchAll {
+            supabase.from("tournaments").select(Tournament.select)
+                .order("starts_at", ascending: false).order("id").range(from: $0, to: $1)
+        }
+        async let status: [EntryStatus] = fetchAll {
+            supabase.from("entry_status").select().eq("user_id", value: userID).order("entry_id").range(from: $0, to: $1)
+        }
+        let (tournaments, statuses) = try await (all, status)
+
+        let playing = tournaments.filter { $0.status == .registration || $0.status == .live }.map(\.id)
+        let now = Date.now.formatted(.iso8601)
+        async let upcoming: [Round] = playing.isEmpty ? [] : fetchAll {
+            supabase.from("rounds").select().in("tournament_id", values: playing).gt("locks_at", value: now)
+                .order("tournament_id").order("idx").range(from: $0, to: $1)
+        }
+        async let picks = lastPicks(of: statuses)
+        var open: [UUID: Round] = [:]
+        for round in try await upcoming where open[round.tournamentID] == nil { open[round.tournamentID] = round }
+
+        return TournamentList(
+            tournaments: tournaments,
+            mine: Dictionary(statuses.map { ($0.tournamentID, $0) }, uniquingKeysWith: { a, _ in a }),
+            openRound: open,
+            lastPicks: try await picks
+        )
+    }
+
+    /// The latest pick of each entry: the highest locked round (the result that counts), else the next open round
+    /// with a pick. Picks queued after the round an entry was eliminated in are ignored.
+    private static func lastPicks(of entries: [EntryStatus]) async throws -> [UUID: LastPick] {
+        guard !entries.isEmpty else { return [:] }
+        let outAt = Dictionary(entries.map { ($0.entryID, $0.eliminatedRound ?? .max) }, uniquingKeysWith: { a, _ in a })
+        let rows: [PickRow] = try await fetchAll {
+            supabase.from("picks")
+                .select("entry_id, round_id, player_id, players(name, country), rounds(idx, name, locks_at)")
+                .in("entry_id", values: Array(outAt.keys)).order("entry_id").order("round_id").range(from: $0, to: $1)
+        }
+        let now = Date.now
+        func locked(_ r: PickRow) -> Bool { r.rounds.map { $0.locksAt <= now } ?? false }
+        func idx(_ r: PickRow) -> Int { r.rounds?.idx ?? 0 }
+        func better(_ a: PickRow, _ b: PickRow) -> Bool {
+            locked(a) != locked(b) ? locked(a) : locked(a) ? idx(a) > idx(b) : idx(a) < idx(b)
+        }
+        var last: [UUID: PickRow] = [:]
+        var picked: [UUID: Set<UUID>] = [:]
+        for row in rows where idx(row) <= outAt[row.entryID]! {
+            picked[row.entryID, default: []].insert(row.roundID)
+            if let current = last[row.entryID], !better(row, current) { continue }
+            last[row.entryID] = row
+        }
+        guard !last.isEmpty else { return [:] }
+        let results: [PlayerResult] = try await fetchAll {
+            supabase.from("player_results").select("player_id, round_id, result")
+                .in("round_id", values: Set(last.values.map(\.roundID)).sorted { $0.uuidString < $1.uuidString })
+                .in("player_id", values: Set(last.values.map(\.playerID)).sorted { $0.uuidString < $1.uuidString })
+                .order("player_id").order("round_id").range(from: $0, to: $1)
+        }
+        let result = Dictionary(results.map { ("\($0.playerID):\($0.roundID)", $0.result) }, uniquingKeysWith: { a, _ in a })
+        return last.mapValues { row in
+            LastPick(
+                roundID: row.roundID, roundIdx: idx(row), roundName: row.rounds?.name ?? "",
+                player: row.players?.name ?? "?", country: row.players?.country,
+                result: result["\(row.playerID):\(row.roundID)"] ?? nil, picked: picked[row.entryID] ?? []
+            )
+        }
+    }
+}
+
+private nonisolated struct PickRow: Decodable, Sendable {
+    nonisolated struct Who: Decodable, Sendable { let name: String; let country: String? }
+    nonisolated struct When: Decodable, Sendable { let idx: Int; let name: String; let locksAt: Date
+        enum CodingKeys: String, CodingKey { case idx, name; case locksAt = "locks_at" }
+    }
+    let entryID: UUID
+    let roundID: UUID
+    let playerID: UUID
+    let players: Who?
+    let rounds: When?
+    enum CodingKeys: String, CodingKey {
+        case players, rounds
+        case entryID = "entry_id"
+        case roundID = "round_id"
+        case playerID = "player_id"
+    }
+}
+
+// MARK: - Words
+
+/// True when the app is in French: the database's own messages and round names are in French.
+private var inFrench: Bool { Bundle.main.preferredLocalizations.first == "fr" }
+
+/// Round names are stored in French ("1er tour", "8es de finale", "Quarts"): shown as stored in French, translated
+/// otherwise. An unknown name is shown as is.
+func roundName(_ name: String) -> String {
+    if inFrench { return name }
+    let trimmed = name.trimmingCharacters(in: .whitespaces)
+    if let n = trimmed.firstMatch(of: /^(\d+)\s*(?:er|e|ème)\s+tour$/.ignoresCase())?.1 { return String(localized: .roundNth(n: String(n))) }
+    switch trimmed.lowercased() {
+    case "8es de finale": return String(localized: .roundR16)
+    case "quarts": return String(localized: .roundQf)
+    case "demies": return String(localized: .roundSf)
+    case "finale": return String(localized: .roundFinal)
+    default: return name
+    }
+}
+
+/// A round's name in a few characters ("T2", "1/4", "F").
+func roundShort(_ name: String) -> String {
+    let trimmed = name.trimmingCharacters(in: .whitespaces)
+    if let n = trimmed.firstMatch(of: /^(\d+)\s*(?:er|e|ème)\s+tour$/.ignoresCase())?.1 { return String(localized: .roundShortNth(n: String(n))) }
+    switch trimmed.lowercased() {
+    case "8es de finale": return String(localized: .roundShortR16)
+    case "quarts": return String(localized: .roundShortQf)
+    case "demies": return String(localized: .roundShortSf)
+    case "finale": return String(localized: .roundShortFinal)
+    default: return name
+    }
+}
+
+/// Time left, to the minute: "2 d 5 h", "3 h 12 min", "12 min".
+func formatLeft(_ interval: TimeInterval) -> String {
+    let s = max(0, Int(interval))
+    let d = s / 86400, h = s % 86400 / 3600, m = s % 3600 / 60
+    let text: String
+    if d > 0 { text = String(localized: .timeDaysHours(d: String(d), h: String(h))) }
+    else if h > 0 { text = String(localized: .timeHoursMinutes(h: String(h), m: String(m))) }
+    else { text = m > 0 ? String(localized: .timeMinutes(m: String(m))) : String(localized: .timeUnderMinute) }
+    // Non-breaking spaces so a countdown never splits across lines.
+    return text.replacingOccurrences(of: " ", with: "\u{00A0}")
+}
+
+/// "4 January 2027" in the player's time zone, as the website does; "Date TBA" without one.
+func formatDate(_ date: Date?) -> String {
+    date?.formatted(.dateTime.day().month(.wide).year()) ?? String(localized: .commonDateTbd)
+}
+
+/// The database raises its refusals in French; shown in the player's language, or as they come when unknown.
+func dbError(_ message: String) -> String {
+    if inFrench { return message }
+    let known: [(String, LocalizedStringResource)] = [
+        ("Ce joueur a déjà été choisi", .errorsPlayerUsed),
+        ("Choisissez un pseudo avant de rejoindre un tournoi", .errorsUsernameFirst),
+        ("Connexion requise", .errorsLoginRequired),
+        ("Les inscriptions sont fermées", .errorsJoinClosed),
+        ("Tournoi introuvable", .errorsTournamentNotFound),
+        ("Vous êtes déjà inscrit à ce tournoi", .errorsAlreadyJoined),
+        ("Vous êtes éliminé de ce tournoi", .errorsEliminated),
+    ]
+    return known.first { message.hasPrefix($0.0) }.map { String(localized: $0.1) } ?? message
+}

@@ -6,16 +6,19 @@ import SwiftUI
 enum Analytics {
     enum Event {
         case signedUp
+        case tournamentJoined(Tournament)
 
         var name: String {
             switch self {
             case .signedUp: "signed_up"
+            case .tournamentJoined: "tournament_joined"
             }
         }
 
         var properties: [String: Any] {
             switch self {
             case .signedUp: [:]
+            case .tournamentJoined(let t): ["tournament_id": t.id.uuidString.lowercased(), "tournament_name": t.name, "category": t.category.rawValue]
             }
         }
     }
