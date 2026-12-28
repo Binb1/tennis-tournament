@@ -25,7 +25,7 @@ struct StakeCard: View {
             } label: {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 4) {
-                        HStack {
+                        AdaptiveStack(spacing: 8) {
                             CategoryBadge(category: category)
                             Text(.stakeAtStake(mult: String(category.multiplier))).font(.caption).foregroundStyle(.secondary)
                         }

@@ -17,7 +17,8 @@ struct CategoryBadge: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
             .background(category.color, in: .capsule)
-            .fixedSize(horizontal: false, vertical: true)
+            .lineLimit(1)
+            .fixedSize()
     }
 }
 

@@ -266,9 +266,12 @@ func roundShort(_ name: String) -> String {
 func formatLeft(_ interval: TimeInterval) -> String {
     let s = max(0, Int(interval))
     let d = s / 86400, h = s % 86400 / 3600, m = s % 3600 / 60
-    if d > 0 { return String(localized: .timeDaysHours(d: String(d), h: String(h))) }
-    if h > 0 { return String(localized: .timeHoursMinutes(h: String(h), m: String(m))) }
-    return m > 0 ? String(localized: .timeMinutes(m: String(m))) : String(localized: .timeUnderMinute)
+    let text: String
+    if d > 0 { text = String(localized: .timeDaysHours(d: String(d), h: String(h))) }
+    else if h > 0 { text = String(localized: .timeHoursMinutes(h: String(h), m: String(m))) }
+    else { text = m > 0 ? String(localized: .timeMinutes(m: String(m))) : String(localized: .timeUnderMinute) }
+    // Non-breaking spaces so a countdown never splits across lines.
+    return text.replacingOccurrences(of: " ", with: "\u{00A0}")
 }
 
 /// "4 January 2027" in the player's time zone, as the website does; "Date TBA" without one.

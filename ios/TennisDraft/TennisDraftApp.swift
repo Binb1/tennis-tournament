@@ -32,7 +32,11 @@ private struct RootView: View {
     var body: some View {
         switch session.state {
         case .loading:
-            LoadingView().frame(maxHeight: .infinity)
+            // The launch screen's mark stays up while the session is restored.
+            Image(.ballMark).resizable().scaledToFit().frame(width: 96, height: 96)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(.systemGroupedBackground))
+                .accessibilityLabel(Text(.shellLoading))
         case .signedOut:
             NavigationStack { LandingView() }
         case .onboarding(let user):

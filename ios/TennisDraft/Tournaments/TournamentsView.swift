@@ -121,8 +121,13 @@ private func groupByMonth(_ rows: [Tournament], now: Date) -> [(key: String, tit
         if let i = groups.firstIndex(where: { $0.key == k }) { groups[i].list.append(t) } else { groups.append((k, [t])) }
     }
     return groups.map { group in
-        let title = group.list[0].startsAt.map { $0.formatted(.dateTime.month(.wide).year()).localizedCapitalized }
+        let title = group.list[0].startsAt.map { $0.formatted(.dateTime.month(.wide).year()).firstCapitalized }
             ?? String(localized: .commonDateTbd)
         return (group.key, title, group.key == key(now), group.list)
     }
+}
+
+private extension String {
+    /// "mayo de 2026" becomes "Mayo de 2026": only the first letter.
+    var firstCapitalized: String { prefix(1).uppercased() + dropFirst() }
 }

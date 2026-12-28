@@ -36,11 +36,26 @@ private struct TournamentPage: View {
     private var title: String { [tournament.flag, tournament.name].compactMap { $0 }.joined(separator: " ") }
 
     private func fact(_ text: String, _ symbol: String) -> some View {
-        HStack(spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
             Image(systemName: symbol).imageScale(.small)
-            Text(text)
+            Text(text).fixedSize(horizontal: false, vertical: true)
         }
-        .fixedSize()
+        .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
+    }
+
+    private var facts: some View {
+        let items = Group {
+            fact(tournament.statusLabel + " · " + tournament.tour, "flag.checkered")
+            fact(formatDate(tournament.startsAt), "calendar")
+            fact(String(localized: .tournamentEntries(count: tournament.entryCount)), "person.2")
+        }
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) { items }
+            } else {
+                Flow(spacing: 12) { items }
+            }
+        }
     }
 
     /// The next lock: when it passes the page reads the tournament again, so the current round flips by itself.
@@ -52,11 +67,7 @@ private struct TournamentPage: View {
                 Text(title)
                     .font(.title.bold())
                     .accessibilityAddTraits(.isHeader)
-                Flow(spacing: 12) {
-                    fact(tournament.statusLabel + " · " + tournament.tour, "flag.checkered")
-                    fact(formatDate(tournament.startsAt), "calendar")
-                    fact(String(localized: .tournamentEntries(count: tournament.entryCount)), "person.2")
-                }
+                facts
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             }
