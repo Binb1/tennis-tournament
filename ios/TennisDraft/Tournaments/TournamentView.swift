@@ -43,6 +43,7 @@ private struct TournamentPage: View {
             .foregroundStyle(.white)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4))
+            OfflineNote()
             if let error = store.error { ErrorRow(message: error) { await store.reload() } }
             if let detail = store.detail {
                 if tab == .pick, !tournament.test, !detail.rounds.isEmpty { StakeCard(detail: detail) }
@@ -84,6 +85,8 @@ private struct TournamentPage: View {
         }
         .fullScreenCover(isPresented: $showBracket) { BracketView(store: store) }
         .saveFailure(store, active: sheet == nil)
+        .sensoryFeedback(.success, trigger: store.saved)
+        .sensoryFeedback(.error, trigger: store.refused)
         .refreshable { await store.reload() }
         // On opening, and on coming back to the app: results and locks may have moved.
         .task(id: scenePhase) { if scenePhase == .active { await store.reload() } }

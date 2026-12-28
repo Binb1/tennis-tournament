@@ -23,6 +23,9 @@ final class TournamentStore {
     /// What is being saved: a player, or the round being cleared. One change at a time.
     private(set) var saving: UUID?
     var failure: Failure?
+    /// Count of changes saved, and of changes that were not: the page answers each with a haptic.
+    private(set) var saved = 0
+    private(set) var refused = 0
     private var loads = 0
 
     init(tournament: Tournament, userID: UUID) {
@@ -98,19 +101,27 @@ final class TournamentStore {
         defer { saving = nil }
         var problem: Error?
         do { try await write() } catch { problem = error }
-        let read = await reload()
+        // An answer read from the offline copy confirms nothing.
+        let read = await reload() && Offline.shared.since == nil
 
         guard let problem else {
+            saved += 1
             if !read { failure = Failure(title: .pickNotRefreshed, reason: error ?? "", retry: { await self.reload() }) }
             return read
         }
-        let saved = read ? detail.map(check) ?? .no : .no
-        if saved == .yes { return true }
+        let outcome = read ? detail.map(check) ?? .no : .no
+        if outcome == .yes {
+            saved += 1
+            return true
+        }
+        refused += 1
         let refusal = (problem as? PostgrestError)?.message
+        // Without a network the change never left the phone.
+        let notSent = (problem as? URLError)?.code == .notConnectedToInternet
         failure = Failure(
-            title: saved == .partly ? .pickPartlySaved : read || refusal != nil ? .pickNotSaved : .pickNotConfirmed,
+            title: outcome == .partly ? .pickPartlySaved : read || refusal != nil || notSent ? .pickNotSaved : .pickNotConfirmed,
             reason: refusal.map(dbError) ?? problem.localizedDescription,
-            retry: refusal == nil || saved == .partly ? retry : nil
+            retry: refusal == nil || outcome == .partly ? retry : nil
         )
         return false
     }

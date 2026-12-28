@@ -66,6 +66,7 @@ struct FillRounds: View {
                     .background(.bar)
                 }
                 .onAppear { roundID = rounds[step].id }
+                .sensoryFeedback(.selection, trigger: step)
                 .toolbar { Button(.tournamentViewBracket) { showBracket = true } }
                 .fullScreenCover(isPresented: $showBracket) { BracketView(store: store, pick: rounds[step]) }
             }
@@ -178,6 +179,7 @@ private struct PlayerList<Header: View>: View {
         }
         .playerSearch($query)
         .navigationTitle(roundName(round.name))
+        .sensoryFeedback(trigger: toConfirm) { _, choice in choice == nil ? nil : .selection } // a choice that asks first: the others are answered by the save
         .sheet(item: $toConfirm) { choice in
             ConfirmSheet(
                 title: choice.player.name, message: choice.effects.map(\.explanation).joined(separator: "\n\n"), confirm: .pickConfirm

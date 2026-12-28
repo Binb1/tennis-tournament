@@ -96,7 +96,10 @@ struct MyPickView: View {
                         } action: { sheet = .round(step.round) }
                     } else {
                         let round = roundName(step.round.name), state = String(localized: word(step.state))
-                        RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: state.firstCapitalized)
+                        AdaptiveStack(spacing: 12) {
+                            RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: state.firstCapitalized)
+                            if let kind = animated(step) { PixelResult(kind: kind, id: "\(detail.me?.entryID.uuidString ?? "")/\(step.round.id)") }
+                        }
                     }
                 }
             } header: {
@@ -113,6 +116,17 @@ struct MyPickView: View {
             PlayerLabel(player: player, subtitle: when, warnings: clash.map { [$0.meetsShort] } ?? [], change: true)
         } else {
             RowLabel(title: String(localized: .pickPlayer), subtitle: when).foregroundStyle(.tint)
+        }
+    }
+
+    /// The result to wait for, once it is in: the last locked round of a tournament being played, as on the website.
+    private func animated(_ step: TournamentDetail.Step) -> PixelResult.Kind? {
+        guard detail.tournament.status == .live, step.player != nil, step.round.id == detail.rounds.last(where: { $0.locksAt <= store.now })?.id
+        else { return nil }
+        return switch step.state {
+        case .won: .won
+        case .lost: .lost
+        default: nil
         }
     }
 
