@@ -135,8 +135,7 @@ private extension View {
     /// The ranking's search bar, there only while the Leaderboard tab shows a ranking.
     @ViewBuilder func boardSearch(_ query: Binding<String>, active: Bool) -> some View {
         if active {
-            searchable(text: query, prompt: Text(.tournamentSearchBoard))
-                .searchToolbarBehavior(.minimize)
+            searchable(text: query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text(.tournamentSearchBoard))
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
         } else {
