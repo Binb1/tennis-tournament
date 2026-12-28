@@ -55,7 +55,7 @@ private struct TournamentPage: View {
                     } label: {
                         Text(.tournamentTabPick)
                     }
-                    .segmentedOrMenu(typeSize)
+                    .segmentedOrMenu(typeSize, current: tab == .pick ? .tournamentTabPick : tab == .board ? .tournamentTabBoard : .tournamentTabDraw)
                     .labelsHidden()
                     .environment(\.colorScheme, .dark) // it sits on the court
                     .listRowBackground(Color.clear)

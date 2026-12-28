@@ -205,7 +205,7 @@ private struct ConfirmPick: View {
                     VStack(spacing: 12) {
                         Button { dismiss(); confirm() } label: { Text(.pickConfirm) }
                             .buttonStyle(.primary)
-                        Button { dismiss() } label: { Text(.profileCancel).frame(maxWidth: .infinity, minHeight: 52) }
+                        Button { dismiss() } label: { Text(.profileCancel).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 52) }
                             .buttonStyle(.glass)
                     }
                     .listRowInsets(EdgeInsets())
