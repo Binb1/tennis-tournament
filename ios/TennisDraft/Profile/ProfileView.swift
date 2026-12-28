@@ -69,6 +69,7 @@ struct ProfileView: View {
                     RowLabel(title: String(localized: .profilePlayed), value: "\(me.row.tournamentsPlayed)")
                     RowLabel(title: String(localized: .profileRoundsWon), value: "\(me.row.roundsWon)")
                     RowLabel(title: String(localized: .profileWon), value: "\(me.row.tournamentsWon)")
+                    RowLabel(title: String(localized: .profileChampions), value: "\(me.row.championsPredicted)")
                     ForEach(mine.dropFirst(), id: \.0) { year, me, players in
                         Text(.profilePastSeason(year: "\(year)", rank: rankOrdinal(me.rank), count: "\(players)", points: "\(me.row.points)"))
                             .font(.subheadline).foregroundStyle(.quiet).rowPadding()

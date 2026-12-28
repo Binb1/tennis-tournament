@@ -160,6 +160,8 @@ struct ConfirmSheet: View {
     var destructive = false
     let action: () -> Void
     @Environment(\.dismiss) private var dismiss
+    /// The height of the content, bars included: the sheet is as tall as that, and the large detent scrolls when it is not enough.
+    @State private var height: CGFloat = 340
 
     var body: some View {
         CourtStack(isSheet: true) {
@@ -176,9 +178,10 @@ struct ConfirmSheet: View {
                     .listRowBackground(Color.clear)
                 }
             }
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom } action: { _, new in height = new }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
         }
-        .presentationDetents([.height(message == nil ? 260 : 340), .large])
+        .presentationDetents([.height(height), .large])
     }
 }
