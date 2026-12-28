@@ -20,8 +20,8 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
 ## Where things are
 
 - `TennisDraft/Backend`: Supabase client and public keys, `Session` (who is signed in), analytics, the models and
-  reads (`Tournament`, `TournamentDetail`), the pick rules (`PickRules`, which only explain: the database decides), what
-  a tournament's page shows and saves (`TournamentStore`), scoring, flags.
+  reads (`Tournament`, `TournamentDetail`), the pick rules (`PickRules`, which only explain: the database decides), the
+  draw as a bracket (`Bracket`), what a tournament's page shows and saves (`TournamentStore`), scoring, flags.
 - `TennisDraft/Design`: `Theme` (the 13 courts: a surface and an accent; read with `@Environment(\.theme)`), `Court`
   (the background of every screen, and `CourtStack` and `CourtList`, a navigation stack and a list of frosted cards on
   it), `ThemeStore` (which court to paint), shared components.
@@ -30,6 +30,6 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
 - `TennisDraft/Localizable.xcstrings`: French (source), English, Spanish. Keys are the website's:
   `login.email` is `Text(.loginEmail)`. Copy strings from the website with
   `node ios/scripts/strings.mjs login.email login.password`.
-- `TennisDraftTests`: the pick rules. Run them with `xcodebuild ... test`, or Product > Test.
+- `TennisDraftTests`: the pick rules and the bracket. Run them with `xcodebuild ... test`, or Product > Test.
 
 Debug builds send nothing to PostHog.

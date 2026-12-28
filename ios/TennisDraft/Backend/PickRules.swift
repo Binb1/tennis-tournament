@@ -13,11 +13,11 @@ struct Draw {
     /// Matches by round, then player.
     fileprivate let matches: [UUID: [UUID: Match]]
     /// Each player's first place in the bracket.
-    fileprivate let slots: [UUID: Slot]
+    let slots: [UUID: Slot]
     /// The round of each player's first real match (a bye is not one).
     fileprivate let firstMatch: [UUID: Int]
 
-    fileprivate struct Slot {
+    struct Slot {
         let round: Int
         let position: Int
 

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import TennisDraft
 
-/// The pick rules (Backend/PickRules.swift) on a draw of eight: 1 v 2, 3 v 4, 5 v 6, 7 v 8, then semi-finals and final.
+/// The pick rules (Backend/PickRules.swift) and the bracket on a draw of eight: 1 v 2, 3 v 4, 5 v 6, 7 v 8, then semi-finals and final.
 @MainActor struct PickRulesTests {
     @Test func everyoneInTheDrawCanBePicked() {
         let open = Pool().detail
@@ -89,6 +89,42 @@ import Testing
         #expect(Pool(locked: 3, won: [1: 3], champion: 1).detail.championResult == "won")
         #expect(Pool(locked: 3, won: [5: 3], champion: 1).detail.championResult == "lost")
     }
+
+    // MARK: The bracket (Backend/Bracket.swift)
+
+    /// The bracket as numbers: each round's matches, 0 for a side not known yet.
+    private func numbers(_ pool: Pool, myPicks: Bool = true) -> [[[Int]]] {
+        pool.detail.bracket(withMyPicks: myPicks).map { $0.map { $0.sides.map { $0.player?.seed ?? 0 } } }
+    }
+
+    @Test func aPickGoesThroughTheDrawUpToItsRound() {
+        // 5 wins the final: he takes slot 3, then 2, then 1. 1 wins round 1 only, so he is still shown in round 2.
+        let pool = Pool(picks: [1: 1, 3: 5])
+        #expect(numbers(pool) == [[[1, 2], [3, 4], [5, 6], [7, 8]], [[1, 0], [5, 0]], [[0, 5]]])
+        #expect(pool.detail.bracket(withMyPicks: true).map { $0.count { $0.sides.contains(where: \.isMine) } } == [2, 1, 1])
+        #expect(numbers(pool, myPicks: false) == [[[1, 2], [3, 4], [5, 6], [7, 8]], [[0, 0], [0, 0]], [[0, 0]]])
+    }
+
+    @Test func myPathStopsWhereThePlayerLostOrWhereIAmOut() {
+        #expect(Pool(locked: 1, lost: [5: 1], picks: [3: 5]).detail.myPath.keys.count == 1)
+        #expect(Pool(locked: 2, picks: [1: 1, 3: 5], out: 2).detail.myPath == [uuid(4, 1): [1: uuid(3, 1)]])
+    }
+
+    @Test func aRealWinnerReplacesMyPrediction() {
+        let played = Pool(matches: [match(1, 1, 1, 2, score: "6-4 6-7(5) 6-0", winner: 2)] + draw.dropFirst(), picks: [2: 3])
+        #expect(numbers(played)[1] == [[2, 3], [0, 0]])
+        #expect(played.detail.bracket(withMyPicks: true)[0][0].winner == 1)
+        #expect(played.detail.matches[0].sets == [["6", "4"], ["6⁵", "7"], ["6", "0"]])
+        #expect(played.detail.roundInPlay == round(1))
+    }
+
+    @Test func aByeLeftOutOfRoundOneIsShown() {
+        // Round 2 lists 4 first, then 1: 1 comes from the upper side all the same.
+        let bye = Pool(matches: draw.dropFirst() + [match(2, 1, 4, 1)])
+        #expect(numbers(bye)[0][0] == [1, 0])
+        #expect(bye.detail.bracket(withMyPicks: false)[0][0].isBye)
+        #expect(numbers(bye)[1][0] == [1, 4])
+    }
 }
 
 // MARK: The draw of eight
@@ -109,9 +145,9 @@ private func pick(_ n: Int, _ idx: Int, locked: Int = 0) -> TournamentDetail.MyP
     .init(round: round(idx, locked: locked), player: player(n))
 }
 
-private func match(_ idx: Int, _ position: Int, _ a: Int, _ b: Int?, score: String? = nil) -> Match {
+private func match(_ idx: Int, _ position: Int, _ a: Int, _ b: Int?, score: String? = nil, winner: Int? = nil) -> Match {
     Match(id: uuid(50 + idx, position), roundID: uuid(4, idx), player1ID: uuid(3, a), player2ID: b.map { uuid(3, $0) },
-          winnerID: nil, scheduledAt: nil, score: score, status: score == nil ? .scheduled : .done, position: position)
+          winnerID: winner.map { uuid(3, $0) }, scheduledAt: nil, score: score, status: score == nil ? .scheduled : .done, position: position)
 }
 
 private let draw = [match(1, 1, 1, 2), match(1, 2, 3, 4), match(1, 3, 5, 6), match(1, 4, 7, 8)]
