@@ -130,7 +130,7 @@ struct MyPickView: View {
         let round = roundName(step.round.name)
         let kind: PixelResult.Kind? = step.round.id == latest?.round.id ? (step.state == .won ? .won : .lost) : nil
         return AdaptiveStack(spacing: 12) {
-            RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: step.state.word)
+            RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: step.word)
             if let kind { PixelResult(kind: kind, id: "\(detail.me?.entryID.uuidString ?? "")/\(step.round.id)") }
         }
     }

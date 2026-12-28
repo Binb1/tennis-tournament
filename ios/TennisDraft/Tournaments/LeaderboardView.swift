@@ -182,14 +182,14 @@ private struct GridPage: View {
                     Text(pick).strikethrough(step.state == .lost).fontWeight(step.state == .won ? .bold : .regular)
                         .foregroundStyle(step.state == .lost ? .quiet : Color.primary).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                 } else {
-                    Text(step.state.word).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+                    Text(step.word).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                 }
             }
         }
         .font(.subheadline)
         .rowPadding()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [name, pick, step.map { $0.state.word }].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityLabel(Text(verbatim: [name, pick, step?.word].compactMap { $0 }.joined(separator: ", ")))
     }
 }
 
@@ -250,16 +250,16 @@ private struct StatsPage: View {
     }
 }
 
-extension TournamentDetail.Step.State {
-    /// "Through", "Out", "No pick", "Reprieved".
+extension TournamentDetail.Step {
+    /// "Through", "Out", "No pick", "Reprieved"; "Pending" for a pick of mine whose round is still open, as on the website.
     var word: String {
-        let word: LocalizedStringResource = switch self {
+        let word: LocalizedStringResource = switch state {
         case .won: .shellResultWon
         case .lost: .shellResultLost
         case .inPlay: .tournamentRunInPlay
         case .missed: .tournamentChipMissing
         case .waived: .tournamentChipWaived
-        case .open: .tournamentChipOpen
+        case .open: player == nil ? .tournamentChipOpen : .tournamentChipPending
         }
         return String(localized: word).firstCapitalized
     }
@@ -286,7 +286,7 @@ private struct EntryPicksView: View {
             Section {
                 ForEach(detail.run(of: entry, now: now)) { step in
                     let round = roundName(step.round.name)
-                    RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: step.state.word)
+                    RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: step.word)
                 }
             }
             // As on the website, predictions show once round 1 locks.

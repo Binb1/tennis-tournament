@@ -147,10 +147,7 @@ extension TournamentDetail {
     func run(of entry: Leaderboard.Entry, now: Date) -> [Step] {
         let out = entry.eliminatedRound ?? .max
         let current = rounds.first { $0.locksAt > now }
-        return rounds.filter { $0.idx <= out && ($0.locksAt <= now || $0.id == current?.id) }.map { round in
-            let player = entry.picks[round.id].flatMap { draw.players[$0] }
-            return player == nil && round.locksAt > now
-                ? Step(round: round, state: .open, player: nil) : step(round, player: player, waived: entry.waived)
-        }
+        return rounds.filter { $0.idx <= out && ($0.locksAt <= now || $0.id == current?.id) }
+            .map { step($0, player: entry.picks[$0.id].flatMap { draw.players[$0] }, waived: entry.waived, now: now) }
     }
 }

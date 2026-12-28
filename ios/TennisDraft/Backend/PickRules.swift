@@ -120,12 +120,13 @@ extension TournamentDetail {
     func run(now: Date) -> [Step] {
         guard let me else { return [] }
         let out = me.status?.eliminatedRound ?? .max
-        return rounds.filter { $0.locksAt <= now && $0.idx <= out }.map { step($0, player: pick(in: $0), waived: me.waived) }
-            + openRounds(now: now).map { Step(round: $0, state: .open, player: pick(in: $0)) }
+        return (rounds.filter { $0.locksAt <= now && $0.idx <= out } + openRounds(now: now))
+            .map { step($0, player: pick(in: $0), waived: me.waived, now: now) }
     }
 
-    /// How a round went with this player picked, or without a pick.
-    func step(_ round: Round, player: Player?, waived: Set<UUID>) -> Step {
+    /// How a round went with this player picked, or without a pick. Until it locks it is open, picked or not.
+    func step(_ round: Round, player: Player?, waived: Set<UUID>, now: Date) -> Step {
+        guard round.locksAt <= now else { return Step(round: round, state: .open, player: player) }
         guard let player else { return Step(round: round, state: waived.contains(round.id) ? .waived : .missed, player: nil) }
         let result = result(of: player, in: round)
         return Step(round: round, state: result == "won" ? .won : result == "lost" ? .lost : .inPlay, player: player)

@@ -92,6 +92,18 @@ import Testing
 
     // MARK: The bracket (Backend/Bracket.swift)
 
+    @Test func myPickOfAnOpenRoundIsOpenInTheLeaderboardUntilItLocks() {
+        let mine = Leaderboard.Entry(
+            id: entryID, userID: nil, name: "Me", alive: true, survived: 0, eliminatedRound: nil,
+            picks: [uuid(4, 1): uuid(3, 3)], waived: [], champion: nil
+        )
+        let detail = Pool().detail, lock = round(1).locksAt
+        let open = detail.run(of: mine, now: lock - 1), locked = detail.run(of: mine, now: lock)
+        #expect(open.map(\.state) == [.open] && open[0].player == player(3))
+        #expect(open[0].word == String(localized: .tournamentChipPending).firstCapitalized)
+        #expect(locked.map(\.state) == [.inPlay, .open] && locked[0].player == player(3) && locked[1].player == nil)
+    }
+
     /// The bracket as numbers: each round's matches, 0 for a side not known yet.
     private func numbers(_ pool: Pool, myPicks: Bool = true) -> [[[Int]]] {
         pool.detail.bracket(withMyPicks: myPicks).map { $0.map { $0.sides.map { $0.player?.seed ?? 0 } } }
