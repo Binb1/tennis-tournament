@@ -3907,19 +3907,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu peux préparer tous les tours à l'avance, et changer chaque choix jusqu'au verrouillage de son tour. Si un joueur prévu perd avant son tour, le site te prévient : change-le, sinon c'est une défaite."
+            "value": "Tu peux préparer tous les tours à l'avance, et changer chaque choix jusqu'au verrouillage de son tour. Si un joueur prévu perd avant son tour, tu es prévenu : change-le, sinon c'est une défaite."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can plan every round in advance and change each pick until its round locks. If a planned player loses before his round, the site warns you: swap him out, or it counts as a loss."
+            "value": "You can plan every round in advance and change each pick until its round locks. If a planned player loses before his round, you get a warning: swap him out, or it counts as a loss."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puedes preparar todas las rondas por adelantado y cambiar cada elección hasta el cierre de su ronda. Si un jugador previsto pierde antes de su ronda, la web te avisa: cámbialo, si no, cuenta como derrota."
+            "value": "Puedes preparar todas las rondas por adelantado y cambiar cada elección hasta el cierre de su ronda. Si un jugador previsto pierde antes de su ronda, recibes un aviso: cámbialo, si no, cuenta como derrota."
           }
         }
       }
@@ -5310,6 +5310,75 @@
         }
       }
     },
+    "tournament.alive": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En vie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alive"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vivo"
+          }
+        }
+      }
+    },
+    "tournament.boardView": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affichage du classement"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to show the standings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista de la clasificación"
+          }
+        }
+      }
+    },
+    "tournament.boldest": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choix le plus audacieux"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boldest pick"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La elección más audaz"
+          }
+        }
+      }
+    },
     "tournament.byeAt": {
       "extractionState": "manual",
       "localizations": {
@@ -5352,6 +5421,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pronóstico del campeón"
+          }
+        }
+      }
+    },
+    "tournament.championColon": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronostic du vainqueur :"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Champion prediction:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico del campeón:"
           }
         }
       }
@@ -5425,6 +5517,29 @@
         }
       }
     },
+    "tournament.chipLost": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perdu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lost"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perdido"
+          }
+        }
+      }
+    },
     "tournament.chipMissing": {
       "extractionState": "manual",
       "localizations": {
@@ -5471,6 +5586,29 @@
         }
       }
     },
+    "tournament.chipPending": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en attente"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pending"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pendiente"
+          }
+        }
+      }
+    },
     "tournament.chipWaived": {
       "extractionState": "manual",
       "localizations": {
@@ -5490,6 +5628,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "repescado"
+          }
+        }
+      }
+    },
+    "tournament.chipWon": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gagné"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "won"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ganado"
           }
         }
       }
@@ -5536,6 +5697,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cerrar"
+          }
+        }
+      }
+    },
+    "tournament.coWinner": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co-vainqueur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co-winner"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cocampeón"
           }
         }
       }
@@ -5714,6 +5898,29 @@
         }
       }
     },
+    "tournament.gridEmpty": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La grille apparaît quand le premier tour est verrouillé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The grid shows up once the first round locks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tabla aparece cuando se cierra la primera ronda."
+          }
+        }
+      }
+    },
     "tournament.join": {
       "extractionState": "manual",
       "localizations": {
@@ -5852,6 +6059,29 @@
         }
       }
     },
+    "tournament.me": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(moi)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(me)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(yo)"
+          }
+        }
+      }
+    },
     "tournament.movesHere": {
       "extractionState": "manual",
       "localizations": {
@@ -5917,6 +6147,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mi elección"
+          }
+        }
+      }
+    },
+    "tournament.myRanking": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon classement"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My ranking"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi clasificación"
+          }
+        }
+      }
+    },
+    "tournament.noBold": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun joueur choisi ne s'est encore qualifié."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No picked player has gone through yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún jugador elegido se ha clasificado todavía."
+          }
+        }
+      }
+    },
+    "tournament.noEntries": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personne n'est encore inscrit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody has joined yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no se ha inscrito nadie."
           }
         }
       }
@@ -6032,6 +6331,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Todavía no hay ningún jugador clasificado para esta ronda."
+          }
+        }
+      }
+    },
+    "tournament.noResults": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun résultat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin resultados."
+          }
+        }
+      }
+    },
+    "tournament.noUpset": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun joueur choisi n'a encore perdu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No picked player has lost yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún jugador elegido ha perdido todavía."
           }
         }
       }
@@ -6243,6 +6588,29 @@
         }
       }
     },
+    "tournament.roundByRound": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tour par tour"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round by round"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ronda a ronda"
+          }
+        }
+      }
+    },
     "tournament.runInPlay": {
       "extractionState": "manual",
       "localizations": {
@@ -6285,6 +6653,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se bloquea en %(left)@"
+          }
+        }
+      }
+    },
+    "tournament.searchBoard": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pseudo ou joueur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Username or player"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuario o jugador"
           }
         }
       }
@@ -6390,6 +6781,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "%(rounds)@: tu jugador previsto está eliminado. Cámbialo antes del cierre o quedas eliminado."
+          }
+        }
+      }
+    },
+    "tournament.statsEmpty": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les stats apparaissent quand le premier tour est verrouillé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stats show up once the first round locks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las stats aparecen cuando se cierra la primera ronda."
+          }
+        }
+      }
+    },
+    "tournament.stillAlive": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore en vie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still alive"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguen vivos"
+          }
+        }
+      }
+    },
+    "tournament.survival": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Survie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Survival"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supervivencia"
           }
         }
       }
@@ -6509,6 +6969,52 @@
         }
       }
     },
+    "tournament.tied": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " ex æquo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (tied)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (empatado)"
+          }
+        }
+      }
+    },
+    "tournament.upset": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus grosse surprise"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biggest upset"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mayor sorpresa"
+          }
+        }
+      }
+    },
     "tournament.usedAt": {
       "extractionState": "manual",
       "localizations": {
@@ -6551,6 +7057,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cuadro"
+          }
+        }
+      }
+    },
+    "tournament.viewGrid": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grille"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tabla"
+          }
+        }
+      }
+    },
+    "tournament.viewList": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lista"
+          }
+        }
+      }
+    },
+    "tournament.viewStats": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stats"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stats"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stats"
           }
         }
       }

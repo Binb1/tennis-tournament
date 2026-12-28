@@ -131,7 +131,7 @@ extension TournamentDetail {
     }
 
     /// A player who lost in an earlier round never plays this one: a pick on him is lost.
-    private func result(of player: Player, in round: Round) -> String? {
+    func result(of player: Player, in round: Round) -> String? {
         draw.results[round.id]?[player.id] ?? (draw.lostRound[player.id] ?? .max < round.idx ? "lost" : nil)
     }
 
@@ -219,8 +219,11 @@ extension TournamentDetail {
     var championChoices: [Player] { seeded.filter { draw.lostRound[$0.id] == nil } }
 
     /// How my prediction went: right once the final is won, wrong as soon as the player loses. nil: not known yet.
-    var championResult: String? {
-        guard let champion, let final = rounds.last else { return nil }
+    var championResult: String? { champion.flatMap { championResult($0) } }
+
+    /// The same for anyone's prediction.
+    func championResult(_ champion: Player) -> String? {
+        guard let final = rounds.last else { return nil }
         if let winner = draw.results[final.id]?.first(where: { $0.value == "won" })?.key {
             return winner == champion.id ? "won" : "lost"
         }

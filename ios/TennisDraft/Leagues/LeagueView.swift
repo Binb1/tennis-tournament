@@ -99,7 +99,8 @@ struct LeagueView: View {
                     .standingBackground(mine: mine)
                     .swipeActions {
                         if owner && !mine {
-                            Button(role: .destructive) { confirm = .remove(member) } label: { Text(.leaguesRemove(name: member.name)) }
+                            Button(role: .destructive) { confirm = .remove(member) } label: { Text(.tournamentRemove) }
+                                .tint(Color(hex: 0xb3261e))
                         }
                     }
                 }

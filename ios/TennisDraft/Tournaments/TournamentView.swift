@@ -18,6 +18,8 @@ private struct TournamentPage: View {
     enum Tab { case pick, board, draw }
 
     @State private var store: TournamentStore
+    @State private var board = BoardStore()
+    @State private var query = ""
     @State private var sheet: TournamentSheet?
     @State private var tab = Tab.pick
     @State private var showBracket = false
@@ -43,7 +45,7 @@ private struct TournamentPage: View {
             .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4))
             if let error = store.error { ErrorRow(message: error) { await store.reload() } }
             if let detail = store.detail {
-                if !tournament.test, !detail.rounds.isEmpty { StakeCard(detail: detail) }
+                if tab == .pick, !tournament.test, !detail.rounds.isEmpty { StakeCard(detail: detail) }
                 join(detail)
                 Section {
                     Picker(selection: $tab) {
@@ -53,7 +55,7 @@ private struct TournamentPage: View {
                     } label: {
                         Text(.tournamentTabPick)
                     }
-                    .segmentedOrMenu(typeSize)
+                    .segmentedOrMenu(typeSize, current: tab == .pick ? .tournamentTabPick : tab == .board ? .tournamentTabBoard : .tournamentTabDraw)
                     .labelsHidden()
                     .environment(\.colorScheme, .dark) // it sits on the court
                     .listRowBackground(Color.clear)
@@ -62,7 +64,7 @@ private struct TournamentPage: View {
                 }
                 switch tab {
                 case .pick: MyPickView(store: store, detail: detail, sheet: $sheet)
-                case .board: LeaderboardView(detail: detail)
+                case .board: LeaderboardView(store: store, detail: detail, board: board, query: query)
                 case .draw: DrawView(detail: detail, showBracket: $showBracket)
                 }
             } else if store.error == nil {
@@ -70,6 +72,7 @@ private struct TournamentPage: View {
             }
         }
         .contentMargins(.top, 0, for: .scrollContent)
+        .boardSearch($query, active: tab == .board && board.board?.entries.isEmpty == false)
         .navigationTitle("") // the heading row is the title
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheet) { sheet in
@@ -92,6 +95,12 @@ private struct TournamentPage: View {
             await store.reload()
         }
         .trackScreen("tournament")
+        .onChange(of: tab) { _, tab in if tab == .board { Analytics.screen("leaderboard") } }
+        // The leaderboard is read when its tab opens, and again each time the page reloads.
+        .task(id: tab == .board ? store.now : nil) {
+            guard tab == .board, let detail = store.detail else { return }
+            await board.load(detail: detail, userID: store.userID, now: store.now)
+        }
     }
 
     @ViewBuilder private func join(_ detail: TournamentDetail) -> some View {
@@ -119,5 +128,19 @@ private struct TournamentPage: View {
             joinError = dbError((error as? PostgrestError)?.message ?? error.localizedDescription)
         }
         joining = false
+    }
+}
+
+private extension View {
+    /// The ranking's search bar, there only while the Leaderboard tab shows a ranking.
+    @ViewBuilder func boardSearch(_ query: Binding<String>, active: Bool) -> some View {
+        if active {
+            searchable(text: query, prompt: Text(.tournamentSearchBoard))
+                .searchToolbarBehavior(.minimize)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+        } else {
+            self
+        }
     }
 }

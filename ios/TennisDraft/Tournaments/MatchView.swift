@@ -100,21 +100,32 @@ private struct MatchSide: View {
 
     /// The same for both players, so the sets line up; a tie-break past 9 points takes more room.
     private func width(of set: [String]) -> CGFloat {
-        setWidth * (fullName ? 1.3 : 1) * (set.contains { $0.count > 2 } ? 1.4 : 1)
+        setWidth * (fullName ? 1.15 : 1) * (set.contains { $0.count > 2 } ? 1.4 : 1)
     }
 
     @ViewBuilder private func name(struck: Bool) -> some View {
         if let player = match.sides[index].player {
             let family = player.name.split(separator: " ").dropFirst().joined(separator: " ")
-            let name = Text("\(player.flag.map { "\($0) " } ?? "")\(Text(fullName || family.isEmpty ? player.name : family).strikethrough(struck))")
-            let seeded = Text("\(name)\(Text(player.seed.map { "  [\($0)]" } ?? "").font(.caption2).foregroundStyle(.quiet))")
-            if fullName {
-                seeded.lineLimit(typeSize < .xxLarge ? 1 : nil).minimumScaleFactor(0.75)
-            } else {
+            let name = { (name: String) in Text("\(player.flag.map { "\($0) " } ?? "")\(Text(name).strikethrough(struck))") }
+            let full = name(player.name), short = family.isEmpty ? full : name(family)
+            let seed = Text(player.seed.map { "  [\($0)]" } ?? "").font(.caption2).foregroundStyle(.quiet)
+            if !fullName {
                 ViewThatFits(in: .horizontal) { // the seed goes first when there is no room for both
-                    seeded
-                    name
+                    Text("\(short)\(seed)")
+                    short
                 }
+            } else if typeSize < .xxLarge {
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    ViewThatFits(in: .horizontal) {
+                        full
+                        if !family.isEmpty { name("\(player.name.prefix(1)). \(family)") }
+                        short
+                    }
+                    .lineLimit(1)
+                    seed.fixedSize()
+                }
+            } else {
+                Text("\(full)\(seed)")
             }
         } else {
             HStack(spacing: 6) {
