@@ -113,7 +113,7 @@ struct SettingsView: View {
             try await supabase.rpc("delete_my_account").execute()
             await session.signOut()
         } catch {
-            deleteError = dbError((error as? PostgrestError)?.message ?? error.localizedDescription)
+            deleteError = dbError((error as? PostgrestError)?.message ?? errorText(error))
         }
         deleting = false
     }
@@ -176,7 +176,7 @@ private struct SocialsForm: View {
                 try await store.saveSocials(x: x, instagram: instagram)
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = errorText(error)
             }
             saving = false
         }

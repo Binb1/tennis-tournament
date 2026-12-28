@@ -22,6 +22,7 @@ final class Session {
         for await (event, session) in supabase.auth.authStateChanges {
             switch event {
             case .signedOut:
+                Offline.clear()
                 Analytics.reset()
                 userID = nil
                 state = .signedOut
@@ -59,7 +60,7 @@ final class Session {
             Analytics.identify(profile)
             state = profile.deletedAt == nil ? .signedIn(profile) : .deleted
         } catch {
-            state = .failed(error.localizedDescription)
+            state = .failed(errorText(error))
         }
     }
 }
@@ -71,6 +72,6 @@ func authMessage(_ error: Error) -> String {
     case .userAlreadyExists, .emailExists: String(localized: .authEmailExists)
     case .weakPassword: String(localized: .authWeakPassword)
     case .overEmailSendRateLimit, .overRequestRateLimit: String(localized: .authRateLimit)
-    default: error.localizedDescription
+    default: errorText(error)
     }
 }

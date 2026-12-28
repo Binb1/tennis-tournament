@@ -48,6 +48,8 @@ struct MyPickView: View {
     @ViewBuilder private func current(_ round: Round) -> some View {
         let player = detail.pick(in: round)
         Section {
+            // The result just in, with its animation, above the next pick: no scrolling to see it.
+            if let latest { resultRow(latest) }
             if let player {
                 OpenRoundRow(store: store, round: round, player: player) {
                     PlayerLabel(player: player, subtitle: detail.matchLine(player, in: round), change: true)
@@ -84,7 +86,9 @@ struct MyPickView: View {
 
     @ViewBuilder private var run: some View {
         // The open round has its own card above: it does not come back as the first row of the run.
-        let steps = detail.run(now: store.now).filter { !($0.state == .open && $0.round.id == store.openRounds.first?.id) }
+        let steps = detail.run(now: store.now).filter {
+            !($0.state == .open && $0.round.id == store.openRounds.first?.id) && !($0.round.id == latest?.round.id && !store.openRounds.isEmpty)
+        }
         if !steps.isEmpty {
             Section {
                 ForEach(steps) { step in
@@ -95,8 +99,7 @@ struct MyPickView: View {
                             }
                         } action: { sheet = .round(step.round) }
                     } else {
-                        let round = roundName(step.round.name), state = String(localized: word(step.state))
-                        RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: state.firstCapitalized)
+                        resultRow(step)
                     }
                 }
             } header: {
@@ -113,6 +116,22 @@ struct MyPickView: View {
             PlayerLabel(player: player, subtitle: when, warnings: clash.map { [$0.meetsShort] } ?? [], change: true)
         } else {
             RowLabel(title: String(localized: .pickPlayer), subtitle: when).foregroundStyle(.tint)
+        }
+    }
+
+    /// The result to wait for, once it is in: the last locked round of a tournament being played, as on the website.
+    private var latest: TournamentDetail.Step? {
+        guard detail.tournament.status == .live, let last = detail.rounds.last(where: { $0.locksAt <= store.now }) else { return nil }
+        return detail.run(now: store.now).first { $0.round.id == last.id && $0.player != nil && ($0.state == .won || $0.state == .lost) }
+    }
+
+    /// A played round of my run: who, how it went, and for the latest result the little animation.
+    private func resultRow(_ step: TournamentDetail.Step) -> some View {
+        let round = roundName(step.round.name), state = String(localized: word(step.state))
+        let kind: PixelResult.Kind? = step.round.id == latest?.round.id ? (step.state == .won ? .won : .lost) : nil
+        return AdaptiveStack(spacing: 12) {
+            RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: state.firstCapitalized)
+            if let kind { PixelResult(kind: kind, id: "\(detail.me?.entryID.uuidString ?? "")/\(step.round.id)") }
         }
     }
 
@@ -187,12 +206,16 @@ struct LockRow: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let left = round.locksAt.timeIntervalSince(context.date)
-            RowLabel(
-                title: String(localized: .tournamentRunLocksIn(left: formatLeft(left, seconds: left < 3600))),
-                subtitle: formatDateTime(round.locksAt) + (planned ? String(localized: .tournamentPlannedNote) : ""),
-                value: "+\(String(localized: .stakePts(n: String(points))))"
-            )
-            .monospacedDigit()
+            VStack(spacing: 0) {
+                RowLabel(
+                    title: String(localized: .tournamentRunLocksIn(left: formatLeft(left, seconds: left < 3600))),
+                    subtitle: formatDateTime(round.locksAt) + (planned ? String(localized: .tournamentPlannedNote) : ""),
+                    value: "+\(String(localized: .stakePts(n: String(points))))"
+                )
+                .monospacedDigit()
+                // The last hour of the round to play, as on the website.
+                if !planned, left > 0, left < 3600 { BallBoyRun() }
+            }
         }
     }
 }

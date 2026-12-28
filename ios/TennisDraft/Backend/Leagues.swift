@@ -94,5 +94,5 @@ nonisolated enum LeagueAction: Sendable {
 
 /// A call that failed, in the player's language.
 func leagueError(_ error: Error) -> String {
-    dbError((error as? PostgrestError)?.message ?? error.localizedDescription)
+    dbError((error as? PostgrestError)?.message ?? errorText(error))
 }

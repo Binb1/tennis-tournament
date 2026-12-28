@@ -18,16 +18,29 @@ final class TournamentStore {
     private(set) var detail: TournamentDetail?
     /// Why the page could not load.
     private(set) var error: String?
+    /// When what the page shows comes from the offline copy: from when. nil when it was all read live.
+    private(set) var offlineSince: Date?
     /// The time the rounds are judged by: moves at each load, so at each lock.
     private(set) var now = Date.now
     /// What is being saved: a player, or the round being cleared. One change at a time.
     private(set) var saving: UUID?
     var failure: Failure?
+    /// Count of changes saved, and of changes that were not: the page answers each with a haptic.
+    private(set) var saved = 0
+    private(set) var refused = 0
+    /// Set when a change may be in the database but the page could not read it back: until a live read succeeds, what the
+    /// page shows is not current. The text is the line to show.
+    private(set) var outdated: LocalizedStringResource?
+    /// Set by a change made of several writes once the first went through: the rest failing no longer means "nothing sent".
+    var stepped = false
     private var loads = 0
+    private let loader: (UUID, UUID) async throws -> TournamentDetail
 
-    init(tournament: Tournament, userID: UUID) {
+    /// `loader`: how the page is read; tests give their own.
+    init(tournament: Tournament, userID: UUID, loader: @escaping (UUID, UUID) async throws -> TournamentDetail = TournamentDetail.load) {
         self.tournament = tournament
         self.userID = userID
+        self.loader = loader
     }
 
     /// The next lock. When it passes, the page reads the tournament again.
@@ -39,16 +52,18 @@ final class TournamentStore {
         loads += 1
         let load = loads
         do {
-            let fresh = try await TournamentDetail.load(id: tournament.id, userID: userID)
+            let (fresh, since) = try await Offline.read { try await loader(tournament.id, userID) }
             // A slow, older answer never replaces a newer one.
             guard load == loads else { return true }
             detail = fresh
+            offlineSince = since
+            if since == nil { outdated = nil }
             tournament = fresh.tournament
             now = .now
             error = nil
             return true
         } catch {
-            if load == loads, !wasCancelled(error) { self.error = error.localizedDescription }
+            if load == loads, !wasCancelled(error) { self.error = errorText(error) }
             return false
         }
     }
@@ -62,6 +77,7 @@ final class TournamentStore {
         let removed = detail.choice(player, in: round, now: now).removed
         return await save(player.id, retry: { await self.pick(player, in: round) }) {
             try await TournamentDetail.makePick(player.id, in: round.id)
+            self.stepped = true
             if before != player {
                 Analytics.track(.pickMade(self.tournament, round, isChange: before != nil))
             }
@@ -85,32 +101,61 @@ final class TournamentStore {
         } check: { $0.champion == player ? .yes : .no }
     }
 
-    private enum Saved { case yes, partly, no }
+    enum Saved { case yes, partly, no }
 
     /// Writes, reads the tournament back, and says what really happened: an answer can be lost after the database has
     /// accepted the change, and a second step can fail after the first.
-    private func save(
+    func save(
         _ id: UUID, retry: @escaping () async -> Bool, write: () async throws -> Void, check: (TournamentDetail) -> Saved
     ) async -> Bool {
         guard saving == nil else { return false }
         saving = id
         failure = nil
         defer { saving = nil }
+        stepped = false
+        // What the page shows is not current: read again first, and let the player choose on what is really there.
+        if outdated != nil {
+            if !(await Offline.live { await reload() }) {
+                refused += 1
+                failure = Failure(title: .pickNotRefreshed, reason: error ?? "", retry: { await self.reload() })
+            }
+            return false
+        }
         var problem: Error?
         do { try await write() } catch { problem = error }
-        let read = await reload()
+        // Without a network the change never left the phone: say so at once, there is nothing to read back.
+        if let problem = problem as? URLError, problem.code == .notConnectedToInternet, !stepped {
+            refused += 1
+            failure = Failure(title: .pickNotSaved, reason: errorText(problem), retry: retry)
+            return false
+        }
+        // The copies of picks are outdated now.
+        Offline.forgetPicks()
+        // What confirms a change is read live: an answer from the offline copy confirms nothing.
+        let read = await Offline.live { await reload() }
 
         guard let problem else {
-            if !read { failure = Failure(title: .pickNotRefreshed, reason: error ?? "", retry: { await self.reload() }) }
+            saved += 1
+            if !read {
+                outdated = .pickNotRefreshed
+                failure = Failure(title: .pickNotRefreshed, reason: error ?? "", retry: { await self.reload() })
+            }
             return read
         }
-        let saved = read ? detail.map(check) ?? .no : .no
-        if saved == .yes { return true }
+        // Read back nothing, but a first write went through: the pick is in, the rest is not known.
+        let outcome = read ? detail.map(check) ?? .no : stepped ? .partly : .no
+        if outcome == .yes {
+            saved += 1
+            return true
+        }
+        refused += 1
         let refusal = (problem as? PostgrestError)?.message
+        // The database refusing means nothing changed; an answer lost on the way means it may have.
+        if !read, refusal == nil { outdated = .pickNotConfirmed }
         failure = Failure(
-            title: saved == .partly ? .pickPartlySaved : read || refusal != nil ? .pickNotSaved : .pickNotConfirmed,
-            reason: refusal.map(dbError) ?? problem.localizedDescription,
-            retry: refusal == nil || saved == .partly ? retry : nil
+            title: outcome == .partly ? .pickPartlySaved : read || refusal != nil ? .pickNotSaved : .pickNotConfirmed,
+            reason: refusal.map(dbError) ?? errorText(problem),
+            retry: refusal == nil || outcome == .partly ? retry : nil
         )
         return false
     }

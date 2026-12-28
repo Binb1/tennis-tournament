@@ -26,6 +26,7 @@ struct LeagueView: View {
 
     var body: some View {
         CourtList {
+            OfflineNote(since: store.leagueOffline)
             if let league = store.league(id) {
                 content(league)
             } else if store.leaguesError == nil && store.leagues == nil {

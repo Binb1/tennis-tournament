@@ -15,6 +15,7 @@ struct SeasonView: View {
     var body: some View {
         ScrollViewReader { proxy in
             CourtList {
+                OfflineNote(since: store.seasonOffline)
                 if let error = store.seasonError { ErrorRow(message: error) { await store.loadSeason(refresh: true) } }
                 if let data = store.season {
                     content(data, proxy: proxy)

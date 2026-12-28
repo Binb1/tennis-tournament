@@ -6,8 +6,14 @@ final class SeasonStore {
     let userID: UUID
     private(set) var season: SeasonData?
     private(set) var seasonError: String?
+    /// When the season shown comes from the offline copy: from when.
+    private(set) var seasonOffline: Date?
     private(set) var leagues: [League]?
     private(set) var leaguesError: String?
+    /// When the leagues shown come from the offline copy: from when.
+    private(set) var leaguesOffline: Date?
+    /// A league's page shows both.
+    var leagueOffline: Date? { [leaguesOffline, seasonOffline].compactMap { $0 }.min() }
 
     init(userID: UUID) { self.userID = userID }
 
@@ -15,20 +21,24 @@ final class SeasonStore {
     func loadSeason(refresh: Bool = false) async {
         guard refresh || season == nil else { return }
         do {
-            season = try await SeasonData.load()
+            let (loaded, since) = try await Offline.read { try await SeasonData.load() }
+            season = loaded
+            seasonOffline = since
             seasonError = nil
         } catch {
-            if !wasCancelled(error) { seasonError = error.localizedDescription }
+            if !wasCancelled(error) { seasonError = errorText(error) }
         }
     }
 
     func loadLeagues(refresh: Bool = false) async {
         guard refresh || leagues == nil else { return }
         do {
-            leagues = try await League.mine(userID)
+            let (loaded, since) = try await Offline.read { try await League.mine(userID) }
+            leagues = loaded
+            leaguesOffline = since
             leaguesError = nil
         } catch {
-            if !wasCancelled(error) { leaguesError = error.localizedDescription }
+            if !wasCancelled(error) { leaguesError = errorText(error) }
         }
     }
 

@@ -141,6 +141,8 @@ struct TournamentList {
     let openRound: [UUID: Round]
     /// By entry id.
     let lastPicks: [UUID: LastPick]
+    /// False when the picks could not be read (no network, and no copy of them): the list then shows no pick names.
+    var picksKnown = true
 
     static func load(userID: UUID) async throws -> TournamentList {
         async let all: [Tournament] = fetchAll {
@@ -153,20 +155,25 @@ struct TournamentList {
         let (tournaments, statuses) = try await (all, status)
 
         let playing = tournaments.filter { $0.status == .registration || $0.status == .live }.map(\.id)
-        let now = Date.now.formatted(.iso8601)
+        // The same request each time (no date in it), so an offline copy can answer it; the date is applied here.
         async let upcoming: [Round] = playing.isEmpty ? [] : fetchAll {
-            supabase.from("rounds").select().in("tournament_id", values: playing).gt("locks_at", value: now)
+            supabase.from("rounds").select().in("tournament_id", values: playing)
                 .order("tournament_id").order("idx").range(from: $0, to: $1)
         }
         async let picks = lastPicks(of: statuses)
         var open: [UUID: Round] = [:]
-        for round in try await upcoming where open[round.tournamentID] == nil { open[round.tournamentID] = round }
+        let now = Date.now
+        for round in try await upcoming where round.locksAt > now && open[round.tournamentID] == nil { open[round.tournamentID] = round }
 
+        // Only the picks missing is no reason to hide the tournaments.
+        var last: [UUID: LastPick]?
+        do { last = try await picks } catch let error as URLError where error.code != .cancelled { last = nil }
         return TournamentList(
             tournaments: tournaments,
             mine: Dictionary(statuses.map { ($0.tournamentID, $0) }, uniquingKeysWith: { a, _ in a }),
             openRound: open,
-            lastPicks: try await picks
+            lastPicks: last ?? [:],
+            picksKnown: last != nil
         )
     }
 
@@ -178,7 +185,7 @@ struct TournamentList {
         let rows: [PickRow] = try await fetchAll {
             supabase.from("picks")
                 .select("entry_id, round_id, player_id, players(name, country), rounds(idx, name, locks_at)")
-                .in("entry_id", values: Array(outAt.keys)).order("entry_id").order("round_id").range(from: $0, to: $1)
+                .in("entry_id", values: outAt.keys.sorted { $0.uuidString < $1.uuidString }).order("entry_id").order("round_id").range(from: $0, to: $1)
         }
         let now = Date.now
         func locked(_ r: PickRow) -> Bool { r.rounds.map { $0.locksAt <= now } ?? false }
@@ -301,6 +308,15 @@ func formatMatchHour(_ date: Date) -> String? { hasTime(date) ? date.formatted(.
 private func hasTime(_ date: Date) -> Bool { date.timeIntervalSince1970.truncatingRemainder(dividingBy: 86400) != 0 }
 
 /// The database raises its refusals in French; shown in the player's language, or as they come when unknown.
+/// An error as the player reads it: no network and a time-out in our own words (the system's are always in English).
+func errorText(_ error: Error) -> String {
+    switch (error as? URLError)?.code {
+    case .notConnectedToInternet, .networkConnectionLost: String(localized: .errorsOffline)
+    case .timedOut: String(localized: .errorsTimeout)
+    default: error.localizedDescription
+    }
+}
+
 func dbError(_ message: String) -> String {
     if inFrench { return message }
     let known: [(String, LocalizedStringResource)] = [

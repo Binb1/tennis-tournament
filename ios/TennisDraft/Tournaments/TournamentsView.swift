@@ -8,10 +8,12 @@ struct TournamentsView: View {
     let userID: UUID
     @State private var list: TournamentList?
     @State private var error: String?
+    @State private var offlineSince: Date?
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             CourtList {
+                OfflineNote(since: offlineSince)
                 if let error { ErrorRow(message: error, retry: load) }
                 if let list {
                     content(list, now: context.date)
@@ -66,7 +68,7 @@ struct TournamentsView: View {
     /// Rounds I still have to pick for, soonest lock first. Before the draw is out there is nobody to pick yet.
     private func roundsToPick(_ list: TournamentList, now: Date) -> [(tournament: Tournament, round: Round)] {
         list.tournaments.compactMap { tournament -> (tournament: Tournament, round: Round)? in
-            guard tournament.hasDraw, let me = list.mine[tournament.id], me.alive,
+            guard list.picksKnown, tournament.hasDraw, let me = list.mine[tournament.id], me.alive,
                   let round = tournament.canPick(list.openRound[tournament.id]), round.locksAt > now,
                   list.lastPicks[me.entryID]?.picked.contains(round.id) != true else { return nil }
             return (tournament, round)
@@ -105,10 +107,12 @@ struct TournamentsView: View {
 
     private func load() async {
         do {
-            list = try await TournamentList.load(userID: userID)
+            let (loaded, since) = try await Offline.read { try await TournamentList.load(userID: userID) }
+            list = loaded
+            offlineSince = since
             error = nil
         } catch {
-            if !wasCancelled(error) { self.error = error.localizedDescription }
+            if !wasCancelled(error) { self.error = errorText(error) }
         }
     }
 }

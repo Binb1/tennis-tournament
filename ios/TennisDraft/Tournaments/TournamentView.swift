@@ -43,6 +43,12 @@ private struct TournamentPage: View {
             .foregroundStyle(.white)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4))
+            OfflineNote(since: store.offlineSince)
+            if store.outdated != nil {
+                Section { OutdatedNote(store: store) }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+            }
             if let error = store.error { ErrorRow(message: error) { await store.reload() } }
             if let detail = store.detail {
                 if tab == .pick, !tournament.test, !detail.rounds.isEmpty { StakeCard(detail: detail) }
@@ -84,6 +90,8 @@ private struct TournamentPage: View {
         }
         .fullScreenCover(isPresented: $showBracket) { BracketView(store: store) }
         .saveFailure(store, active: sheet == nil)
+        .sensoryFeedback(.success, trigger: store.saved)
+        .sensoryFeedback(.error, trigger: store.refused)
         .refreshable { await store.reload() }
         // On opening, and on coming back to the app: results and locks may have moved.
         .task(id: scenePhase) { if scenePhase == .active { await store.reload() } }
@@ -93,6 +101,14 @@ private struct TournamentPage: View {
             try? await Task.sleep(until: .now + .seconds(max(0, nextLock.timeIntervalSinceNow) + 0.05), clock: .continuous)
             if Task.isCancelled { return }
             await store.reload()
+        }
+        // Until the page is read live again, it tries again every few seconds.
+        .task(id: store.outdated != nil) {
+            while store.outdated != nil {
+                try? await Task.sleep(for: .seconds(10))
+                if Task.isCancelled { return }
+                if scenePhase == .active { await store.reload() }
+            }
         }
         .trackScreen("tournament")
         .onChange(of: tab) { _, tab in if tab == .board { Analytics.screen("leaderboard") } }
@@ -125,7 +141,7 @@ private struct TournamentPage: View {
             Analytics.track(.tournamentJoined(tournament))
             await store.reload()
         } catch {
-            joinError = dbError((error as? PostgrestError)?.message ?? error.localizedDescription)
+            joinError = dbError((error as? PostgrestError)?.message ?? errorText(error))
         }
         joining = false
     }
