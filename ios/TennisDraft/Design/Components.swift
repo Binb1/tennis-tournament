@@ -38,9 +38,9 @@ extension ButtonStyle where Self == PrimaryButtonStyle {
 
 extension ShapeStyle where Self == Color {
     /// Second-level text on a card. The system's secondary grey is too light to read on frosted glass.
-    static var quiet: Color { .primary.opacity(0.72) }
+    static var quiet: Color { .white.opacity(0.82) }
     /// Errors and actions that cannot be undone: the system's red is too light on a light card.
-    static var danger: Color { Color(light: Color(hex: 0xa81e18), dark: Color(hex: 0xffa198)) }
+    static var danger: Color { Color(hex: 0xff9f97) }
 }
 
 struct LoadingView: View {

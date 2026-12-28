@@ -26,7 +26,7 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
   it), `ThemeStore` (which court to paint), shared components.
 - `TennisDraft/Auth`, `TennisDraft/Tabs`, `TennisDraft/Tournaments`: the screens. Standard iOS components on the court:
   lists, large titles, the system's light and dark. A tournament's page wears its own court. Launch argument
-  `-court plain` hides the court's lines (debug builds).
+  `-court plain` hides the court's lines (debug builds). `-palette 1|2|3` picks one of three colour palettes (debug builds).
 - `TennisDraft/Localizable.xcstrings`: French (source), English, Spanish. Keys are the website's:
   `login.email` is `Text(.loginEmail)`. Copy strings from the website with
   `node ios/scripts/strings.mjs login.email login.password`.
