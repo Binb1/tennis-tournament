@@ -68,7 +68,7 @@ struct MatchCard: View {
         return MatchSide(match: match, index: shown, fullName: false)
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
-            .background { if match.sides[shown].isMine { Color.white.opacity(0.2) } }
+            .background { if match.sides[shown].isMine { Color.white.opacity(0.17) } }
     }
 }
 
@@ -88,7 +88,7 @@ private struct MatchSide: View {
             if won || lost, let sets = match.match?.sets, !sets.isEmpty {
                 HStack(spacing: 0) {
                     ForEach(Array(sets.enumerated()), id: \.offset) { _, set in
-                        Text(set[won ? 0 : 1]).monospacedDigit().fixedSize().frame(width: fullName ? setWidth * 1.3 : setWidth, alignment: .leading)
+                        Text(set[won ? 0 : 1]).monospacedDigit().fixedSize().frame(width: width(of: set), alignment: .leading)
                     }
                 }
                 .fixedSize()
@@ -96,6 +96,11 @@ private struct MatchSide: View {
         }
         .fontWeight(won ? .bold : .regular)
         .foregroundStyle((lost || side.player == nil) && !side.isMine ? .quiet : .white)
+    }
+
+    /// The same for both players, so the sets line up; a tie-break past 9 points takes more room.
+    private func width(of set: [String]) -> CGFloat {
+        setWidth * (fullName ? 1.3 : 1) * (set.contains { $0.count > 2 } ? 1.4 : 1)
     }
 
     @ViewBuilder private func name(struck: Bool) -> some View {

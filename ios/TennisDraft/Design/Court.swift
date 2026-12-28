@@ -56,7 +56,7 @@ struct Frost: View {
 
     var body: some View {
         Rectangle()
-            .fill(flat ? AnyShapeStyle(Color(white: 0.16).opacity(0.5)) : AnyShapeStyle(.ultraThinMaterial))
+            .fill(flat ? AnyShapeStyle(Color(white: 0.16).opacity(0.6)) : AnyShapeStyle(.ultraThinMaterial))
             .overlay { theme.court(scheme).opacity(0.35) }
             .overlay { Color.black.opacity(0.2) } // keeps second-level text at 4.5:1 on the lightest courts
             .environment(\.colorScheme, .dark)

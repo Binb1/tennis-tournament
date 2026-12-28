@@ -35,7 +35,8 @@ struct BracketMatch: Identifiable {
     fileprivate var next: Side {
         if let winner { return Side(player: sides[winner].player) }
         if isBye { return Side(player: sides.compactMap(\.player).first) }
-        return Side(player: sides.first(where: \.isMine)?.player, isPredicted: true)
+        let mine = sides.first(where: \.isMine)?.player
+        return Side(player: mine, isPredicted: mine != nil)
     }
 }
 

@@ -166,8 +166,8 @@ private struct RoundStrip: View {
                 Button { go(index) } label: {
                     VStack(spacing: 6) {
                         Text(roundShort(round.name))
-                            .font(.caption2.bold())
-                            .foregroundStyle((current..<current + span).contains(index) ? .white : .quiet)
+                            .font(.caption2.weight((current..<current + span).contains(index) ? .heavy : .medium))
+                            .foregroundStyle(.white)
                         glyph(index).frame(height: 34)
                     }
                     .frame(maxWidth: .infinity)
