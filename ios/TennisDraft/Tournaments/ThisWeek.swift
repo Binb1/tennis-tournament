@@ -1,0 +1,78 @@
+import SwiftUI
+
+/// The category ladder, lit up for what is played this week (live, or starting within 7 days): how many tournaments
+/// per category and what each is worth, the others dimmed.
+struct ThisWeek: View {
+    let rows: [Tournament]
+    let now: Date
+
+    var body: some View {
+        let week = rows.filter {
+            !$0.test && ($0.status == .live
+                || ($0.status == .registration && ($0.startsAt.map { $0.timeIntervalSince(now) < 7 * 24 * 3600 } ?? false)))
+        }
+        if !week.isEmpty {
+            Section(String(localized: .tournamentsThisWeek)) {
+                ForEach(Category.allCases, id: \.self) { category in
+                    let names = week.filter { $0.category == category }.map(\.name)
+                    HStack {
+                        CategoryBadge(category: category)
+                        Text(names.isEmpty ? String(localized: .tournamentsWeekNone) : String(localized: .tournamentsWeekCount(count: names.count)))
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Text(verbatim: "×\(category.multiplier)").bold()
+                    }
+                    .opacity(names.isEmpty ? 0.45 : 1)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint(names.joined(separator: ", "))
+                }
+            }
+        }
+    }
+}
+
+/// What needs doing now, soonest lock first: rounds I still have to pick for. With nothing to pick,
+/// the open tournaments I have not joined.
+struct ToDo: View {
+    let list: TournamentList
+    let now: Date
+
+    var body: some View {
+        let picks = list.tournaments.compactMap { tournament -> (Tournament, Round, TimeInterval)? in
+            guard let me = list.mine[tournament.id], me.alive,
+                  let round = pickable(tournament, list.openRound[tournament.id]),
+                  !(list.lastPicks[me.entryID]?.picked.contains(round.id) ?? false) else { return nil }
+            let left = round.locksAt.timeIntervalSince(now)
+            return left > 0 ? (tournament, round, left) : nil
+        }
+        .sorted { $0.2 < $1.2 }
+        let joinable = picks.isEmpty
+            ? list.tournaments.filter { $0.status == .registration && $0.hasDraw && list.mine[$0.id] == nil } : []
+        if !picks.isEmpty || !joinable.isEmpty {
+            Section(picks.isEmpty ? String(localized: .tournamentsJoinOpen) : String(localized: .tournamentsToDo)) {
+                ForEach(picks, id: \.0.id) { tournament, round, left in
+                    NavigationLink(value: tournament) {
+                        Label {
+                            VStack(alignment: .leading) {
+                                Text(.tournamentsPickPlayer(round: roundName(round.name))).font(.headline)
+                                Text(.tournamentsLocksIn(name: [tournament.flag, tournament.name].compactMap { $0 }.joined(separator: " "), left: formatLeft(left)))
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
+                        } icon: { ball }
+                    }
+                }
+                ForEach(joinable) { tournament in
+                    NavigationLink(value: tournament) {
+                        Label {
+                            Text(.tournamentsJoin(name: [tournament.flag, tournament.name].compactMap { $0 }.joined(separator: " "))).font(.headline)
+                        } icon: { ball }
+                    }
+                }
+            }
+        }
+    }
+
+    private var ball: some View {
+        Image(systemName: "tennisball.fill").foregroundStyle(Theme.ball)
+    }
+}

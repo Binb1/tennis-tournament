@@ -5,7 +5,6 @@ import SwiftUI
 struct OnboardingView: View {
     let user: User
     @Environment(Session.self) private var session
-    @Environment(\.theme) private var theme
     @State private var username = ""
     @State private var x = ""
     @State private var instagram = ""
@@ -17,44 +16,53 @@ struct OnboardingView: View {
     @State private var error: String?
 
     var body: some View {
-        CourtPage {
-            PageTitle(eyebrow: .welcomeEyebrow, title: String(localized: .welcomeTitle))
-            CourtField(label: .welcomeUsername, hint: .welcomeUsernameHint) {
-                TextField(.welcomeUsername, text: $username, prompt: Text(verbatim: ""))
+        Form {
+            Section {
+                TextField(.welcomeUsername, text: $username)
                     .textContentType(.nickname)
                     .autocorrectionDisabled()
+            } footer: {
+                Text(.welcomeUsernameHint)
             }
-            handle("X (Twitter)", $x)
-            handle("Instagram", $instagram)
-            Text(.welcomeSocialsHint).font(.caption).opacity(0.8)
-            ChalkLine().opacity(0.6)
-            Text(.welcomePrivateNote).font(.subheadline).opacity(0.85)
-            field(.welcomeRanking, $ranking, prompt: .welcomeRankingPlaceholder)
-            field(.welcomeRegion, $region).textContentType(.addressState)
-            field(.welcomeCity, $city).textContentType(.addressCity)
-            field(.welcomeCountry, $country).textContentType(.countryName)
-            if let error { ErrorBanner(message: error) }
-            PrimaryButton(title: .welcomeSubmit, busy: busy, action: submit)
+            Section {
+                handle("X (Twitter)", $x)
+                handle("Instagram", $instagram)
+            } footer: {
+                Text(.welcomeSocialsHint)
+            }
+            Section {
+                TextField(.welcomeRanking, text: $ranking, prompt: Text(.welcomeRankingPlaceholder))
+                TextField(.welcomeRegion, text: $region).textContentType(.addressState)
+                TextField(.welcomeCity, text: $city).textContentType(.addressCity)
+                TextField(.welcomeCountry, text: $country).textContentType(.countryName)
+            } footer: {
+                Text(.welcomePrivateNote)
+            }
+            if let error {
+                Section { Text(error).foregroundStyle(.red) }
+            }
+            Section {
+                PrimaryButton(title: .welcomeSubmit, busy: busy, action: submit)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
         }
-        .wordmarkBar()
+        .scrollDismissesKeyboard(.interactively)
+        .courtWash()
+        .navigationTitle(.welcomeTitle)
         .toolbar { Button(.authSignOut) { Task { await session.signOut() } } }
         .trackScreen("welcome")
     }
 
-    private func field(_ label: LocalizedStringResource, _ text: Binding<String>, prompt: LocalizedStringResource? = nil) -> some View {
-        CourtField(label: label) {
-            TextField(label, text: text, prompt: Text(prompt ?? "").foregroundStyle(theme.chalk.opacity(0.5)))
-        }
-    }
-
     private func handle(_ network: String, _ text: Binding<String>) -> some View {
-        CourtField(label: "\(network)") {
-            HStack(spacing: 4) {
-                Text(verbatim: "@").opacity(0.7)
-                TextField(network, text: text, prompt: Text(.welcomeOptional).foregroundStyle(theme.chalk.opacity(0.5)))
+        LabeledContent(network) {
+            HStack(spacing: 2) {
+                Text(verbatim: "@").foregroundStyle(.secondary)
+                TextField(network, text: text, prompt: Text(.welcomeOptional))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             }
+            .multilineTextAlignment(.leading)
         }
     }
 

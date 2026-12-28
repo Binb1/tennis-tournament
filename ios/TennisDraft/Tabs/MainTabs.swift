@@ -7,7 +7,11 @@ struct MainTabs: View {
     var body: some View {
         TabView {
             Tab(.shellNavTournaments, systemImage: "trophy") {
-                NavigationStack { PlaceholderView(title: .shellNavTournaments).trackScreen("tournaments") }
+                NavigationStack {
+                    TournamentsView(userID: profile.id)
+                        .navigationDestination(for: Tournament.self) { TournamentView(tournament: $0, userID: profile.id) }
+                        .trackScreen("tournaments")
+                }
             }
             Tab(.shellNavSeason, systemImage: "list.number") {
                 NavigationStack { PlaceholderView(title: .shellNavSeason).trackScreen("season") }
@@ -27,7 +31,9 @@ private struct PlaceholderView: View {
     let title: LocalizedStringResource
 
     var body: some View {
-        CourtPage { PageTitle(title: String(localized: title)) }
-            .wordmarkBar()
+        List {}
+            .courtWash()
+            .overlay { ContentUnavailableView { Label(title, systemImage: "hammer") } }
+            .navigationTitle(title)
     }
 }

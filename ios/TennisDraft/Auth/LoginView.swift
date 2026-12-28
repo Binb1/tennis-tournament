@@ -17,91 +17,73 @@ struct LoginView: View {
     @State private var error: String?
     @State private var notice: Notice?
     @FocusState private var focus: Field?
-    @Environment(\.theme) private var theme
 
     private var signUp: Bool { mode == .signUp }
     private var address: String { email.trimmingCharacters(in: .whitespaces) }
 
     var body: some View {
-        CourtPage {
-            PageTitle(
-                eyebrow: signUp ? .loginSignupEyebrow : .loginSigninEyebrow,
-                title: String(localized: signUp ? .loginSignupTitle : .loginSigninTitle)
-            )
+        Group {
             if let notice {
-                noticeCard(notice)
+                ContentUnavailableView {
+                    Label(notice.title, systemImage: "envelope")
+                } description: {
+                    Text(notice.body)
+                } actions: {
+                    Button(.loginBackToLogin) {
+                        self.notice = nil
+                        mode = .signIn
+                    }
+                    .buttonStyle(.glass)
+                }
             } else {
                 form
             }
-            privacy
         }
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(signUp ? .loginSignupTitle : .loginSigninTitle)
+        .navigationBarTitleDisplayMode(.large)
         .trackScreen("login")
     }
 
-    @ViewBuilder private var form: some View {
-        CourtField(label: .loginEmail) {
-            TextField(.loginEmail, text: $email, prompt: Text(.loginEmailPlaceholder).foregroundStyle(theme.chalk.opacity(0.5)))
-                .textContentType(.username)
-                .keyboardType(.emailAddress)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .focused($focus, equals: .email)
-                .submitLabel(.next)
-                .onSubmit { focus = .password }
-        }
-        VStack(alignment: .leading, spacing: 4) {
-            PasswordField(label: .loginPassword, hint: signUp ? .loginPasswordHint : nil, password: $password)
-                .textContentType(signUp ? .newPassword : .password)
-                .focused($focus, equals: .password)
-                .submitLabel(.go)
-                .onSubmit(submit)
-            if !signUp {
-                Button(.loginForgot, action: forgot)
-                    .font(.subheadline)
-                    .underline()
-                    .frame(minHeight: 44)
-                    .disabled(busy)
+    private var form: some View {
+        Form {
+            Section {
+                TextField(.loginEmail, text: $email, prompt: Text(.loginEmailPlaceholder))
+                    .textContentType(.username)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .focused($focus, equals: .email)
+                    .submitLabel(.next)
+                    .onSubmit { focus = .password }
+                SecureField(.loginPassword, text: $password)
+                    .textContentType(signUp ? .newPassword : .password)
+                    .focused($focus, equals: .password)
+                    .submitLabel(.go)
+                    .onSubmit(submit)
+            } footer: {
+                if signUp { Text(.loginPasswordHint) }
+            }
+            if let error {
+                Section { Text(error).foregroundStyle(.red) }
+            }
+            Section {
+                PrimaryButton(title: signUp ? .loginCreateAccount : .loginSignIn, busy: busy, action: submit)
+                    .disabled(address.isEmpty || password.isEmpty)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+            Section {
+                if !signUp { Button(.loginForgot, action: forgot).disabled(busy) }
+                Button(signUp ? .loginSignIn : .loginSwitchToSignup) {
+                    mode = signUp ? .signIn : .signUp
+                    error = nil
+                }
+            } footer: {
+                Text(.loginPrivacyBody)
             }
         }
-        if let error { ErrorBanner(message: error) }
-        PrimaryButton(title: signUp ? .loginCreateAccount : .loginSignIn, busy: busy, action: submit)
-            .disabled(address.isEmpty || password.isEmpty)
-        HStack {
-            Text(signUp ? .loginHaveAccount : .loginNoAccount)
-            Button(signUp ? .loginSignIn : .loginSwitchToSignup) {
-                mode = signUp ? .signIn : .signUp
-                error = nil
-            }
-            .bold()
-            .underline()
-        }
-        .font(.subheadline)
-        .frame(maxWidth: .infinity, minHeight: 44)
-    }
-
-    private func noticeCard(_ notice: Notice) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(notice.title).displayFont(24, relativeTo: .title)
-            Text(notice.body)
-            Button(.loginBackToLogin) {
-                self.notice = nil
-                mode = .signIn
-            }
-            .font(.subheadline)
-            .underline()
-            .frame(minHeight: 44)
-        }
-        .card()
-    }
-
-    private var privacy: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ChalkLine().opacity(0.6)
-            Text(.loginPrivacyTitle).microLabel().padding(.top, 12)
-            Text(.loginPrivacyBody).font(.footnote).opacity(0.9)
-        }
-        .padding(.top, 12)
+        .scrollDismissesKeyboard(.interactively)
+        .courtWash()
     }
 
     private func submit() {
