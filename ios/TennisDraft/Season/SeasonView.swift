@@ -5,6 +5,7 @@ enum SeasonPage: Hashable { case points, rules }
 
 /// The Season tab (src/pages/Season.tsx): every player's points of the year, my rank first.
 struct SeasonView: View {
+    @Environment(BlockedPlayers.self) private var blocked
     let store: SeasonStore
     /// The league the ranking is cut to, as on the website; empty is everyone.
     @AppStorage("leagueScope") private var scopeID = ""
@@ -56,13 +57,13 @@ struct SeasonView: View {
             NavigationLink(.seasonHowToScore, value: SeasonPage.points)
             NavigationLink(.pointsRules, value: SeasonPage.rules)
         }
-        let shown = query.isEmpty ? ranked : ranked.filter { $0.row.name.localizedCaseInsensitiveContains(query.trimmingCharacters(in: .whitespaces)) }
+        let shown = query.isEmpty ? ranked : ranked.filter { blocked.name(of: $0.id, $0.row.name).localizedCaseInsensitiveContains(query.trimmingCharacters(in: .whitespaces)) }
         if !ranked.isEmpty && shown.isEmpty { Section { Text(.seasonNoneFound) } }
         // Before the first tournament everyone is at 0: no ranks yet.
         Section {
             ForEach(shown) { entry in
                 StandingRow(
-                    rank: preSeason ? "–" : String(entry.rank), name: entry.row.name, detail: detail(entry.row),
+                    rank: preSeason ? "–" : String(entry.rank), name: blocked.name(of: entry.id, entry.row.name), detail: detail(entry.row),
                     points: entry.row.points, mine: entry.id == store.userID
                 )
                 .standingBackground(mine: entry.id == store.userID)

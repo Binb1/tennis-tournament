@@ -16,11 +16,19 @@ struct TournamentRow: View {
     let tournament: Tournament
     let list: TournamentList
     let now: Date
+    /// My points in it, on the profile.
+    var points: Int?
 
     var body: some View {
         NavigationLink(value: tournament) {
-            RowLabel(title: tournament.title, subtitle: subtitle, value: state)
+            RowLabel(title: tournament.title, subtitle: subtitle, value: value)
         }
+    }
+
+    /// How it ended for me, then my points when shown.
+    private var value: String? {
+        let parts = [state, points.map { String(localized: .stakePts(n: String($0))) }].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     private var me: EntryStatus? { list.mine[tournament.id] }

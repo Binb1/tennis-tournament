@@ -7,6 +7,7 @@ struct LeagueView: View {
     @State private var form: LeagueForm?
     @State private var confirm: Confirm?
     @State private var error: String?
+    @Environment(BlockedPlayers.self) private var blocked
     @Environment(\.dismiss) private var dismiss
 
     /// The actions that cannot be undone ask first.
@@ -92,7 +93,7 @@ struct LeagueView: View {
                 ForEach(members) { member in
                     let mine = member.id == store.userID
                     StandingRow(
-                        rank: preSeason ? "–" : ranks[member.id].map { String($0.rank) } ?? "–", name: member.name,
+                        rank: preSeason ? "–" : ranks[member.id].map { String($0.rank) } ?? "–", name: blocked.name(of: member.id, member.name),
                         detail: member.id == league.ownerID ? String(localized: .leaguesOwner) : nil,
                         points: ranks[member.id]?.row.points ?? 0, mine: mine
                     )
@@ -131,7 +132,7 @@ struct LeagueView: View {
         switch confirm {
         case .newCode: .leaguesNewCodeConfirm
         case .leave: .leaguesLeaveConfirm
-        case .remove(let member): .leaguesRemove(name: member.name)
+        case .remove(let member): .leaguesRemove(name: blocked.name(of: member.id, member.name))
         }
     }
 
