@@ -7,6 +7,7 @@ struct StandingRow: View {
     var detail: String?
     let points: Int
     var mine = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         AdaptiveStack(spacing: 12) {
@@ -18,7 +19,10 @@ struct StandingRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .trailing, spacing: 3) {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
+                : AnyLayout(VStackLayout(alignment: .trailing, spacing: 3))
+            layout {
                 Text(points, format: .number).font(.title3.bold()).monospacedDigit()
                 Text(.seasonPts).font(.caption).foregroundStyle(.quiet)
             }
