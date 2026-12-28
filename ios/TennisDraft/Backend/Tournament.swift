@@ -262,13 +262,14 @@ func roundShort(_ name: String) -> String {
     }
 }
 
-/// Time left, to the minute: "2 d 5 h", "3 h 12 min", "12 min".
-func formatLeft(_ interval: TimeInterval) -> String {
+/// Time left: "2 d 5 h", "3 h 12 min", "12 min", or "12 min 05 s" under an hour with `seconds`.
+func formatLeft(_ interval: TimeInterval, seconds: Bool = false) -> String {
     let s = max(0, Int(interval))
     let d = s / 86400, h = s % 86400 / 3600, m = s % 3600 / 60
     let text: String
     if d > 0 { text = String(localized: .timeDaysHours(d: String(d), h: String(h))) }
     else if h > 0 { text = String(localized: .timeHoursMinutes(h: String(h), m: String(m))) }
+    else if seconds { text = String(localized: .timeMinutesSeconds(m: String(m), s: String(format: "%02d", s % 60))) }
     else { text = m > 0 ? String(localized: .timeMinutes(m: String(m))) : String(localized: .timeUnderMinute) }
     // Non-breaking spaces so a countdown never splits across lines.
     return text.replacingOccurrences(of: " ", with: "\u{00A0}")
@@ -279,17 +280,39 @@ func formatDate(_ date: Date?) -> String {
     date?.formatted(.dateTime.day().month(.wide).year()) ?? String(localized: .commonDateTbd)
 }
 
+/// "Tuesday 29 December at 16:00", in the player's time zone.
+func formatDateTime(_ date: Date) -> String {
+    date.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute())
+}
+
+/// "30 Dec, 14:00"; the day alone when the schedule has no time yet (midnight UTC).
+func formatMatchTime(_ date: Date) -> String {
+    let day = Date.FormatStyle.dateTime.day().month(.abbreviated)
+    return date.formatted(date.timeIntervalSince1970.truncatingRemainder(dividingBy: 86400) == 0 ? day : day.hour().minute())
+        .replacing(" ", with: "\u{a0}") // one block, so a long line breaks before it
+}
+
 /// The database raises its refusals in French; shown in the player's language, or as they come when unknown.
 func dbError(_ message: String) -> String {
     if inFrench { return message }
     let known: [(String, LocalizedStringResource)] = [
         ("Ce joueur a déjà été choisi", .errorsPlayerUsed),
+        ("Ce joueur a déclaré forfait", .errorsPlayerWithdrawn),
+        ("Ce joueur est déjà éliminé", .errorsPlayerOut),
+        ("Ce joueur est exempté de ce tour", .errorsPlayerBye),
+        ("Ce joueur ne fait pas partie de ce tournoi", .errorsPlayerNotInTournament),
+        ("Ce tour est verrouillé", .errorsRoundLocked),
         ("Choisissez un pseudo avant de rejoindre un tournoi", .errorsUsernameFirst),
         ("Connexion requise", .errorsLoginRequired),
+        ("Le pronostic du vainqueur est fermé", .errorsChampionClosed),
+        ("Les choix ne sont pas ouverts pour ce tournoi", .errorsPicksClosed),
         ("Les inscriptions sont fermées", .errorsJoinClosed),
+        ("Les pronostics ne sont pas ouverts pour ce tournoi", .errorsChampionNotOpen),
+        ("Tour introuvable", .errorsRoundNotFound),
         ("Tournoi introuvable", .errorsTournamentNotFound),
         ("Vous êtes déjà inscrit à ce tournoi", .errorsAlreadyJoined),
         ("Vous êtes éliminé de ce tournoi", .errorsEliminated),
+        ("Vous n'êtes pas inscrit à ce tournoi", .errorsNotJoined),
     ]
     return known.first { message.hasPrefix($0.0) }.map { String(localized: $0.1) } ?? message
 }

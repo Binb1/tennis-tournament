@@ -11,23 +11,21 @@ struct LandingView: View {
                 .accessibilityAddTraits(.isHeader)
             Text(.landingTagline)
                 .font(.title3)
-                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             Spacer()
-            NavigationLink { LoginView(mode: .signUp) } label: {
-                Text(.loginSwitchToSignup).bold().frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.glassProminent)
-            .controlSize(.extraLarge)
+            NavigationLink { LoginView(mode: .signUp) } label: { Text(.loginSwitchToSignup) }
+                .buttonStyle(.primary)
             NavigationLink { LoginView(mode: .signIn) } label: {
                 Text(.loginSignIn).bold().frame(maxWidth: .infinity)
             }
             .buttonStyle(.glass)
             .controlSize(.extraLarge)
         }
+        .foregroundStyle(.white)
         .padding()
         .frame(maxWidth: .infinity)
-        .courtWash()
+        .environment(\.colorScheme, .dark) // glass that suits white text
+        .onCourt()
         .trackScreen("landing")
     }
 }

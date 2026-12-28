@@ -415,6 +415,52 @@
         }
       }
     },
+    "errors.championClosed": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le pronostic du vainqueur est fermé depuis le 1er tour"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Champion predictions closed when round 1 locked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pronóstico del campeón se cerró con la 1.ª ronda"
+          }
+        }
+      }
+    },
+    "errors.championNotOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les pronostics ne sont pas ouverts pour ce tournoi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Champion predictions aren't open for this tournament"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los pronósticos no están abiertos para este torneo"
+          }
+        }
+      }
+    },
     "errors.eliminated": {
       "extractionState": "manual",
       "localizations": {
@@ -484,6 +530,121 @@
         }
       }
     },
+    "errors.notJoined": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous n'êtes pas inscrit à ce tournoi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You haven't joined this tournament"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No estás inscrito en este torneo"
+          }
+        }
+      }
+    },
+    "errors.picksClosed": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les choix ne sont pas ouverts pour ce tournoi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picks aren't open for this tournament"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las elecciones no están abiertas para este torneo"
+          }
+        }
+      }
+    },
+    "errors.playerBye": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce joueur est exempté de ce tour : il ne joue pas de match"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This player has a bye in this round: he has no match to win"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este jugador está exento en esta ronda (bye): no juega ningún partido"
+          }
+        }
+      }
+    },
+    "errors.playerNotInTournament": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce joueur ne fait pas partie de ce tournoi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This player isn't in this tournament"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este jugador no participa en este torneo"
+          }
+        }
+      }
+    },
+    "errors.playerOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce joueur est déjà éliminé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This player is already out"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este jugador ya está eliminado"
+          }
+        }
+      }
+    },
     "errors.playerUsed": {
       "extractionState": "manual",
       "localizations": {
@@ -503,6 +664,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ya has elegido a este jugador"
+          }
+        }
+      }
+    },
+    "errors.playerWithdrawn": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce joueur a déclaré forfait : il n'est pas dans le tableau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This player withdrew: he is not in the draw"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este jugador se dio de baja: no está en el cuadro"
+          }
+        }
+      }
+    },
+    "errors.roundLocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce tour est verrouillé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This round is locked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta ronda está cerrada"
+          }
+        }
+      }
+    },
+    "errors.roundNotFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tour introuvable"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round not found"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ronda no encontrada"
           }
         }
       }
@@ -940,6 +1170,420 @@
           "stringUnit": {
             "state": "translated",
             "value": "Crear una cuenta"
+          }
+        }
+      }
+    },
+    "match.beat": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bat %(opp)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beat %(opp)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ganó a %(opp)@"
+          }
+        }
+      }
+    },
+    "match.beatenBy": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "battu par %(opp)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lost to %(opp)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perdió con %(opp)@"
+          }
+        }
+      }
+    },
+    "match.live": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cours"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En juego"
+          }
+        }
+      }
+    },
+    "match.tbd": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à déterminer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TBD"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "por determinar"
+          }
+        }
+      }
+    },
+    "match.vs": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs %(opp)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs %(opp)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs %(opp)@"
+          }
+        }
+      }
+    },
+    "pick.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar"
+          }
+        }
+      }
+    },
+    "pick.meets": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il croise %(player)@, ton choix pour le tour « %(round)@ » : un seul des deux peut passer. Si tu gardes les deux, tu seras éliminé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He meets %(player)@, your %(round)@ pick, and only one of them can go through. If you keep both, you will be out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se cruza con %(player)@, tu elección para %(round)@, y solo uno puede pasar. Si mantienes a los dos, quedarás eliminado."
+          }
+        }
+      }
+    },
+    "pick.moves": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il est déjà prévu (%(round)@). Il passe ici, et ce tour sera de nouveau à remplir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He is already planned (%(round)@). He moves here, and that round will need a new pick."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya está previsto (%(round)@). Pasa aquí, y esa ronda quedará sin elección."
+          }
+        }
+      }
+    },
+    "pick.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente"
+          }
+        }
+      }
+    },
+    "pick.notConfirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrement non confirmé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't confirm your change"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio sin confirmar"
+          }
+        }
+      }
+    },
+    "pick.notRefreshed": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré, mais l'écran n'est pas à jour"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved, but this screen is out of date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado, pero la pantalla no está al día"
+          }
+        }
+      }
+    },
+    "pick.notSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modification non enregistrée"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change not saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio no guardado"
+          }
+        }
+      }
+    },
+    "pick.partlySaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choix enregistré, mais un choix suivant n'a pas pu être retiré"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick saved, but a later pick couldn't be removed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elección guardada, pero no se pudo quitar una posterior"
+          }
+        }
+      }
+    },
+    "pick.player": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un joueur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a player"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir un jugador"
+          }
+        }
+      }
+    },
+    "pick.previous": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Précédent"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anterior"
+          }
+        }
+      }
+    },
+    "pick.removes": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton choix pour le tour « %(round)@ », %(player)@, sera retiré : les deux joueurs se croisent avant, un seul peut passer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your %(round)@ pick, %(player)@, will be removed: the two players meet before that, so only one can go through."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se quitará a %(player)@, tu elección para %(round)@: los dos jugadores se cruzan antes y solo uno puede pasar."
+          }
+        }
+      }
+    },
+    "pick.wonBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as passé tous les tours."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You made it through every round."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superaste todas las rondas."
+          }
+        }
+      }
+    },
+    "profile.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
           }
         }
       }
@@ -1427,52 +2071,6 @@
         }
       }
     },
-    "stake.atStake": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En jeu · points ×%(mult)@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "At stake · points ×%(mult)@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En juego · puntos ×%(mult)@"
-          }
-        }
-      }
-    },
-    "stake.explain": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chaque tour vaut plus que le précédent, et un tournoi plus prestigieux multiplie tout."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Each round is worth more than the last, and a bigger tournament multiplies everything."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cada ronda vale más que la anterior, y un torneo más prestigioso lo multiplica todo."
-          }
-        }
-      }
-    },
     "stake.goodChampion": {
       "extractionState": "manual",
       "localizations": {
@@ -1561,29 +2159,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Victoria · %(round)@"
-          }
-        }
-      }
-    },
-    "stake.scaleLink": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le barème en images"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The points table, illustrated"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La tabla de puntos en imágenes"
           }
         }
       }
@@ -1703,6 +2278,29 @@
         }
       }
     },
+    "time.minutesSeconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(m)@ min %(s)@ s"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(m)@min %(s)@s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(m)@ min %(s)@ s"
+          }
+        }
+      }
+    },
     "time.underMinute": {
       "extractionState": "manual",
       "localizations": {
@@ -1726,25 +2324,117 @@
         }
       }
     },
-    "tournament.chipLost": {
+    "tournament.byeAt": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "perdu"
+            "value": "Exempté (bye) · %(round)@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "lost"
+            "value": "Bye · %(round)@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "perdido"
+            "value": "Exento (bye) · %(round)@"
+          }
+        }
+      }
+    },
+    "tournament.champion": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronostic du vainqueur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Champion prediction"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico del campeón"
+          }
+        }
+      }
+    },
+    "tournament.championCounts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte même si tu es éliminé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counts even if you're out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta aunque estés eliminado."
+          }
+        }
+      }
+    },
+    "tournament.championEditable": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifiable jusqu'à 10 min avant le premier match du tournoi. Compte même si tu es éliminé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can be changed until 10 min before the tournament's first match. Counts even if you're out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se puede cambiar hasta 10 min antes del primer partido del torneo. Cuenta aunque estés eliminado."
+          }
+        }
+      }
+    },
+    "tournament.change": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar"
           }
         }
       }
@@ -1795,29 +2485,6 @@
         }
       }
     },
-    "tournament.chipPending": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "en attente"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "pending"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "pendiente"
-          }
-        }
-      }
-    },
     "tournament.chipWaived": {
       "extractionState": "manual",
       "localizations": {
@@ -1841,30 +2508,145 @@
         }
       }
     },
-    "tournament.chipWon": {
+    "tournament.clashAt": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "gagné"
+            "value": "Croise %(player)@ · %(round)@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "won"
+            "value": "Meets %(player)@ · %(round)@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "ganado"
+            "value": "Se cruza con %(player)@ · %(round)@"
           }
         }
       }
     },
-    "tournament.entries": {
+    "tournament.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        }
+      }
+    },
+    "tournament.drawNotPublished": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tableau n'est pas encore publié."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draw isn't out yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cuadro aún no está publicado."
+          }
+        }
+      }
+    },
+    "tournament.eliminated": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éliminé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Out"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminado"
+          }
+        }
+      }
+    },
+    "tournament.eliminatedAt": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton aventure s'arrête au %(round)@. Suis la suite dans le classement."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your run ends in %(round)@. Follow the rest in the standings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu aventura termina en %(round)@. Sigue el resto en la clasificación."
+          }
+        }
+      }
+    },
+    "tournament.fillAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplir tous les tours"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in every round"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rellenar todas las rondas"
+          }
+        }
+      }
+    },
+    "tournament.filled": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -1873,13 +2655,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%(count)lld inscrit"
+                  "value": "%(count)lld/%(total)@ rempli"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%(count)lld inscrits"
+                  "value": "%(count)lld/%(total)@ remplis"
                 }
               }
             }
@@ -1891,13 +2673,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%(count)lld player"
+                  "value": "%(count)lld/%(total)@ filled"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%(count)lld players"
+                  "value": "%(count)lld/%(total)@ filled"
                 }
               }
             }
@@ -1909,16 +2691,39 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%(count)lld inscrito"
+                  "value": "%(count)lld/%(total)@ lista"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%(count)lld inscritos"
+                  "value": "%(count)lld/%(total)@ listas"
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "tournament.finish": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar"
           }
         }
       }
@@ -1942,6 +2747,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unirme al torneo"
+          }
+        }
+      }
+    },
+    "tournament.joinFirst": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejoins le tournoi pour faire ton premier choix."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join the tournament to make your first pick."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Únete al torneo para hacer tu primera elección."
           }
         }
       }
@@ -1992,6 +2820,75 @@
         }
       }
     },
+    "tournament.lockFirst": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se verrouille 10 min avant le premier match du tournoi, même si ton joueur joue plus tard. Le pronostic du vainqueur aussi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locks 10 min before the tournament's first match, even if your player plays later. So does the champion prediction."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se cierra 10 min antes del primer partido del torneo, aunque tu jugador juegue más tarde. El pronóstico del campeón también."
+          }
+        }
+      }
+    },
+    "tournament.lockRound": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se verrouille 10 min avant le premier match de ce tour, même si ton joueur joue plus tard."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locks 10 min before this round's first match, even if your player plays later."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se cierra 10 min antes del primer partido de esta ronda, aunque tu jugador juegue más tarde."
+          }
+        }
+      }
+    },
+    "tournament.movesHere": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévu · %(round)@ → passe ici"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planned · %(round)@ → moves here"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsto · %(round)@ → pasa aquí"
+          }
+        }
+      }
+    },
     "tournament.myPath": {
       "extractionState": "manual",
       "localizations": {
@@ -2015,6 +2912,98 @@
         }
       }
     },
+    "tournament.myPick": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon choix"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My pick"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi elección"
+          }
+        }
+      }
+    },
+    "tournament.noOpenRound": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun tour ouvert pour le moment."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No round open right now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ninguna ronda abierta por ahora."
+          }
+        }
+      }
+    },
+    "tournament.noPickYet": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de choix pour ce tour. Sans choix au verrouillage, tu es éliminé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pick yet for this round. No pick at the lock means you're out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no has elegido para esta ronda. Sin elección al cierre, quedas eliminado."
+          }
+        }
+      }
+    },
+    "tournament.noPlayer": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun joueur."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No players."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún jugador."
+          }
+        }
+      }
+    },
     "tournament.notFound": {
       "extractionState": "manual",
       "localizations": {
@@ -2034,6 +3023,341 @@
           "stringUnit": {
             "state": "translated",
             "value": "Torneo no encontrado"
+          }
+        }
+      }
+    },
+    "tournament.notJoined": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu n'es pas inscrit à ce tournoi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're not in this tournament."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No estás inscrito en este torneo."
+          }
+        }
+      }
+    },
+    "tournament.outAt": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éliminé · %(round)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Out · %(round)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminado · %(round)@"
+          }
+        }
+      }
+    },
+    "tournament.pickChampion": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir le vainqueur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the champion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir al campeón"
+          }
+        }
+      }
+    },
+    "tournament.plannedNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · suit le programme, peut avancer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · follows the order of play, may move earlier"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · según el orden de juego, puede adelantarse"
+          }
+        }
+      }
+    },
+    "tournament.playerOutChange": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce joueur est éliminé : change-le."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This player is out: change him."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este jugador está eliminado: cámbialo."
+          }
+        }
+      }
+    },
+    "tournament.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar"
+          }
+        }
+      }
+    },
+    "tournament.removePick": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer mon choix"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove my pick"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar mi elección"
+          }
+        }
+      }
+    },
+    "tournament.removesPick": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retire %(player)@ · %(round)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes %(player)@ · %(round)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quita a %(player)@ · %(round)@"
+          }
+        }
+      }
+    },
+    "tournament.runInPlay": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouillé · en jeu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked · in play"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado · en juego"
+          }
+        }
+      }
+    },
+    "tournament.runLocksIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouillage dans %(left)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locks in %(left)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se bloquea en %(left)@"
+          }
+        }
+      }
+    },
+    "tournament.searchPlayer": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher un joueur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for a player"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar un jugador"
+          }
+        }
+      }
+    },
+    "tournament.showUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld joueur indisponible"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld joueurs indisponibles"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld unavailable player"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld unavailable players"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld jugador no disponible"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld jugadores no disponibles"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tournament.stale": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(rounds)@ : ton joueur prévu est éliminé. Change-le avant le verrouillage, sinon tu es éliminé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(rounds)@: your planned player is out. Change him before the lock, or you're out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(rounds)@: tu jugador previsto está eliminado. Cámbialo antes del cierre o quedas eliminado."
           }
         }
       }
@@ -2153,25 +3477,71 @@
         }
       }
     },
-    "tournament.tabPickHint": {
+    "tournament.usedAt": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "mes joueurs"
+            "value": "Déjà choisi · %(round)@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "who I back"
+            "value": "Already picked · %(round)@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "mis jugadores"
+            "value": "Ya elegido · %(round)@"
+          }
+        }
+      }
+    },
+    "tournament.winner": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vainqueur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winner"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campeón"
+          }
+        }
+      }
+    },
+    "tournament.withdrawn": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forfait · pas dans le tableau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Withdrew · not in the draw"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja · no está en el cuadro"
           }
         }
       }
@@ -2199,52 +3569,6 @@
         }
       }
     },
-    "tournaments.eyebrow": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saison %(year)@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Season %(year)@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temporada %(year)@"
-          }
-        }
-      }
-    },
-    "tournaments.join": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rejoindre %(name)@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Join %(name)@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unirme a %(name)@"
-          }
-        }
-      }
-    },
     "tournaments.joinOpen": {
       "extractionState": "manual",
       "localizations": {
@@ -2264,88 +3588,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inscripciones abiertas"
-          }
-        }
-      }
-    },
-    "tournaments.joinedCount": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld inscrit"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld inscrits"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld player"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld players"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld inscrito"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld inscritos"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "tournaments.lateJoinOpen": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inscriptions encore ouvertes"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sign-ups still open"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inscripciones aún abiertas"
           }
         }
       }
@@ -2419,6 +3661,29 @@
         }
       }
     },
+    "tournaments.past": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tournois passés"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past tournaments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torneos anteriores"
+          }
+        }
+      }
+    },
     "tournaments.pickPlayer": {
       "extractionState": "manual",
       "localizations": {
@@ -2438,75 +3703,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elige a tu jugador · %(round)@"
-          }
-        }
-      }
-    },
-    "tournaments.season": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saison"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Season"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temporada"
-          }
-        }
-      }
-    },
-    "tournaments.stateAlive": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En vie"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alive"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En juego"
-          }
-        }
-      }
-    },
-    "tournaments.stateJoined": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inscrit"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Joined"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inscrito"
           }
         }
       }
@@ -2580,29 +3776,6 @@
         }
       }
     },
-    "tournaments.thisWeek": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cette semaine"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This week"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta semana"
-          }
-        }
-      }
-    },
     "tournaments.title": {
       "extractionState": "manual",
       "localizations": {
@@ -2645,88 +3818,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pendiente"
-          }
-        }
-      }
-    },
-    "tournaments.weekCount": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld tournoi"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld tournois"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld tournament"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld tournaments"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld torneo"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld torneos"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "tournaments.yourPick": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ton choix · %(round)@ :"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your pick · %(round)@:"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu elección · %(round)@:"
           }
         }
       }

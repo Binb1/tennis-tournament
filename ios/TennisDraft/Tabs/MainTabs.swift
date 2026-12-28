@@ -3,26 +3,30 @@ import SwiftUI
 /// Signed in: the four tabs, one navigation stack each.
 struct MainTabs: View {
     let profile: Profile
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         TabView {
             Tab(.shellNavTournaments, systemImage: "trophy") {
-                NavigationStack {
+                CourtStack {
                     TournamentsView(userID: profile.id)
                         .navigationDestination(for: Tournament.self) { TournamentView(tournament: $0, userID: profile.id) }
                         .trackScreen("tournaments")
                 }
             }
             Tab(.shellNavSeason, systemImage: "list.number") {
-                NavigationStack { PlaceholderView(title: .shellNavSeason).trackScreen("season") }
+                CourtStack { PlaceholderView(title: .shellNavSeason).trackScreen("season") }
             }
             Tab(.shellNavLeagues, systemImage: "person.2") {
-                NavigationStack { PlaceholderView(title: .shellNavLeagues).trackScreen("leagues") }
+                CourtStack { PlaceholderView(title: .shellNavLeagues).trackScreen("leagues") }
             }
             Tab(.shellNavProfile, systemImage: "person") {
-                NavigationStack { ProfileView(profile: profile).trackScreen("profile") }
+                CourtStack { ProfileView(profile: profile).trackScreen("profile") }
             }
         }
+        .tint(.white)
+        .environment(\.playerScheme, scheme)
+        .environment(\.colorScheme, .dark) // neutral dark glass for the tab bar; the court keeps the player's mode
     }
 }
 
@@ -31,9 +35,6 @@ private struct PlaceholderView: View {
     let title: LocalizedStringResource
 
     var body: some View {
-        List {}
-            .courtWash()
-            .overlay { ContentUnavailableView { Label(title, systemImage: "hammer") } }
-            .navigationTitle(title)
+        CourtList {}.navigationTitle(title)
     }
 }

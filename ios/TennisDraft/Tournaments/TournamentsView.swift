@@ -1,76 +1,104 @@
 import SwiftUI
 
-/// The Tournaments tab (src/pages/Tournaments.tsx): this week's categories, what to do, then the season by month.
+/// The Tournaments tab: the picks to make, what is being played, then the season to come. Past tournaments are one tap away.
 struct TournamentsView: View {
+    /// The way to the past tournaments. (A link that holds its view would close the tournament opened from there.)
+    private enum Past { case all }
+
     let userID: UUID
     @State private var list: TournamentList?
     @State private var error: String?
-    @State private var chosenYear: Int?
-    /// Months the player opened or closed by hand.
-    @State private var opened: [String: Bool] = [:]
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
-            List {
-                if let error, list == nil {
-                    ErrorView(message: error, retry: load).listRowBackground(Color.clear)
-                } else if let list {
-                    if let error { Section { ErrorRow(message: error, retry: load) } }
+            CourtList {
+                if let error { ErrorRow(message: error, retry: load) }
+                if let list {
                     content(list, now: context.date)
-                } else {
-                    LoadingView().listRowBackground(Color.clear)
+                } else if error == nil {
+                    LoadingView()
                 }
             }
         }
-        .courtWash()
         .navigationTitle(.tournamentsTitle)
-        .toolbar {
-            if let list, years(list.tournaments).count > 1 {
-                let rows = list.tournaments
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Picker(.tournamentsSeason, selection: Binding(get: { year(rows) }, set: { chosenYear = $0 })) {
-                            ForEach(years(rows), id: \.self) { Text(String($0)).tag($0) }
-                        }
-                    } label: {
-                        Text(String(year(rows))).bold()
-                    }
-                }
-            }
-        }
+        .navigationDestination(for: Past.self) { _ in if let list { PastTournamentsView(list: list) } }
         .refreshable { await load() }
         .task { await load() }
     }
 
     @ViewBuilder private func content(_ list: TournamentList, now: Date) -> some View {
-        let rows = list.tournaments
-        let year = year(rows)
-        if rows.isEmpty {
-            ContentUnavailableView(String(localized: .tournamentsEmpty), systemImage: "trophy")
-                .listRowBackground(Color.clear)
+        if list.tournaments.isEmpty { Section { Text(.tournamentsEmpty) } }
+        let toPick = roundsToPick(list, now: now)
+        toDo(toPick, now: now)
+        let live = list.tournaments.filter { $0.status == .live }
+        section(.commonStatusLive, live, list, now: now)
+        let joinable = list.tournaments.filter { $0.status == .registration && $0.hasDraw && list.mine[$0.id] == nil }
+        section(.tournamentsJoinOpen, joinable, list, now: now)
+
+        // This month and the next one in full, the later ones folded.
+        let coming = list.tournaments.filter { tournament in
+            tournament.status != .live && tournament.status != .finished && !joinable.contains(tournament)
+                && !toPick.contains { $0.tournament == tournament }
         }
-        ToDo(list: list, now: now)
-        ThisWeek(rows: rows, now: now)
-        // Undated tournaments stay with the default season.
-        let shown = rows.filter { $0.startsAt.map(yearOf) ?? defaultYear(rows) == year }
-        let months = groupByMonth(shown, now: now)
-        ForEach(Array(months.enumerated()), id: \.element.key) { i, month in
-            let isOpen = month.current || (i == 0 && !months.contains { $0.current })
+        let months = groupByMonth(coming)
+        let nextMonth = Calendar.current.date(byAdding: .month, value: 1, to: now) ?? now
+        ForEach(months.filter { $0.start <= nextMonth }, id: \.start) { month in
             Section {
-                DisclosureGroup(
-                    isExpanded: Binding(get: { opened[month.key] ?? isOpen }, set: { opened[month.key] = $0 })
-                ) {
-                    ForEach(month.list) { tournament in
-                        TournamentRow(tournament: tournament, list: list, now: now)
-                    }
+                ForEach(month.list) { TournamentRow(tournament: $0, list: list, now: now) }
+            } header: {
+                CourtHeader(month.title)
+            }
+        }
+        Section {
+            ForEach(months.filter { $0.start > nextMonth }, id: \.start) { month in
+                DisclosureGroup {
+                    ForEach(month.list) { TournamentRow(tournament: $0, list: list, now: now) }
                 } label: {
-                    HStack {
-                        Text(month.title).font(.headline)
-                        Spacer()
-                        Text(month.list.count, format: .number).foregroundStyle(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
+                    LabeledContent { Text(month.list.count, format: .number).foregroundStyle(.quiet) } label: { Text(month.title).font(.headline) }
                 }
+            }
+        }
+        if list.tournaments.contains(where: { $0.status == .finished }) {
+            Section { NavigationLink(.tournamentsPast, value: Past.all) }
+        }
+    }
+
+    /// Rounds I still have to pick for, soonest lock first. Before the draw is out there is nobody to pick yet.
+    private func roundsToPick(_ list: TournamentList, now: Date) -> [(tournament: Tournament, round: Round)] {
+        list.tournaments.compactMap { tournament -> (tournament: Tournament, round: Round)? in
+            guard tournament.hasDraw, let me = list.mine[tournament.id], me.alive,
+                  let round = tournament.canPick(list.openRound[tournament.id]), round.locksAt > now,
+                  list.lastPicks[me.entryID]?.picked.contains(round.id) != true else { return nil }
+            return (tournament, round)
+        }
+        .sorted { $0.round.locksAt < $1.round.locksAt }
+    }
+
+    @ViewBuilder private func toDo(_ rounds: [(tournament: Tournament, round: Round)], now: Date) -> some View {
+        if !rounds.isEmpty {
+            Section {
+                ForEach(rounds, id: \.tournament.id) { tournament, round in
+                    NavigationLink(value: tournament) {
+                        RowLabel(
+                            title: String(localized: .tournamentsPickPlayer(round: roundName(round.name))),
+                            subtitle: tournament.title, value: formatLeft(round.locksAt.timeIntervalSince(now))
+                        )
+                    }
+                }
+            } header: {
+                CourtHeader(.tournamentsToDo)
+            }
+        }
+    }
+
+    @ViewBuilder private func section(
+        _ title: LocalizedStringResource, _ rows: [Tournament], _ list: TournamentList, now: Date
+    ) -> some View {
+        if !rows.isEmpty {
+            Section {
+                ForEach(rows) { TournamentRow(tournament: $0, list: list, now: now) }
+            } header: {
+                CourtHeader(title)
             }
         }
     }
@@ -83,51 +111,42 @@ struct TournamentsView: View {
             if !wasCancelled(error) { self.error = error.localizedDescription }
         }
     }
-
-    private func years(_ rows: [Tournament]) -> [Int] { Set(rows.compactMap { $0.startsAt.map(yearOf) }).sorted() }
-    private func year(_ rows: [Tournament]) -> Int { chosenYear ?? defaultYear(rows) }
-
-    private func yearOf(_ date: Date) -> Int { Calendar.current.component(.year, from: date) }
-
-    // The calendar holds several seasons, one at a time: by default the one still being played (its earliest
-    // tournament not finished yet), so the new season shows once the last one is over.
-    private func defaultYear(_ rows: [Tournament]) -> Int {
-        rows.filter { $0.status != .finished }.compactMap { $0.startsAt.map(yearOf) }.min() ?? yearOf(.now)
-    }
 }
 
-private struct ErrorRow: View {
-    let message: String
-    let retry: () async -> Void
+/// Finished tournaments, latest first, one section per season.
+private struct PastTournamentsView: View {
+    let list: TournamentList
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
-            Button(.shellRetry) { Task { await retry() } }
+        let finished = list.tournaments.filter { $0.status == .finished }
+        let seasons = Dictionary(grouping: finished) { $0.startsAt.map { Calendar.current.component(.year, from: $0) } ?? 0 }
+        CourtList {
+            ForEach(seasons.keys.sorted(by: >), id: \.self) { year in
+                Section {
+                    ForEach(seasons[year]!) { TournamentRow(tournament: $0, list: list, now: .now) }
+                } header: {
+                    CourtHeader(year == 0 ? String(localized: .commonDateTbd) : String(year))
+                }
+            }
         }
+        .navigationTitle(.tournamentsPast)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
-/// The season's tournaments by month of start, in calendar order (soonest first); no start date goes last.
-private func groupByMonth(_ rows: [Tournament], now: Date) -> [(key: String, title: String, current: Bool, list: [Tournament])] {
-    func key(_ d: Date) -> String {
-        let c = Calendar.current.dateComponents([.year, .month], from: d)
-        return String(format: "%04d-%02d", c.year!, c.month!)
+/// Tournaments by month of start, soonest first; no start date goes last.
+private func groupByMonth(_ rows: [Tournament]) -> [(start: Date, title: String, list: [Tournament])] {
+    let groups = Dictionary(grouping: rows) {
+        $0.startsAt.flatMap { Calendar.current.dateInterval(of: .month, for: $0)?.start } ?? .distantFuture
     }
-    let sorted = rows.sorted { ($0.startsAt ?? .distantFuture) < ($1.startsAt ?? .distantFuture) }
-    var groups: [(key: String, list: [Tournament])] = []
-    for t in sorted {
-        let k = t.startsAt.map(key) ?? "tbd"
-        if let i = groups.firstIndex(where: { $0.key == k }) { groups[i].list.append(t) } else { groups.append((k, [t])) }
-    }
-    return groups.map { group in
-        let title = group.list[0].startsAt.map { $0.formatted(.dateTime.month(.wide).year()).firstCapitalized }
-            ?? String(localized: .commonDateTbd)
-        return (group.key, title, group.key == key(now), group.list)
+    return groups.keys.sorted().map { start in
+        let title = start == .distantFuture
+            ? String(localized: .commonDateTbd) : start.formatted(.dateTime.month(.wide).year()).firstCapitalized
+        return (start, title, groups[start]!.sorted { ($0.startsAt ?? .distantFuture) < ($1.startsAt ?? .distantFuture) })
     }
 }
 
-private extension String {
+extension String {
     /// "mayo de 2026" becomes "Mayo de 2026": only the first letter.
     var firstCapitalized: String { prefix(1).uppercased() + dropFirst() }
 }

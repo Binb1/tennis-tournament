@@ -16,7 +16,7 @@ struct TennisDraftApp: App {
                 .environment(session)
                 .environment(themes)
                 .environment(\.theme, themes.current)
-                .tint(themes.current.color)
+                .tint(themes.current.accent)
                 .task { await session.listen() }
         }
         .onChange(of: scenePhase, initial: true) {
@@ -38,19 +38,20 @@ private struct RootView: View {
                 .background(Color(.systemGroupedBackground))
                 .accessibilityLabel(Text(.shellLoading))
         case .signedOut:
-            NavigationStack { LandingView() }
+            CourtStack { LandingView() }
         case .onboarding(let user):
-            NavigationStack { OnboardingView(user: user) }
+            CourtStack { OnboardingView(user: user) }
         case .signedIn(let profile):
             MainTabs(profile: profile)
         case .deleted:
-            ContentUnavailableView {
-                Label(.authAccountDeleted, systemImage: "person.crop.circle.badge.xmark")
-            } actions: {
-                SignOutButton()
+            CourtList {
+                Section {
+                    Text(.authAccountDeleted)
+                    SignOutButton()
+                }
             }
         case .failed(let error):
-            ErrorView(message: String(localized: .authProfileUnavailable(error: error)), retry: session.reload)
+            CourtList { ErrorRow(message: String(localized: .authProfileUnavailable(error: error)), retry: session.reload) }
         }
     }
 }
