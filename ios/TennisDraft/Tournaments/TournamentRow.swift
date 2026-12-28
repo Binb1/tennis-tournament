@@ -11,7 +11,7 @@ extension Tournament {
     }
 }
 
-/// A tournament in a list: its name, one line (my pick, else when and which category), and where I stand.
+/// A tournament in a list: its name, one line (my pick, else when and which category), and how it ended for me.
 struct TournamentRow: View {
     let tournament: Tournament
     let list: TournamentList
@@ -41,15 +41,10 @@ struct TournamentRow: View {
         return "\(day) · \(tournament.test ? String(localized: .tournamentsTest) : tournament.category.label)"
     }
 
+    /// How it ended for me. While I am in, the second line says it all.
     private var state: String? {
-        guard let me else {
-            return tournament.status == .registration && !tournament.hasDraw ? nil : tournament.statusLabel
-        }
-        return switch tournament.status {
-        case .registration, .draft: String(localized: .tournamentsStateJoined)
-        case _ where !me.alive: String(localized: .tournamentsStateOut)
-        case .finished: String(localized: .tournamentsStateWinner)
-        case .live: String(localized: .tournamentsStateAlive)
-        }
+        guard let me else { return nil }
+        if !me.alive { return String(localized: .tournamentsStateOut) }
+        return tournament.status == .finished ? String(localized: .tournamentsStateWinner) : nil
     }
 }
