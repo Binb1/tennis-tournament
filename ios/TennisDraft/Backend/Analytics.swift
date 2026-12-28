@@ -1,0 +1,73 @@
+import PostHog
+import SwiftUI
+
+/// Same PostHog project and events as the website (src/lib/analytics.ts), with `platform: ios` on everything.
+/// Debug builds send nothing.
+enum Analytics {
+    enum Event {
+        case signedUp
+
+        var name: String {
+            switch self {
+            case .signedUp: "signed_up"
+            }
+        }
+
+        var properties: [String: Any] {
+            switch self {
+            case .signedUp: [:]
+            }
+        }
+    }
+
+    #if DEBUG
+    private static let enabled = false
+    #else
+    private static let enabled = true
+    #endif
+
+    static func start() {
+        guard enabled else { return }
+        let config = PostHogConfig(projectToken: Backend.postHogKey, host: "https://eu.i.posthog.com")
+        config.captureApplicationLifecycleEvents = true
+        config.captureScreenViews = false // SwiftUI screens are named with `trackScreen`
+        config.captureElementInteractions = false
+        config.sessionReplay = false
+        config.rageClickConfig.enabled = false
+        config.setBeforeSend { event in
+            event.properties["platform"] = "ios"
+            return event
+        }
+        PostHogSDK.shared.setup(config)
+    }
+
+    static func identify(_ profile: Profile) {
+        guard enabled else { return }
+        PostHogSDK.shared.identify(
+            profile.id.uuidString.lowercased(), // the website's id for the same player
+            userProperties: ["username": profile.username, "is_admin": profile.isAdmin]
+        )
+    }
+
+    static func reset() {
+        guard enabled else { return }
+        PostHogSDK.shared.reset()
+    }
+
+    static func track(_ event: Event) {
+        guard enabled else { return }
+        PostHogSDK.shared.capture(event.name, properties: event.properties)
+    }
+
+    static func screen(_ name: String) {
+        guard enabled else { return }
+        PostHogSDK.shared.screen(name)
+    }
+}
+
+extension View {
+    /// Sends a screen view each time this screen appears.
+    func trackScreen(_ name: String) -> some View {
+        onAppear { Analytics.screen(name) }
+    }
+}
