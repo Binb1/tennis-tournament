@@ -36,11 +36,11 @@ struct TournamentRow: View {
     private var subtitle: String {
         guard let me else { return dates }
         let last = list.lastPicks[me.entryID]
-        if me.alive, tournament.hasDraw, let open = tournament.canPick(list.openRound[tournament.id]), open.locksAt > now,
+        if list.picksKnown, me.alive, tournament.hasDraw, let open = tournament.canPick(list.openRound[tournament.id]), open.locksAt > now,
            last?.picked.contains(open.id) != true {
             return String(localized: .tournamentsNoPickYet(round: roundName(open.name)))
         }
-        if !me.alive, last?.roundIdx != me.eliminatedRound { return String(localized: .tournamentsNoPickAtLock) }
+        if list.picksKnown, !me.alive, last?.roundIdx != me.eliminatedRound { return String(localized: .tournamentsNoPickAtLock) }
         return last.map { "\(roundName($0.roundName)) · \($0.player)" } ?? dates
     }
 

@@ -150,10 +150,14 @@ final class BoardStore {
     private(set) var board: Leaderboard?
     /// Why it could not load. The previous board, if any, stays on screen.
     private(set) var error: String?
+    /// When the board shown comes from the offline copy: from when.
+    private(set) var offlineSince: Date?
 
     func load(detail: TournamentDetail, userID: UUID, now: Date) async {
         do {
-            board = try await Leaderboard.load(detail: detail, userID: userID, now: now)
+            let (loaded, since) = try await Offline.read { try await Leaderboard.load(detail: detail, userID: userID, now: now) }
+            board = loaded
+            offlineSince = since
             error = nil
         } catch {
             if !wasCancelled(error) { self.error = error.localizedDescription }

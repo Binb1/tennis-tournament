@@ -141,6 +141,8 @@ struct TournamentList {
     let openRound: [UUID: Round]
     /// By entry id.
     let lastPicks: [UUID: LastPick]
+    /// False when the picks could not be read (no network, and no copy of them): the list then shows no pick names.
+    var picksKnown = true
 
     static func load(userID: UUID) async throws -> TournamentList {
         async let all: [Tournament] = fetchAll {
@@ -163,11 +165,15 @@ struct TournamentList {
         let now = Date.now
         for round in try await upcoming where round.locksAt > now && open[round.tournamentID] == nil { open[round.tournamentID] = round }
 
+        // Only the picks missing is no reason to hide the tournaments.
+        var last: [UUID: LastPick]?
+        do { last = try await picks } catch let error as URLError where error.code != .cancelled { last = nil }
         return TournamentList(
             tournaments: tournaments,
             mine: Dictionary(statuses.map { ($0.tournamentID, $0) }, uniquingKeysWith: { a, _ in a }),
             openRound: open,
-            lastPicks: try await picks
+            lastPicks: last ?? [:],
+            picksKnown: last != nil
         )
     }
 

@@ -9,6 +9,7 @@ struct LeaguesView: View {
 
     var body: some View {
         CourtList {
+            OfflineNote(since: store.leaguesOffline)
             if let error = store.leaguesError { ErrorRow(message: error) { await store.loadLeagues(refresh: true) } }
             if let leagues = store.leagues {
                 Section { Text(.leaguesIntro(max: String(League.maximum))).foregroundStyle(.quiet) }

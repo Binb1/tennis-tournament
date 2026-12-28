@@ -11,6 +11,12 @@ nonisolated enum Offline {
     /// The network behind the copy. Tests replace it.
     nonisolated(unsafe) static var network = URLSession(configuration: .ephemeral)
 
+    /// Whether a player is signed in on this phone, and the public key that stands for "nobody" in the Authorization
+    /// header: when the token cannot be refreshed, the client sends a read with the public key alone, and the database
+    /// answers it as it would answer a visitor (no picks of mine). That answer is not a read of this player's data.
+    nonisolated(unsafe) static var isSignedIn: () -> Bool = { supabase.auth.currentUser != nil }
+    nonisolated(unsafe) static var publicKey = Backend.supabaseKey
+
     /// The URL session of the Supabase client.
     static let session: URLSession = {
         let configuration = URLSessionConfiguration.default
@@ -128,6 +134,10 @@ private nonisolated final class ReadProtocol: URLProtocol, @unchecked Sendable {
         let request = request, generation = Offline.generation
         loading = Task {
             do {
+                // Signed in, but the request carries no token of mine: nothing is sent, as without a network.
+                if request.value(forHTTPHeaderField: "Authorization") == "Bearer \(Offline.publicKey)", Offline.isSignedIn() {
+                    throw URLError(.notConnectedToInternet)
+                }
                 let (data, response) = try await Offline.network.data(for: request)
                 if let response = response as? HTTPURLResponse, response.statusCode == 200 {
                     Offline.save(response, data, of: url, generation: generation)

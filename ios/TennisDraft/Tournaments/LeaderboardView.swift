@@ -17,6 +17,7 @@ struct LeaderboardView: View {
     @Environment(BlockedPlayers.self) private var blocked
 
     var body: some View {
+        OfflineNote(since: board.offlineSince)
         if let error = board.error {
             ErrorRow(message: error) { await board.load(detail: detail, userID: store.userID, now: store.now) }
         }

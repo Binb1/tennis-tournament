@@ -68,7 +68,7 @@ struct TournamentsView: View {
     /// Rounds I still have to pick for, soonest lock first. Before the draw is out there is nobody to pick yet.
     private func roundsToPick(_ list: TournamentList, now: Date) -> [(tournament: Tournament, round: Round)] {
         list.tournaments.compactMap { tournament -> (tournament: Tournament, round: Round)? in
-            guard tournament.hasDraw, let me = list.mine[tournament.id], me.alive,
+            guard list.picksKnown, tournament.hasDraw, let me = list.mine[tournament.id], me.alive,
                   let round = tournament.canPick(list.openRound[tournament.id]), round.locksAt > now,
                   list.lastPicks[me.entryID]?.picked.contains(round.id) != true else { return nil }
             return (tournament, round)

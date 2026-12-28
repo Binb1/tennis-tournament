@@ -28,11 +28,17 @@ final class TournamentStore {
     /// Count of changes saved, and of changes that were not: the page answers each with a haptic.
     private(set) var saved = 0
     private(set) var refused = 0
+    /// Set when a change may be in the database but the page could not read it back: until a live read succeeds, what the
+    /// page shows is not current. The text is the line to show.
+    private(set) var outdated: LocalizedStringResource?
     private var loads = 0
+    private let loader: (UUID, UUID) async throws -> TournamentDetail
 
-    init(tournament: Tournament, userID: UUID) {
+    /// `loader`: how the page is read; tests give their own.
+    init(tournament: Tournament, userID: UUID, loader: @escaping (UUID, UUID) async throws -> TournamentDetail = TournamentDetail.load) {
         self.tournament = tournament
         self.userID = userID
+        self.loader = loader
     }
 
     /// The next lock. When it passes, the page reads the tournament again.
@@ -44,11 +50,12 @@ final class TournamentStore {
         loads += 1
         let load = loads
         do {
-            let (fresh, since) = try await Offline.read { try await TournamentDetail.load(id: tournament.id, userID: userID) }
+            let (fresh, since) = try await Offline.read { try await loader(tournament.id, userID) }
             // A slow, older answer never replaces a newer one.
             guard load == loads else { return true }
             detail = fresh
             offlineSince = since
+            if since == nil { outdated = nil }
             tournament = fresh.tournament
             now = .now
             error = nil
@@ -91,27 +98,44 @@ final class TournamentStore {
         } check: { $0.champion == player ? .yes : .no }
     }
 
-    private enum Saved { case yes, partly, no }
+    enum Saved { case yes, partly, no }
 
     /// Writes, reads the tournament back, and says what really happened: an answer can be lost after the database has
     /// accepted the change, and a second step can fail after the first.
-    private func save(
+    func save(
         _ id: UUID, retry: @escaping () async -> Bool, write: () async throws -> Void, check: (TournamentDetail) -> Saved
     ) async -> Bool {
         guard saving == nil else { return false }
         saving = id
         failure = nil
         defer { saving = nil }
+        // What the page shows is not current: read again first, and let the player choose on what is really there.
+        if outdated != nil {
+            if !(await Offline.live { await reload() }) {
+                refused += 1
+                failure = Failure(title: .pickNotRefreshed, reason: error ?? "", retry: { await self.reload() })
+            }
+            return false
+        }
         var problem: Error?
         do { try await write() } catch { problem = error }
-        // The copies of picks are outdated now (unless the change never left the phone).
-        if (problem as? URLError)?.code != .notConnectedToInternet { Offline.forgetPicks() }
+        // Without a network the change never left the phone: say so at once, there is nothing to read back.
+        if let problem = problem as? URLError, problem.code == .notConnectedToInternet {
+            refused += 1
+            failure = Failure(title: .pickNotSaved, reason: problem.localizedDescription, retry: retry)
+            return false
+        }
+        // The copies of picks are outdated now.
+        Offline.forgetPicks()
         // What confirms a change is read live: an answer from the offline copy confirms nothing.
         let read = await Offline.live { await reload() }
 
         guard let problem else {
             saved += 1
-            if !read { failure = Failure(title: .pickNotRefreshed, reason: error ?? "", retry: { await self.reload() }) }
+            if !read {
+                outdated = .pickNotRefreshed
+                failure = Failure(title: .pickNotRefreshed, reason: error ?? "", retry: { await self.reload() })
+            }
             return read
         }
         let outcome = read ? detail.map(check) ?? .no : .no
@@ -121,10 +145,10 @@ final class TournamentStore {
         }
         refused += 1
         let refusal = (problem as? PostgrestError)?.message
-        // Without a network the change never left the phone.
-        let notSent = (problem as? URLError)?.code == .notConnectedToInternet
+        // The database refusing means nothing changed; an answer lost on the way means it may have.
+        if !read, refusal == nil { outdated = .pickNotConfirmed }
         failure = Failure(
-            title: outcome == .partly ? .pickPartlySaved : read || refusal != nil || notSent ? .pickNotSaved : .pickNotConfirmed,
+            title: outcome == .partly ? .pickPartlySaved : read || refusal != nil ? .pickNotSaved : .pickNotConfirmed,
             reason: refusal.map(dbError) ?? problem.localizedDescription,
             retry: refusal == nil || outcome == .partly ? retry : nil
         )

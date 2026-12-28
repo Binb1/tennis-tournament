@@ -242,6 +242,21 @@ private struct PlayerButton: View {
     }
 }
 
+/// Until a live read succeeds after a change, what the page shows is not current: say so, with a way to read again.
+struct OutdatedNote: View {
+    let store: TournamentStore
+
+    var body: some View {
+        if let line = store.outdated {
+            HStack {
+                Text(line).font(.footnote).foregroundStyle(.white)
+                Spacer()
+                Button(.shellRetry) { Task { await store.reload() } }.font(.footnote.bold())
+            }
+        }
+    }
+}
+
 /// A sheet on the court, with a close button. It stays open while something is being saved.
 private struct SheetStack<Content: View>: View {
     let store: TournamentStore
@@ -251,6 +266,9 @@ private struct SheetStack<Content: View>: View {
     var body: some View {
         CourtStack(isSheet: true) {
             content
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if store.outdated != nil { OutdatedNote(store: store).padding(.horizontal).padding(.vertical, 8).background(.bar) }
+                }
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
