@@ -20,30 +20,27 @@ struct SettingsView: View {
                 NavigationLink {
                     SocialsForm(store: store)
                 } label: {
-                    Text(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials)
+                    Text(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials).chevron()
                 }
-                NavigationLink { AppIconView() } label: { Text(.settingsAppIcon) }
-                Picker(selection: $themes.slam) {
+                NavigationLink { AppIconView() } label: { Text(.settingsAppIcon).chevron() }
+                MenuRow(.themeSurface, selection: $themes.slam) {
                     Text(.themeDynamic).tag(Theme.ID?.none)
                     ForEach(ThemeStore.slams, id: \.id) { Text($0.id.slamName).tag(Theme.ID?.some($0.id)) }
-                } label: {
-                    Text(.themeSurface)
                 }
-                .pickerStyle(.menu)
             } footer: {
-                Text(.themeDynamicHint).courtText()
+                Text(.themeDynamicHint).foregroundStyle(.white)
             }
             Section {
                 Button { openURL(URL(string: UIApplication.openSettingsURLString)!) } label: {
                     RowLabel(title: String(localized: .langLabel), value: language).foregroundStyle(.white)
                 }
             } footer: {
-                Text(.settingsLanguageHint).courtText()
+                Text(.settingsLanguageHint).foregroundStyle(.white)
             }
             Section {
-                NavigationLink(.pointsRules, value: SeasonPage.rules)
-                NavigationLink(.seasonHowToScore, value: SeasonPage.points)
-                NavigationLink { PrivacyView() } label: { Text(.loginPrivacyTitle) }
+                NavigationLink(value: SeasonPage.rules) { Text(.pointsRules).chevron() }
+                NavigationLink(value: SeasonPage.points) { Text(.seasonHowToScore).chevron() }
+                NavigationLink { PrivacyView() } label: { Text(.loginPrivacyTitle).chevron() }
                 Button { draft = MailDraft(isContact: true) } label: { RowLabel(title: String(localized: .sponsorContactTitle), value: Contact.email).foregroundStyle(.white) }
             }
             if !blocked.names.isEmpty {
@@ -57,7 +54,7 @@ struct SettingsView: View {
                 } header: {
                     CourtHeader(.settingsBlocked)
                 } footer: {
-                    Text(.settingsBlockedHint).courtText()
+                    Text(.settingsBlockedHint).foregroundStyle(.white)
                 }
             }
             Section { RowLabel(title: String(localized: .settingsVersion), value: version) } header: {
@@ -186,7 +183,7 @@ private struct SocialsForm: View {
                 HandleField(network: "X (Twitter)", text: $x)
                 HandleField(network: "Instagram", text: $instagram)
             } footer: {
-                Text(.profileSocialsHint).courtText()
+                Text(.profileSocialsHint).foregroundStyle(.white)
             }
             if let error { Section { Text(error).foregroundStyle(.danger) } }
             Section {
@@ -225,7 +222,7 @@ private struct SocialsForm: View {
 private struct PrivacyView: View {
     var body: some View {
         CourtList {
-            Section { Text(.loginPrivacyBody).wholeHeight() }
+            Section { Text(.loginPrivacyBody) }
         }
         .navigationTitle(.loginPrivacyTitle)
         .navigationBarTitleDisplayMode(.inline)

@@ -9,7 +9,6 @@ struct RulesView: View {
                     Text(.rulesTagline).font(.title3.bold())
                     Text(.rulesIntro).foregroundStyle(.quiet)
                 }
-                .wholeHeight()
             }
             rule(.rulesPickTitle, [.rulesPick1, .rulesPick2, .rulesPick3, .rulesPick4])
             rule(.rulesLockTitle, [.rulesLock1, .rulesLock2, .rulesLock3, .rulesLock4])
@@ -25,7 +24,7 @@ struct RulesView: View {
     /// The first rule of the season, then the link to the page that explains the points.
     @ViewBuilder private var seasonSummary: some View {
         Text(String(localized: .rulesSeason1(link: "")).trimmingCharacters(in: .whitespaces))
-        NavigationLink(.rulesSeason1Link, value: SeasonPage.points)
+        NavigationLink(value: SeasonPage.points) { Text(.rulesSeason1Link).chevron() }
     }
 
     private func rule(_ title: LocalizedStringResource, _ items: [LocalizedStringResource], first: some View = EmptyView()) -> some View {

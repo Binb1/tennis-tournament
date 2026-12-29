@@ -8,9 +8,8 @@ struct TournamentView: View {
     @Environment(\.theme) private var playerTheme
 
     var body: some View {
-        let theme = tournament.theme.flatMap(Theme.ID.init).map { Theme[$0] } ?? playerTheme
         TournamentPage(tournament: tournament, userID: userID)
-            .environment(\.theme, theme)
+            .environment(\.theme, tournament.court ?? playerTheme)
     }
 }
 
@@ -23,10 +22,12 @@ private struct TournamentPage: View {
     @State private var sheet: TournamentSheet?
     @State private var tab = Tab.pick
     @State private var showBracket = false
+    @State private var titleInBar = false
+    /// The changes saved when the last sheet closed: the page then shows them settling in.
+    @State private var settled = 0
     @State private var joining = false
     @State private var joinError: String?
     @Environment(SeasonStore.self) private var seasons
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
 
     init(tournament: Tournament, userID: UUID) {
@@ -36,29 +37,15 @@ private struct TournamentPage: View {
     private var tournament: Tournament { store.tournament }
 
     var body: some View {
-        CourtList {
+        CourtList(printed: true) {
+            header
             OfflineNote(since: store.offlineSince)
-            if store.outdated != nil {
-                Section { OutdatedNote(store: store).courtText().onCourtRow(margin: Space.card) }
-            }
+            if store.outdated != nil { Section { OutdatedNote(store: store).onCourtRow() } }
             if let error = store.error { ErrorRow(message: error) { await store.reload() } }
             if let detail = store.detail {
-                join(detail)
-                Section {
-                    Picker(selection: $tab) {
-                        Text(.tournamentTabPick).tag(Tab.pick)
-                        Text(.tournamentTabBoard).tag(Tab.board)
-                        Text(.tournamentTabDraw).tag(Tab.draw)
-                    } label: {
-                        Text(.tournamentTabPick)
-                    }
-                    .segmentedOrMenu(typeSize, current: tab == .pick ? .tournamentTabPick : tab == .board ? .tournamentTabBoard : .tournamentTabDraw)
-                    .labelsHidden()
-                    .environment(\.colorScheme, .dark) // it sits on the court
-                    .onCourtRow()
-                }
+                joinNotes(detail)
                 switch tab {
-                case .pick: MyPickView(store: store, detail: detail, sheet: $sheet)
+                case .pick: MyPickView(store: store, detail: detail, settled: settled, sheet: $sheet)
                 case .board: LeaderboardView(store: store, detail: detail, board: board, query: query)
                 case .draw: DrawView(detail: detail, showBracket: $showBracket)
                 }
@@ -66,17 +53,19 @@ private struct TournamentPage: View {
                 LoadingView()
             }
         }
+        .animation(.arrive, value: store.detail == nil)
+        .safeAreaInset(edge: .bottom) { nextAction.padding(.bottom, 12).animation(.snappy, value: store.saved) }
         .boardSearch($query, active: tab == .board && board.board?.entries.isEmpty == false)
-        .navigationTitle(tournament.title)
+        .navigationTitle(tournament.name)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                // The server sets a tournament live a little after its first round locks.
-                let started = tournament.status == .registration && tournament.hasDraw && store.detail?.rounds.contains { $0.idx == 1 && $0.locksAt <= store.now } == true
-                PageTitle(title: tournament.title, subtitle: "\(started ? String(localized: .commonStatusLive) : tournament.statusLabel) · \(formatDate(tournament.startsAt))")
-            }
+        // The bar takes the name once the big one has gone under it.
+        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 150 } action: { _, under in
+            withAnimation(.arrive) { titleInBar = under }
         }
-        .sheet(item: $sheet) { sheet in
+        .toolbar {
+            ToolbarItem(placement: .principal) { PageTitle(title: tournament.name).opacity(titleInBar ? 1 : 0) }
+        }
+        .sheet(item: $sheet, onDismiss: { settled = store.saved }) { sheet in
             switch sheet {
             case .round(let round): PlayerPicker(store: store, round: round)
             case .fill: FillRounds(store: store)
@@ -125,17 +114,57 @@ private struct TournamentPage: View {
         .task(id: tab) { if tab == .board { await seasons.loadLeagues() } }
     }
 
-    @ViewBuilder private func join(_ detail: TournamentDetail) -> some View {
-        if tournament.canJoin(rounds: detail.rounds, now: store.now), detail.me == nil {
-            Section {
-                PrimaryButton(title: joining ? .tournamentJoining : .tournamentJoin, busy: joining) { Task { await join() } }
-                    .onCourtRow()
+    // MARK: The top of the page
+
+    private var header: some View {
+        VStack(spacing: 12) {
+            VStack(spacing: 10) {
+                Text(tournament.name)
+                    .font(.display(46))
+                    .textCase(.uppercase)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: 7) {
+                    if isLive { LiveDot() }
+                    Text("\(isLive ? String(localized: .commonStatusLive) : tournament.statusLabel) · \(formatDate(tournament.startsAt))")
+                }
+                .chip()
             }
-            if tournament.status == .live, let round = detail.rounds.first(where: { $0.locksAt > store.now }) {
-                Section { Text(.tournamentLateJoin(round: roundName(round.name))).courtNote() }
-            }
-            if let joinError { Section { Text(joinError).foregroundStyle(.danger) } }
+            .frame(maxWidth: .infinity)
+            TextTabs(tabs: [(.pick, .tournamentTabPick), (.board, .tournamentTabBoard), (.draw, .tournamentTabDraw)], selection: $tab)
         }
+        .padding(.top, 128) // the court
+        .onCourtRow()
+    }
+
+    /// The server sets a tournament live a little after its first round locks.
+    private var isLive: Bool {
+        tournament.status == .live || tournament.status == .registration && tournament.hasDraw
+            && store.detail?.rounds.contains { $0.idx == 1 && $0.locksAt <= store.now } == true
+    }
+
+    // MARK: The next thing to do
+
+    /// Floats over the page: join, or pick for the round that locks next.
+    @ViewBuilder private var nextAction: some View {
+        if let detail = store.detail {
+            if canJoin(detail) {
+                PrimaryButton(title: joining ? .tournamentJoining : .tournamentJoin, busy: joining, style: .floating) { Task { await join() } }
+            } else if tab == .pick, !detail.players.isEmpty, let round = store.openRounds.first, detail.pick(in: round) == nil {
+                PrimaryButton(title: .pickPlayer, style: .floating) { sheet = .round(round) }.transition(.scale(0.9).combined(with: .opacity))
+            }
+        }
+    }
+
+    private func canJoin(_ detail: TournamentDetail) -> Bool { detail.me == nil && tournament.canJoin(rounds: detail.rounds, now: store.now) }
+
+    @ViewBuilder private func joinNotes(_ detail: TournamentDetail) -> some View {
+        if canJoin(detail), tournament.status == .live, let round = detail.rounds.first(where: { $0.locksAt > store.now }) {
+            Section { Text(.tournamentLateJoin(round: roundName(round.name))).courtNote() }
+        }
+        if let joinError { Section { Text(joinError).foregroundStyle(.danger) } }
     }
 
     private func join() async {

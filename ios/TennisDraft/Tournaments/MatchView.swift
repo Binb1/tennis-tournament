@@ -23,13 +23,12 @@ struct MatchRow: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .font(.subheadline)
-        .wholeHeight()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(match.sentence)
     }
 }
 
-/// A match in the bracket: when it is played, then the two players. Flat, not glass: the biggest draw has 127.
+/// A match in the bracket: when it is played, then the two players. Flat, without a blur: the biggest draw has 127.
 struct MatchCard: View {
     let match: BracketMatch
 
@@ -52,8 +51,9 @@ struct MatchCard: View {
         }
         .font(.caption)
         .lineLimit(1)
-        .background { Frost(flat: true) }
+        .background(.white.opacity(0.12))
         .clipShape(.rect(cornerRadius: 12))
+        .glassEdge(.rect(cornerRadius: 12))
         .overlay {
             if match.match == nil {
                 RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4]))

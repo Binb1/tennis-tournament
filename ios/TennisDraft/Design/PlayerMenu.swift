@@ -7,6 +7,8 @@ struct PlayerMenu<Label: View>: View {
     let name: String
     /// Where they were seen, for the report: a tournament, a season, a league.
     let place: String
+    /// For the owner of the league they were seen in.
+    var remove: (() -> Void)?
     @ViewBuilder let label: Label
     @Environment(BlockedPlayers.self) private var blocked
     @State private var draft: MailDraft?
@@ -17,6 +19,7 @@ struct PlayerMenu<Label: View>: View {
             Button(.playerReport) {
                 draft = MailDraft(subject: String(localized: .reportSubject), body: String(localized: .reportBody(player: name, place: place)))
             }
+            if let remove { Button(.tournamentRemove, role: .destructive, action: remove) }
             if blocked.isBlocked(id) {
                 Button(.settingsUnblock) { blocked.unblock(id.uuidString) }
             } else {

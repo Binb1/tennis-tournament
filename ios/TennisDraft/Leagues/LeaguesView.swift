@@ -19,7 +19,7 @@ struct LeaguesView: View {
                 } else {
                     Section {
                         ForEach(leagues) { league in
-                            NavigationLink(value: league) { RowLabel(title: league.name, subtitle: subtitle(league)) }
+                            NavigationLink(value: league) { RowLabel(title: league.name, subtitle: subtitle(league)).chevron() }
                         }
                     }
                 }

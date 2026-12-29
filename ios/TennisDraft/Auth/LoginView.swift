@@ -27,7 +27,7 @@ struct LoginView: View {
                 ContentUnavailableView {
                     Text(notice.title)
                 } description: {
-                    Text(notice.body).courtText()
+                    Text(notice.body).foregroundStyle(.white)
                 } actions: {
                     Button(.loginBackToLogin) {
                         self.notice = nil

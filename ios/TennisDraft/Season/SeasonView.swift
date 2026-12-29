@@ -57,12 +57,11 @@ struct SeasonView: View {
                 Button { query = ""; proxy.scrollTo(me.id, anchor: .center) } label: {
                     MyRank(me: me, preSeason: preSeason, count: ranked.count)
                 }
-                .buttonStyle(.plain)
             }
         }
         Section {
-            NavigationLink(.seasonHowToScore, value: SeasonPage.points)
-            NavigationLink(.pointsRules, value: SeasonPage.rules)
+            NavigationLink(value: SeasonPage.points) { Text(.seasonHowToScore).chevron() }
+            NavigationLink(value: SeasonPage.rules) { Text(.pointsRules).chevron() }
         }
         let shown = query.isEmpty ? ranked : ranked.filter { blocked.name(of: $0.id, $0.row.name).localizedStandardContains(query.trimmingCharacters(in: .whitespaces)) }
         if !ranked.isEmpty && shown.isEmpty { Section { Text(.seasonNoneFound) } }
@@ -149,7 +148,6 @@ private struct MyRank: View {
             }
         }
         .foregroundStyle(.white)
-        .wholeHeight()
         .contentShape(.rect) // the whole card is the button
         .accessibilityElement(children: .combine)
     }

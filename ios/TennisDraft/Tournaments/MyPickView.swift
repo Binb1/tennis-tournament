@@ -4,6 +4,8 @@ import SwiftUI
 struct MyPickView: View {
     let store: TournamentStore
     let detail: TournamentDetail
+    /// Goes up when a sheet closes on a change that was saved.
+    let settled: Int
     @Binding var sheet: TournamentSheet?
 
     var body: some View {
@@ -18,10 +20,11 @@ struct MyPickView: View {
             stake
         } else {
             standing
+            if let latest, !store.openRounds.isEmpty { Section { resultRow(latest) } }
             if let round = store.openRounds.first { current(round) }
-            stake
             run
             championSection
+            stake
         }
     }
 
@@ -53,38 +56,32 @@ struct MyPickView: View {
     // MARK: The current round
 
     @ViewBuilder private func current(_ round: Round) -> some View {
-        let player = detail.pick(in: round)
         Section {
-            // The result just in, with its animation, above the next pick: no scrolling to see it.
-            if let latest { resultRow(latest) }
-            if let player {
+            if let player = detail.pick(in: round) {
                 OpenRoundRow(store: store, round: round, player: player) {
-                    PlayerLabel(player: player, subtitle: detail.matchLine(player, in: round), change: true)
+                    PickedMatch(player: player, round: round, detail: detail)
                 } action: { sheet = .round(round) }
+                .settling(settled)
             } else {
-                Text(.tournamentNoPickYet)
+                HStack(spacing: Space.item) {
+                    FlagDisc(player: nil)
+                    Text(.tournamentNoPickYet).font(.subheadline)
+                }
             }
             LockRow(round: round, points: detail.points(for: round))
-        } header: {
-            Text(roundName(round.name)).font(.display(30, relativeTo: .title)).textCase(.uppercase).courtText()
-        }
-        if player == nil {
-            Section {
-                PrimaryButton(title: .pickPlayer) { sheet = .round(round) }
-                    .onCourtRow()
-            }
-        }
-        if store.openRounds.count > 1 {
-            let filled = store.openRounds.count { detail.pick(in: $0) != nil }
-            Section {
+            if store.openRounds.count > 1 {
+                let filled = store.openRounds.count { detail.pick(in: $0) != nil }
                 Button { sheet = .fill } label: {
                     LabeledContent {
-                        Text(verbatim: "\(filled)/\(store.openRounds.count)").monospacedDigit().foregroundStyle(.quiet)
+                        Text(verbatim: "\(filled)/\(store.openRounds.count)").foregroundStyle(.quiet).rolling(filled)
                     } label: {
                         Text(.tournamentFillAll).fontWeight(.semibold)
                     }
+                    .chevron()
                 }
             }
+        } header: {
+            Text(roundName(round.name)).font(.display(28, relativeTo: .title)).textCase(.uppercase).accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -121,11 +118,10 @@ struct MyPickView: View {
             let clash = detail.earlierClash(player, in: step.round)
             PlayerLabel(player: player, subtitle: when, warnings: clash.map { [$0.meetsShort] } ?? [], change: true)
         } else {
-            AdaptiveStack(spacing: Space.item) {
-                RowLabel(title: roundName(step.round.name), subtitle: String(localized: .tournamentRunLocksIn(left: left)))
-                Text(.pickPlayer).font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
+            HStack(spacing: Space.item) {
+                FlagDisc(player: nil)
+                RowLabel(title: roundName(step.round.name), subtitle: String(localized: .tournamentRunLocksIn(left: left))).chevron()
             }
-            .foregroundStyle(Color.primary)
         }
     }
 
@@ -140,7 +136,14 @@ struct MyPickView: View {
         let round = roundName(step.round.name)
         let kind: PixelResult.Kind? = step.round.id == latest?.round.id ? (step.state == .won ? .won : .lost) : nil
         return AdaptiveStack(spacing: Space.item) {
-            RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: step.word)
+            if let player = step.player { FlagDisc(player: player) }
+            RowLabel(title: step.player?.name ?? round, subtitle: step.player == nil ? nil : round)
+            HStack(spacing: 7) {
+                if step.state == .inPlay { LiveDot() }
+                Text(step.word)
+            }
+            .chip()
+            .layoutPriority(1)
             if let kind { PixelResult(kind: kind, id: "\(detail.me?.entryID.uuidString ?? "")/\(step.round.id)") }
         }
     }
@@ -157,7 +160,7 @@ struct MyPickView: View {
                         if let champion {
                             PlayerLabel(player: champion, subtitle: worth, change: true)
                         } else {
-                            RowLabel(title: String(localized: .tournamentPickChampion), subtitle: worth).foregroundStyle(.tint)
+                            RowLabel(title: String(localized: .tournamentPickChampion), subtitle: worth).chevron()
                         }
                     }
                 } else if let champion {
@@ -166,7 +169,11 @@ struct MyPickView: View {
                     case "lost": .shellResultLost
                     default: .shellResultPending
                     }
-                    RowLabel(title: champion.title, subtitle: worth, value: String(localized: result))
+                    HStack(spacing: Space.item) {
+                        FlagDisc(player: champion)
+                        RowLabel(title: champion.name, subtitle: worth)
+                        Text(result).chip()
+                    }
                 }
             } header: {
                 CourtHeader(.tournamentChampion)
@@ -175,7 +182,84 @@ struct MyPickView: View {
     }
 }
 
-/// A round still open: tap to pick or change, swipe to remove. Greyed while its pick is being removed.
+/// My pick of the round to play, as a match: my player, when he plays, and who he meets.
+private struct PickedMatch: View {
+    let player: Player
+    let round: Round
+    let detail: TournamentDetail
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize >= .xxxLarge {
+            PlayerLabel(player: player, subtitle: detail.matchLine(player, in: round), change: true)
+        } else {
+            let match = detail.match(of: player, in: round)
+            HStack(alignment: .top, spacing: 8) {
+                side(player)
+                VStack(spacing: 2) {
+                    if let match, match.status == .live {
+                        HStack(spacing: 7) { LiveDot(); Text(.matchLive) }.chip()
+                    } else if let match, match.status == .done {
+                        Text(match.score ?? "").font(.headline).monospacedDigit().multilineTextAlignment(.center)
+                    } else if let date = match?.scheduledAt {
+                        if let hour = formatMatchHour(date) { Text(hour).font(.display(32)).monospacedDigit() }
+                        Text(formatMatchDay(date)).font(.subheadline).foregroundStyle(.quiet)
+                    }
+                    Text(.tournamentChange).chip().padding(.top, 6)
+                }
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(minHeight: 60)
+                side(match?.playerIDs.first { $0 != player.id }.flatMap { detail.draw.players[$0] })
+            }
+            .padding(.vertical, 6)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: [player.name, detail.matchLine(player, in: round)].compactMap { $0 }.joined(separator: ", ")))
+            .accessibilityHint(Text(.tournamentChange))
+        }
+    }
+
+    private func side(_ player: Player?) -> some View {
+        VStack(spacing: 8) {
+            FlagDisc(player: player, size: 60)
+            VStack(spacing: 1) {
+                Text(player?.name ?? String(localized: .matchTbd)).font(.subheadline.weight(.semibold)).lineLimit(2)
+                if let ranking = player?.ranking { Text(verbatim: "#\(ranking)").font(.footnote).monospacedDigit().foregroundStyle(.quiet) }
+            }
+            .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private extension View {
+    /// A pick just saved drops into its place with a small spring, under a flash of the accent.
+    func settling(_ trigger: Int) -> some View { modifier(Settling(trigger: trigger)) }
+}
+
+private struct Settling: ViewModifier {
+    private struct Drop { var scale = 1.0, light = 0.0 }
+    let trigger: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.keyframeAnimator(initialValue: Drop(), trigger: trigger) { view, drop in
+            view
+                .scaleEffect(reduceMotion ? 1 : drop.scale)
+                .background { Rectangle().fill(.ball.opacity(drop.light)).padding(.horizontal, -Space.card).padding(.vertical, -Space.row) }
+        } keyframes: { _ in
+            KeyframeTrack(\.scale) {
+                CubicKeyframe(1.12, duration: 0.12)
+                SpringKeyframe(1, duration: 0.6, spring: .bouncy)
+            }
+            KeyframeTrack(\.light) {
+                CubicKeyframe(0.35, duration: 0.12)
+                CubicKeyframe(0, duration: 0.8)
+            }
+        }
+    }
+}
+
+/// A round still open: tap to pick or change, hold to remove. Greyed while its pick is being removed.
 private struct OpenRoundRow<Label: View>: View {
     let store: TournamentStore
     let round: Round
@@ -187,10 +271,8 @@ private struct OpenRoundRow<Label: View>: View {
         Button(action: action) { label }
             .disabled(store.saving != nil)
             .opacity(store.saving == round.id ? 0.5 : 1)
-            .swipeActions(allowsFullSwipe: false) {
-                if player != nil {
-                    Button(.tournamentRemove, role: .destructive) { Task { await store.clear(round) } }.tint(Color(hex: 0xa8312b)) // deep red under white text
-                }
+            .contextMenu {
+                if player != nil { Button(.tournamentRemove, role: .destructive) { Task { await store.clear(round) } } }
             }
     }
 }
@@ -205,13 +287,17 @@ struct LockRow: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let left = round.locksAt.timeIntervalSince(context.date)
+            let title = String(localized: .tournamentRunLocksIn(left: formatLeft(left, seconds: left < 3600)))
             VStack(spacing: 0) {
-                RowLabel(
-                    title: String(localized: .tournamentRunLocksIn(left: formatLeft(left, seconds: left < 3600))),
-                    subtitle: formatDateTime(round.locksAt) + (planned ? String(localized: .tournamentPlannedNote) : ""),
-                    value: "+\(String(localized: .stakePts(n: String(points))))"
-                )
-                .monospacedDigit()
+                AdaptiveStack(spacing: Space.item) {
+                    VStack(alignment: .leading, spacing: Space.line) {
+                        Text(title).font(.headline).rolling(title, down: true)
+                        SecondLine(formatDateTime(round.locksAt) + (planned ? String(localized: .tournamentPlannedNote) : ""))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(verbatim: "+\(String(localized: .stakePts(n: String(points))))").monospacedDigit().chip()
+                }
+                .accessibilityElement(children: .combine)
                 // The last hour of the round to play, as on the website.
                 if !planned, left > 0, left < 3600 { BallBoyRun() }
             }

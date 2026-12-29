@@ -49,7 +49,6 @@ struct LeagueFormView: View {
                         field.focused($typing)
                         if case .join = form { Text(.leaguesCodeHint).font(.subheadline).foregroundStyle(.quiet) }
                     }
-                    .wholeHeight()
                 }
                 if let error { Section { Text(error).foregroundStyle(.danger) } }
                 Section {

@@ -21,13 +21,12 @@ struct PointsView: View {
                     Text(.pointsLead).font(.title3.bold())
                     Text(.pointsLeadSub).foregroundStyle(.quiet)
                 }
-                .wholeHeight()
             }
 
             Section {
-                Picker(selection: $category) {
+                MenuRow(.pointsCategoryLabel, selection: $category) {
                     ForEach(Category.allCases, id: \.self) { Text($0.label).tag($0) }
-                } label: { Text(.pointsCategoryLabel) }
+                }
                 ForEach((0..<rounds).reversed(), id: \.self) { left in
                     RowLabel(title: name(left: left), value: points(Category.weight(left: left) * category.multiplier))
                 }
@@ -60,7 +59,7 @@ struct PointsView: View {
                 CourtHeader(.pointsStep4)
             }
 
-            Section { NavigationLink(.pointsRules, value: SeasonPage.rules) }
+            Section { NavigationLink(value: SeasonPage.rules) { Text(.pointsRules).chevron() } }
         }
         .navigationTitle(.pointsTitle)
     }

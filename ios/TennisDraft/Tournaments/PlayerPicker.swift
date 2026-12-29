@@ -40,8 +40,10 @@ struct FillRounds: View {
                 } header: {
                     let filled = rounds.count { !isEmpty($0) }
                     ProgressView(value: Double(filled), total: Double(rounds.count)) {
-                        Text(.tournamentFilled(count: filled, total: String(rounds.count))).font(.headline)
+                        Text(.tournamentFilled(count: filled, total: String(rounds.count))).font(.headline).rolling(filled)
                     }
+                    .tint(.ball)
+                    .animation(.snappy, value: filled)
                 }
                 .id(rounds[step].id)
                 .safeAreaBar(edge: .bottom, spacing: 0) {
@@ -88,7 +90,7 @@ struct ChampionPicker: View {
             CourtList {
                 if let detail = store.detail {
                     if query.isEmpty {
-                        Section { Text(.tournamentChampionEditable).font(.subheadline).foregroundStyle(.quiet) }
+                        Section { Text(.tournamentChampionEditable).courtNote() }
                     }
                     if let champion = detail.champion, champion.matches(query) {
                         CurrentPick(store: store, player: champion, savingID: detail.tournament.id, remove: .tournamentRemovePick) {
@@ -159,16 +161,14 @@ private struct PlayerList<Header: View>: View {
                         // A search looks through everyone.
                         DisclosureGroup(isExpanded: Binding(get: { showBlocked || !query.isEmpty }, set: { showBlocked = $0 })) {
                             ForEach(blocked) { choice in
-                                RowLabel(title: choice.player.title, subtitle: choice.block?.reason).foregroundStyle(.quiet)
+                                PlayerLabel(player: choice.player, subtitle: choice.block?.reason).opacity(0.75)
                             }
                         } label: {
                             Text(.tournamentShowUnavailable(count: blocked.count))
                         }
                     }
                 }
-                Section {
-                    Text(round.idx == 1 ? .tournamentLockFirst : .tournamentLockRound).font(.subheadline).foregroundStyle(.quiet)
-                }
+                Section { Text(round.idx == 1 ? .tournamentLockFirst : .tournamentLockRound).courtNote() }
             }
         }
         .playerSearch($query)
@@ -261,7 +261,7 @@ private struct SheetStack<Content: View>: View {
         CourtStack(layer: .sheet) {
             content
                 .safeAreaInset(edge: .top, spacing: 0) {
-                    if store.outdated != nil { OutdatedNote(store: store).padding(.horizontal).padding(.vertical, 8).background(.bar) }
+                    if store.outdated != nil { OutdatedNote(store: store).padding(.horizontal).padding(.vertical, 8)}
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

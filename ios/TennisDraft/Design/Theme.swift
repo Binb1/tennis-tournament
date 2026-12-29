@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A court: the surface behind every screen, and the accent colour on the cards. The app wears the player's court;
-/// a tournament's page wears its own. Views read it with `@Environment(\.theme)`.
+/// A tournament's colours, deep enough for white text everywhere (4.5:1 or more on the four of them, by day and by night).
+/// The app wears the player's court; a tournament's page wears its own. Views read it with `@Environment(\.theme)`.
 /// Raw values are the ones stored in `tournaments.theme`.
 struct Theme: Identifiable {
     enum ID: String, CaseIterable {
@@ -10,42 +10,53 @@ struct Theme: Identifiable {
     }
 
     let id: ID
-    private let day: Color
-    private let night: Color
-    /// Buttons, links and marks on a card, which is always dark glass: a light tint of the court.
-    let accent: Color
+    private let colors: (court: UInt32, surround: UInt32, wall: UInt32, canvas: UInt32)
 
-    private init(id: ID, day: UInt32, night: UInt32) {
-        self.id = id
-        self.day = Color(hex: day)
-        self.night = Color(hex: night)
-        accent = Color(hex: day).mix(with: .white, by: 0.86)
+    /// The playing surface. At night, every colour keeps its hue and loses its light.
+    func court(_ scheme: ColorScheme) -> Color { shade(colors.court, scheme, night: 0.38) }
+    /// Between the lines and the wall.
+    func surround(_ scheme: ColorScheme) -> Color { shade(colors.surround, scheme, night: 0.42) }
+    func wall(_ scheme: ColorScheme) -> Color { shade(colors.wall, scheme, night: 0.42) }
+    /// Behind the wall, and behind every screen: calm and deep.
+    func canvas(_ scheme: ColorScheme) -> Color { shade(colors.canvas, scheme, night: 0.55) }
+
+    private func shade(_ hex: UInt32, _ scheme: ColorScheme, night: Double) -> Color {
+        scheme == .dark ? Color(hex: hex).mix(with: .black, by: night, in: .device) : Color(hex: hex)
     }
 
-    /// The playing surface: the brand's court in light mode, palette "Evening" in dark mode. White text on it is always 4.7:1 or more.
-    func court(_ scheme: ColorScheme) -> Color { scheme == .dark ? night : day }
-
-    /// The glass of the cards: the court a little deeper by day, a little lighter by night. By day, just enough for 4.5:1 on
-    /// a second-level text over my own row of the draw, the lightest place there is.
-    func card(_ scheme: ColorScheme) -> Color { scheme == .dark ? night.mix(with: .white, by: 0.1) : day.mix(with: .black, by: 0.24) }
-
-    /// The glass of a sheet, deeper than its cards.
-    func sheet(_ scheme: ColorScheme) -> Color { scheme == .dark ? night : day.mix(with: .black, by: 0.32) }
-
     static subscript(id: ID) -> Theme { all[id]! }
-    private static let all = Dictionary(uniqueKeysWithValues: ID.allCases.map { ($0, Theme(id: $0, day: courts[$0]!.day, night: courts[$0]!.night)) })
+    private static let all = Dictionary(uniqueKeysWithValues: ID.allCases.map { ($0, Theme(id: $0, colors: courts[$0]!)) })
 
-    /// Every court's colour, by day and by night. The one place to change them.
-    private static let courts: [ID: (day: UInt32, night: UInt32)] = [
-        .clay: (0xb35635, 0x542919), .usopen: (0x537499, 0x142744), .ao: (0x3476ab, 0x0c2b42), .wimbledon: (0x567d47, 0x16361f),
-        .indianwells: (0x5172a8, 0x102943), .miami: (0x4275a6, 0x0e2d3a), .montecarlo: (0xac5b3a, 0x4a2416),
-        .madrid: (0xb2573a, 0x4b2722), .rome: (0xa75e3e, 0x4d2b1a), .canada: (0x4c73a8, 0x1a2443),
-        .cincinnati: (0x4e73a4, 0x11223a), .shanghai: (0x7b65ac, 0x291e42), .paris: (0x414e67, 0x09121f),
+    /// The one place to change the colours of the courts.
+    private static let courts: [ID: (court: UInt32, surround: UInt32, wall: UInt32, canvas: UInt32)] = [
+        .clay: (0xbf4a22, 0xa43c19, 0x0f4a38, 0x4a190c),
+        .usopen: (0x1d57ad, 0x2c6b3c, 0x123f2a, 0x0a2350),
+        .ao: (0x0072b8, 0x04528c, 0x0c5a50, 0x062c4f),
+        .wimbledon: (0x3b7a2b, 0x2c6322, 0x4a2c7d, 0x0c3019),
+        .indianwells: (0x2f62b0, 0x55409a, 0x1f5a44, 0x221a4c),
+        .miami: (0x1a66ad, 0x10727a, 0x0b4a50, 0x06323c),
+        .montecarlo: (0xbb4f27, 0xa24120, 0x1b4785, 0x0f284f),
+        .madrid: (0xbd4824, 0xa33b1b, 0x8a1f52, 0x470f2b),
+        .rome: (0xb3532b, 0x9a4520, 0x1f5a40, 0x12331f),
+        .canada: (0x2a5cb0, 0x1d3f80, 0xa31f34, 0x10224d),
+        .cincinnati: (0x2560b0, 0x3a7844, 0x1d5230, 0x0d3322),
+        .shanghai: (0x6d47ba, 0x4a2c8c, 0x1f6050, 0x241250),
+        .paris: (0x33528f, 0x1d2740, 0x3b4f80, 0x0d1426),
     ]
 }
 
 extension EnvironmentValues {
     @Entry var theme = Theme[.clay]
+}
+
+extension ShapeStyle where Self == Color {
+    /// The one accent, the brand's ball yellow: the main action, what is selected, what is live. Text on it is `ballInk`.
+    static var ball: Color { Color(hex: 0xe4e65a) }
+    static var ballInk: Color { StadiumLook.ink }
+    /// Second-level text.
+    static var quiet: Color { .white.opacity(0.78) }
+    /// Errors, and actions that cannot be undone.
+    static var danger: Color { Color(hex: 0xffb9b0) }
 }
 
 extension Color {

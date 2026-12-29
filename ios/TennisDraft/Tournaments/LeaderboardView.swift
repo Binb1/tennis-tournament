@@ -55,13 +55,10 @@ struct LeaderboardView: View {
                 RowLabel(title: String(localized: .tournamentStillAlive), value: "\(alive) / \(ranked.count)")
             }
             if !leagues.isEmpty {
-                Picker(selection: $scope) {
+                MenuRow(.shellNavLeagues, selection: $scope) {
                     Text(.leaguesScopeAll).tag("")
                     ForEach(leagues) { Text($0.name).tag($0.id.uuidString) }
-                } label: {
-                    Text(.shellNavLeagues)
                 }
-                .pickerStyle(.menu)
             }
         }
         .navigationDestination(isPresented: $showGrid) { GridPage(ranked: ranked, detail: detail, now: now).environment(\.theme, theme) }
@@ -73,13 +70,13 @@ struct LeaderboardView: View {
 
     @ViewBuilder private func list(_ ranked: [Leaderboard.Ranked], winners: Int) -> some View {
         Section {
-            HStack(spacing: Space.item) {
-                Button { showGrid = true } label: { Text(.tournamentViewGrid).frame(maxWidth: .infinity) }
-                Button { showStats = true } label: { Text(.tournamentViewStats).frame(maxWidth: .infinity) }
+            GlassEffectContainer {
+                HStack(spacing: Space.item) {
+                    Button(.tournamentViewGrid) { showGrid = true }
+                    Button(.tournamentViewStats) { showStats = true }
+                }
+                .buttonStyle(.secondary)
             }
-            .foregroundStyle(.white)
-            .buttonStyle(.glass)
-            .controlSize(.large)
             .onCourtRow()
         }
         let shown = ranked.filter { $0.entry.matches(query, as: blocked.name(of: $0.entry.userID, $0.entry.name), in: detail) }
@@ -96,10 +93,9 @@ struct LeaderboardView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         Text(detail.status(of: row.entry, winners: winners)).font(.subheadline).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                     }
-                    .wholeHeight()
                     .accessibilityElement(children: .combine)
                 }
-                .listRowBackground(Frost(mine: row.entry.userID == store.userID))
+                .myRow(row.entry.userID == store.userID)
             }
             if shown.isEmpty { Text(.tournamentNoResults) }
         }
@@ -148,12 +144,9 @@ private struct GridPage: View {
         CourtList {
             if let round = locked.first(where: { $0.id == roundID }) ?? (detail.tournament.status == .finished ? locked.first : locked.last) {
                 Section {
-                    Picker(selection: Binding(get: { round.id }, set: { roundID = $0 })) {
+                    MenuRow(.drawRound, selection: Binding(get: { round.id }, set: { roundID = $0 })) {
                         ForEach(locked) { Text(roundName($0.name)).tag($0.id) }
-                    } label: {
-                        Text(.drawRound)
                     }
-                    .pickerStyle(.menu)
                 }
                 // Out before this round: not in it.
                 let shown = ranked.map(\.entry).filter { ($0.eliminatedRound.map { round.idx <= $0 } ?? true) && $0.matches(query, as: blocked.name(of: $0.userID, $0.name), in: detail) }
@@ -187,7 +180,6 @@ private struct GridPage: View {
             }
         }
         .font(.subheadline)
-        .wholeHeight()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [name, pick, step?.word].compactMap { $0 }.joined(separator: ", ")))
     }

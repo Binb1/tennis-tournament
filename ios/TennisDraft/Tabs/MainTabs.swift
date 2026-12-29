@@ -41,7 +41,7 @@ struct MainTabs: View {
                 }
             }
         }
-        .tint(.white)
+        .tint(.ball)
         .environment(\.playerScheme, scheme)
         .environment(\.colorScheme, .dark) // neutral dark glass for the tab bar; the court keeps the player's mode
         .environment(seasonStore)

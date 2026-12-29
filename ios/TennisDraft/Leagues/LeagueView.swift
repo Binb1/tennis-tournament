@@ -71,7 +71,6 @@ struct LeagueView: View {
                 }
                 .buttonStyle(.primary)
             }
-            .wholeHeight()
             if owner { Button { confirm = .newCode } label: { Text(.leaguesNewCode).fontWeight(.semibold) } }
         } header: {
             CourtHeader(.leaguesInviteTitle)
@@ -97,14 +96,9 @@ struct LeagueView: View {
                     StandingRow(
                         rank: preSeason ? "–" : ranks[member.id].map { String($0.rank) } ?? "–", id: member.id, name: member.name,
                         detail: member.id == league.ownerID ? String(localized: .leaguesOwner) : nil,
-                        points: ranks[member.id]?.row.points ?? 0, mine: mine, place: league.name
+                        points: ranks[member.id]?.row.points ?? 0, mine: mine, place: league.name,
+                        remove: owner && !mine ? { confirm = .remove(member) } : nil
                     )
-                    .swipeActions {
-                        if owner && !mine {
-                            Button(role: .destructive) { confirm = .remove(member) } label: { Text(.tournamentRemove) }
-                                .tint(Color(hex: 0xb3261e))
-                        }
-                    }
                 }
             } header: {
                 CourtHeader(.leaguesStandingsTitle(year: String(season)))

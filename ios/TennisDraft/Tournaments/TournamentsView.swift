@@ -4,6 +4,8 @@ import SwiftUI
 struct TournamentsView: View {
     /// The way to the past tournaments. (A link that holds its view would close the tournament opened from there.)
     private enum Past { case all }
+    /// A tournament opened from its card, which grows into the page.
+    private struct Zoomed: Hashable { let tournament: Tournament }
 
     let userID: UUID
     /// The tournament of a link of the website, to open once the list is there.
@@ -12,6 +14,7 @@ struct TournamentsView: View {
     @State private var list: TournamentList?
     @State private var error: String?
     @State private var offlineSince: Date?
+    @Namespace private var zoom
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -22,12 +25,19 @@ struct TournamentsView: View {
                 if let list {
                     content(list, now: context.date)
                 } else if error == nil {
-                    LoadingView()
+                    ForEach(0..<4, id: \.self) { _ in
+                        RoundedRectangle.card.fill(.white.opacity(0.1)).frame(height: 156).skeleton().onCourtRow()
+                    }
                 }
             }
+            .animation(.arrive, value: list == nil)
         }
         .navigationTitle(.tournamentsTitle)
         .navigationDestination(for: Past.self) { _ in if let list { PastTournamentsView(list: list) } }
+        .navigationDestination(for: Zoomed.self) { opened in
+            TournamentView(tournament: opened.tournament, userID: userID)
+                .navigationTransition(.zoom(sourceID: opened.tournament.id, in: zoom))
+        }
         .navigationDestination(item: $opened) { TournamentView(tournament: $0, userID: userID) }
         .refreshable { await load() }
         // On opening, and on coming back to the app: a round may have locked and the next one opened.
@@ -44,22 +54,19 @@ struct TournamentsView: View {
     @ViewBuilder private func content(_ list: TournamentList, now: Date) -> some View {
         if list.tournaments.isEmpty { Section { Text(.tournamentsEmpty) } }
         let toPick = roundsToPick(list, now: now)
-        toDo(toPick, now: now)
-        let live = list.tournaments.filter { $0.status == .live }
-        section(.commonStatusLive, live, list, now: now)
+        cards(.tournamentsToDo, toPick.map(\.tournament), list, now: now, toPick: toPick.map(\.round))
         let joinable = list.tournaments.filter { $0.status == .registration && $0.hasDraw && list.mine[$0.id] == nil }
-        section(.tournamentsJoinOpen, joinable, list, now: now)
+        cards(.tournamentsJoinOpen, joinable, list, now: now)
+        let shown = Set(toPick.map(\.tournament.id) + joinable.map(\.id))
+        let others = list.tournaments.filter { !shown.contains($0.id) && $0.status != .finished }
+        cards(.commonStatusLive, others.filter { $0.status == .live }, list, now: now)
 
-        // This month and the next one in full, the later ones folded.
-        let coming = list.tournaments.filter { tournament in
-            tournament.status != .live && tournament.status != .finished && !joinable.contains(tournament)
-                && !toPick.contains { $0.tournament == tournament }
-        }
-        let months = groupByMonth(coming)
+        // This month and the next one as cards, the later ones folded.
+        let months = groupByMonth(others.filter { $0.status != .live })
         let nextMonth = Calendar.current.date(byAdding: .month, value: 1, to: now) ?? now
         ForEach(months.filter { $0.start <= nextMonth }, id: \.start) { month in
             Section {
-                ForEach(month.list) { TournamentRow(tournament: $0, list: list, now: now) }
+                ForEach(month.list) { card($0, list, now: now) }
             } header: {
                 CourtHeader(month.title)
             }
@@ -74,8 +81,31 @@ struct TournamentsView: View {
             }
         }
         if list.tournaments.contains(where: { $0.status == .finished }) {
-            Section { NavigationLink(.tournamentsPast, value: Past.all) }
+            Section { NavigationLink(value: Past.all) { Text(.tournamentsPast).chevron() } }
         }
+    }
+
+    @ViewBuilder private func cards(
+        _ title: LocalizedStringResource, _ tournaments: [Tournament], _ list: TournamentList, now: Date, toPick: [Round] = []
+    ) -> some View {
+        if !tournaments.isEmpty {
+            Section {
+                ForEach(tournaments) { tournament in
+                    card(tournament, list, now: now, toPick: toPick.first { $0.tournamentID == tournament.id })
+                }
+            } header: {
+                CourtHeader(title)
+            }
+        }
+    }
+
+    private func card(_ tournament: Tournament, _ list: TournamentList, now: Date, toPick: Round? = nil) -> some View {
+        NavigationLink(value: Zoomed(tournament: tournament)) {
+            TournamentCard(tournament: tournament, list: list, now: now, toPick: toPick)
+        }
+        .buttonStyle(.pressable)
+        .matchedTransitionSource(id: tournament.id, in: zoom) { $0.clipShape(.card) }
+        .onCourtRow()
     }
 
     /// Rounds I still have to pick for, soonest lock first. Before the draw is out there is nobody to pick yet.
@@ -87,35 +117,6 @@ struct TournamentsView: View {
             return (tournament, round)
         }
         .sorted { $0.round.locksAt < $1.round.locksAt }
-    }
-
-    @ViewBuilder private func toDo(_ rounds: [(tournament: Tournament, round: Round)], now: Date) -> some View {
-        if !rounds.isEmpty {
-            Section {
-                ForEach(rounds, id: \.tournament.id) { tournament, round in
-                    NavigationLink(value: tournament) {
-                        RowLabel(
-                            title: String(localized: .tournamentsPickPlayer(round: roundName(round.name))),
-                            subtitle: tournament.title, value: formatLeft(round.locksAt.timeIntervalSince(now))
-                        )
-                    }
-                }
-            } header: {
-                CourtHeader(.tournamentsToDo)
-            }
-        }
-    }
-
-    @ViewBuilder private func section(
-        _ title: LocalizedStringResource, _ rows: [Tournament], _ list: TournamentList, now: Date
-    ) -> some View {
-        if !rows.isEmpty {
-            Section {
-                ForEach(rows) { TournamentRow(tournament: $0, list: list, now: now) }
-            } header: {
-                CourtHeader(title)
-            }
-        }
     }
 
     private func load() async {

@@ -11,13 +11,15 @@ struct StandingRow: View {
     let mine: Bool
     /// The ranking's name, for a report.
     let place: String
+    /// Takes the player out of the ranking: the owner of a league.
+    var remove: (() -> Void)?
     @Environment(BlockedPlayers.self) private var blocked
 
     var body: some View {
         Group {
-            if mine { row } else { PlayerMenu(id: id, name: name, place: place) { row }.buttonStyle(.plain) }
+            if mine { row } else { PlayerMenu(id: id, name: name, place: place, remove: remove) { row } }
         }
-        .listRowBackground(Frost(mine: mine))
+        .myRow(mine)
     }
 
     private var row: some View {
@@ -33,7 +35,6 @@ struct StandingRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Text("\(points, format: .number) \(Text(.seasonPts))").font(.subheadline).monospacedDigit().foregroundStyle(.quiet)
         }
-        .wholeHeight()
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }

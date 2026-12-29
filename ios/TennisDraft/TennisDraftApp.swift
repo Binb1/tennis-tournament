@@ -20,7 +20,7 @@ struct TennisDraftApp: App {
                 .environment(themes)
                 .environment(blocked)
                 .environment(\.theme, themes.current)
-                .tint(themes.current.accent)
+                .tint(.white)
                 .task { await session.listen() }
                 .onOpenURL { if WebLink($0) != nil { pendingLink = $0 } } // MainTabs opens it, once signed in
         }
@@ -37,7 +37,7 @@ private struct RootView: View {
     var body: some View {
         switch session.state {
         case .loading:
-            LoadingView().frame(maxHeight: .infinity).onCourt()
+            Court()
         case .signedOut:
             CourtStack { LandingView() }
         case .onboarding(let user):

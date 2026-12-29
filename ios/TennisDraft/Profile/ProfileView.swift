@@ -75,7 +75,7 @@ struct ProfileView: View {
                     RowLabel(title: String(localized: .profileChampions), value: "\(me.row.championsPredicted)")
                     ForEach(mine.dropFirst(), id: \.0) { year, me, players in
                         Text(.profilePastSeason(year: "\(year)", rank: rankOrdinal(me.rank), count: "\(players)", points: "\(me.row.points)"))
-                            .font(.subheadline).foregroundStyle(.quiet).wholeHeight()
+                            .font(.subheadline).foregroundStyle(.quiet)
                     }
                 } header: {
                     CourtHeader(String(localized: .profileMySeason(year: "\(year)")))

@@ -28,6 +28,22 @@ extension TournamentDetail.MyPick {
     var meetsShort: String { String(localized: .tournamentClashAt(player: player.shortName, round: roundName(round.name))) }
 }
 
+/// A player's flag on a disc of glass; a "?" until he is known.
+struct FlagDisc: View {
+    let player: Player?
+    var size: CGFloat = 42
+
+    var body: some View {
+        Text(verbatim: player.map { $0.flag ?? String($0.name.prefix(1)) } ?? "?")
+            .font(.system(size: size * 0.5, weight: .semibold))
+            .foregroundStyle(.quiet)
+            .frame(width: size, height: size)
+            .background(.white.opacity(0.12), in: .circle)
+            .glassEdge(.circle)
+            .accessibilityHidden(true)
+    }
+}
+
 /// A player in a row: flag, name, seed and ranking, one line about him, and what picking him changes.
 struct PlayerLabel: View {
     let player: Player
@@ -40,20 +56,20 @@ struct PlayerLabel: View {
 
     var body: some View {
         AdaptiveStack(spacing: Space.item) {
+            FlagDisc(player: player)
             VStack(alignment: .leading, spacing: Space.line) {
-                Text("\(Text(player.title).font(.headline))\(Text(verbatim: seed).foregroundStyle(.quiet))")
+                Text("\(Text(player.name).font(.headline))\(Text(verbatim: seed).foregroundStyle(.quiet))")
                 ForEach([subtitle].compactMap { $0 } + notes, id: \.self) { SecondLine($0) }
                 ForEach(warnings, id: \.self) { Text($0).font(.subheadline).foregroundStyle(.danger) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if change {
-                Text(.tournamentChange).font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
+                Text(.tournamentChange).chip()
             } else if let ranking = player.ranking {
                 Text(verbatim: "#\(ranking)").font(.subheadline).monospacedDigit().foregroundStyle(.quiet)
             }
         }
-        .foregroundStyle(Color.primary)
-        .wholeHeight()
+        .multilineTextAlignment(.leading)
         .accessibilityElement(children: .combine)
     }
 
