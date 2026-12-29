@@ -56,7 +56,7 @@ extension ShapeStyle where Self == Color {
     /// Second-level text.
     static var quiet: Color { .white.opacity(0.78) }
     /// What an empty field asks for: fainter than what is typed in it.
-    static var hint: Color { .white.opacity(0.65) }
+    static var hint: Color { .white.opacity(0.72) }
     /// Errors, and actions that cannot be undone.
     static var danger: Color { Color(hex: 0xffb9b0) }
 }
