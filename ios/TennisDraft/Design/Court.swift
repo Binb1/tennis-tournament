@@ -224,8 +224,8 @@ private struct OnCourt: ViewModifier {
             .overlay(alignment: .top) {
                 if !printed, !inSheet {
                     let canvas = theme.canvas(scheme)
-                    Color.clear.frame(height: 18)
-                        .background(LinearGradient(stops: [.init(color: canvas.opacity(0.9), location: 0.6), .init(color: canvas.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom), ignoresSafeAreaEdges: .top)
+                    Color.clear.frame(height: 24)
+                        .background(LinearGradient(stops: [.init(color: canvas.opacity(0.9), location: 0.45), .init(color: canvas.opacity(0.55), location: 0.75), .init(color: canvas.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom), ignoresSafeAreaEdges: .top)
                         .opacity(scrolled ? 1 : 0)
                         .animation(.smooth(duration: 0.2), value: scrolled)
                         .allowsHitTesting(false)
