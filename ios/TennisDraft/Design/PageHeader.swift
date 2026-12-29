@@ -68,7 +68,7 @@ struct BigFigure: View {
                 .contentTransition(reduceMotion ? .identity : .numericText(value: Double(shown)))
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
-            Text(label).font(.subheadline).foregroundStyle(.quiet).multilineTextAlignment(.center)
+            Text(label).font(size < 60 ? .caption : .subheadline).foregroundStyle(.quiet).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .onChange(of: value, initial: true) {

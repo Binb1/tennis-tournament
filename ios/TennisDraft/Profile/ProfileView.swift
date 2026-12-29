@@ -17,20 +17,18 @@ struct ProfileView: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
-            CourtList {
+            CourtList(printed: true) {
+                header
                 OfflineNote(since: [store.offlineSince, seasons.seasonOffline].compactMap { $0 }.min())
                 if let error = store.error { ErrorRow(message: error) { await store.load() } }
-                socials
                 season
                 if let list = store.list { tournaments(list, now: context.date) } else if store.error == nil { LoadingView() }
             }
         }
-        .navigationTitle(profile.username)
+        .animation(.arrive, value: store.list == nil)
+        .animation(.arrive, value: seasons.season == nil)
+        .barTitle(profile.username)
         .toolbar {
-            ToolbarItem(placement: .largeSubtitle) {
-                Text(supabase.auth.currentUser?.email ?? "").font(.subheadline).foregroundStyle(.white).lineLimit(1).truncationMode(.middle)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: Page.settings) { Label(.settingsTitle, systemImage: "gearshape") }
             }
@@ -42,52 +40,57 @@ struct ProfileView: View {
         .task { await store.load() }
     }
 
-    // MARK: Socials
+    // MARK: The top of the page
 
-    @ViewBuilder private var socials: some View {
-        if store.xHandle != nil || store.instagramHandle != nil {
-            Section {
-                if let x = store.xHandle, let url = URL(string: "https://x.com/\(x)") {
-                    Link(destination: url) { RowLabel(title: "X", value: "@\(x)") }
-                }
-                if let instagram = store.instagramHandle, let url = URL(string: "https://instagram.com/\(instagram)") {
-                    Link(destination: url) { RowLabel(title: "Instagram", value: "@\(instagram)") }
+    /// My name and my links, then my place and my points in the season being played, or in the last one.
+    private var header: some View {
+        PageHeader(title: profile.username) {
+            if store.xHandle != nil || store.instagramHandle != nil {
+                AdaptiveStack(spacing: 8) {
+                    if let x = store.xHandle { social("X", x, "https://x.com/\(x)") }
+                    if let instagram = store.instagramHandle { social("Instagram", instagram, "https://instagram.com/\(instagram)") }
                 }
             }
+            if let last = mySeasons.first { MyFigures(me: last.me, count: last.players).padding(.top, 4) }
+        }
+    }
+
+    @ViewBuilder private func social(_ network: String, _ handle: String, _ address: String) -> some View {
+        if let url = URL(string: address) {
+            Link(destination: url) { Text(verbatim: "\(network) @\(handle)").chip().contentShape(.rect.inset(by: -7)) }.buttonStyle(.pressable)
         }
     }
 
     // MARK: Seasons
 
-    /// My place in each season already started, newest first: the current one in full, the past ones as a line each.
-    @ViewBuilder private var season: some View {
-        if let data = seasons.season {
-            let mine = data.seasons.filter { !data.isPreSeason($0) }.compactMap { season in
-                data.everyone[season]?.first { $0.id == profile.id }.map { (season, $0, data.everyone[season]!.count) }
-            }
-            if let (year, me, players) = mine.first {
-                Section {
-                    RowLabel(title: String(localized: .profileRanking), value: place(me, of: players))
-                    RowLabel(title: String(localized: .profilePoints), value: "\(me.row.points)")
-                    RowLabel(title: String(localized: .profilePlayed), value: "\(me.row.tournamentsPlayed)")
-                    RowLabel(title: String(localized: .profileRoundsWon), value: "\(me.row.roundsWon)")
-                    RowLabel(title: String(localized: .profileWon), value: "\(me.row.tournamentsWon)")
-                    RowLabel(title: String(localized: .profileChampions), value: "\(me.row.championsPredicted)")
-                    ForEach(mine.dropFirst(), id: \.0) { year, me, players in
-                        Text(.profilePastSeason(year: "\(year)", rank: rankOrdinal(me.rank), count: "\(players)", points: "\(me.row.points)"))
-                            .font(.subheadline).foregroundStyle(.quiet)
-                    }
-                } header: {
-                    CourtHeader(String(localized: .profileMySeason(year: "\(year)")))
-                }
-            }
+    /// My place in each season already started, newest first.
+    private var mySeasons: [(year: Int, me: Ranked, players: Int)] {
+        guard let data = seasons.season else { return [] }
+        return data.seasons.filter { !data.isPreSeason($0) }.compactMap { year in
+            let everyone = data.everyone[year] ?? []
+            return everyone.first { $0.id == profile.id }.map { (year, $0, everyone.count) }
         }
     }
 
-    /// "3rd out of 120", with "tied" when others share the rank.
-    private func place(_ me: Ranked, of players: Int) -> String {
-        let text = "\(rankOrdinal(me.rank)) \(String(localized: .profileOutOf(count: "\(players)")))"
-        return me.tied ? text + String(localized: .tournamentTied) : text
+    /// The rest of the season's figures, then a line for each season before it.
+    @ViewBuilder private var season: some View {
+        let mine = mySeasons
+        if let (year, me, _) = mine.first {
+            Section {
+                AdaptiveStack(alignment: .top, spacing: 8) {
+                    BigFigure(value: me.row.tournamentsPlayed, label: String(localized: .profilePlayed), size: 40)
+                    BigFigure(value: me.row.roundsWon, label: String(localized: .profileRoundsWon), size: 40)
+                    BigFigure(value: me.row.tournamentsWon, label: String(localized: .profileWon), size: 40)
+                    BigFigure(value: me.row.championsPredicted, label: String(localized: .profileChampions), size: 40)
+                }
+                ForEach(mine.dropFirst(), id: \.year) { year, me, players in
+                    Text(.profilePastSeason(year: "\(year)", rank: rankOrdinal(me.rank), count: "\(players)", points: "\(me.row.points)"))
+                        .font(.subheadline).foregroundStyle(.quiet)
+                }
+            } header: {
+                CourtHeader(String(localized: .profileMySeason(year: "\(year)")))
+            }
+        }
     }
 
     // MARK: Tournaments
