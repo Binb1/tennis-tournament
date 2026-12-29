@@ -112,7 +112,7 @@ private struct MatchSide: View {
             if !fullName {
                 ViewThatFits(in: .horizontal) { // the seed goes first when there is no room for both
                     Text("\(short)\(seed)")
-                    short
+                    short.minimumScaleFactor(0.75)
                 }
             } else if typeSize < .xxLarge {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
