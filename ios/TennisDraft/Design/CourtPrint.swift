@@ -5,9 +5,9 @@ struct CourtPrint: View {
     enum Crop {
         /// A piece of the court on the right, the text beside it on one plain colour. The number, any number, chooses the piece and its tilt.
         case card(Int)
-        /// The end of the court at the top of a page. Its wall starts at `wall` on the right edge of the screen and goes down
-        /// to the left; the page's canvas starts behind it.
-        case page(wall: CGFloat)
+        /// The end of the court at the top of a page: the court behind the bar, which is `bar` high, then plain ground for the
+        /// header. The wall starts at `wall` on the right edge of the screen and goes down to the left; behind it, the canvas.
+        case page(bar: CGFloat, wall: CGFloat)
         /// A small square in a row.
         case thumbnail
     }
@@ -39,10 +39,11 @@ struct CourtPrint: View {
                 let piece = Self.pieces[number % Self.pieces.count]
                 scale = piece.scale
                 court.place(x: piece.x, y: piece.y, at: CGPoint(x: size.width - piece.right, y: size.height * piece.down), degrees: piece.degrees + Double(number / 7 % 5 - 2) * 3, scale: scale)
-            case .page(let wall):
-                back = 6.1
+            case .page(let bar, let wall):
+                let tilt = Angle.degrees(14).radians
                 scale = 42
-                court.place(x: 2.75, y: back, at: CGPoint(x: size.width, y: wall), degrees: -14, scale: scale)
+                back = Double(wall - bar + 82) * cos(tilt) / scale
+                court.place(x: 4.3 - back * tan(tilt), y: back, at: CGPoint(x: size.width, y: wall), degrees: -14, scale: scale)
             case .thumbnail:
                 court.place(x: -Self.width / 2, y: 0, at: CGPoint(x: size.width * 0.3, y: size.height * 0.72), degrees: 30, scale: scale)
             }

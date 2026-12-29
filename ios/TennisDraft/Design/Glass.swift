@@ -215,8 +215,12 @@ extension Animation {
     static let arrive = Animation.smooth(duration: 0.3)
 }
 
-/// Content fades in and rises a little; what it replaces leaves at once.
-struct ArriveTransition: Transition {
+extension AnyTransition {
+    /// Content fades in and rises a little; what it replaces leaves at once.
+    static var arrive: AnyTransition { .asymmetric(insertion: AnyTransition(Arrive()), removal: .identity) }
+}
+
+private struct Arrive: Transition {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content, phase: TransitionPhase) -> some View {

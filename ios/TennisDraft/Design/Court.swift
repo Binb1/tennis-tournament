@@ -13,7 +13,7 @@ struct Court: View {
             .overlay(alignment: .top) {
                 if let scroll {
                     let height = scroll.wall + 160
-                    CourtPrint(crop: .page(wall: scroll.wall))
+                    CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
                         .frame(height: height)
                         .scaleEffect(1 + max(0, -scroll.y) / height, anchor: .top) // pulled down, it stretches
                         .offset(y: -max(0, scroll.y) * (reduceMotion ? 1 : 0.5))
@@ -123,7 +123,7 @@ private struct CourtSections<Content: View>: View {
         VStack(alignment: .leading, spacing: 24) {
             Group(sections: content) { sections in
                 ForEach(sections) { section in
-                    if !section.content.isEmpty { CardSection(section: section).transition(ArriveTransition()) }
+                    if !section.content.isEmpty { CardSection(section: section).transition(.arrive) }
                 }
             }
         }
@@ -246,7 +246,7 @@ private struct RowDisclosureStyle: DisclosureGroupStyle {
                         row.frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .transition(ArriveTransition())
+                .transition(.arrive)
             }
         }
     }

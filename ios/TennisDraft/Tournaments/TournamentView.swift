@@ -170,15 +170,17 @@ private struct TournamentPage: View {
 }
 
 private extension View {
-    /// The ranking's search, a button of the bar, there only while the Leaderboard tab shows a ranking.
-    @ViewBuilder func boardSearch(_ query: Binding<String>, active: Bool) -> some View {
-        if active {
-            searchable(text: query, placement: .toolbar, prompt: Text(.tournamentSearchBoard))
-                .searchToolbarBehavior(.minimize)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-        } else {
-            self
+    /// The ranking's search, a button of the bar, there only while the Leaderboard tab shows a ranking. (Behind the page, not
+    /// around it: the page would be made again at each change of tab.)
+    func boardSearch(_ query: Binding<String>, active: Bool) -> some View {
+        background {
+            if active {
+                Color.clear
+                    .searchable(text: query, placement: .toolbar, prompt: Text(.tournamentSearchBoard))
+                    .searchToolbarBehavior(.minimize)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+            }
         }
     }
 }
