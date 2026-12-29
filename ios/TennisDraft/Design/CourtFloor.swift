@@ -89,10 +89,10 @@ private struct Drawing {
 
     /// Lanes that bend the other way from the stands, or go straight at them: they are never taken for more stands.
     func sweep(_ context: GraphicsContext, _ size: CGSize) {
-        switch id {
-        case .wimbledon: mow(context, size)
-        case .clay, .montecarlo, .madrid, .rome: sweep(context, size, clay: true)
-        default: sweep(context, size, clay: false)
+        switch id.surface {
+        case .grass: mow(context, size)
+        case .clay: sweep(context, size, clay: true)
+        case .hard: sweep(context, size, clay: false)
         }
     }
 

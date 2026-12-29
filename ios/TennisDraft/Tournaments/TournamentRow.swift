@@ -13,7 +13,12 @@ extension Tournament {
 
 extension Tournament {
     /// Its own court; nil is the player's.
-    var court: Theme? { theme.flatMap(Theme.ID.init).map { Theme[$0] } }
+    var court: Theme? {
+        #if DEBUG
+        if CardVariant.current != nil { return arenaCourt }
+        #endif
+        return theme.flatMap(Theme.ID.init).map { Theme[$0] }
+    }
 
     /// Without its year, for the big titles: the date is always beside it.
     var shortName: String { name.replacing(/\s+20\d\d$/, with: "") }
@@ -55,13 +60,17 @@ struct TournamentCard: View {
     var toPick: Round?
     /// The first card of the list, when there is something to do in it.
     var prominent = false
+    /// Far ahead, or over.
+    var slim = false
     @Environment(\.theme) private var playerTheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         #if DEBUG
         if let variant = CardVariant.current {
-            VariantCard(variant: variant, facts: CardFacts(tournament, list: list, now: now, toPick: toPick, prominent: prominent))
+            let hero = variant == .s3 && prominent && toPick != nil
+            ArenaCard(variant: variant, facts: CardFacts(tournament, list: list, now: now, toPick: toPick), size: hero ? .hero : slim ? .slim : .regular)
+                .environment(\.theme, tournament.court ?? playerTheme)
         } else {
             card
         }
@@ -129,17 +138,6 @@ struct TournamentCard: View {
     }
 }
 
-extension View {
-    /// EXPERIMENT (t5): the next card covers the end of this one.
-    @ViewBuilder func stacked(_ covered: Bool) -> some View {
-        #if DEBUG
-        if CardVariant.current == .t5, covered { modifier(WalletCard.Stacked()) } else { self }
-        #else
-        self
-        #endif
-    }
-}
-
 /// A tournament in a list: its court, its name, one line (my pick, else when and which category), and how it ended for me.
 struct TournamentRow: View {
     let tournament: Tournament
@@ -152,19 +150,60 @@ struct TournamentRow: View {
     var body: some View {
         NavigationLink(value: tournament) {
             HStack(spacing: Space.item) {
-                CourtPrint(crop: .thumbnail)
-                    .frame(width: 42, height: 42)
-                    .clipShape(.rect(cornerRadius: 11, style: .continuous))
-                    .glassEdge(.rect(cornerRadius: 11, style: .continuous))
-                    .environment(\.theme, tournament.court ?? playerTheme)
+                picture
                 RowLabel(title: tournament.name, subtitle: list.myLine(in: tournament, now: now) ?? tournament.dates, value: value)
             }
         }
+    }
+
+    @ViewBuilder private var picture: some View {
+        #if DEBUG
+        if CardVariant.current != nil { ArenaEmblem(tournament: tournament, dark: CardFacts(tournament, list: list, now: now).isOver) } else { print }
+        #else
+        print
+        #endif
+    }
+
+    private var print: some View {
+        CourtPrint(crop: .thumbnail)
+            .frame(width: 42, height: 42)
+            .clipShape(.rect(cornerRadius: 11, style: .continuous))
+            .glassEdge(.rect(cornerRadius: 11, style: .continuous))
+            .environment(\.theme, tournament.court ?? playerTheme)
     }
 
     /// How it ended for me, then my points when shown.
     private var value: String? {
         let parts = [list.myEnd(in: tournament), points.map { String(localized: .stakePts(n: String($0))) }].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+}
+
+extension View {
+    /// The card that opens its tournament's page.
+    @ViewBuilder func zoomSource(_ id: UUID, in space: Namespace.ID) -> some View {
+        #if DEBUG
+        // Cutting it to the card would cut the stadium that goes over its edge.
+        if let variant = CardVariant.current, variant != .s1 { matchedTransitionSource(id: id, in: space) } else { matchedTransitionSource(id: id, in: space) { $0.clipShape(.card) } }
+        #else
+        matchedTransitionSource(id: id, in: space) { $0.clipShape(.card) }
+        #endif
+    }
+
+    /// Which card opens the page: the stadium at its top starts from the one of the card.
+    @ViewBuilder func openedFrom(live: Bool = false, hero: Bool = false) -> some View {
+        #if DEBUG
+        environment(\.openedFrom, live ? .live : hero && CardVariant.current == .s3 ? .hero : .regular)
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder func cardPress() -> some View {
+        #if DEBUG
+        if CardVariant.current != nil { buttonStyle(ArenaPressStyle()) } else { buttonStyle(.pressable) }
+        #else
+        buttonStyle(.pressable)
+        #endif
     }
 }

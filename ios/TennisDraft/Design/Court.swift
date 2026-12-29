@@ -4,6 +4,9 @@ import SwiftUI
 /// leaves with the header.
 struct Court: View {
     fileprivate var scroll: ScrollOffset?
+    #if DEBUG
+    @Environment(\.pageArena) private var arena
+    #endif
 
     var body: some View {
         Color.clear
@@ -11,7 +14,7 @@ struct Court: View {
             .overlay(alignment: .top) {
                 if let scroll {
                     let height = scroll.wall + 160
-                    CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
+                    print(scroll)
                         .frame(height: height)
                         .scaleEffect(1 + max(0, -scroll.y) / height, anchor: .top) // pulled down, it stretches
                         .offset(y: -max(0, scroll.y))
@@ -19,6 +22,14 @@ struct Court: View {
             }
             .ignoresSafeArea()
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func print(_ scroll: ScrollOffset) -> some View {
+        #if DEBUG
+        if let arena { ArenaHeader(scene: arena, wall: scroll.wall) } else { CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall)) }
+        #else
+        CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
+        #endif
     }
 }
 
@@ -141,9 +152,19 @@ private struct CourtStyle: ViewModifier {
 
 private struct CourtSections<Content: View>: View {
     @ViewBuilder let content: Content
+    #if DEBUG
+    @Environment(\.longPage) private var long
+    #else
+    private let long = false
+    #endif
+
+    /// EXPERIMENT: with the whole year in cards, only the months on screen are made.
+    @ViewBuilder private func layout(@ViewBuilder _ sections: () -> some View) -> some View {
+        if long { LazyVStack(alignment: .leading, spacing: 24, content: sections) } else { VStack(alignment: .leading, spacing: 24, content: sections) }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        layout {
             Group(sections: content) { sections in
                 ForEach(sections) { section in
                     if !section.content.isEmpty { CardSection(section: section).transition(.arrive) }

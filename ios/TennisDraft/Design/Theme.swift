@@ -7,6 +7,17 @@ struct Theme: Identifiable {
     enum ID: String, CaseIterable {
         case clay, usopen, ao, wimbledon
         case indianwells, miami, montecarlo, madrid, rome, canada, cincinnati, shanghai, paris
+        /// EXPERIMENT: the tournaments without a court of their own, by their surface. Not values of `tournaments.theme`.
+        case clayOpen, grassOpen, hardTeal, hardGreen, hardNavy, hardViolet, hardSlate
+
+        enum Surface { case clay, grass, hard }
+        var surface: Surface {
+            switch self {
+            case .clay, .montecarlo, .madrid, .rome, .clayOpen: .clay
+            case .wimbledon, .grassOpen: .grass
+            default: .hard
+            }
+        }
     }
 
     let id: ID
@@ -42,6 +53,13 @@ struct Theme: Identifiable {
         .cincinnati: (0x2560b0, 0x316a3b, 0x1d5230, 0x0d3322),
         .shanghai: (0x6d47ba, 0x4a2c8c, 0x1f6050, 0x241250),
         .paris: (0x33528f, 0x1d2740, 0x3b4f80, 0x0d1426),
+        .clayOpen: (0xb24a26, 0x8f381b, 0x24406b, 0x401709),
+        .grassOpen: (0x447a34, 0x2f6127, 0x14463a, 0x0e2f16),
+        .hardTeal: (0x1c6ca3, 0x0d6361, 0x0b3f45, 0x063034),
+        .hardGreen: (0x2160a8, 0x27693f, 0x143f2c, 0x0a2b2b),
+        .hardNavy: (0x3560b4, 0x23306b, 0x7d2340, 0x10163a),
+        .hardViolet: (0x5f52b5, 0x3b3180, 0x1d5a63, 0x1b1546),
+        .hardSlate: (0x3f6685, 0x283c50, 0x8a4a22, 0x101c28),
     ]
 }
 

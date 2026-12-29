@@ -9,9 +9,16 @@ struct TournamentView: View {
 
     var body: some View {
         TournamentPage(tournament: tournament, userID: userID)
+            .arenaPage(tournament)
             .environment(\.theme, tournament.court ?? playerTheme)
     }
 }
+
+#if !DEBUG
+private extension View {
+    func arenaPage(_ tournament: Tournament) -> some View { self }
+}
+#endif
 
 private struct TournamentPage: View {
     enum Tab { case pick, board, draw }

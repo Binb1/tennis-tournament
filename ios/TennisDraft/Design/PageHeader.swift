@@ -11,6 +11,11 @@ extension CourtPage where Tabs == EmptyView {
 struct PageHeader<Content: View>: View {
     var title: String?
     @ViewBuilder let content: Content
+    #if DEBUG
+    @Environment(\.headerTop) private var top
+    #else
+    private let top: CGFloat = 34
+    #endif
 
     var body: some View {
         VStack(spacing: 8) {
@@ -27,7 +32,7 @@ struct PageHeader<Content: View>: View {
             content
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 34) // the court
+        .padding(.top, top) // the court
         .padding(.bottom, 2)
     }
 }

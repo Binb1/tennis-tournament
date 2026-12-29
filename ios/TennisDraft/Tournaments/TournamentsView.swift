@@ -32,10 +32,14 @@ struct TournamentsView: View {
             }
             .animation(.arrive, value: list == nil)
         }
+        #if DEBUG
+        .environment(\.longPage, CardVariant.wholeYear)
+        #endif
         .pageTitle(.tournamentsTitle, large: true)
         .navigationDestination(for: Past.self) { _ in if let list { PastTournamentsView(list: list) } }
         .navigationDestination(for: Zoomed.self) { opened in
             TournamentView(tournament: opened.tournament, userID: userID)
+                .openedFrom(hero: list.flatMap { roundsToPick($0, now: .now).first }?.tournament.id == opened.tournament.id)
                 .navigationTransition(.zoom(sourceID: opened.tournament.id, in: zoom))
         }
         .navigationDestination(item: $opened) { TournamentView(tournament: $0, userID: userID) }
@@ -43,6 +47,15 @@ struct TournamentsView: View {
         // On opening, and on coming back to the app: a round may have locked and the next one opened.
         .task(id: scenePhase) { if scenePhase == .active { await load() } }
         .onChange(of: linked) { openLinked() }
+    }
+
+    /// EXPERIMENT: the later months are cards too, not folded rows.
+    private var wholeYear: Bool {
+        #if DEBUG
+        CardVariant.wholeYear
+        #else
+        false
+        #endif
     }
 
     private func openLinked() {
@@ -64,15 +77,15 @@ struct TournamentsView: View {
         // This month and the next one as cards, the later ones folded.
         let months = groupByMonth(others.filter { $0.status != .live })
         let nextMonth = Calendar.current.date(byAdding: .month, value: 1, to: now) ?? now
-        ForEach(months.filter { $0.start <= nextMonth }, id: \.start) { month in
+        ForEach(months.filter { wholeYear || $0.start <= nextMonth }, id: \.start) { month in
             Section {
-                ForEach(month.list) { card($0, list, now: now).stacked($0.id != month.list.last?.id).onCourtRow() }
+                ForEach(month.list) { card($0, list, now: now, slim: month.start > nextMonth).onCourtRow() }
             } header: {
                 CourtHeader(month.title)
             }
         }
         Section {
-            ForEach(months.filter { $0.start > nextMonth }, id: \.start) { month in
+            ForEach(months.filter { !wholeYear && $0.start > nextMonth }, id: \.start) { month in
                 DisclosureGroup {
                     ForEach(month.list) { TournamentRow(tournament: $0, list: list, now: now) }
                 } label: {
@@ -93,7 +106,6 @@ struct TournamentsView: View {
                 ForEach(tournaments) { tournament in
                     let prominent = !toPick.isEmpty && tournament.id == tournaments.first?.id
                     card(tournament, list, now: now, toPick: toPick.first { $0.tournamentID == tournament.id }, prominent: prominent)
-                        .stacked(!prominent && tournament.id != tournaments.last?.id)
                         .onCourtRow()
                 }
             } header: {
@@ -102,12 +114,12 @@ struct TournamentsView: View {
         }
     }
 
-    private func card(_ tournament: Tournament, _ list: TournamentList, now: Date, toPick: Round? = nil, prominent: Bool = false) -> some View {
+    private func card(_ tournament: Tournament, _ list: TournamentList, now: Date, toPick: Round? = nil, prominent: Bool = false, slim: Bool = false) -> some View {
         NavigationLink(value: Zoomed(tournament: tournament)) {
-            TournamentCard(tournament: tournament, list: list, now: now, toPick: toPick, prominent: prominent)
+            TournamentCard(tournament: tournament, list: list, now: now, toPick: toPick, prominent: prominent, slim: slim)
         }
-        .buttonStyle(.pressable)
-        .matchedTransitionSource(id: tournament.id, in: zoom) { $0.clipShape(.card) }
+        .cardPress()
+        .zoomSource(tournament.id, in: zoom)
     }
 
     /// Rounds I still have to pick for, soonest lock first. Before the draw is out there is nobody to pick yet.
@@ -145,13 +157,25 @@ private struct PastTournamentsView: View {
         CourtList {
             ForEach(seasons.keys.sorted(by: >), id: \.self) { year in
                 Section {
-                    ForEach(seasons[year]!) { TournamentRow(tournament: $0, list: list, now: .now) }
+                    ForEach(seasons[year]!) { row($0) }
                 } header: {
                     CourtHeader(year == 0 ? String(localized: .commonDateTbd) : String(year))
                 }
             }
         }
         .pageTitle(.tournamentsPast)
+    }
+
+    @ViewBuilder private func row(_ tournament: Tournament) -> some View {
+        #if DEBUG
+        if CardVariant.current != nil {
+            NavigationLink(value: tournament) { TournamentCard(tournament: tournament, list: list, now: .now, slim: true) }.buttonStyle(.pressable).onCourtRow()
+        } else {
+            TournamentRow(tournament: tournament, list: list, now: .now)
+        }
+        #else
+        TournamentRow(tournament: tournament, list: list, now: .now)
+        #endif
     }
 }
 
