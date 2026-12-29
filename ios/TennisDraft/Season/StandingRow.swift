@@ -3,11 +3,12 @@ import SwiftUI
 /// A row of a ranking: the rank, a name with one line under it, and the points. Used by the season and by a league.
 /// Tapping another player offers to report or block them.
 struct StandingRow: View {
-    let rank: String
+    /// nil before the season starts, as are the points.
+    let rank: String?
     let id: UUID
     let name: String
     var detail: String?
-    let points: Int
+    let points: Int?
     let mine: Bool
     /// The ranking's name, for a report.
     let place: String
@@ -26,14 +27,17 @@ struct StandingRow: View {
         let name = blocked.name(of: id, name)
         return AdaptiveStack(spacing: Space.item) {
             HStack(alignment: .firstTextBaseline, spacing: Space.header) {
-                Rank(text: rank)
+                if let rank { Rank(text: rank) }
                 VStack(alignment: .leading, spacing: Space.line) {
                     Text(mine ? "\(name) \(String(localized: .seasonMe))" : name).font(.headline)
                     if let detail { SecondLine(detail) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Text("\(points, format: .number) \(Text(.seasonPts))").font(.subheadline).monospacedDigit().foregroundStyle(.quiet)
+            if let points {
+                Text("\(Text(points, format: .number).font(.headline).foregroundStyle(.white)) \(Text(.seasonPts))")
+                    .font(.subheadline).monospacedDigit().foregroundStyle(.quiet).layoutPriority(1)
+            }
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
