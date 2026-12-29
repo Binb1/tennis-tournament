@@ -53,10 +53,24 @@ struct TournamentCard: View {
     let now: Date
     /// The round I still have to pick for.
     var toPick: Round?
+    /// The first card of the list, when there is something to do in it.
+    var prominent = false
     @Environment(\.theme) private var playerTheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        #if DEBUG
+        if let variant = CardVariant.current {
+            VariantCard(variant: variant, facts: CardFacts(tournament, list: list, now: now, toPick: toPick, prominent: prominent))
+        } else {
+            card
+        }
+        #else
+        card
+        #endif
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(tournament.shortName)
                 .font(.display(28, relativeTo: .title))
@@ -112,6 +126,17 @@ struct TournamentCard: View {
         } else {
             Text(tournament.statusLabel).chip()
         }
+    }
+}
+
+extension View {
+    /// EXPERIMENT (t5): the next card covers the end of this one.
+    @ViewBuilder func stacked(_ covered: Bool) -> some View {
+        #if DEBUG
+        if CardVariant.current == .t5, covered { modifier(WalletCard.Stacked()) } else { self }
+        #else
+        self
+        #endif
     }
 }
 

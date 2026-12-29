@@ -66,7 +66,7 @@ struct TournamentsView: View {
         let nextMonth = Calendar.current.date(byAdding: .month, value: 1, to: now) ?? now
         ForEach(months.filter { $0.start <= nextMonth }, id: \.start) { month in
             Section {
-                ForEach(month.list) { card($0, list, now: now) }
+                ForEach(month.list) { card($0, list, now: now).stacked($0.id != month.list.last?.id).onCourtRow() }
             } header: {
                 CourtHeader(month.title)
             }
@@ -91,7 +91,10 @@ struct TournamentsView: View {
         if !tournaments.isEmpty {
             Section {
                 ForEach(tournaments) { tournament in
-                    card(tournament, list, now: now, toPick: toPick.first { $0.tournamentID == tournament.id })
+                    let prominent = !toPick.isEmpty && tournament.id == tournaments.first?.id
+                    card(tournament, list, now: now, toPick: toPick.first { $0.tournamentID == tournament.id }, prominent: prominent)
+                        .stacked(!prominent && tournament.id != tournaments.last?.id)
+                        .onCourtRow()
                 }
             } header: {
                 CourtHeader(title)
@@ -99,13 +102,12 @@ struct TournamentsView: View {
         }
     }
 
-    private func card(_ tournament: Tournament, _ list: TournamentList, now: Date, toPick: Round? = nil) -> some View {
+    private func card(_ tournament: Tournament, _ list: TournamentList, now: Date, toPick: Round? = nil, prominent: Bool = false) -> some View {
         NavigationLink(value: Zoomed(tournament: tournament)) {
-            TournamentCard(tournament: tournament, list: list, now: now, toPick: toPick)
+            TournamentCard(tournament: tournament, list: list, now: now, toPick: toPick, prominent: prominent)
         }
         .buttonStyle(.pressable)
         .matchedTransitionSource(id: tournament.id, in: zoom) { $0.clipShape(.card) }
-        .onCourtRow()
     }
 
     /// Rounds I still have to pick for, soonest lock first. Before the draw is out there is nobody to pick yet.

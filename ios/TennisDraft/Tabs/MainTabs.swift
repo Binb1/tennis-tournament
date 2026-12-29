@@ -22,7 +22,7 @@ struct MainTabs: View {
         TabView(selection: $page) {
             Tab(.shellNavTournaments, systemImage: "trophy", value: .tournaments) {
                 CourtStack {
-                    TournamentsView(userID: profile.id, linked: $linkedTournament)
+                    tournaments
                         .navigationDestination(for: Tournament.self) { TournamentView(tournament: $0, userID: profile.id) }
                         .trackScreen("tournaments")
                 }
@@ -50,6 +50,14 @@ struct MainTabs: View {
         .environment(seasonStore)
         .onChange(of: scenePhase) { if scenePhase == .active { Task { await seasonStore.refresh() } } }
         .onChange(of: pendingLink, initial: true) { openLink() }
+    }
+
+    @ViewBuilder private var tournaments: some View {
+        #if DEBUG
+        if CardVariant.samplesPage > 0 { CardSamplesView() } else { TournamentsView(userID: profile.id, linked: $linkedTournament) }
+        #else
+        TournamentsView(userID: profile.id, linked: $linkedTournament)
+        #endif
     }
 
     private func openLink() {
