@@ -25,16 +25,15 @@ struct LeagueView: View {
     }
 
     var body: some View {
-        CourtList(printed: true) {
+        CourtPage {
+            if let league = store.league(id) { PageHeader(title: league.name) { Text(league.subtitle(for: store.userID)).chip() } } else { PageHeader(title: String(localized: .shellNavLeagues)) }
+        } content: {
             if let league = store.league(id) {
-                header(league)
                 OfflineNote(since: store.leagueOffline)
                 content(league)
             } else if store.leaguesError == nil && store.leagues == nil {
-                PageHeader(title: String(localized: .shellNavLeagues))
                 LoadingView()
             } else {
-                PageHeader(title: String(localized: .shellNavLeagues))
                 Section { Text(.leaguesNotFound) }
             }
         }
@@ -54,17 +53,6 @@ struct LeagueView: View {
         .refreshable { await store.refresh() }
         .task { await store.loadLeagues() }
         .task { await store.loadSeason() }
-    }
-
-    /// The league's name, then my place in it once the season has started.
-    private func header(_ league: League) -> some View {
-        PageHeader(title: league.name) {
-            Text(league.subtitle(for: store.userID)).chip()
-            if let data = store.season, !data.isPreSeason(data.current) {
-                let ranked = data.ranking(of: data.current, among: league.memberIDs)
-                if let me = ranked.first(where: { $0.id == store.userID }) { MyFigures(me: me, count: ranked.count) }
-            }
-        }
     }
 
     @ViewBuilder private func content(_ league: League) -> some View {
@@ -108,6 +96,7 @@ struct LeagueView: View {
                 let (x, y) = (preSeason ? nil : ranks[a.id]?.rank, preSeason ? nil : ranks[b.id]?.rank)
                 return x != y ? (x ?? .max) < (y ?? .max) : a.name.localizedCompare(b.name) == .orderedAscending
             }
+            if !preSeason, let me = ranks[store.userID] { Section { MyFigures(me: me, count: ranks.count) } }
             Section {
                 ForEach(members) { member in
                     let mine = member.id == store.userID

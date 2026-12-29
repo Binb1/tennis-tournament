@@ -1,6 +1,13 @@
 import SwiftUI
 
-/// The top of a printed page, under the lines of the court: big letters or figures in the middle, then what goes with them.
+extension CourtPage where Tabs == EmptyView {
+    /// A printed page without tabs.
+    init(@ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
+        self.init(header: header, tabs: { EmptyView() }, content: content)
+    }
+}
+
+/// The header of a `CourtPage`, over the lines of the court: big letters or figures in the middle, then what goes with them.
 struct PageHeader<Content: View>: View {
     var title: String?
     @ViewBuilder let content: Content
@@ -19,8 +26,8 @@ struct PageHeader<Content: View>: View {
             content
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 128) // the court
-        .onCourtRow()
+        .padding(.top, 34) // the court
+        .padding(.bottom, 8)
     }
 }
 
@@ -41,7 +48,7 @@ private struct BarTitle: ViewModifier {
         content
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 150 } action: { _, under in
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 80 } action: { _, under in
                 withAnimation(.arrive) { shown = under }
             }
             .toolbar {

@@ -17,8 +17,9 @@ struct ProfileView: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
-            CourtList(printed: true) {
+            CourtPage {
                 header
+            } content: {
                 OfflineNote(since: [store.offlineSince, seasons.seasonOffline].compactMap { $0 }.min())
                 if let error = store.error { ErrorRow(message: error) { await store.load() } }
                 season
@@ -42,7 +43,7 @@ struct ProfileView: View {
 
     // MARK: The top of the page
 
-    /// My name and my links, then my place and my points in the season being played, or in the last one.
+    /// My name and my links.
     private var header: some View {
         PageHeader(title: profile.username) {
             if store.xHandle != nil || store.instagramHandle != nil {
@@ -51,7 +52,6 @@ struct ProfileView: View {
                     if let instagram = store.instagramHandle { social("Instagram", instagram, "https://instagram.com/\(instagram)") }
                 }
             }
-            if let last = mySeasons.first { MyFigures(me: last.me, count: last.players).padding(.top, 4) }
         }
     }
 
@@ -72,11 +72,12 @@ struct ProfileView: View {
         }
     }
 
-    /// The rest of the season's figures, then a line for each season before it.
+    /// The figures of the season being played, or of the last one, then a line for each season before it.
     @ViewBuilder private var season: some View {
         let mine = mySeasons
-        if let (year, me, _) = mine.first {
+        if let (year, me, players) = mine.first {
             Section {
+                MyFigures(me: me, count: players)
                 AdaptiveStack(alignment: .top, spacing: 8) {
                     BigFigure(value: me.row.tournamentsPlayed, label: String(localized: .profilePlayed), size: 40)
                     BigFigure(value: me.row.roundsWon, label: String(localized: .profileRoundsWon), size: 40)

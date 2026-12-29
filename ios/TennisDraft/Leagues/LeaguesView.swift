@@ -95,7 +95,7 @@ private struct LeagueCard: View {
         .multilineTextAlignment(.leading)
         .padding(Space.card)
         .frame(maxWidth: .infinity, minHeight: place == nil ? 110 : 150, alignment: .topLeading)
-        .background { CourtPrint(crop: .card) }
+        .background { CourtPrint(crop: .card(0)) }
         .clipShape(.card)
         .glassEdge()
         .contentShape(.card)

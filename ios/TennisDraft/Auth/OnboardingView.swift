@@ -16,8 +16,9 @@ struct OnboardingView: View {
     @State private var error: String?
 
     var body: some View {
-        CourtList(printed: true) {
+        CourtPage {
             PageHeader(title: String(localized: .welcomeTitle))
+        } content: {
             Section {
                 FormField(.welcomeUsername) {
                     TextField(.welcomeUsername, text: $username, prompt: Text(verbatim: ""))

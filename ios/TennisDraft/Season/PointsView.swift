@@ -15,7 +15,7 @@ struct PointsView: View {
     }
 
     var body: some View {
-        CourtList(printed: true) {
+        CourtPage {
             PageHeader(title: String(localized: .pointsTitle)) {
                 VStack(spacing: Space.line) {
                     Text(.pointsLead).font(.headline)
@@ -23,7 +23,7 @@ struct PointsView: View {
                 }
                 .multilineTextAlignment(.center)
             }
-
+        } content: {
             Section {
                 categories.onCourtRow()
             } header: {

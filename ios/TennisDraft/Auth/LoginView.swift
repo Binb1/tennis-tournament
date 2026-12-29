@@ -32,10 +32,11 @@ struct LoginView: View {
 
     /// The e-mail is on its way.
     private func sent(_ notice: Notice) -> some View {
-        CourtList(printed: true) {
+        CourtPage {
             PageHeader(title: String(localized: notice.title)) {
                 Text(notice.body).multilineTextAlignment(.center)
             }
+        } content: {
             Section {
                 Button(.loginBackToLogin) {
                     self.notice = nil
@@ -48,8 +49,9 @@ struct LoginView: View {
     }
 
     private var form: some View {
-        CourtList(printed: true) {
+        CourtPage {
             PageHeader(title: String(localized: signUp ? .loginSwitchToSignup : .loginSignIn))
+        } content: {
             Section {
                 FormField(.loginEmail) {
                     TextField(.loginEmail, text: $email, prompt: Text(.loginEmailPlaceholder).foregroundStyle(.quiet))
@@ -62,7 +64,7 @@ struct LoginView: View {
                         .onSubmit { focus = .password }
                 }
                 FormField(.loginPassword) {
-                    SecureField(.loginPassword, text: $password, prompt: signUp ? Text(.loginPasswordHint).foregroundStyle(.quiet) : nil)
+                    SecureField(.loginPassword, text: $password, prompt: Text(signUp ? .loginPasswordHint : .loginPassword).foregroundStyle(.quiet))
                         .textContentType(signUp ? .newPassword : .password)
                         .focused($focus, equals: .password)
                         .submitLabel(.go)

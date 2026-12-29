@@ -25,11 +25,26 @@ struct SeasonView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            CourtList(printed: true) {
+            CourtPage {
                 if let data = store.season {
-                    content(data, proxy: proxy)
+                    header(data, proxy: proxy)
                 } else {
                     PageHeader(title: String(localized: .shellNavSeason))
+                }
+            } tabs: {
+                if let data = store.season {
+                    HStack(spacing: 0) {
+                        TextTabs(
+                            tabs: data.seasons.map { ($0, LocalizedStringResource(stringLiteral: String($0))) },
+                            selection: Binding(get: { season }, set: { chosen = $0 })
+                        )
+                        leagueMenu.frame(maxWidth: 230, alignment: .trailing).layoutPriority(1)
+                    }
+                }
+            } content: {
+                if let data = store.season {
+                    content(data)
+                } else {
                     if let error = store.seasonError { ErrorRow(message: error) { await store.loadSeason(refresh: true) } } else { LoadingView() }
                 }
             }
@@ -49,10 +64,9 @@ struct SeasonView: View {
     private var season: Int { chosen ?? store.season?.current ?? 0 }
     private var league: League? { store.leagues?.first { $0.id.uuidString == scopeID } }
 
-    @ViewBuilder private func content(_ data: SeasonData, proxy: ScrollViewProxy) -> some View {
+    @ViewBuilder private func content(_ data: SeasonData) -> some View {
         let ranked = data.ranking(of: season, among: league?.memberIDs)
         let preSeason = data.isPreSeason(season)
-        header(data, ranked: ranked, preSeason: preSeason, proxy: proxy)
         OfflineNote(since: store.seasonOffline)
         if let error = store.seasonError { ErrorRow(message: error) { await store.loadSeason(refresh: true) } }
         notes(data, empty: ranked.isEmpty)
@@ -81,8 +95,10 @@ struct SeasonView: View {
 
     // MARK: The top of the page
 
-    /// My rank and my points; before the season, the time left until it starts. Then the league and the season to see.
-    private func header(_ data: SeasonData, ranked: [Ranked], preSeason: Bool, proxy: ScrollViewProxy) -> some View {
+    /// My rank and my points; before the season, the time left until it starts.
+    private func header(_ data: SeasonData, proxy: ScrollViewProxy) -> some View {
+        let ranked = data.ranking(of: season, among: league?.memberIDs)
+        let preSeason = data.isPreSeason(season)
         let me = preSeason ? nil : ranked.first { $0.id == store.userID }
         let starts = opening(data, preSeason: preSeason)
         return PageHeader(title: me == nil && starts == nil ? String(localized: .seasonTitle(year: String(season))) : nil) {
@@ -101,11 +117,6 @@ struct SeasonView: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            leagueMenu(ranked.count)
-            TextTabs(
-                tabs: data.seasons.map { ($0, .seasonTitle(year: String($0))) },
-                selection: Binding(get: { season }, set: { chosen = $0 })
-            )
         }
     }
 
@@ -116,7 +127,7 @@ struct SeasonView: View {
     }
 
     /// The league the ranking is cut to, when there is a choice.
-    @ViewBuilder private func leagueMenu(_ count: Int) -> some View {
+    @ViewBuilder private var leagueMenu: some View {
         if let leagues = store.leagues, !leagues.isEmpty {
             Menu {
                 Picker(selection: Binding(get: { league?.id.uuidString ?? "" }, set: { scopeID = $0 })) {
