@@ -28,7 +28,7 @@ struct PageHeader<Content: View>: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 34) // the court
-        .padding(.bottom, 8)
+        .padding(.bottom, 2)
     }
 }
 
