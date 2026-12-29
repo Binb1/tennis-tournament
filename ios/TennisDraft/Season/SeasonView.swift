@@ -22,6 +22,7 @@ struct SeasonView: View {
     @AppStorage("league-scope") private var scopeID = ""
     @State private var chosen: Int?
     @State private var query = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -38,7 +39,7 @@ struct SeasonView: View {
                             tabs: data.seasons.map { ($0, LocalizedStringResource(stringLiteral: String($0))) },
                             selection: Binding(get: { season }, set: { chosen = $0 })
                         )
-                        leagueMenu.frame(maxWidth: 230, alignment: .trailing).layoutPriority(1)
+                        if !typeSize.isAccessibilitySize { leagueMenu.frame(maxWidth: 230, alignment: .trailing).layoutPriority(1) }
                     }
                 }
             } content: {
@@ -51,10 +52,6 @@ struct SeasonView: View {
             .animation(.arrive, value: store.season == nil)
         }
         .barTitle(String(localized: store.season == nil ? .shellNavSeason : .seasonTitle(year: String(season))))
-        .searchable(text: $query, placement: .toolbar, prompt: Text(.seasonSearch))
-        .searchToolbarBehavior(.minimize)
-        .autocorrectionDisabled()
-        .textInputAutocapitalization(.never)
         .refreshable { await store.refresh() }
         .task { await store.loadSeason() }
         .task { await store.loadLeagues() }
@@ -70,6 +67,7 @@ struct SeasonView: View {
         OfflineNote(since: store.seasonOffline)
         if let error = store.seasonError { ErrorRow(message: error) { await store.loadSeason(refresh: true) } }
         notes(data, empty: ranked.isEmpty)
+        if typeSize.isAccessibilitySize { leagueMenu.onCourtRow() } // no room beside the years
         Section {
             GlassEffectContainer {
                 AdaptiveStack(spacing: Space.item) {
@@ -81,6 +79,7 @@ struct SeasonView: View {
             .onCourtRow()
         }
         let shown = query.isEmpty ? ranked : ranked.filter { blocked.name(of: $0.id, $0.row.name).localizedStandardContains(query.trimmingCharacters(in: .whitespaces)) }
+        if !ranked.isEmpty { Section { SearchRow(prompt: .seasonSearch, query: $query) } }
         if !ranked.isEmpty && shown.isEmpty { Section { Text(.seasonNoneFound) } }
         Section {
             ForEach(shown) { entry in

@@ -35,7 +35,7 @@ struct OnboardingView: View {
                 Text(.welcomeSocialsHint)
             }
             Section {
-                FormField(.welcomeRanking) { TextField(.welcomeRanking, text: $ranking, prompt: Text(.welcomeRankingPlaceholder).foregroundStyle(.quiet)) }
+                FormField(.welcomeRanking) { TextField(.welcomeRanking, text: $ranking, prompt: Text(.welcomeRankingPlaceholder).foregroundStyle(.hint)) }
                 optional(.welcomeRegion, $region).textContentType(.addressState)
                 optional(.welcomeCity, $city).textContentType(.addressCity)
                 optional(.welcomeCountry, $country).textContentType(.countryName)
@@ -58,7 +58,7 @@ struct OnboardingView: View {
     }
 
     private func optional(_ label: LocalizedStringResource, _ text: Binding<String>) -> some View {
-        FormField(label) { TextField(label, text: text, prompt: Text(.profileOptional).foregroundStyle(.quiet)) }
+        FormField(label) { TextField(label, text: text, prompt: Text(.profileOptional).foregroundStyle(.hint)) }
     }
 
     private func submit() {
@@ -127,7 +127,7 @@ struct HandleField: View {
         FormField(network) {
             HStack(spacing: 2) {
                 Text(verbatim: "@").foregroundStyle(.quiet)
-                TextField(network, text: $text, prompt: Text(.profileOptional).foregroundStyle(.quiet))
+                TextField(network, text: $text, prompt: Text(.profileOptional).foregroundStyle(.hint))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             }

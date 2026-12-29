@@ -37,5 +37,14 @@ extension Font {
         UITabBar.appearance().scrollEdgeAppearance = tabs
         let search = UIFont(name: "ArchivoRoman-Regular", size: 17).map { UIFontMetrics(forTextStyle: .body).scaledFont(for: $0) }
         UITextField.appearance(whenContainedInInstancesOf: [UISearchBar.self]).font = search
+        UISearchTextField.appearance().hintColor = UIColor(.hint)
+    }
+}
+
+private extension UISearchTextField {
+    /// The colour of the hint of an empty field: SwiftUI's own is too faint, and cannot be changed from there.
+    @objc dynamic var hintColor: UIColor? {
+        get { nil }
+        set { attributedPlaceholder = NSAttributedString(string: placeholder ?? "", attributes: [.foregroundColor: newValue ?? .placeholderText]) }
     }
 }

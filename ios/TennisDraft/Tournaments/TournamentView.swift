@@ -18,7 +18,6 @@ private struct TournamentPage: View {
 
     @State private var store: TournamentStore
     @State private var board = BoardStore()
-    @State private var query = ""
     @State private var sheet: TournamentSheet?
     @State private var tab = Tab.pick
     @State private var showBracket = false
@@ -50,7 +49,7 @@ private struct TournamentPage: View {
                 joinNotes(detail)
                 switch tab {
                 case .pick: MyPickView(store: store, detail: detail, settled: settled, sheet: $sheet, pickInView: $pickInView)
-                case .board: LeaderboardView(store: store, detail: detail, board: board, query: query)
+                case .board: LeaderboardView(store: store, detail: detail, board: board)
                 case .draw: DrawView(detail: detail, showBracket: $showBracket)
                 }
             } else if store.error == nil {
@@ -59,7 +58,6 @@ private struct TournamentPage: View {
         }
         .animation(.arrive, value: store.detail == nil)
         .safeAreaInset(edge: .bottom) { nextAction.padding(.bottom, 12).animation(.snappy, value: store.saved).animation(.snappy, value: pickInView) }
-        .boardSearch($query, active: tab == .board && board.board?.entries.isEmpty == false)
         .barTitle(tournament.name)
         .sheet(item: $sheet, onDismiss: { settled = store.saved }) { sheet in
             switch sheet {
@@ -166,21 +164,5 @@ private struct TournamentPage: View {
             joinError = dbError((error as? PostgrestError)?.message ?? errorText(error))
         }
         joining = false
-    }
-}
-
-private extension View {
-    /// The ranking's search, a button of the bar, there only while the Leaderboard tab shows a ranking. (Behind the page, not
-    /// around it: the page would be made again at each change of tab.)
-    func boardSearch(_ query: Binding<String>, active: Bool) -> some View {
-        background {
-            if active {
-                Color.clear
-                    .searchable(text: query, placement: .toolbar, prompt: Text(.tournamentSearchBoard))
-                    .searchToolbarBehavior(.minimize)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-            }
-        }
     }
 }

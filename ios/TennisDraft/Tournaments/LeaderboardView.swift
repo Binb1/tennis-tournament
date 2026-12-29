@@ -6,8 +6,7 @@ struct LeaderboardView: View {
     let store: TournamentStore
     let detail: TournamentDetail
     let board: BoardStore
-    /// The search of the ranking, held by the page, which shows the search bar.
-    let query: String
+    @State private var query = ""
     /// The league the ranking is limited to: its id, or empty for everyone. Kept on the device, as on the website.
     @AppStorage("league-scope") private var scope = ""
     @State private var showGrid = false
@@ -74,6 +73,7 @@ struct LeaderboardView: View {
             }
             .onCourtRow()
         }
+        Section { SearchRow(prompt: .tournamentSearchBoard, query: $query) }
         let shown = ranked.filter { $0.entry.matches(query, as: blocked.name(of: $0.entry.userID, $0.entry.name), in: detail) }
         Section {
             ForEach(shown) { row in
@@ -169,7 +169,8 @@ private struct GridPage: View {
     var body: some View {
         let locked = detail.rounds.filter { $0.locksAt <= now }
         CourtList {
-            if let round = locked.first(where: { $0.id == roundID }) ?? (detail.tournament.status == .finished ? locked.first : locked.last) {
+            // Opens on the last round with picks.
+            if let round = locked.first(where: { $0.id == roundID }) ?? locked.last(where: { round in ranked.contains { $0.entry.picks[round.id] != nil } }) ?? locked.last {
                 Section {
                     MenuRow(.drawRound, selection: Binding(get: { round.id }, set: { roundID = $0 })) {
                         ForEach(locked) { Text(roundName($0.name)).tag($0.id) }

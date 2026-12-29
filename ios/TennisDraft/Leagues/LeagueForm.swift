@@ -104,7 +104,7 @@ struct LeagueFormView: View {
         } else {
             Section {
                 FormField(label) {
-                    TextField(text: $text, prompt: Text(.leaguesNamePlaceholder).foregroundStyle(.quiet)) { Text(label) }
+                    TextField(text: $text, prompt: Text(.leaguesNamePlaceholder).foregroundStyle(.hint)) { Text(label) }
                         .font(.title3.weight(.semibold))
                         .textInputAutocapitalization(.sentences)
                         .focused($typing)

@@ -1,22 +1,20 @@
 import SwiftUI
 
-/// The background of every screen: the deep, calm colour of the court. A tournament's page has its print at the top, which
-/// drifts up at half the pace of the page.
+/// The background of every screen: the floor of the court. A page with a header has the print of its court over it, which
+/// leaves with the header.
 struct Court: View {
     fileprivate var scroll: ScrollOffset?
-    @Environment(\.theme) private var theme
-    @Environment(\.cardScheme) private var scheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        theme.canvas(scheme)
+        Color.clear
+            .overlay(alignment: .top) { CourtFloor(stands: scroll == nil) }
             .overlay(alignment: .top) {
                 if let scroll {
                     let height = scroll.wall + 160
                     CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
                         .frame(height: height)
                         .scaleEffect(1 + max(0, -scroll.y) / height, anchor: .top) // pulled down, it stretches
-                        .offset(y: -max(0, scroll.y) * (reduceMotion ? 1 : 0.5))
+                        .offset(y: -max(0, scroll.y))
                 }
             }
             .ignoresSafeArea()
@@ -59,26 +57,26 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
     @ViewBuilder let content: Content
     @State private var scroll = ScrollOffset()
     @State private var pinned = false
-    @Environment(\.theme) private var theme
-    @Environment(\.cardScheme) private var scheme
 
     var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
-                header.padding(.horizontal, Space.card).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { scroll.header = $0 + 44 }
-                Section {
-                    CourtSections { content }.padding(.top, Space.item)
-                } header: {
-                    // What passes under the bar and the tabs sinks into the court.
-                    tabs.frame(height: 44).padding(.horizontal, Space.card)
-                        .background { Veil().padding(.bottom, -Veil.fade).opacity(pinned ? 1 : 0) }
+        ScrollViewReader { page in
+            ScrollView {
+                LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
+                    header.padding(.horizontal, Space.card).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { scroll.header = $0 + 44 }
+                    Section {
+                        CourtSections { content }.padding(.top, Space.item)
+                    } header: {
+                        // What passes under the bar and the tabs sinks into the court.
+                        tabs.frame(height: 44).padding(.horizontal, Space.card)
+                            .background { Veil(scroll: scroll).opacity(pinned ? 1 : 0) }
+                    }
                 }
             }
+            .environment(\.pageScroll, page)
         }
         .modifier(CourtStyle())
         .background { Court(scroll: scroll) }
-        .underBar { Rectangle().fill(theme.canvas(scheme)).opacity(pinned ? 1 : 0) }
-        .underBar { if Tabs.self == EmptyView.self { Veil().padding(.bottom, -Veil.fade).opacity(pinned ? 1 : 0) } } // no tabs to fade under
+        .underBar { Veil(scroll: scroll, fade: Tabs.self == EmptyView.self ? 14 : 10).opacity(pinned ? 1 : 0) }
         .onScrollGeometryChange(for: CGPoint.self) { CGPoint(x: $0.contentInsets.top, y: $0.contentOffset.y + $0.contentInsets.top) } action: { _, new in
             scroll.y = new.y
             scroll.inset = new.x
@@ -89,25 +87,49 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
     }
 }
 
-/// The court over what scrolls away, solid then fading out at its lower edge.
+/// The page's own background again, over what scrolls away: solid, then fading out below its lower edge. A sheet has no
+/// court: there it is a plain colour.
 private struct Veil: View {
-    static let fade: CGFloat = 14
+    var scroll: ScrollOffset?
+    var fade: CGFloat = 14
     @Environment(\.theme) private var theme
     @Environment(\.cardScheme) private var scheme
+    @Environment(\.inSheet) private var inSheet
 
     var body: some View {
-        let canvas = theme.canvas(scheme)
-        VStack(spacing: 0) {
-            canvas
-            LinearGradient(colors: [canvas, canvas.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: Self.fade)
+        GeometryReader { proxy in
+            if inSheet {
+                theme.canvas(scheme)
+            } else {
+                Court(scroll: scroll).offset(y: -proxy.frame(in: .global).minY) // as it is on the screen
+            }
         }
+        .mask {
+            VStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: fade)
+            }
+        }
+        .padding(.bottom, -fade)
         .allowsHitTesting(false)
     }
 }
 
 private struct CourtStyle: ViewModifier {
+    @Environment(\.theme) private var theme
+    @Environment(\.cardScheme) private var scheme
+    @Environment(\.inSheet) private var inSheet
+
     func body(content: Content) -> some View {
         content
+            .overlay(alignment: .bottom) {
+                // Cards are dimmed as they pass under the tab bar: through its glass the names stay readable.
+                Color.clear.frame(height: 0).background(alignment: .top) {
+                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: theme.canvas(scheme).opacity(0.55), location: 0.3)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 100).opacity(inSheet ? 0 : 1)
+                }
+                .allowsHitTesting(false).accessibilityHidden(true)
+            }
             .buttonStyle(RowStyle())
             .disclosureGroupStyle(RowDisclosureStyle())
             .labeledContentStyle(RowLabeledStyle())
@@ -311,6 +333,9 @@ extension EnvironmentValues {
     /// and dark glass.
     @Entry var cardScheme = ColorScheme.light
 
+    /// Scrolls the page to one of its rows.
+    @Entry fileprivate(set) var pageScroll: ScrollViewProxy?
+
     /// On the glass of a sheet, not on the court.
     @Entry fileprivate var inSheet = false
 }
@@ -328,7 +353,7 @@ private struct OnCourt: ViewModifier {
             .scrollEdgeEffectStyle(.soft, for: .top)
             // Through the glass alone, the cards would mix with the bar's title: they sink into the court under it.
             .underBar {
-                Veil().padding(.bottom, -Veil.fade).opacity(scrolled ? 1 : 0).animation(.smooth(duration: 0.2), value: scrolled)
+                Veil().opacity(scrolled ? 1 : 0).animation(.smooth(duration: 0.2), value: scrolled)
             }
             .toolbarColorScheme(.dark, for: .navigationBar)
     }
@@ -346,5 +371,35 @@ private struct OffCourt<Alert: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content.background { alert.environment(\.colorScheme, .dark) }
+    }
+}
+
+// MARK: - The search of a ranking
+
+/// The field over a ranking that keeps the rows with these words. In use, it goes to the top of the page: the keyboard would
+/// cover the rows found.
+struct SearchRow: View {
+    let prompt: LocalizedStringResource
+    @Binding var query: String
+    @Environment(\.pageScroll) private var page
+    @FocusState private var typing: Bool
+
+    var body: some View {
+        HStack(spacing: Space.item) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.quiet).accessibilityHidden(true)
+            TextField(text: $query, prompt: Text(prompt).foregroundStyle(.hint)) { Text(prompt) }
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+                .focused($typing)
+            if !query.isEmpty {
+                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.quiet).padding(10).contentShape(.rect) }
+                    .buttonStyle(.plain).padding(-10).accessibilityLabel(Text(.shellClearSearch))
+            }
+        }
+        .id("search")
+        .onChange(of: typing) {
+            if typing { withAnimation(.snappy) { page?.scrollTo("search", anchor: UnitPoint(x: 0.5, y: 0.13)) } } // under the tabs
+        }
     }
 }

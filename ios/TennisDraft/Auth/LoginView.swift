@@ -54,7 +54,7 @@ struct LoginView: View {
         } content: {
             Section {
                 FormField(.loginEmail) {
-                    TextField(.loginEmail, text: $email, prompt: Text(.loginEmailPlaceholder).foregroundStyle(.quiet))
+                    TextField(.loginEmail, text: $email, prompt: Text(.loginEmailPlaceholder).foregroundStyle(.hint))
                         .textContentType(.username)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
@@ -64,7 +64,7 @@ struct LoginView: View {
                         .onSubmit { focus = .password }
                 }
                 FormField(.loginPassword) {
-                    SecureField(.loginPassword, text: $password, prompt: Text(signUp ? .loginPasswordHint : .loginPassword).foregroundStyle(.quiet))
+                    SecureField(.loginPassword, text: $password, prompt: Text(signUp ? .loginPasswordHint : .loginPassword).foregroundStyle(.hint))
                         .textContentType(signUp ? .newPassword : .password)
                         .focused($focus, equals: .password)
                         .submitLabel(.go)
