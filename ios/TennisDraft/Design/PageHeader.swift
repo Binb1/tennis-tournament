@@ -13,13 +13,14 @@ struct PageHeader<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
             if let title {
                 Text(title)
                     .font(.display(46))
                     .textCase(.uppercase)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
+                    .lineSpacing(-8)
                     .minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
             }

@@ -5,13 +5,10 @@ struct RulesView: View {
     var body: some View {
         CourtPage {
             PageHeader(title: String(localized: .rulesTitle)) {
-                VStack(spacing: Space.line) {
-                    Text(.rulesTagline).font(.headline)
-                    Text(.rulesIntro).font(.subheadline).foregroundStyle(.quiet)
-                }
-                .multilineTextAlignment(.center)
+                Text(.rulesTagline).font(.headline).multilineTextAlignment(.center)
             }
         } content: {
+            Section { Text(.rulesIntro) }
             rule(.rulesPickTitle, [.rulesPick1, .rulesPick2, .rulesPick3, .rulesPick4])
             rule(.rulesLockTitle, [.rulesLock1, .rulesLock2, .rulesLock3, .rulesLock4])
             rule(.rulesOutTitle, [.rulesOut1, .rulesOut2, .rulesOut3, .rulesOut4])

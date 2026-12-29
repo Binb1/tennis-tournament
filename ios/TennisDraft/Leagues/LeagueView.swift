@@ -26,7 +26,7 @@ struct LeagueView: View {
 
     var body: some View {
         CourtPage {
-            if let league = store.league(id) { PageHeader(title: league.name) { Text(league.subtitle(for: store.userID)).chip() } } else { PageHeader(title: String(localized: .shellNavLeagues)) }
+            if let league = store.league(id) { PageHeader(title: league.name) { Text(league.subtitle(for: store.userID)).font(.subheadline).foregroundStyle(.quiet) } } else { PageHeader(title: String(localized: .shellNavLeagues)) }
         } content: {
             if let league = store.league(id) {
                 OfflineNote(since: store.leagueOffline)
