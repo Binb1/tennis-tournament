@@ -6,7 +6,7 @@ struct CourtPrint: View {
         /// A piece of the court on the right, the text beside it on one plain colour. The number, any number, chooses the piece and its tilt.
         case card(Int)
         /// The end of the court at the top of a page: the court behind the bar, which is `bar` high, then plain ground for the
-        /// header. The wall starts at `wall` on the right edge of the screen and goes down to the left; behind it, the canvas.
+        /// header. The wall starts at `wall` on the right edge of the screen and goes down to the left; behind it, nothing.
         case page(bar: CGFloat, wall: CGFloat)
         /// A small square in a row.
         case thumbnail
@@ -47,7 +47,6 @@ struct CourtPrint: View {
             case .thumbnail:
                 court.place(x: -Self.width / 2, y: 0, at: CGPoint(x: size.width * 0.3, y: size.height * 0.72), degrees: 30, scale: scale)
             }
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(theme.canvas(scheme)))
             court.fill(Self.ground(beside: 13, behind: back + 0.9), with: .color(theme.wall(scheme)))
             court.fill(Self.ground(beside: 12, behind: back), with: .color(theme.surround(scheme)))
             court.fill(Self.ground(beside: 0, behind: 0), with: .color(theme.court(scheme)))

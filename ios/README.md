@@ -22,8 +22,8 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
 - `TennisDraft/Backend`: Supabase client and public keys, `Session` (who is signed in), analytics, the models and
   reads (`Tournament`, `TournamentDetail`), the pick rules (`PickRules`, which only explain: the database decides), the
   draw as a bracket (`Bracket`), what a tournament's page shows and saves (`TournamentStore`), scoring, flags, and `Offline` (reads fall back on their last answer when the network fails; writes never do).
-- `TennisDraft/Design`: `Theme` (the 13 courts: a surface and an accent; read with `@Environment(\.theme)`), `Court`
-  (the one background of every screen: change it there; `CourtStack`, a navigation stack on it; `CourtList`, a list of glass cards; `CourtPage`, a page
+- `TennisDraft/Design`: `Theme` (the 13 courts: a surface and an accent; read with `@Environment(\.theme)`), `CourtFloor`
+  (the one background of every screen, the corner of the court's stadium: change it there), `Court` (what puts it behind a page; `CourtStack`, a navigation stack on it; `CourtList`, a list of glass cards; `CourtPage`, a page
   with a header on the court and, if needed, tabs that stay under the bar), `CourtPrint` (the court's lines, on pages and
   cards), `Glass` (cards, buttons, chips, tabs and motion), `Space` (the few sizes every screen shares), `ThemeStore` (which court to paint), shared components.
 - `TennisDraft/Design`, the brand: `Stadium` (seen from above; `StadiumLook` has each
