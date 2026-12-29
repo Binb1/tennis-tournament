@@ -2,9 +2,9 @@ import { useState, type ComponentProps, type ReactNode } from "react"
 import { Link, NavLink } from "react-router-dom"
 import { Eye, EyeOff, ListOrdered, Search, Shield, Trophy, User, Users, type LucideIcon } from "lucide-react"
 
-import { BallMark } from "@/components/court/BallMark"
 import { LangSwitch } from "@/components/court/LangSwitch"
 import { PixelLoader } from "@/components/pixel/Animations"
+import { Logo } from "@/components/court/Logo"
 import { SurfaceMenu } from "@/components/court/SurfacePicker"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
@@ -34,9 +34,9 @@ export function AppShell({ children, bare = false, wide = false }: { children: R
         !bare && "pb-(--tabbar) [--tabbar:calc(3.5rem+env(safe-area-inset-bottom))] md:[--tabbar:0px]",
       )}
     >
-      <SiteHeader wide={wide}>
+      <SiteHeader>
         {!bare && (
-          <nav className="hidden gap-4 text-sm font-medium md:flex">
+          <nav className="mr-2 hidden gap-4 text-sm font-medium md:flex lg:gap-5">
             {items.map(([to, label]) => (
               <NavItem key={to} to={to}>
                 {label}
@@ -67,7 +67,7 @@ function TabBar({ items }: { items: [string, string, LucideIcon][] }) {
           className={({ isActive }) =>
             cn(
               "flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-bold tracking-[0.1em] uppercase [font-stretch:85%]",
-              isActive ? "text-chalk" : "text-chalk/65",
+              isActive ? "text-chalk" : "text-chalk/80",
             )
           }
         >
@@ -85,22 +85,24 @@ function TabBar({ items }: { items: [string, string, LucideIcon][] }) {
 
 /**
  * The backdrop wall behind the baseline: the header on every page,
- * then a thin band in the tournament colours. Wordmark stays in Shrikhand (brand).
+ * then a thin band in the tournament colours. The net of the logo takes the colour of the court.
+ * `children` go before the language and the court, `action` after them.
  */
-export function SiteHeader({ children, wide = false }: { children?: ReactNode; wide?: boolean }) {
+export function SiteHeader({ children, action }: { children?: ReactNode; action?: ReactNode }) {
   const { session } = useAuth()
   return (
     <header className="relative z-20">
       <div className="wall">
-        <div className={cn("mx-auto flex max-w-[600px] items-center justify-between gap-2 px-4 py-1.5 md:py-4", wide && "lg:max-w-[1400px]")}>
-          <Link to={session ? "/tournois" : "/"} className="px-serve flex min-h-11 shrink-0 items-center gap-2 font-brand text-lg leading-none min-[400px]:text-xl">
-            <BallMark className="px-serve-ball" />
-            Tennis Draft
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-4 py-1.5 md:py-4">
+          <Link to={session ? "/tournois" : "/"} className="flex min-h-11 shrink-0 items-center">
+            <Logo className="h-[34px] w-auto min-[430px]:h-10 md:h-12" />
           </Link>
-          <div className="flex items-center gap-2 min-[400px]:gap-3">
+          {/* On a phone everything has to hold on one line, "Iniciar sesión" too. */}
+          <div className="flex items-center gap-1.5 min-[430px]:gap-2 max-[430px]:[&_.btn]:px-2.5 max-[430px]:[&_.btn]:text-base">
             {children}
             <LangSwitch />
             <SurfaceMenu />
+            {action}
           </div>
         </div>
       </div>
@@ -115,14 +117,14 @@ export function SiteFooter({ className }: { className?: string }) {
     <footer className={cn("relative z-10", className)}>
       <div aria-hidden="true" className="wall-band rotate-180" />
       <div className="wall flex h-16 items-center justify-center gap-3 min-[360px]:gap-4">
-        <span className="font-brand text-sm leading-none opacity-45">Tennis Draft</span>
-        <Link to="/regles" className="inline-flex min-h-11 items-center text-xs font-medium text-chalk/80 underline underline-offset-4 hover:text-chalk">
+        <Logo className="h-7 w-auto opacity-60" />
+        <Link to="/regles" className="text-action text-xs">
           {t("shell.rules")}
         </Link>
-        <Link to="/points" className="inline-flex min-h-11 items-center text-xs font-medium text-chalk/80 underline underline-offset-4 hover:text-chalk">
+        <Link to="/points" className="text-action text-xs">
           {t("shell.points")}
         </Link>
-        <Link to="/sponsoring" className="inline-flex min-h-11 items-center text-xs font-medium text-chalk/80 underline underline-offset-4 hover:text-chalk">
+        <Link to="/sponsoring" className="text-action text-xs">
           {t("shell.sponsors")}
         </Link>
       </div>
@@ -146,7 +148,7 @@ function NavItem({ to, children }: { to: string; children: ReactNode }) {
   )
 }
 
-/** Page title in Shrikhand, with an optional eyebrow, then the net. */
+/** Page title in the display face, with an optional eyebrow, then the net. */
 export function PageTitle({ eyebrow, children, aside }: { eyebrow?: ReactNode; children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-6">
@@ -175,41 +177,56 @@ export function Net({ className }: { className?: string }) {
 
 /** A court box: chalk-outlined rectangle. */
 export function Box({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("border-2 border-chalk/90", className)} {...props} />
+  return <div className={cn("rounded-lg border-2 border-chalk/90", className)} {...props} />
 }
 
-/** Chalk button look, for links that act as buttons. */
-export const CHALK_BUTTON =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[2px] bg-chalk px-5 py-3 text-[13px] font-bold tracking-[0.14em] text-button-ink uppercase outline outline-1 outline-offset-[3px] outline-chalk/70 transition-colors [font-stretch:85%] hover:bg-white disabled:opacity-60"
+/* The looks of the buttons and fields are in index.css (btn, tray, field), links can use them too. */
 
-/** Chalk button, same as the landing CTA. */
+/** Main action: solid cream. */
 export function ChalkButton({ className, ...props }: ComponentProps<"button">) {
+  return <button className={cn("btn btn-chalk", className)} {...props} />
+}
+
+/** Second action: a tint of the court. */
+export function TintButton({ className, ...props }: ComponentProps<"button">) {
+  return <button className={cn("btn", className)} {...props} />
+}
+
+/** A filter, or one choice of a list (rounds, seasons, leagues). Pass aria-pressed, or role="radio" and aria-checked. */
+export function ChipButton({ className, ...props }: ComponentProps<"button">) {
+  return <button className={cn("btn btn-sm", className)} {...props} />
+}
+
+/** One choice out of a few, always all visible. */
+export function Segmented<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+  className,
+}: {
+  label: string
+  value: T
+  onChange: (v: T) => void
+  options: [T, string][]
+  className?: string
+}) {
   return (
-    <button className={cn(CHALK_BUTTON, className)} {...props} />
+    <div role="radiogroup" aria-label={label} className={cn("tray", className)}>
+      {options.map(([key, text]) => (
+        <button key={key} type="button" role="radio" aria-checked={value === key} onClick={() => onChange(key)} className="btn tray-btn">
+          {text}
+        </button>
+      ))}
+    </div>
   )
 }
 
-/** Line-only button, for secondary actions. */
-export function LineButton({ className, ...props }: ComponentProps<"button">) {
-  return (
-    <button
-      className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-[2px] border-2 border-chalk/90 px-4 py-2 text-[13px] font-bold tracking-[0.14em] uppercase transition-colors [font-stretch:85%] hover:bg-chalk/10 disabled:opacity-60",
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-export function Field({ label, hint, ...props }: ComponentProps<"input"> & { label: string; hint?: string }) {
+export function Field({ label, hint, className, ...props }: ComponentProps<"input"> & { label: string; hint?: string }) {
   return (
     <label className="block">
       <span className="micro-label mb-2">{label}</span>
-      <input
-        className="h-12 w-full rounded-[2px] border-2 border-chalk/90 bg-brick/25 px-3 text-base text-chalk placeholder:text-chalk/50 focus:bg-brick/40 focus:outline-none"
-        {...props}
-      />
+      <input className={cn("field", className)} {...props} />
       {hint && <span className="mt-1.5 block text-xs text-chalk/75">{hint}</span>}
     </label>
   )
@@ -223,17 +240,13 @@ export function PasswordField({ label, hint, ...props }: Omit<ComponentProps<"in
       <label className="block">
         <span className="micro-label mb-2">{label}</span>
         <span className="relative block">
-          <input
-            type={visible ? "text" : "password"}
-            className="h-12 w-full rounded-[2px] border-2 border-chalk/90 bg-brick/25 pr-12 pl-3 text-base text-chalk placeholder:text-chalk/50 focus:bg-brick/40 focus:outline-none"
-            {...props}
-          />
+          <input type={visible ? "text" : "password"} className="field pr-12" {...props} />
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? t("shell.hidePassword") : t("shell.showPassword")}
             aria-pressed={visible}
-            className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-chalk/80 hover:text-chalk"
+            className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center rounded-lg text-chalk/80 hover:text-chalk"
           >
             {visible ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
           </button>
@@ -249,13 +262,7 @@ export function SearchInput({ value, onChange, placeholder }: { value: string; o
     <label className="relative block">
       <span className="sr-only">{placeholder}</span>
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-chalk/70" />
-      <input
-        type="search"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="h-11 w-full rounded-[2px] border-2 border-chalk/90 bg-brick/25 pr-3 pl-9 text-base text-chalk placeholder:text-chalk/55 focus:bg-brick/40 focus:outline-none"
-      />
+      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="field pl-9" />
     </label>
   )
 }
@@ -270,9 +277,9 @@ export function FindMe({ onFind }: { onFind: () => void }) {
     requestAnimationFrame(() => document.getElementById(ME_ROW)?.scrollIntoView({ behavior: "smooth", block: "center" }))
   }
   return (
-    <LineButton onClick={find} className="shrink-0 px-3">
+    <TintButton onClick={find} className="shrink-0 px-4">
       {t("shell.findMe")}
-    </LineButton>
+    </TintButton>
   )
 }
 
@@ -283,10 +290,10 @@ export function Loading({ label = t("shell.loading") }: { label?: string }) {
 /** Inline error (RPC messages: pass them through lib/i18n dbError). */
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex items-start justify-between gap-3 border-l-4 border-chalk bg-brick/60 px-4 py-3 text-sm">
+    <div role="alert" className="flex items-start justify-between gap-3 rounded-r-lg border-l-4 border-chalk bg-brick/60 px-4 py-3 text-sm">
       <span>{message}</span>
       {onRetry && (
-        <button onClick={onRetry} className="-my-3 min-h-11 shrink-0 font-bold underline underline-offset-4">
+        <button onClick={onRetry} className="text-action -my-3 shrink-0">
           {t("shell.retry")}
         </button>
       )}
@@ -299,7 +306,7 @@ export function Tag({ tone, children }: { tone: "alive" | "out" | "win" | "neutr
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-[2px] px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] whitespace-nowrap uppercase [font-stretch:85%]",
+        "inline-flex items-center rounded-sm px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] whitespace-nowrap uppercase [font-stretch:85%]",
         tone === "alive" && "bg-canvas text-chalk",
         tone === "out" && "bg-brick text-chalk-dim",
         tone === "win" && "bg-ball text-ink",

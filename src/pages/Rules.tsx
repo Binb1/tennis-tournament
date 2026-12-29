@@ -46,7 +46,7 @@ export default function Rules() {
       </div>
 
       <p className="mt-10 text-sm">
-        <Link to={session ? "/tournois" : "/connexion"} className="inline-flex min-h-11 items-center underline underline-offset-4">
+        <Link to={session ? "/tournois" : "/connexion"} className="text-action">
           {session ? t("rules.seeTournaments") : t("rules.loginToPlay")}
         </Link>
       </p>

@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { ChevronRight } from "lucide-react"
 
-import { AppShell, Box, ChalkButton, ErrorBox, LineButton, Loading, PageTitle, ResultTag, Tag } from "@/components/court/AppShell"
+import { AppShell, Box, ChalkButton, ErrorBox, Loading, PageTitle, ResultTag, Tag, TintButton } from "@/components/court/AppShell"
 import { Flag } from "@/components/court/PlayerLabel"
 import { useAuth } from "@/lib/auth"
 import { dbError, roundName, t } from "@/lib/i18n"
@@ -56,7 +56,7 @@ function SocialsEditor() {
     return (
       <div className="mt-2 flex flex-wrap items-center gap-x-5">
         <SocialLinks p={profile} />
-        <button onClick={open} className="min-h-11 text-sm text-chalk/85 underline underline-offset-4 hover:text-chalk">
+        <button onClick={open} className="text-action">
           {hasAny ? t("profile.editSocials") : t("profile.addSocials")}
         </button>
       </div>
@@ -76,9 +76,9 @@ function SocialsEditor() {
       <p className="text-xs text-chalk/75">{t("profile.socialsHint")}</p>
       {error && <ErrorBox message={error} />}
       <div className="grid grid-cols-2 gap-3">
-        <LineButton type="button" onClick={() => setEditing(false)} disabled={saving}>
+        <TintButton type="button" onClick={() => setEditing(false)} disabled={saving}>
           {t("profile.cancel")}
-        </LineButton>
+        </TintButton>
         <ChalkButton type="submit" disabled={saving}>
           {saving ? t("profile.saving") : t("profile.save")}
         </ChalkButton>
@@ -178,15 +178,15 @@ export default function Profile() {
         {error && <ErrorBox message={error} />}
         {!rows && !error && <Loading />}
         {rows && rows.length === 0 && (
-          <p className="border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">
+          <p className="rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">
             {t("profile.empty")}{" "}
-            <Link to="/tournois" className="inline-block py-3 underline underline-offset-4">
+            <Link to="/tournois" className="text-action">
               {t("profile.seeTournaments")}
             </Link>
           </p>
         )}
         {rows && rows.length > 0 && (
-          <ul className="border-2 border-chalk/90">
+          <ul className="overflow-clip rounded-lg border-2 border-chalk/90">
             {rows.map((r) => {
               const tn = r.tournaments
               const s = statuses[r.id]
@@ -228,13 +228,13 @@ export default function Profile() {
         )}
       </section>
 
-      <LineButton onClick={signOut} className="w-full">
+      <TintButton onClick={signOut} className="w-full">
         {t("profile.signOut")}
-      </LineButton>
+      </TintButton>
 
       <section className="mt-12 border-t-2 border-chalk/60 pt-6">
         {!confirming ? (
-          <button onClick={() => setConfirming(true)} className="min-h-11 text-sm font-medium underline underline-offset-4">
+          <button onClick={() => setConfirming(true)} className="text-action">
             {t("profile.deleteAccount")}
           </button>
         ) : (
@@ -249,14 +249,10 @@ export default function Profile() {
               </div>
             )}
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <LineButton onClick={() => setConfirming(false)} disabled={deleting}>
+              <TintButton onClick={() => setConfirming(false)} disabled={deleting}>
                 {t("profile.cancel")}
-              </LineButton>
-              <button
-                onClick={deleteAccount}
-                disabled={deleting}
-                className="min-h-11 rounded-[2px] bg-ink px-4 text-[13px] font-bold tracking-[0.14em] text-chalk uppercase [font-stretch:85%] hover:bg-ink/85 disabled:opacity-60"
-              >
+              </TintButton>
+              <button onClick={deleteAccount} disabled={deleting} className="btn btn-danger">
                 {deleting ? t("profile.deleting") : t("profile.delete")}
               </button>
             </div>
@@ -294,11 +290,11 @@ function MySeasons({ mine, players }: { mine: Ranked[]; players: Record<number, 
     <section className="mb-10">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="micro-label">{t("profile.mySeason", { year: cur.season })}</h2>
-        <Link to="/saison" className="text-sm underline underline-offset-4">
+        <Link to="/saison" className="text-action -my-3">
           {t("profile.ranking")}
         </Link>
       </div>
-      <div className="grid grid-cols-2 border-2 border-chalk/90">
+      <div className="grid grid-cols-2 rounded-lg border-2 border-chalk/90">
         {tiles.map((tile, i) => (
           <div key={tile.label} className={`px-4 py-3 ${i % 2 ? "border-l-2 border-chalk/50" : ""} ${i > 1 ? "border-t-2 border-chalk/50" : ""}`}>
             <span className="micro-label">{tile.label}</span>

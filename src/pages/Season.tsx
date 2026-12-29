@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react"
 import { Link } from "react-router-dom"
 
-import { AppShell, Box, ErrorBox, FindMe, Loading, ME_ROW, PageTitle, SearchInput } from "@/components/court/AppShell"
+import { AppShell, Box, ChipButton, ErrorBox, FindMe, Loading, ME_ROW, PageTitle, SearchInput } from "@/components/court/AppShell"
 import { LeagueScope, useLeagueScope } from "@/components/court/LeagueScope"
 import { ClimbArrow, PixelPodium } from "@/components/pixel/Animations"
 import { useAuth } from "@/lib/auth"
@@ -79,12 +79,12 @@ export default function Season() {
         </Link>
       </p>
       {rows && preSeason && latest?.season === season && ranked.length > 0 && (
-        <p className="-mt-3 mb-6 border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
+        <p className="-mt-3 mb-6 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
           {t("season.startsOn", { year: season, date: formatDate(latest.opensAt) })}
         </p>
       )}
       {resetAt && new Date(resetAt).getFullYear() === season && (
-        <p className="-mt-3 mb-6 border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
+        <p className="-mt-3 mb-6 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
           {t("season.resetNote", { date: formatDate(resetAt) })}
         </p>
       )}
@@ -94,16 +94,9 @@ export default function Season() {
       {seasons.length > 1 && (
         <div className="mb-6 flex flex-wrap gap-2">
           {seasons.map((s) => (
-            <button
-              key={s}
-              onClick={() => setChosen(s)}
-              className={cn(
-                "min-h-11 rounded-[2px] border-2 px-3 text-sm font-bold tabular-nums",
-                s === season ? "border-chalk bg-chalk text-ink" : "border-chalk/60 hover:bg-chalk/10",
-              )}
-            >
+            <ChipButton key={s} aria-pressed={s === season} onClick={() => setChosen(s)}>
               {s}
-            </button>
+            </ChipButton>
           ))}
         </div>
       )}
@@ -135,9 +128,9 @@ export default function Season() {
       )}
 
       {rows && ranked.length === 0 && (
-        <p className="border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">
+        <p className="rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">
           {t("season.noPoints")}{" "}
-          <Link to="/tournois" className="inline-block py-3 underline underline-offset-4">
+          <Link to="/tournois" className="text-action">
             {t("season.seeTournaments")}
           </Link>
         </p>
@@ -162,11 +155,11 @@ export default function Season() {
       )}
 
       {ranked.length > 0 && shown.length === 0 && (
-        <p className="border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("season.noneFound")}</p>
+        <p className="rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("season.noneFound")}</p>
       )}
 
       {shown.length > 0 && (
-        <ol className="border-2 border-chalk/90">
+        <ol className="overflow-clip rounded-lg border-2 border-chalk/90">
           {shown.map((r) => {
             const mine = r.user_id === uid
             // Climbing: my row slides up from where it was (rows are ~66 px), over the others.
@@ -186,7 +179,7 @@ export default function Season() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">
                     {displayName(r)}
-                    {mine && <span className="ml-1.5 text-xs opacity-75">{t("season.me")}</span>}
+                    {mine && <span className="ml-1.5 text-xs">{t("season.me")}</span>}
                   </p>
                   <p className="text-xs text-chalk/80">
                     {t("season.roundsWon", { count: r.rounds_won })} · {t("season.tournaments", { count: r.tournaments_played })}

@@ -41,7 +41,7 @@ export function HandleField({ label, ...props }: ComponentProps<"input"> & { lab
   return (
     <label className="block">
       <span className="micro-label mb-2">{label}</span>
-      <span className="flex h-12 w-full items-center rounded-[2px] border-2 border-chalk/90 bg-brick/25 focus-within:bg-brick/40">
+      <span className="field flex items-center px-0 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-chalk">
         <span aria-hidden="true" className="pl-3 text-base text-chalk/70">
           @
         </span>
@@ -62,7 +62,7 @@ export function HandleField({ label, ...props }: ComponentProps<"input"> & { lab
 /** Small icon links to a user's public profiles. Clicks don't bubble (rows can be tappable). */
 export function SocialIcons({ p, className }: { p: Socials | null | undefined; className?: string }) {
   if (!p || (!p.x_handle && !p.instagram_handle)) return null
-  const link = "inline-flex size-6 items-center justify-center rounded-[2px] text-chalk/75 hover:bg-chalk/15 hover:text-chalk"
+  const link = "inline-flex size-6 items-center justify-center rounded-sm text-chalk/75 hover:bg-chalk/15 hover:text-chalk"
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation()
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-0.5", className)}>
@@ -91,7 +91,7 @@ export function SocialIcons({ p, className }: { p: Socials | null | undefined; c
 /** Handles as labelled links (profile page). */
 export function SocialLinks({ p }: { p: Socials | null | undefined }) {
   if (!p || (!p.x_handle && !p.instagram_handle)) return null
-  const link = "inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4"
+  const link = "text-action"
   return (
     <p className="flex flex-wrap gap-x-5">
       {p.x_handle && (

@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { Link, useParams } from "react-router-dom"
 import { ArrowLeft } from "lucide-react"
 
-import { AppShell, Box, ChalkButton, ErrorBox, Field, LineButton, Loading, PageTitle, Tag } from "@/components/court/AppShell"
+import { AppShell, Box, ChalkButton, ErrorBox, Field, Loading, PageTitle, Tag, TintButton } from "@/components/court/AppShell"
 import type { Category } from "@/lib/scoring"
 import { suggestTheme, themeLabel, useThemeOverride } from "@/lib/theme"
 import { formatTime, useNow } from "@/lib/time"
 import { cn } from "@/lib/utils"
 import { suggestCountry } from "@/lib/flags"
-import { CategorySelect, CountryField, logAdmin, selectClass, ThemeSelect } from "@/pages/admin/AdminHome"
+import { CategorySelect, CountryField, logAdmin, ThemeSelect } from "@/pages/admin/AdminHome"
 import {
   STATUS_LABEL,
   displayName,
@@ -183,7 +183,7 @@ function StatusSection({ data, onChanged }: Props) {
           <span
             key={s}
             className={cn(
-              "rounded-[2px] border-2 px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] uppercase [font-stretch:85%]",
+              "rounded-sm border-2 px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] uppercase [font-stretch:85%]",
               s === data.t.status ? "border-chalk bg-chalk text-ink" : "border-chalk/40 text-chalk/70",
             )}
           >
@@ -213,9 +213,9 @@ function StatusSection({ data, onChanged }: Props) {
           </ChalkButton>
         )}
         {prev && (
-          <LineButton onClick={() => move(prev)} disabled={!!busy}>
+          <TintButton onClick={() => move(prev)} disabled={!!busy}>
             Revenir à « {STATUS_LABEL[prev]} »
-          </LineButton>
+          </TintButton>
         )}
       </div>
       {error && <div className="mt-3"><ErrorBox message={error} /></div>}
@@ -244,7 +244,7 @@ function StyleSection({ data, onChanged }: Props) {
       {suggested && suggested !== current && (
         <p className="mt-2 text-sm text-chalk/85">
           Suggéré d'après le nom : {themeLabel(suggested)}.{" "}
-          <button type="button" className="font-bold underline underline-offset-4" disabled={!!busy} onClick={() => save(suggested)}>
+          <button type="button" className="text-action" disabled={!!busy} onClick={() => save(suggested)}>
             Appliquer
           </button>
         </p>
@@ -313,7 +313,7 @@ function CountrySection({ data, onChanged }: Props) {
           Suggéré d'après le nom : {suggested}.{" "}
           <button
             type="button"
-            className="font-bold underline underline-offset-4"
+            className="text-action"
             disabled={!!busy}
             onClick={() => {
               setValue(suggested)
@@ -371,8 +371,6 @@ function RoundRow({ round, onChanged }: { round: Round; onChanged: () => Promise
     })
   }
 
-  const input =
-    "h-11 w-full rounded-[2px] border-2 border-chalk/90 bg-brick/25 px-3 text-base text-chalk focus:bg-brick/40 focus:outline-none disabled:opacity-60"
   return (
     <li className="border-t-2 border-chalk/40 pt-4 first:border-t-0 first:pt-0">
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -382,27 +380,27 @@ function RoundRow({ round, onChanged }: { round: Round; onChanged: () => Promise
         ) : round.locks_at_manual ? (
           <span className="flex items-center gap-2">
             <Tag tone="alert">Manuel</Tag>
-            <LineButton onClick={unpin} disabled={!!busy}>
+            <TintButton onClick={unpin} disabled={!!busy} className="btn-sm">
               Repasser en auto
-            </LineButton>
+            </TintButton>
           </span>
         ) : (
           <Tag tone="neutral">Auto · 1er match</Tag>
         )}
       </div>
       <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-        <input aria-label="Nom du tour" className={input} value={name} disabled={locked} onChange={(e) => setName(e.target.value)} />
+        <input aria-label="Nom du tour" className="field" value={name} disabled={locked} onChange={(e) => setName(e.target.value)} />
         <input
           aria-label="Verrouillage"
           type="datetime-local"
-          className={input}
+          className="field"
           value={locksAt}
           disabled={locked}
           onChange={(e) => setLocksAt(e.target.value)}
         />
-        <LineButton onClick={save} disabled={locked || !dirty || !name.trim() || !locksAt || !!busy}>
+        <TintButton onClick={save} disabled={locked || !dirty || !name.trim() || !locksAt || !!busy}>
           {busy ? "…" : "Enregistrer"}
-        </LineButton>
+        </TintButton>
       </div>
       {error && <div className="mt-2"><ErrorBox message={error} /></div>}
     </li>
@@ -481,7 +479,7 @@ function DrawSection({ data, onChanged }: Props) {
               onChange={(e) => setCsv(e.target.value)}
               rows={6}
               placeholder={"Carlos Alcaraz,1,\nJannik Sinner,2,\nQualifié A,,"}
-              className="w-full rounded-[2px] border-2 border-chalk/90 bg-brick/25 px-3 py-2 font-mono text-sm text-chalk placeholder:text-chalk/50 focus:bg-brick/40 focus:outline-none"
+              className="field h-auto py-2 font-mono text-sm"
             />
           </label>
           <ChalkButton onClick={importCsv} disabled={!csv.trim() || !!busy} className="w-full">
@@ -492,16 +490,16 @@ function DrawSection({ data, onChanged }: Props) {
         <p className="mb-4 text-sm text-chalk/85">Le tableau n'est plus modifiable une fois le tournoi en cours.</p>
       )}
       {error && <div className="mb-3"><ErrorBox message={error} /></div>}
-      <ul className="border-2 border-chalk/90">
+      <ul className="overflow-clip rounded-lg border-2 border-chalk/90">
         {data.players.map((p) => (
           <li key={p.id} className="flex min-h-11 items-center gap-3 border-t-2 border-chalk/50 px-3 py-1.5 first:border-t-0">
-            <span className="w-8 shrink-0 text-xs font-bold opacity-70 tabular-nums">{p.seed ? `[${p.seed}]` : ""}</span>
+            <span className="w-8 shrink-0 text-xs font-bold tabular-nums">{p.seed ? `[${p.seed}]` : ""}</span>
             <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
             {editable && (
               <button
                 onClick={() => remove(p)}
                 disabled={!!busy}
-                className="shrink-0 text-xs font-bold underline underline-offset-4 disabled:opacity-50"
+                className="text-action -my-1.5 shrink-0"
               >
                 Retirer
               </button>
@@ -620,7 +618,7 @@ function ResultsSection({ data, onChanged }: Props) {
           const inPlay = inPlayOf(r)
           const done = inPlay.filter((p) => resultOf.get(`${p.id}:${r.id}`)?.result).length
           return (
-            <details key={r.id} open={r.id === current?.id} className="border-2 border-chalk/90">
+            <details key={r.id} open={r.id === current?.id} className="overflow-clip rounded-lg border-2 border-chalk/90">
               <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-3">
                 <span className="font-display text-xl leading-tight">{r.name}</span>
                 <span className="text-xs font-bold tabular-nums">
@@ -633,7 +631,7 @@ function ResultsSection({ data, onChanged }: Props) {
                   const key = `${p.id}:${r.id}`
                   return (
                     <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t-2 border-chalk/50 px-3 py-2">
-                      <span className="w-8 shrink-0 text-xs font-bold opacity-70 tabular-nums">{p.seed ? `[${p.seed}]` : ""}</span>
+                      <span className="w-8 shrink-0 text-xs font-bold tabular-nums">{p.seed ? `[${p.seed}]` : ""}</span>
                       {/* Name + source on the first line; result controls wrap below on phones. */}
                       <span className="min-w-0 flex-1 basis-40 truncate font-medium">{p.name}</span>
                       {res && <Tag tone={res.source === "api" ? "neutral" : "alert"}>{res.source === "api" ? "API" : "Manuel"}</Tag>}
@@ -644,7 +642,7 @@ function ResultsSection({ data, onChanged }: Props) {
                         <button
                           onClick={() => set(p, r, null)}
                           disabled={busy === key}
-                          className="min-h-9 shrink-0 text-xs font-bold underline underline-offset-4 disabled:opacity-50"
+                          className="text-action shrink-0"
                         >
                           Rendre à l'API
                         </button>
@@ -677,25 +675,14 @@ function ResultToggle({
     [null, "—"],
   ] as const
   return (
-    <div className="flex shrink-0 border-2 border-chalk/90">
-      {opts.map(([v, label], i) => (
+    <div className="tray shrink-0">
+      {opts.map(([v, label]) => (
         <button
           key={label}
           disabled={disabled || value === v}
           aria-pressed={value === v}
           onClick={() => onChange(v)}
-          className={cn(
-            "min-h-9 px-2.5 text-[11px] font-bold tracking-[0.1em] uppercase [font-stretch:85%] disabled:cursor-default",
-            i > 0 && "border-l-2 border-chalk/90",
-            value === v
-              ? v === "won"
-                ? "bg-canvas text-chalk"
-                : v === "lost"
-                  ? "bg-ink/80 text-chalk-dim"
-                  : "bg-chalk text-ink"
-              : "hover:bg-chalk/10",
-            disabled && value !== v && "opacity-50",
-          )}
+          className={cn("btn tray-btn", value === v && "disabled:opacity-100")}
         >
           {label}
         </button>
@@ -928,22 +915,20 @@ function EntriesSection({ data, onChanged }: Props) {
           return (
             <li key={e.id} className="border-t-2 border-chalk/40 py-3 first:border-t-0 first:pt-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="min-w-0 flex-1 truncate font-medium">{displayName(e.profiles)}</span>
+                <span className="min-w-0 flex-1 basis-32 truncate font-medium">{displayName(e.profiles)}</span>
                 {s && !s.alive ? (
                   <Tag tone="out">Éliminé · {roundName(s.eliminated_round)}</Tag>
                 ) : (
                   <Tag tone="alive">En vie</Tag>
                 )}
-                <button onClick={() => openPick(e.id)} className="text-xs font-bold underline underline-offset-4">
-                  Choix
-                </button>
-                <button
-                  onClick={() => remove(e)}
-                  disabled={!!busy}
-                  className="text-xs font-bold underline underline-offset-4 disabled:opacity-50"
-                >
-                  Retirer
-                </button>
+                <span className="flex gap-3">
+                  <button onClick={() => openPick(e.id)} className="text-action">
+                    Choix
+                  </button>
+                  <button onClick={() => remove(e)} disabled={!!busy} className="text-action">
+                    Retirer
+                  </button>
+                </span>
               </div>
               {(missed || waived.length > 0) && (
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
@@ -953,7 +938,7 @@ function EntriesSection({ data, onChanged }: Props) {
                       <button
                         onClick={() => waive(e, missed, true)}
                         disabled={!!busy}
-                        className="font-bold underline underline-offset-4 disabled:opacity-50"
+                        className="text-action"
                       >
                         Repêcher
                       </button>
@@ -965,7 +950,7 @@ function EntriesSection({ data, onChanged }: Props) {
                       <button
                         onClick={() => waive(e, r, false)}
                         disabled={!!busy}
-                        className="font-bold underline underline-offset-4 disabled:opacity-50"
+                        className="text-action"
                       >
                         Annuler
                       </button>
@@ -977,7 +962,7 @@ function EntriesSection({ data, onChanged }: Props) {
                 <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
                   <select
                     aria-label="Tour"
-                    className={selectClass}
+                    className="field"
                     value={roundId}
                     onChange={(ev) => {
                       setRoundId(ev.target.value)
@@ -990,7 +975,7 @@ function EntriesSection({ data, onChanged }: Props) {
                       </option>
                     ))}
                   </select>
-                  <select aria-label="Joueur" className={selectClass} value={playerId} onChange={(ev) => setPlayerId(ev.target.value)}>
+                  <select aria-label="Joueur" className="field" value={playerId} onChange={(ev) => setPlayerId(ev.target.value)}>
                     <option value="">Choisir un joueur</option>
                     {data.players.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -999,9 +984,9 @@ function EntriesSection({ data, onChanged }: Props) {
                       </option>
                     ))}
                   </select>
-                  <LineButton onClick={() => savePick(e.id)} disabled={!roundId || !playerId || !!busy}>
+                  <TintButton onClick={() => savePick(e.id)} disabled={!roundId || !playerId || !!busy}>
                     Valider
-                  </LineButton>
+                  </TintButton>
                 </div>
               )}
             </li>

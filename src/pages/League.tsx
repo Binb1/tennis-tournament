@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { ArrowLeft, Copy, Pencil, Share2, X } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
 
-import { AppShell, Box, ChalkButton, ErrorBox, Field, LineButton, Loading, PageTitle } from "@/components/court/AppShell"
+import { AppShell, Box, ChalkButton, ErrorBox, Field, Loading, PageTitle, TintButton } from "@/components/court/AppShell"
 import { useAuth } from "@/lib/auth"
 import { dbError, locale, t } from "@/lib/i18n"
 import { fetchMyLeagues, inviteUrl, memberIds, type League } from "@/lib/leagues"
@@ -52,7 +52,7 @@ export default function LeaguePage() {
     return (
       <AppShell>
         <BackLink />
-        <p className="border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("leagues.notFound")}</p>
+        <p className="rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("leagues.notFound")}</p>
       </AppShell>
     )
 
@@ -89,11 +89,11 @@ export default function LeaguePage() {
       <section className="mt-8">
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <h2 className="micro-label">{t("leagues.standingsTitle", { year: season })}</h2>
-          <Link to={`/saison?ligue=${league.id}`} className="inline-flex min-h-11 items-center text-xs font-medium underline underline-offset-4">
+          <Link to={`/saison?ligue=${league.id}`} className="text-action">
             {t("leagues.seeSeason")}
           </Link>
         </div>
-        <ol className="border-2 border-chalk/90">
+        <ol className="overflow-clip rounded-lg border-2 border-chalk/90">
           {members.map((m) => {
             const r = rankOf.get(m.user_id)
             const me = m.user_id === uid
@@ -105,8 +105,8 @@ export default function LeaguePage() {
                 <span className="w-7 shrink-0 text-sm font-bold tabular-nums">{r?.rank ?? "–"}</span>
                 <span className="min-w-0 flex-1 truncate font-medium">
                   {displayName(m.profiles)}
-                  {me && <span className="ml-1.5 text-xs opacity-75">{t("leagues.me")}</span>}
-                  {m.user_id === league.owner_id && <span className="ml-1.5 text-xs opacity-75">· {t("leagues.owner")}</span>}
+                  {me && <span className="ml-1.5 text-xs">{t("leagues.me")}</span>}
+                  {m.user_id === league.owner_id && <span className="ml-1.5 text-xs">· {t("leagues.owner")}</span>}
                 </span>
                 <span className="shrink-0">
                   <span className="font-display text-xl tabular-nums">{r?.points ?? 0}</span>
@@ -163,7 +163,7 @@ function RenameTitle({ league, onSave }: { league: League; onSave: (name: string
       <PageTitle
         eyebrow={t("leagues.members", { count: league.league_members.length })}
         aside={
-          <button onClick={() => setEditing(true)} aria-label={t("leagues.rename")} className="inline-flex size-11 shrink-0 items-center justify-center hover:bg-chalk/10">
+          <button onClick={() => setEditing(true)} aria-label={t("leagues.rename")} className="btn btn-sm shrink-0">
             <Pencil className="size-5" aria-hidden="true" />
           </button>
         }
@@ -178,9 +178,9 @@ function RenameTitle({ league, onSave }: { league: League; onSave: (name: string
         <ChalkButton type="submit" disabled={busy || name.trim().length < 2} className="flex-1">
           {t("leagues.save")}
         </ChalkButton>
-        <LineButton type="button" onClick={() => setEditing(false)} className="flex-1">
+        <TintButton type="button" onClick={() => setEditing(false)} className="flex-1">
           {t("leagues.cancel")}
-        </LineButton>
+        </TintButton>
       </div>
     </form>
   )
@@ -217,7 +217,7 @@ function Invite({ league, owner, onNewCode }: { league: League; owner: boolean; 
       <p className="mt-1 text-sm text-chalk/85">{t("leagues.inviteBody")}</p>
       <div className="mt-4 flex flex-col items-center gap-4 min-[420px]:flex-row min-[420px]:items-center">
         {/* White quiet zone around the code: phone cameras need the contrast. */}
-        <div className="shrink-0 bg-white p-3">
+        <div className="shrink-0 rounded-lg bg-white p-3">
           <QRCodeSVG value={url} size={148} level="M" title={t("leagues.qrLabel", { name: league.name })} />
         </div>
         <div className="flex w-full min-w-0 flex-1 flex-col gap-3">
@@ -234,16 +234,16 @@ function Invite({ league, owner, onNewCode }: { league: League; owner: boolean; 
             </ChalkButton>
           )}
           {owner && (
-            <LineButton
+            <TintButton
               onClick={async () => {
                 if (!confirming) return setConfirming(true)
                 await onNewCode()
                 setConfirming(false)
               }}
-              className="w-full text-[11px]"
+              className="btn-sm w-full"
             >
               {confirming ? t("leagues.newCodeConfirm") : t("leagues.newCode")}
-            </LineButton>
+            </TintButton>
           )}
         </div>
       </div>
@@ -256,12 +256,12 @@ function RemoveButton({ name, onRemove }: { name: string; onRemove: () => Promis
   const [confirming, setConfirming] = useState(false)
   if (confirming)
     return (
-      <button onClick={onRemove} onBlur={() => setConfirming(false)} autoFocus className="min-h-11 shrink-0 px-2 text-xs font-bold underline underline-offset-4">
+      <button onClick={onRemove} onBlur={() => setConfirming(false)} autoFocus className="btn btn-sm btn-danger shrink-0">
         {t("leagues.removeConfirm")}
       </button>
     )
   return (
-    <button onClick={() => setConfirming(true)} aria-label={t("leagues.remove", { name })} className="inline-flex size-11 shrink-0 items-center justify-center text-chalk/80 hover:text-chalk">
+    <button onClick={() => setConfirming(true)} aria-label={t("leagues.remove", { name })} className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-(--tint)">
       <X className="size-4" aria-hidden="true" />
     </button>
   )
@@ -272,9 +272,9 @@ function Leave({ owner, onLeave }: { owner: boolean; onLeave: () => Promise<unkn
   return (
     <div className="space-y-2">
       {confirming && owner && <p className="text-sm text-chalk/85">{t("leagues.leaveOwner")}</p>}
-      <LineButton onClick={() => (confirming ? onLeave() : setConfirming(true))} className="w-full">
+      <TintButton onClick={() => (confirming ? onLeave() : setConfirming(true))} className={cn("w-full", confirming && "btn-danger")}>
         {confirming ? t("leagues.leaveConfirm") : t("leagues.leave")}
-      </LineButton>
+      </TintButton>
     </div>
   )
 }

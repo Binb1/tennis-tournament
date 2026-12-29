@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 
-import { AppShell, Box, PageTitle } from "@/components/court/AppShell"
+import { AppShell, Box, PageTitle, Segmented } from "@/components/court/AppShell"
 import { PixelSvg, Sprite } from "@/components/pixel/Sprite"
 import { BALL, PLAYER_CHEER, QUESTION_BALL, TROPHY } from "@/components/pixel/sprites"
 import { useAuth } from "@/lib/auth"
@@ -38,22 +38,13 @@ export default function Points() {
 
       <div className="space-y-12">
         <Step n={1} title={t("points.step1")}>
-          <div role="radiogroup" aria-label={t("points.categoryLabel")} className="mb-4 grid grid-cols-4 gap-1.5">
-            {CATEGORIES.map((x) => (
-              <button
-                key={x.id}
-                role="radio"
-                aria-checked={x.id === cat}
-                onClick={() => setCat(x.id)}
-                className={cn(
-                  "min-h-11 rounded-[2px] border-2 px-1 text-xs font-bold tracking-[0.06em] uppercase [font-stretch:85%]",
-                  x.id === cat ? "border-chalk bg-chalk text-ink" : "border-chalk/60 hover:bg-chalk/10",
-                )}
-              >
-                {x.label}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label={t("points.categoryLabel")}
+            value={cat}
+            onChange={setCat}
+            options={CATEGORIES.map((x) => [x.id, x.label])}
+            className="mb-4"
+          />
           <Box className="px-3 pt-4 pb-3">
             <div className="flex h-44 items-end gap-1.5" aria-label={t("points.chartLabel", { category: c.label })}>
               {rounds.map((left) => {
@@ -76,7 +67,7 @@ export default function Points() {
             </div>
             <div className="mt-1.5 flex gap-1.5">
               {rounds.map((left) => (
-                <span key={left} className="min-w-0 flex-1 truncate text-center text-[10px] font-bold tracking-[0.04em] uppercase [font-stretch:85%]">
+                <span key={left} className="min-w-0 flex-1 truncate text-center text-[10px] font-bold uppercase [font-stretch:65%]">
                   {t(FROM_END[left])}
                 </span>
               ))}
@@ -138,10 +129,10 @@ export default function Points() {
       </div>
 
       <p className="mt-12 flex flex-wrap gap-x-6 text-sm">
-        <Link to="/regles" className="inline-flex min-h-11 items-center underline underline-offset-4">
+        <Link to="/regles" className="text-action">
           {t("points.rules")}
         </Link>
-        <Link to={session ? "/saison" : "/connexion"} className="inline-flex min-h-11 items-center underline underline-offset-4">
+        <Link to={session ? "/saison" : "/connexion"} className="text-action">
           {session ? t("points.seasonRanking") : t("points.loginToPlay")}
         </Link>
       </p>
