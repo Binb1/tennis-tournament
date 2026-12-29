@@ -87,10 +87,7 @@ struct Stadium: View {
             context.stroke(tier.stairs, with: concrete, lineWidth: Bowl.stair)
             context.stroke(tier.stairs, with: .color(look.seats.opacity(0.75)), style: stairs)
         }
-        for tier in bowl.tiers {
-            context.stroke(tier.doors, with: cream, lineWidth: 15)
-            context.stroke(tier.doors, with: ink, lineWidth: 10.5)
-        }
+        for tier in bowl.tiers { context.stroke(tier.doors, with: .color(look.doors), lineWidth: 11) }
         context.fill(bowl.outline(Bowl.wall + 1.5), with: cream)
         context.fill(bowl.outline(Bowl.wall), with: .color(look.wall))
         context.stroke(bowl.boards, with: .color(StadiumLook.cream.opacity(0.8)), lineWidth: 2.7)
@@ -117,10 +114,10 @@ struct Stadium: View {
 
     // MARK: The crowd
 
-    /// One path per colour, so that the 1,400 people of a frame are only 8 fills.
+    /// One path per colour, so that the 1,400 people of a frame are only 15 fills. A wave lights up those it lifts.
     private func drawCrowd(of bowl: Bowl, _ look: StadiumLook, in context: GraphicsContext, at now: Date) {
         var shadows = Path()
-        var clothes = Array(repeating: Path(), count: look.clothes.count)
+        var seated = Array(repeating: Path(), count: look.seated.count), standing = seated
         for seat in bowl.seats {
             var size = seat.radius, up = 0.0
             if let arrival {
@@ -136,10 +133,11 @@ struct Stadium: View {
             }
             let radius = size * (1 + up * 0.34)
             shadows.addCircle(x: seat.x + 1.2 + up * 3, y: seat.y + 1.5 + up * 3.4, radius: radius)
-            clothes[seat.person].addCircle(x: seat.x + seat.out.dx * up * 3.6, y: seat.y + seat.out.dy * up * 3.6, radius: radius)
+            let x = seat.x + seat.out.dx * up * 3.6, y = seat.y + seat.out.dy * up * 3.6
+            if up > 0.25 { standing[seat.person].addCircle(x: x, y: y, radius: radius) } else { seated[seat.person].addCircle(x: x, y: y, radius: radius) }
         }
         context.fill(shadows, with: .color(StadiumLook.ink.opacity(0.5)))
-        for (path, color) in zip(clothes, look.clothes) { context.fill(path, with: .color(color)) }
+        for (path, color) in zip(seated + standing, look.seated + look.standing) { context.fill(path, with: .color(color)) }
     }
 }
 
