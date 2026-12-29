@@ -15,6 +15,7 @@ struct TennisDraftApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .opening(ready: session.state != .loading)
                 .environment(session)
                 .environment(themes)
                 .environment(blocked)
@@ -36,11 +37,7 @@ private struct RootView: View {
     var body: some View {
         switch session.state {
         case .loading:
-            // The launch screen's mark stays up while the session is restored.
-            Image(.ballMark).resizable().scaledToFit().frame(width: 96, height: 96)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color(.systemGroupedBackground))
-                .accessibilityLabel(Text(.shellLoading))
+            LoadingView().frame(maxHeight: .infinity).onCourt()
         case .signedOut:
             CourtStack { LandingView() }
         case .onboarding(let user):
