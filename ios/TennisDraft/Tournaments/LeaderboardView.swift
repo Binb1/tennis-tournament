@@ -62,7 +62,6 @@ struct LeaderboardView: View {
                     Text(.shellNavLeagues)
                 }
                 .pickerStyle(.menu)
-                .frame(minHeight: 44)
             }
         }
         .navigationDestination(isPresented: $showGrid) { GridPage(ranked: ranked, detail: detail, now: now).environment(\.theme, theme) }
@@ -73,34 +72,36 @@ struct LeaderboardView: View {
     // MARK: The ranking
 
     @ViewBuilder private func list(_ ranked: [Leaderboard.Ranked], winners: Int) -> some View {
+        Section {
+            HStack(spacing: Space.item) {
+                Button { showGrid = true } label: { Text(.tournamentViewGrid).frame(maxWidth: .infinity) }
+                Button { showStats = true } label: { Text(.tournamentViewStats).frame(maxWidth: .infinity) }
+            }
+            .foregroundStyle(.white)
+            .buttonStyle(.glass)
+            .controlSize(.large)
+            .onCourtRow()
+        }
         let shown = ranked.filter { $0.entry.matches(query, as: blocked.name(of: $0.entry.userID, $0.entry.name), in: detail) }
         Section {
             ForEach(shown) { row in
                 NavigationLink { entryPage(row, winners: winners) } label: {
                     let me = row.entry.userID == store.userID
-                    AdaptiveStack(spacing: 12) {
-                        HStack(spacing: 12) {
-                            Text(verbatim: "\(row.rank)").font(.headline).monospacedDigit().foregroundStyle(.quiet)
-                                .frame(minWidth: 36, alignment: .leading)
-                            Text(blocked.name(of: row.entry.userID, row.entry.name)).font(me ? .headline.bold() : .headline).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                    AdaptiveStack(spacing: Space.item) {
+                        HStack(spacing: Space.header) {
+                            Rank(text: "\(row.rank)")
+                            Text(blocked.name(of: row.entry.userID, row.entry.name)).font(.headline).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                             if me { Text(.tournamentMe).font(.subheadline).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         Text(detail.status(of: row.entry, winners: winners)).font(.subheadline).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                     }
-                    .rowPadding()
+                    .wholeHeight()
                     .accessibilityElement(children: .combine)
                 }
-                .listRowBackground(Frost(flat: true))
+                .listRowBackground(Frost(mine: row.entry.userID == store.userID))
             }
             if shown.isEmpty { Text(.tournamentNoResults) }
-        } header: {
-            AdaptiveStack(spacing: 20) {
-                Spacer(minLength: 0)
-                Button(.tournamentViewGrid) { showGrid = true }
-                Button(.tournamentViewStats) { showStats = true }
-            }
-            .font(.headline).foregroundStyle(.white).textCase(nil).frame(minHeight: 44)
         }
     }
 
@@ -153,12 +154,11 @@ private struct GridPage: View {
                         Text(.drawRound)
                     }
                     .pickerStyle(.menu)
-                    .frame(minHeight: 44)
                 }
                 // Out before this round: not in it.
                 let shown = ranked.map(\.entry).filter { ($0.eliminatedRound.map { round.idx <= $0 } ?? true) && $0.matches(query, as: blocked.name(of: $0.userID, $0.name), in: detail) }
                 Section {
-                    ForEach(shown) { row($0, in: round).listRowBackground(Frost(flat: true)) }
+                    ForEach(shown) { row($0, in: round) }
                     if shown.isEmpty { Text(.tournamentNoResults) }
                 }
             } else {
@@ -175,7 +175,7 @@ private struct GridPage: View {
         let step = detail.run(of: entry, now: now).first { $0.round.id == round.id }
         let pick = step?.player.map { "\($0.flag.map { "\($0) " } ?? "")\($0.shortName)" }
         let name = blocked.name(of: entry.userID, entry.name)
-        return AdaptiveStack(spacing: 12) {
+        return AdaptiveStack(spacing: Space.item) {
             Text(name).font(.headline).lineLimit(typeSize.isAccessibilitySize ? nil : 1).frame(maxWidth: .infinity, alignment: .leading)
             if let step {
                 if let pick {
@@ -187,7 +187,7 @@ private struct GridPage: View {
             }
         }
         .font(.subheadline)
-        .rowPadding()
+        .wholeHeight()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [name, pick, step?.word].compactMap { $0 }.joined(separator: ", ")))
     }
@@ -219,7 +219,7 @@ private struct StatsPage: View {
                         ForEach(round.top) { pick in
                             RowLabel(
                                 title: pick.player.title,
-                                subtitle: pick.result.map { String(localized: $0 == "won" ? .shellResultWon : .shellResultLost) },
+                                subtitle: String(localized: pick.result == "won" ? .shellResultWon : pick.result == "lost" ? .shellResultLost : .shellResultPending),
                                 value: "\(pick.count) · \(percent(pick.count, of: round.picks))"
                             )
                         }
@@ -281,7 +281,7 @@ private struct EntryPicksView: View {
         let name = blocked.name(of: entry.userID, entry.name)
         CourtList {
             Section {
-                RowLabel(title: status, subtitle: name, value: "\(row.rank)" + (row.tied ? String(localized: .tournamentTied) : ""))
+                RowLabel(title: status, value: rankOrdinal(row.rank) + (row.tied ? String(localized: .tournamentTied) : ""))
             }
             Section {
                 ForEach(detail.run(of: entry, now: now)) { step in

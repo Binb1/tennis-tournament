@@ -37,22 +37,12 @@ private struct TournamentPage: View {
 
     var body: some View {
         CourtList {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(tournament.title).font(.display(40)).textCase(.uppercase).accessibilityAddTraits(.isHeader)
-                Text(verbatim: "\(tournament.statusLabel) · \(formatDate(tournament.startsAt))").font(.headline)
-            }
-            .foregroundStyle(.white)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4))
             OfflineNote(since: store.offlineSince)
             if store.outdated != nil {
-                Section { OutdatedNote(store: store) }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                Section { OutdatedNote(store: store).courtText().onCourtRow(margin: Space.card) }
             }
             if let error = store.error { ErrorRow(message: error) { await store.reload() } }
             if let detail = store.detail {
-                if tab == .pick, !tournament.test, !detail.rounds.isEmpty { StakeCard(detail: detail) }
                 join(detail)
                 Section {
                     Picker(selection: $tab) {
@@ -65,9 +55,7 @@ private struct TournamentPage: View {
                     .segmentedOrMenu(typeSize, current: tab == .pick ? .tournamentTabPick : tab == .board ? .tournamentTabBoard : .tournamentTabDraw)
                     .labelsHidden()
                     .environment(\.colorScheme, .dark) // it sits on the court
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                    .listRowSeparator(.hidden)
+                    .onCourtRow()
                 }
                 switch tab {
                 case .pick: MyPickView(store: store, detail: detail, sheet: $sheet)
@@ -78,10 +66,14 @@ private struct TournamentPage: View {
                 LoadingView()
             }
         }
-        .contentMargins(.top, 0, for: .scrollContent)
         .boardSearch($query, active: tab == .board && board.board?.entries.isEmpty == false)
-        .navigationTitle("") // the heading row is the title
+        .navigationTitle(tournament.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                PageTitle(title: tournament.title, subtitle: "\(tournament.statusLabel) · \(formatDate(tournament.startsAt))")
+            }
+        }
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .round(let round): PlayerPicker(store: store, round: round)
@@ -135,11 +127,10 @@ private struct TournamentPage: View {
         if tournament.canJoin(rounds: detail.rounds, now: store.now), detail.me == nil {
             Section {
                 PrimaryButton(title: joining ? .tournamentJoining : .tournamentJoin, busy: joining) { Task { await join() } }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    .onCourtRow()
             }
             if tournament.status == .live, let round = detail.rounds.first(where: { $0.locksAt > store.now }) {
-                Section { Text(.tournamentLateJoin(round: roundName(round.name))).foregroundStyle(.quiet) }
+                Section { Text(.tournamentLateJoin(round: roundName(round.name))).courtNote() }
             }
             if let joinError { Section { Text(joinError).foregroundStyle(.danger) } }
         }
@@ -160,10 +151,11 @@ private struct TournamentPage: View {
 }
 
 private extension View {
-    /// The ranking's search bar, there only while the Leaderboard tab shows a ranking.
+    /// The ranking's search, a button of the bar, there only while the Leaderboard tab shows a ranking.
     @ViewBuilder func boardSearch(_ query: Binding<String>, active: Bool) -> some View {
         if active {
-            searchable(text: query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text(.tournamentSearchBoard))
+            searchable(text: query, placement: .toolbar, prompt: Text(.tournamentSearchBoard))
+                .searchToolbarBehavior(.minimize)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
         } else {

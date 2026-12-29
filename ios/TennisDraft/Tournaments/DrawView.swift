@@ -20,7 +20,7 @@ struct DrawView: View {
                 } label: {
                     Text(.drawRound)
                 }
-                Button(.drawFull) { showBracket = true }
+                Button(.drawFull) { showBracket = true }.fontWeight(.semibold)
             }
             // A bye is not a match: the bracket shows them.
             let matches = detail.bracket(withMyPicks: false).joined().filter { $0.round.id == selected.id && $0.isKnown && !$0.isBye }

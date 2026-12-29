@@ -6880,19 +6880,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ton aventure s'arrête au %(round)@. Suis la suite dans le classement."
+            "value": "Ton aventure s'arrête à ce tour : %(round)@. Suis la suite dans le classement."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your run ends in %(round)@. Follow the rest in the standings."
+            "value": "Your run ends at this round: %(round)@. Follow the rest in the standings."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu aventura termina en %(round)@. Sigue el resto en la clasificación."
+            "value": "Tu aventura termina en esta ronda: %(round)@. Sigue el resto en la clasificación."
           }
         }
       }

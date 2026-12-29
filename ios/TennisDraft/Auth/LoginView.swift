@@ -27,7 +27,7 @@ struct LoginView: View {
                 ContentUnavailableView {
                     Text(notice.title)
                 } description: {
-                    Text(notice.body).foregroundStyle(.white)
+                    Text(notice.body).courtText()
                 } actions: {
                     Button(.loginBackToLogin) {
                         self.notice = nil
@@ -70,8 +70,7 @@ struct LoginView: View {
             Section {
                 PrimaryButton(title: signUp ? .loginCreateAccount : .loginSignIn, busy: busy, action: submit)
                     .disabled(address.isEmpty || password.isEmpty)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    .onCourtRow()
             }
             Section {
                 if !signUp { Button(.loginForgot, action: forgot).disabled(busy) }
@@ -80,6 +79,7 @@ struct LoginView: View {
                     error = nil
                 }
             }
+            .fontWeight(.semibold)
             if signUp { Section { Text(.loginPrivacyBody).font(.footnote).foregroundStyle(.quiet) } }
         }
         .scrollDismissesKeyboard(.interactively)

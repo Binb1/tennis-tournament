@@ -27,6 +27,6 @@ struct StakeCard: View {
     }
 
     private func line(_ title: LocalizedStringResource, _ points: Int) -> some View {
-        LabeledContent { Text(verbatim: "+\(points)").monospacedDigit() } label: { Text(title) }
+        RowLabel(title: String(localized: title), value: "+\(points)")
     }
 }

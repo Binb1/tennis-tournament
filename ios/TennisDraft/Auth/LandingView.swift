@@ -8,7 +8,7 @@ struct LandingView: View {
     @State private var wave: Stadium.Wave?
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Space.item) {
             Stadium(wave: wave)
                 .accessibilityAddTraits(.isHeader)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { opening.landing = $0 }
@@ -21,10 +21,9 @@ struct LandingView: View {
             NavigationLink { LoginView(mode: .signUp) } label: { Text(.loginSwitchToSignup) }
                 .buttonStyle(.primary)
             NavigationLink { LoginView(mode: .signIn) } label: {
-                Text(.loginSignIn).bold().frame(maxWidth: .infinity)
+                Text(.loginSignIn).bold()
             }
-            .buttonStyle(.glass)
-            .controlSize(.extraLarge)
+            .buttonStyle(.secondary)
         }
         .foregroundStyle(.white)
         .padding()

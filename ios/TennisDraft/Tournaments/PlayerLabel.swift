@@ -39,21 +39,21 @@ struct PlayerLabel: View {
     var change = false
 
     var body: some View {
-        AdaptiveStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
+        AdaptiveStack(spacing: Space.item) {
+            VStack(alignment: .leading, spacing: Space.line) {
                 Text("\(Text(player.title).font(.headline))\(Text(verbatim: seed).foregroundStyle(.quiet))")
-                ForEach([subtitle].compactMap { $0 } + notes, id: \.self) { Text($0).font(.subheadline).foregroundStyle(.quiet) }
+                ForEach([subtitle].compactMap { $0 } + notes, id: \.self) { SecondLine($0) }
                 ForEach(warnings, id: \.self) { Text($0).font(.subheadline).foregroundStyle(.danger) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if change {
-                Text(.tournamentChange).font(.subheadline).foregroundStyle(.tint)
+                Text(.tournamentChange).font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
             } else if let ranking = player.ranking {
                 Text(verbatim: "#\(ranking)").font(.subheadline).monospacedDigit().foregroundStyle(.quiet)
             }
         }
         .foregroundStyle(Color.primary)
-        .rowPadding()
+        .wholeHeight()
         .accessibilityElement(children: .combine)
     }
 

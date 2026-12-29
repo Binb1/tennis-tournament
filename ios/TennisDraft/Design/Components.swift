@@ -28,23 +28,38 @@ struct PrimaryButtonStyle: ButtonStyle {
             .font(.headline)
             .foregroundStyle(.black)
             .multilineTextAlignment(.center)
-            .padding()
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .padding(.horizontal, Space.card)
+            .frame(maxWidth: .infinity, minHeight: Space.button)
             .background(color, in: .capsule)
             .opacity(enabled ? configuration.isPressed ? 0.8 : 1 : 0.6)
     }
 }
 
+/// The other action beside the main one: a glass capsule of the same height.
+struct SecondaryButtonStyle: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button(action: configuration.trigger) {
+            configuration.label.foregroundStyle(.white).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glass)
+        .controlSize(.extraLarge)
+    }
+}
+
+extension PrimitiveButtonStyle where Self == SecondaryButtonStyle {
+    static var secondary: Self { SecondaryButtonStyle() }
+}
+
 extension ButtonStyle where Self == PrimaryButtonStyle {
     static var primary: Self { PrimaryButtonStyle() }
-    static var destructive: Self { PrimaryButtonStyle(color: .danger) }
+    static var destructive: Self { PrimaryButtonStyle(color: Color(hex: 0xffb3ab)) }
 }
 
 extension ShapeStyle where Self == Color {
     /// Second-level text on a card. The system's secondary grey is too light to read on frosted glass.
-    static var quiet: Color { .white.opacity(0.82) }
+    static var quiet: Color { .white.opacity(0.88) }
     /// Errors and actions that cannot be undone: the system's red is too light on a light card.
-    static var danger: Color { Color(hex: 0xffc8c2) }
+    static var danger: Color { Color(hex: 0xffe1dd) }
 }
 
 struct LoadingView: View {
@@ -66,7 +81,7 @@ struct ErrorRow: View {
     var body: some View {
         Section {
             Text(message)
-            Button(.shellRetry) { Task { await retry() } }
+            Button(.shellRetry) { Task { await retry() } }.fontWeight(.semibold)
         }
     }
 }
@@ -82,29 +97,87 @@ struct SignOutButton: View {
 }
 
 /// The content of a list row: a title, one line under it, and one value on the trailing side.
+/// The title is bold over a second line, regular alone.
 struct RowLabel: View {
     let title: String
     var subtitle: String?
     var value: String?
 
     var body: some View {
-        AdaptiveStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline)
-                if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.quiet) }
+        AdaptiveStack(spacing: Space.item) {
+            VStack(alignment: .leading, spacing: Space.line) {
+                Text(title).font(subtitle == nil ? .body : .headline)
+                if let subtitle { SecondLine(subtitle) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let value { Text(value).font(.subheadline).monospacedDigit().foregroundStyle(.quiet) }
+            if let value { Text(value).font(.subheadline).monospacedDigit().foregroundStyle(.quiet).layoutPriority(1) }
         }
-        .rowPadding()
+        .wholeHeight()
         .accessibilityElement(children: .combine)
     }
 }
 
+/// The place in a ranking, before the name. Two figures fit, and the names line up.
+struct Rank: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text).font(.headline).monospacedDigit().foregroundStyle(.quiet).frame(minWidth: 28, alignment: .leading)
+    }
+}
+
+/// A tournament's name in the navigation bar, smaller rather than cut, over one line about it.
+struct PageTitle: View {
+    let title: String
+    var subtitle: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(title).font(.display(22, relativeTo: .headline)).textCase(.uppercase).minimumScaleFactor(0.7)
+            if let subtitle { Text(subtitle).font(.caption) }
+        }
+        .lineLimit(1)
+        .foregroundStyle(.white)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The line under a title. "vs Hurkacz (#28) · 29 Dec" that does not fit is cut at its last dot, not after it.
+struct SecondLine: View {
+    private let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(text)
+            if let dot = text.range(of: " · ", options: .backwards) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach([text[..<dot.lowerBound], text[dot.upperBound...]], id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
+                }
+            } else {
+                Text(text)
+            }
+        }
+        .font(.subheadline)
+        .foregroundStyle(.quiet)
+    }
+}
+
 extension View {
-    /// Room above and below a row's content, for a whole number of points in all: on a fraction, a hairline of court
-    /// shows between two frosted rows.
-    func rowPadding() -> some View { WholeHeight { self }.padding(.vertical, 4) }
+    /// A row's content on a whole number of points: on a fraction, a hairline of court shows between two frosted rows.
+    func wholeHeight() -> some View { WholeHeight { self } }
+
+    /// A row that sits on the court itself, without a card: a button from edge to edge, or a note with the margins of a row.
+    func onCourtRow(margin: CGFloat = 0) -> some View {
+        listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: margin, bottom: 0, trailing: margin))
+            .listRowSeparator(.hidden)
+    }
+
+    /// Small text on the court: white, as the second-level white is too dark there.
+    func courtNote() -> some View { font(.footnote).courtText().onCourtRow(margin: Space.card) }
 }
 
 private struct WholeHeight: Layout {
@@ -139,6 +212,7 @@ extension View {
 
 /// Items side by side; stacked at the accessibility text sizes, where they no longer fit in a line.
 struct AdaptiveStack<Content: View>: View {
+    var alignment = VerticalAlignment.center
     var spacing: CGFloat?
     @ViewBuilder let content: Content
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -146,7 +220,7 @@ struct AdaptiveStack<Content: View>: View {
     var body: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
-            : AnyLayout(HStackLayout(spacing: spacing))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
         layout { content }
     }
 }
@@ -167,22 +241,19 @@ struct ConfirmSheet: View {
     @State private var height: CGFloat = 340
 
     var body: some View {
-        CourtStack(isSheet: true) {
+        CourtStack(layer: .sheet) {
             CourtList {
-                if let message { Section { Text(message) } }
+                if let message { Section { Text(message).onCourtRow(margin: Space.card) } }
                 Section {
-                    VStack(spacing: 12) {
+                    VStack(spacing: Space.item) {
                         Button { tap() } label: { Text(finished ? done ?? confirm : confirm) }
                             .buttonStyle(destructive ? .destructive : .primary)
-                        Button { dismiss() } label: { Text(.profileCancel).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 52) }
-                            .buttonStyle(.glass)
+                        Button { dismiss() } label: { Text(.profileCancel) }.buttonStyle(.secondary)
                     }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    .onCourtRow()
                 }
             }
-            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom } action: { _, new in height = new }
-            .contentMargins(.top, 0, for: .scrollContent)
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top } action: { _, new in height = new }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
         }

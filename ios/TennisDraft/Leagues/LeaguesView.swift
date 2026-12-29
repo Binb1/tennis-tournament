@@ -13,7 +13,7 @@ struct LeaguesView: View {
             OfflineNote(since: store.leaguesOffline)
             if let error = store.leaguesError { ErrorRow(message: error) { await store.loadLeagues(refresh: true) } }
             if let leagues = store.leagues {
-                Section { Text(.leaguesIntro(max: String(League.maximum))).foregroundStyle(.quiet) }
+                Section { Text(.leaguesIntro(max: String(League.maximum))).courtNote() }
                 if leagues.isEmpty {
                     Section { Text(.leaguesNone) }
                 } else {
@@ -30,6 +30,7 @@ struct LeaguesView: View {
                         Button(.leaguesJoinTitle) { form = .join() }
                         Button(.leaguesCreateTitle) { form = .create }
                     }
+                    .fontWeight(.semibold)
                 }
             } else if store.leaguesError == nil {
                 LoadingView()

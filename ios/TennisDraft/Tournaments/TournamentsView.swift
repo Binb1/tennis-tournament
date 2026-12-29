@@ -69,7 +69,7 @@ struct TournamentsView: View {
                 DisclosureGroup {
                     ForEach(month.list) { TournamentRow(tournament: $0, list: list, now: now) }
                 } label: {
-                    LabeledContent { Text(month.list.count, format: .number).foregroundStyle(.quiet) } label: { Text(month.title).font(.headline) }
+                    LabeledContent { Text(month.list.count, format: .number).foregroundStyle(.quiet) } label: { Text(month.title) }
                 }
             }
         }

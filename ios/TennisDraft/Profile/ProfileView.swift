@@ -18,11 +18,6 @@ struct ProfileView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             CourtList {
-                if let email = supabase.auth.currentUser?.email {
-                    Text(email).lineLimit(1).truncationMode(.middle).foregroundStyle(.quiet)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4))
-                }
                 OfflineNote(since: [store.offlineSince, seasons.seasonOffline].compactMap { $0 }.min())
                 if let error = store.error { ErrorRow(message: error) { await store.load() } }
                 socials
@@ -32,7 +27,13 @@ struct ProfileView: View {
         }
         .navigationTitle(profile.username)
         .toolbar {
-            NavigationLink(value: Page.settings) { Label(.settingsTitle, systemImage: "gearshape") }
+            ToolbarItem(placement: .largeSubtitle) {
+                Text(supabase.auth.currentUser?.email ?? "").font(.subheadline).foregroundStyle(.white).lineLimit(1).truncationMode(.middle)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink(value: Page.settings) { Label(.settingsTitle, systemImage: "gearshape") }
+            }
         }
         .navigationDestination(for: Page.self) { _ in SettingsView(store: store) }
         .seasonPages()
@@ -74,7 +75,7 @@ struct ProfileView: View {
                     RowLabel(title: String(localized: .profileChampions), value: "\(me.row.championsPredicted)")
                     ForEach(mine.dropFirst(), id: \.0) { year, me, players in
                         Text(.profilePastSeason(year: "\(year)", rank: rankOrdinal(me.rank), count: "\(players)", points: "\(me.row.points)"))
-                            .font(.subheadline).foregroundStyle(.quiet).rowPadding()
+                            .font(.subheadline).foregroundStyle(.quiet).wholeHeight()
                     }
                 } header: {
                     CourtHeader(String(localized: .profileMySeason(year: "\(year)")))

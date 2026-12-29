@@ -16,7 +16,7 @@ struct BracketView: View {
     private var span: Int { typeSize < .xxLarge ? 2 : 1 }
 
     var body: some View {
-        CourtStack(isSheet: true) {
+        CourtStack(layer: .cover) {
             Group {
                 if let detail = store.detail, !detail.matches.isEmpty {
                     let pages = Array(detail.rounds.dropLast(span - 1)) // the final comes beside the semi-finals
@@ -36,6 +36,7 @@ struct BracketView: View {
             .navigationTitle(store.tournament.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) { PageTitle(title: store.tournament.title) }
                 ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
             }
         }

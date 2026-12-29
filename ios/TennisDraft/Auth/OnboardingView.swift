@@ -40,8 +40,7 @@ struct OnboardingView: View {
             }
             Section {
                 PrimaryButton(title: .welcomeSubmit, busy: busy, action: submit)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    .onCourtRow()
             }
         }
         .scrollDismissesKeyboard(.interactively)

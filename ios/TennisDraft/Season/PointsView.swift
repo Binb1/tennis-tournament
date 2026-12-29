@@ -17,11 +17,11 @@ struct PointsView: View {
     var body: some View {
         CourtList {
             Section {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.line) {
                     Text(.pointsLead).font(.title3.bold())
                     Text(.pointsLeadSub).foregroundStyle(.quiet)
                 }
-                .rowPadding()
+                .wholeHeight()
             }
 
             Section {
@@ -31,14 +31,14 @@ struct PointsView: View {
                 ForEach((0..<rounds).reversed(), id: \.self) { left in
                     RowLabel(title: name(left: left), value: points(Category.weight(left: left) * category.multiplier))
                 }
-                Text(.pointsStep1Note).foregroundStyle(.quiet)
+                Text(.pointsStep1Note).font(.subheadline).foregroundStyle(.quiet)
             } header: {
                 CourtHeader(.pointsStep1)
             }
 
             Section {
                 ForEach(Category.allCases, id: \.self) { RowLabel(title: $0.label, value: "×\($0.multiplier)") }
-                Text(.pointsStep2Note).foregroundStyle(.quiet)
+                Text(.pointsStep2Note).font(.subheadline).foregroundStyle(.quiet)
             } header: {
                 CourtHeader(.pointsStep2)
             }
@@ -46,7 +46,7 @@ struct PointsView: View {
             Section {
                 RowLabel(title: String(localized: .pointsLastStandingTitle), subtitle: String(localized: .pointsLastStandingText))
                 RowLabel(title: String(localized: .pointsChampionTitle), subtitle: String(localized: .pointsChampionText))
-                Text(.pointsBonusNote(small: String(Category.atp250.bonusPoints), big: String(Category.grandSlam.bonusPoints))).foregroundStyle(.quiet)
+                Text(.pointsBonusNote(small: String(Category.atp250.bonusPoints), big: String(Category.grandSlam.bonusPoints))).font(.subheadline).foregroundStyle(.quiet)
             } header: {
                 CourtHeader(.pointsStep3)
             }
@@ -55,7 +55,7 @@ struct PointsView: View {
             Section {
                 RowLabel(title: String(localized: .pointsCompareMany(count: 10)), value: points(10 * Category.weight(left: 4) * Category.atp250.multiplier))
                 RowLabel(title: String(localized: .pointsCompareOne), value: points(Category.weight(left: 1) * Category.grandSlam.multiplier))
-                Text(.pointsStep4Note).foregroundStyle(.quiet)
+                Text(.pointsStep4Note).font(.subheadline).foregroundStyle(.quiet)
             } header: {
                 CourtHeader(.pointsStep4)
             }

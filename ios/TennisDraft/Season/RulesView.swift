@@ -5,11 +5,11 @@ struct RulesView: View {
     var body: some View {
         CourtList {
             Section {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.line) {
                     Text(.rulesTagline).font(.title3.bold())
                     Text(.rulesIntro).foregroundStyle(.quiet)
                 }
-                .rowPadding()
+                .wholeHeight()
             }
             rule(.rulesPickTitle, [.rulesPick1, .rulesPick2, .rulesPick3, .rulesPick4])
             rule(.rulesLockTitle, [.rulesLock1, .rulesLock2, .rulesLock3, .rulesLock4])

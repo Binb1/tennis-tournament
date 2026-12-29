@@ -55,8 +55,9 @@ struct LeagueView: View {
     @ViewBuilder private func content(_ league: League) -> some View {
         let owner = league.ownerID == store.userID
         if let error { Section { Text(error).foregroundStyle(.danger) } }
+        standings(league, owner: owner)
         Section {
-            VStack(spacing: 16) {
+            VStack(spacing: Space.card) {
                 Text(.leaguesInviteBody).foregroundStyle(.quiet).frame(maxWidth: .infinity, alignment: .leading)
                 QRCode(text: league.inviteURL.absoluteString)
                     .frame(width: 180, height: 180)
@@ -70,12 +71,11 @@ struct LeagueView: View {
                 }
                 .buttonStyle(.primary)
             }
-            .rowPadding()
-            if owner { Button { confirm = .newCode } label: { Text(.leaguesNewCode).font(.subheadline).foregroundStyle(.quiet) } }
+            .wholeHeight()
+            if owner { Button { confirm = .newCode } label: { Text(.leaguesNewCode).fontWeight(.semibold) } }
         } header: {
             CourtHeader(.leaguesInviteTitle)
         }
-        standings(league, owner: owner)
         Section {
             Button(role: .destructive) { confirm = .leave } label: { Text(.leaguesLeave).foregroundStyle(.danger) }
         }

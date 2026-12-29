@@ -19,11 +19,17 @@ struct Theme: Identifiable {
         self.id = id
         self.day = Color(hex: day)
         self.night = Color(hex: night)
-        accent = Color(hex: day).mix(with: .white, by: 0.8)
+        accent = Color(hex: day).mix(with: .white, by: 0.86)
     }
 
     /// The playing surface: palette "Natural" in light mode, "Evening" in dark mode. White text on it is always 4.5:1 or more.
     func court(_ scheme: ColorScheme) -> Color { scheme == .dark ? night : day }
+
+    /// The glass of the cards: the court a little deeper by day, a little lighter by night.
+    func card(_ scheme: ColorScheme) -> Color { scheme == .dark ? night.mix(with: .white, by: 0.1) : day.mix(with: .black, by: 0.18) }
+
+    /// The glass of a sheet, deeper than its cards.
+    func sheet(_ scheme: ColorScheme) -> Color { scheme == .dark ? night : day.mix(with: .black, by: 0.32) }
 
     static subscript(id: ID) -> Theme { all[id]! }
     private static let all = Dictionary(uniqueKeysWithValues: ID.allCases.map { ($0, Theme(id: $0, day: courts[$0]!.day, night: courts[$0]!.night)) })
