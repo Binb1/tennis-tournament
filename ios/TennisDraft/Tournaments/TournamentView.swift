@@ -71,7 +71,9 @@ private struct TournamentPage: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                PageTitle(title: tournament.title, subtitle: "\(tournament.statusLabel) · \(formatDate(tournament.startsAt))")
+                // The server sets a tournament live a little after its first round locks.
+                let started = tournament.status == .registration && tournament.hasDraw && store.detail?.rounds.contains { $0.idx == 1 && $0.locksAt <= store.now } == true
+                PageTitle(title: tournament.title, subtitle: "\(started ? String(localized: .commonStatusLive) : tournament.statusLabel) · \(formatDate(tournament.startsAt))")
             }
         }
         .sheet(item: $sheet) { sheet in
