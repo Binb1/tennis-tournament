@@ -184,12 +184,12 @@ struct TextTabs<Tab: Hashable>: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal) {
-                HStack(spacing: 24) {
+                HStack(spacing: 20) {
                     ForEach(tabs, id: \.tab) { tab, title in
                         let selected = tab == selection
                         Button { withAnimation(.snappy) { selection = tab } } label: {
                             Text(title)
-                                .font(.title3.weight(selected ? .bold : .medium))
+                                .font(.text(18, relativeTo: .title3).weight(selected ? .bold : .medium))
                                 .foregroundStyle(selected ? .white : .quiet)
                                 .padding(.vertical, 8)
                                 .contentShape(.rect)

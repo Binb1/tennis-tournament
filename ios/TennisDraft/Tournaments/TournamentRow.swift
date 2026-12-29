@@ -93,7 +93,12 @@ struct TournamentCard: View {
         if let toPick {
             Text(.pickPlayer).chip(tint: .ball)
             let left = formatLeft(toPick.locksAt.timeIntervalSince(now))
-            Text("\(roundName(toPick.name)) · \(left)").rolling(left, down: true).chip()
+            ViewThatFits(in: .horizontal) { // the time left matters more than the round
+                Text("\(roundName(toPick.name)) · \(left)")
+                Text(left)
+            }
+            .rolling(left, down: true)
+            .chip()
         } else if let line = list.myLine(in: tournament, now: now) {
             HStack(spacing: 7) {
                 if tournament.status == .live, list.myEnd(in: tournament) == nil { LiveDot() }
