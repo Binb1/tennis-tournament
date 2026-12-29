@@ -35,7 +35,6 @@ struct SeasonView: View {
                 }
             }
         }
-        .listSectionSpacing(16)
         .navigationTitle(store.season == nil ? .shellNavSeason : .seasonTitle(year: String(season)))
         .toolbar { if let data = store.season { filters(data) } }
         .searchable(text: $query, prompt: Text(.seasonSearch))
@@ -88,10 +87,7 @@ struct SeasonView: View {
                 if let reset { Text(.seasonResetNote(date: formatDate(reset))) }
                 if empty { Text(.seasonNoPoints) }
             }
-            .font(.footnote)
-            .foregroundStyle(.quiet)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 4, trailing: 4))
+            .courtNote()
         }
     }
 
@@ -137,23 +133,23 @@ private struct MyRank: View {
     let count: Int
 
     var body: some View {
-        AdaptiveStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        AdaptiveStack(alignment: .top, spacing: Space.item) {
+            VStack(alignment: .leading, spacing: Space.line) {
                 Text(.seasonMyRank).font(.subheadline).foregroundStyle(.quiet)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: preSeason ? "–" : rankOrdinal(me.rank)).font(.largeTitle.bold())
+                    Text(verbatim: preSeason ? "–" : rankOrdinal(me.rank)).font(.display(48))
                     if me.tied && !preSeason { Text(.seasonTied).font(.subheadline).foregroundStyle(.quiet) }
                 }
                 Text(.seasonOutOf(count: count)).font(.subheadline).foregroundStyle(.quiet)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .trailing, spacing: 4) {
-                Text(me.row.points, format: .number).font(.largeTitle.bold()).monospacedDigit()
-                Text(.seasonPoints).font(.subheadline).foregroundStyle(.quiet)
+            VStack(alignment: .trailing, spacing: Space.line) {
+                Text(String(localized: .seasonPoints).firstCapitalized).font(.subheadline).foregroundStyle(.quiet)
+                Text(me.row.points, format: .number).font(.display(48))
             }
         }
         .foregroundStyle(.white)
-        .rowPadding()
+        .wholeHeight()
         .contentShape(.rect) // the whole card is the button
         .accessibilityElement(children: .combine)
     }

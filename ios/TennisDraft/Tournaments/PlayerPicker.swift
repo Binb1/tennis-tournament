@@ -42,17 +42,12 @@ struct FillRounds: View {
                     ProgressView(value: Double(filled), total: Double(rounds.count)) {
                         Text(.tournamentFilled(count: filled, total: String(rounds.count))).font(.headline)
                     }
-                    .padding(.vertical, 4)
                 }
                 .id(rounds[step].id)
-                // A bar of its own under the list: no row slides beneath the buttons.
-                .safeAreaInset(edge: .bottom, spacing: 0) {
+                .safeAreaBar(edge: .bottom, spacing: 0) {
                     // Short at any text size, so it never takes the room of the rows.
-                    HStack(spacing: 12) {
-                        Button { roundID = rounds[step - 1].id } label: { Text(.pickPrevious).frame(maxWidth: .infinity, minHeight: 36) }
-                            .buttonStyle(.glass)
-                            .controlSize(.large)
-                            .disabled(step == 0)
+                    HStack(spacing: Space.item) {
+                        Button(.pickPrevious) { roundID = rounds[step - 1].id }.buttonStyle(.secondary).disabled(step == 0)
                         if step < rounds.count - 1 {
                             Button(.pickNext) { roundID = rounds[step + 1].id }.buttonStyle(.primary)
                         } else {
@@ -61,9 +56,8 @@ struct FillRounds: View {
                     }
                     .lineLimit(1)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .padding(.horizontal)
-                    .padding(.vertical, 12)
-                    .background(.bar)
+                    .padding(.horizontal, Space.card)
+                    .padding(.vertical, Space.row)
                 }
                 .onAppear { roundID = rounds[step].id }
                 .sensoryFeedback(.selection, trigger: step)
@@ -264,7 +258,7 @@ private struct SheetStack<Content: View>: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        CourtStack(isSheet: true) {
+        CourtStack(layer: .sheet) {
             content
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if store.outdated != nil { OutdatedNote(store: store).padding(.horizontal).padding(.vertical, 8).background(.bar) }

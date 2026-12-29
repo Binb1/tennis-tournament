@@ -6,7 +6,7 @@ struct MatchRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        AdaptiveStack(spacing: 12) {
+        AdaptiveStack(spacing: Space.item) {
             VStack(alignment: .leading, spacing: 7) {
                 MatchSide(match: match, index: 0, fullName: true)
                 MatchSide(match: match, index: 1, fullName: true)
@@ -23,7 +23,7 @@ struct MatchRow: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .font(.subheadline)
-        .rowPadding()
+        .wholeHeight()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(match.sentence)
     }

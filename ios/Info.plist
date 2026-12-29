@@ -8,14 +8,12 @@
 	<false/>
 	<key>UILaunchScreen</key>
 	<dict>
-		<key>UIImageName</key>
-		<string>BallMark</string>
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
 	<key>UIAppFonts</key>
 	<array>
-		<string>Shrikhand-Regular.ttf</string>
+		<string>BigShoulders.ttf</string>
 	</array>
 </dict>
 </plist>

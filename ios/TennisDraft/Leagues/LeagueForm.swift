@@ -29,10 +29,11 @@ struct LeagueFormView: View {
     @State private var invite: LeagueInvite?
     /// The link's code is no longer a league's.
     @State private var badLink = false
+    @FocusState private var typing: Bool
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        CourtStack(isSheet: true) {
+        CourtStack(layer: .sheet) {
             CourtList {
                 if linked, let invite {
                     let members = String(localized: .leaguesMembers(count: invite.members))
@@ -43,27 +44,28 @@ struct LeagueFormView: View {
                 }
                 if linked, badLink { Section { Text(.leaguesBadCode) } }
                 Section {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: Space.line) {
                         Text(label).font(.subheadline).foregroundStyle(.quiet)
-                        field
+                        field.focused($typing)
                         if case .join = form { Text(.leaguesCodeHint).font(.subheadline).foregroundStyle(.quiet) }
                     }
-                    .rowPadding()
+                    .wholeHeight()
                 }
                 if let error { Section { Text(error).foregroundStyle(.danger) } }
                 Section {
                     PrimaryButton(title: button, busy: busy, action: submit).disabled(!valid)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
+                        .onCourtRow()
                 }
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(.leaguesCancel) { dismiss() } } }
         }
+        .presentationDetents([.medium, .large])
         .interactiveDismissDisabled(busy)
         .preferredColorScheme(.dark)
         .task {
+            typing = !linked
             switch form {
             case .create: break
             case .rename(let league): text = league.name
@@ -87,12 +89,12 @@ struct LeagueFormView: View {
 
     @ViewBuilder private var field: some View {
         if case .join = form {
-            TextField(text: $text, prompt: Text(verbatim: "ABC234")) { Text(label) }
+            TextField(text: $text, prompt: Text(verbatim: "ABC234").foregroundStyle(.white.opacity(0.75))) { Text(label) }
                 .font(.system(.title2, design: .monospaced).bold())
                 .textInputAutocapitalization(.characters)
                 .onChange(of: text) { text = String(text.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(6)) }
         } else {
-            TextField(text: $text, prompt: Text(.leaguesNamePlaceholder)) { Text(label) }
+            TextField(text: $text, prompt: Text(.leaguesNamePlaceholder).foregroundStyle(.quiet)) { Text(label) }
                 .font(.title3)
                 .textInputAutocapitalization(.sentences)
                 .onChange(of: text) { text = String(text.prefix(40)) }
