@@ -67,8 +67,7 @@ struct LiveView: View {
         }
         .animation(.arrive, value: store.pages.map(\.tournament.id))
         .animation(.arrive, value: store.pages.map { $0.detail == nil })
-        .navigationTitle(.shellNavLive)
-        .navigationBarTitleDisplayMode(.large)
+        .pageTitle(.shellNavLive, large: true)
     }
 
     /// A few matches, mine first: the whole draw is one tap away.
@@ -171,28 +170,34 @@ private struct LiveCard: View {
     // MARK: Where I stand
 
     @ViewBuilder private func standing(_ detail: TournamentDetail) -> some View {
-        let open = store.openRounds.first
         VStack(alignment: .leading, spacing: Space.item) {
             if detail.me != nil, let step = step(detail) {
                 StepRow(step: step).padding(.horizontal, Space.item).padding(.vertical, Space.header).pane(.rect(cornerRadius: 18, style: .continuous))
             }
-            AdaptiveStack(spacing: 8) {
-                if detail.me == nil {
-                    if tournament.canJoin(rounds: detail.rounds, now: store.now) {
-                        Text(.tournamentJoin).chip(tint: .ball)
-                    } else {
-                        Text(.tournamentNotJoined).chip()
-                    }
-                } else if !detail.alive {
-                    Text(.tournamentsStateOut).chip()
-                } else if let open, detail.pick(in: open) == nil {
-                    Text(.pickPlayer).chip(tint: .ball)
-                }
-                if let open {
-                    let left = formatLeft(open.locksAt.timeIntervalSince(now))
-                    Text("\(roundName(open.name)) · \(left)").rolling(left, down: true).chip()
-                }
+            // One under the other when they are too long for a line.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { chips(detail) }
+                VStack(alignment: .leading, spacing: 8) { chips(detail) }
             }
+        }
+    }
+
+    @ViewBuilder private func chips(_ detail: TournamentDetail) -> some View {
+        let open = store.openRounds.first
+        if detail.me == nil {
+            if tournament.canJoin(rounds: detail.rounds, now: store.now) {
+                Text(.tournamentJoin).chip(tint: .ball)
+            } else {
+                Text(.tournamentNotJoined).chip()
+            }
+        } else if !detail.alive {
+            Text(.tournamentsStateOut).chip()
+        } else if let open, detail.pick(in: open) == nil {
+            Text(.pickPlayer).chip(tint: .ball)
+        }
+        if let open {
+            let left = formatLeft(open.locksAt.timeIntervalSince(now))
+            Text("\(roundName(open.name)) · \(left)").rolling(left, down: true).chip()
         }
     }
 

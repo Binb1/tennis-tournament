@@ -175,7 +175,7 @@ struct MyFigures: View {
     let count: Int
 
     var body: some View {
-        HStack(alignment: .top, spacing: Space.card) {
+        AdaptiveStack(alignment: .top, spacing: Space.card) {
             BigFigure(value: me.rank, label: String(localized: .seasonOutOf(count: count)) + (me.tied ? " · \(String(localized: .seasonTied))" : ""), format: rankOrdinal)
             BigFigure(value: me.row.points, label: String(localized: .seasonPoints))
         }
