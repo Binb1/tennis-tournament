@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
 
 import { AppShell, Box, PageTitle, ResultTag, Tag } from "@/components/court/AppShell"
-import { BallMark } from "@/components/court/BallMark"
+import { Wordmark } from "@/components/court/Wordmark"
 import {
   BallBoyRun,
   BallConfetti,
@@ -78,7 +78,7 @@ function useReplay(): [number, () => void] {
 
 function Rally() {
   return (
-    <Example n={1} title="Échange sur la page d'accueil" where="Landing : sous le titre, un échange en continu par-dessus le filet.">
+    <Example n={1} title="Échange" where="Ancienne animation de la page d'accueil : un échange en continu par-dessus le filet. Plus utilisée.">
       <Box className="px-4 pt-6 pb-4">
         <PixelRally />
       </Box>
@@ -219,10 +219,12 @@ function Ranking() {
 function Logo() {
   const [k, replay] = useReplay()
   return (
-    <Example n={10} title="Service du logo" where="En-tête, déjà actif sur cette page : survole ou touche la balle à côté de « Tennis Fantasy »." replay={replay}>
+    <Example n={10} title="Service du logo" where="Titre de la page d'accueil : survole ou touche le logo." replay={replay}>
       <Box className="flex items-center justify-center gap-4 px-4 py-8">
-        <BallMark key={k} className={cn("px-serve-ball size-12", k > 0 && "px-serve-now")} />
-        <Tag tone="neutral">Survole le logo en haut</Tag>
+        <span className="px-serve">
+          <Wordmark key={k} className="h-20 w-auto" ballClassName={cn("px-serve-ball", k > 0 && "px-serve-now")} />
+        </span>
+        <Tag tone="neutral">Survole le logo</Tag>
       </Box>
     </Example>
   )

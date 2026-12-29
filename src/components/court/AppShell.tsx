@@ -2,9 +2,9 @@ import { useState, type ComponentProps, type ReactNode } from "react"
 import { Link, NavLink } from "react-router-dom"
 import { Eye, EyeOff, ListOrdered, Search, Shield, Trophy, User, Users, type LucideIcon } from "lucide-react"
 
-import { BallMark } from "@/components/court/BallMark"
 import { LangSwitch } from "@/components/court/LangSwitch"
 import { PixelLoader } from "@/components/pixel/Animations"
+import { Logo } from "@/components/court/Logo"
 import { SurfaceMenu } from "@/components/court/SurfacePicker"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
@@ -36,7 +36,7 @@ export function AppShell({ children, bare = false, wide = false }: { children: R
     >
       <SiteHeader wide={wide}>
         {!bare && (
-          <nav className="hidden gap-4 text-sm font-medium md:flex">
+          <nav className="hidden gap-3 text-sm font-medium md:flex">
             {items.map(([to, label]) => (
               <NavItem key={to} to={to}>
                 {label}
@@ -85,7 +85,7 @@ function TabBar({ items }: { items: [string, string, LucideIcon][] }) {
 
 /**
  * The backdrop wall behind the baseline: the header on every page,
- * then a thin band in the tournament colours. Wordmark stays in Shrikhand (brand).
+ * then a thin band in the tournament colours. The net of the logo takes the colour of the court.
  */
 export function SiteHeader({ children, wide = false }: { children?: ReactNode; wide?: boolean }) {
   const { session } = useAuth()
@@ -93,9 +93,8 @@ export function SiteHeader({ children, wide = false }: { children?: ReactNode; w
     <header className="relative z-20">
       <div className="wall">
         <div className={cn("mx-auto flex max-w-[600px] items-center justify-between gap-2 px-4 py-1.5 md:py-4", wide && "lg:max-w-[1400px]")}>
-          <Link to={session ? "/tournois" : "/"} className="px-serve flex min-h-11 shrink-0 items-center gap-2 font-brand text-lg leading-none min-[400px]:text-xl">
-            <BallMark className="px-serve-ball" />
-            Tennis Draft
+          <Link to={session ? "/tournois" : "/"} className="flex min-h-11 shrink-0 items-center">
+            <Logo className="h-10 w-auto md:h-12" />
           </Link>
           <div className="flex items-center gap-2 min-[400px]:gap-3">
             {children}
@@ -115,7 +114,7 @@ export function SiteFooter({ className }: { className?: string }) {
     <footer className={cn("relative z-10", className)}>
       <div aria-hidden="true" className="wall-band rotate-180" />
       <div className="wall flex h-16 items-center justify-center gap-3 min-[360px]:gap-4">
-        <span className="font-brand text-sm leading-none opacity-45">Tennis Draft</span>
+        <Logo className="h-7 w-auto opacity-60" />
         <Link to="/regles" className="inline-flex min-h-11 items-center text-xs font-medium text-chalk/80 underline underline-offset-4 hover:text-chalk">
           {t("shell.rules")}
         </Link>
@@ -146,7 +145,7 @@ function NavItem({ to, children }: { to: string; children: ReactNode }) {
   )
 }
 
-/** Page title in Shrikhand, with an optional eyebrow, then the net. */
+/** Page title in the display face, with an optional eyebrow, then the net. */
 export function PageTitle({ eyebrow, children, aside }: { eyebrow?: ReactNode; children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-6">
