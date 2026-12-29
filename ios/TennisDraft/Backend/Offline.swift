@@ -170,10 +170,7 @@ struct OfflineNote: View {
         if let since {
             Section {
                 Text(.shellOffline(date: since.formatted(date: .abbreviated, time: .shortened)))
-                    .font(.footnote)
-                    .foregroundStyle(.quiet)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                    .courtNote()
             }
         }
     }

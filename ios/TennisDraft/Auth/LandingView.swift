@@ -3,7 +3,7 @@ import SwiftUI
 /// Signed out: the app mark, the name, one line, and the two ways in.
 struct LandingView: View {
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Space.item) {
             Spacer()
             Image(.ballMark).resizable().scaledToFit().frame(width: 96, height: 96).accessibilityHidden(true)
             Text(verbatim: "Tennis Draft")
@@ -16,10 +16,9 @@ struct LandingView: View {
             NavigationLink { LoginView(mode: .signUp) } label: { Text(.loginSwitchToSignup) }
                 .buttonStyle(.primary)
             NavigationLink { LoginView(mode: .signIn) } label: {
-                Text(.loginSignIn).bold().frame(maxWidth: .infinity)
+                Text(.loginSignIn).bold()
             }
-            .buttonStyle(.glass)
-            .controlSize(.extraLarge)
+            .buttonStyle(.secondary)
         }
         .foregroundStyle(.white)
         .padding()
