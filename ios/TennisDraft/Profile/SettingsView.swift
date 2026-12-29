@@ -60,7 +60,9 @@ struct SettingsView: View {
                     Text(.settingsBlockedHint).foregroundStyle(.quiet)
                 }
             }
-            Section { LabeledContent(String(localized: .settingsVersion), value: version).frame(minHeight: 44) }
+            Section { LabeledContent(String(localized: .settingsVersion), value: version).frame(minHeight: 44) } header: {
+                Wordmark().foregroundStyle(.white).frame(width: 150).frame(maxWidth: .infinity).padding(.bottom, 8)
+            }
             Section { SignOutButton().frame(minHeight: 44) }
             if let deleteError { Section { Text(deleteError).foregroundStyle(.danger) } }
             Section {

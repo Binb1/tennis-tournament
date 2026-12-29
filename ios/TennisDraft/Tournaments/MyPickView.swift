@@ -59,7 +59,7 @@ struct MyPickView: View {
             }
             LockRow(round: round, points: detail.points(for: round))
         } header: {
-            CourtHeader(roundName(round.name))
+            Text(roundName(round.name)).font(.display(30, relativeTo: .title)).textCase(.uppercase).foregroundStyle(.white)
         }
         if player == nil {
             Section {

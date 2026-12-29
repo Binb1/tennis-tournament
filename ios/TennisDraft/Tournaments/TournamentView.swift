@@ -38,7 +38,7 @@ private struct TournamentPage: View {
     var body: some View {
         CourtList {
             VStack(alignment: .leading, spacing: 4) {
-                Text(tournament.title).font(.title.bold()).accessibilityAddTraits(.isHeader)
+                Text(tournament.title).font(.display(40)).textCase(.uppercase).accessibilityAddTraits(.isHeader)
                 Text(verbatim: "\(tournament.statusLabel) · \(formatDate(tournament.startsAt))").font(.headline)
             }
             .foregroundStyle(.white)

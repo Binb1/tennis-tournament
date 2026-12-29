@@ -141,14 +141,14 @@ private struct MyRank: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(.seasonMyRank).font(.subheadline).foregroundStyle(.quiet)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: preSeason ? "–" : rankOrdinal(me.rank)).font(.largeTitle.bold())
+                    Text(verbatim: preSeason ? "–" : rankOrdinal(me.rank)).font(.display(48))
                     if me.tied && !preSeason { Text(.seasonTied).font(.subheadline).foregroundStyle(.quiet) }
                 }
                 Text(.seasonOutOf(count: count)).font(.subheadline).foregroundStyle(.quiet)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 4) {
-                Text(me.row.points, format: .number).font(.largeTitle.bold()).monospacedDigit()
+                Text(me.row.points, format: .number).font(.display(48))
                 Text(.seasonPoints).font(.subheadline).foregroundStyle(.quiet)
             }
         }

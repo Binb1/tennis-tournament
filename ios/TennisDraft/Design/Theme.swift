@@ -25,9 +25,6 @@ struct Theme: Identifiable {
     /// The playing surface: palette "Natural" in light mode, "Evening" in dark mode. White text on it is always 4.5:1 or more.
     func court(_ scheme: ColorScheme) -> Color { scheme == .dark ? night : day }
 
-    /// "Tennis Draft" on the welcome screen.
-    static func brand(_ size: CGFloat) -> Font { .custom("Shrikhand-Regular", size: size, relativeTo: .largeTitle) }
-
     static subscript(id: ID) -> Theme { all[id]! }
     private static let all = Dictionary(uniqueKeysWithValues: ID.allCases.map { ($0, Theme(id: $0, day: courts[$0]!.day, night: courts[$0]!.night)) })
 
