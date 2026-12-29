@@ -194,6 +194,40 @@ private extension View {
     }
 }
 
+extension View {
+    /// A screen's title in the brand's fonts: big at the top of the page, then small in the bar once the page is scrolled; or
+    /// only small.
+    func pageTitle(_ title: String, large: Bool = false) -> some View { modifier(BarTitle(title: title, large: large)) }
+    func pageTitle(_ title: LocalizedStringResource, large: Bool = false) -> some View { pageTitle(String(localized: title), large: large) }
+}
+
+private struct BarTitle: ViewModifier {
+    let title: String
+    let large: Bool
+    @State private var scrolled = false
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(large ? .large : .inline)
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 40 } action: { _, new in
+                withAnimation(.arrive) { scrolled = new }
+            }
+            .toolbar {
+                if large {
+                    ToolbarItem(placement: .largeTitle) {
+                        Text(title).font(.display(40)).textCase(.uppercase).lineLimit(1).minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
+                    }
+                }
+                ToolbarItem(placement: .principal) {
+                    Text(title).font(.headline).lineLimit(1).foregroundStyle(.white).opacity(large && !scrolled ? 0 : 1)
+                        .accessibilityHidden(large && !scrolled).accessibilityAddTraits(.isHeader)
+                }
+            }
+    }
+}
+
 private struct RowDisclosureStyle: DisclosureGroupStyle {
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: Space.row) {

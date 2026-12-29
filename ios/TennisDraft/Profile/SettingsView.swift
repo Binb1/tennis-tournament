@@ -82,8 +82,7 @@ struct SettingsView: View {
                 .onCourtRow()
             }
         }
-        .navigationTitle(.settingsTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(.settingsTitle)
         .mailDraft($draft)
         .sheet(isPresented: $confirmDelete) {
             ConfirmSheet(
@@ -214,8 +213,7 @@ private struct AppIconView: View {
             if failed { Section { Text(.settingsAppIconError).foregroundStyle(.danger) } }
         }
         .sensoryFeedback(.selection, trigger: current)
-        .navigationTitle(.settingsAppIcon)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(.settingsAppIcon)
         .trackScreen("app_icon")
     }
 
@@ -273,8 +271,7 @@ private struct SocialsForm: View {
             }
         }
         .animation(.arrive, value: error)
-        .navigationTitle(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials)
         .scrollDismissesKeyboard(.interactively)
         .onAppear {
             x = store.xHandle ?? ""
@@ -306,8 +303,7 @@ private struct PrivacyView: View {
         CourtList {
             Section { Text(.loginPrivacyBody) }
         }
-        .navigationTitle(.loginPrivacyTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(.loginPrivacyTitle)
         .trackScreen("privacy")
     }
 }

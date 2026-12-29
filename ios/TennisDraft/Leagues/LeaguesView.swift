@@ -43,7 +43,7 @@ struct LeaguesView: View {
             }
         }
         .animation(.arrive, value: store.leagues)
-        .navigationTitle(.leaguesTitle)
+        .pageTitle(.leaguesTitle, large: true)
         .navigationDestination(for: League.self) { LeagueView(store: store, id: $0.id).trackScreen("league") }
         .navigationDestination(item: $opened) { LeagueView(store: store, id: $0.id).trackScreen("league") }
         .sheet(item: $form) { form in

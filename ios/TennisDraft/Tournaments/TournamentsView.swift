@@ -32,7 +32,7 @@ struct TournamentsView: View {
             }
             .animation(.arrive, value: list == nil)
         }
-        .navigationTitle(.tournamentsTitle)
+        .pageTitle(.tournamentsTitle, large: true)
         .navigationDestination(for: Past.self) { _ in if let list { PastTournamentsView(list: list) } }
         .navigationDestination(for: Zoomed.self) { opened in
             TournamentView(tournament: opened.tournament, userID: userID)
@@ -149,8 +149,7 @@ private struct PastTournamentsView: View {
                 }
             }
         }
-        .navigationTitle(.tournamentsPast)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(.tournamentsPast)
     }
 }
 

@@ -22,7 +22,6 @@ private struct TournamentPage: View {
     @State private var sheet: TournamentSheet?
     @State private var tab = Tab.pick
     @State private var showBracket = false
-    @State private var titleInBar = false
     /// The button of the round to pick for is on screen; the floating one takes over once it is not.
     @State private var pickInView = true
     /// The changes saved when the last sheet closed: the page then shows them settling in.
@@ -61,15 +60,7 @@ private struct TournamentPage: View {
         .animation(.arrive, value: store.detail == nil)
         .safeAreaInset(edge: .bottom) { nextAction.padding(.bottom, 12).animation(.snappy, value: store.saved).animation(.snappy, value: pickInView) }
         .boardSearch($query, active: tab == .board && board.board?.entries.isEmpty == false)
-        .navigationTitle(tournament.name)
-        .navigationBarTitleDisplayMode(.inline)
-        // The bar takes the name once the big one has gone under it.
-        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 80 } action: { _, under in
-            withAnimation(.arrive) { titleInBar = under }
-        }
-        .toolbar {
-            ToolbarItem(placement: .principal) { PageTitle(title: tournament.name).opacity(titleInBar ? 1 : 0) }
-        }
+        .barTitle(tournament.name)
         .sheet(item: $sheet, onDismiss: { settled = store.saved }) { sheet in
             switch sheet {
             case .round(let round): PlayerPicker(store: store, round: round)
@@ -127,23 +118,13 @@ private struct TournamentPage: View {
     // MARK: The top of the page
 
     private var header: some View {
-        VStack(spacing: 10) {
-            Text(tournament.shortName)
-                .font(.display(46))
-                .textCase(.uppercase)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
-                .accessibilityAddTraits(.isHeader)
+        PageHeader(title: tournament.shortName) {
             HStack(spacing: 7) {
                 if isLive { LiveDot() }
                 Text("\(isLive ? String(localized: .commonStatusLive) : tournament.statusLabel) · \(formatDate(tournament.startsAt))")
             }
             .chip()
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 34) // the court
-        .padding(.bottom, 8)
     }
 
     /// The server sets a tournament live a little after its first round locks.

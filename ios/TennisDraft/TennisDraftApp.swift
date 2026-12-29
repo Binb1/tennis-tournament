@@ -10,6 +10,7 @@ struct TennisDraftApp: App {
 
     init() {
         Analytics.start()
+        SystemText.useFonts()
     }
 
     var body: some Scene {
@@ -21,6 +22,8 @@ struct TennisDraftApp: App {
                 .environment(blocked)
                 .environment(\.theme, themes.current)
                 .tint(.white)
+                .font(.body)
+                .environment(\.lineSpacing, 2) // Archivo's lines are closer than the system's
                 .task { await session.listen() }
                 .onOpenURL { if WebLink($0) != nil { pendingLink = $0 } } // MainTabs opens it, once signed in
         }

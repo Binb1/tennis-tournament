@@ -193,8 +193,7 @@ struct ConfirmSheet: View {
                 }
             }
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top } action: { _, new in height = new }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .pageTitle(title)
         }
         .sensoryFeedback(.success, trigger: finished) { _, new in new }
         .presentationDetents([.height(height), .large])

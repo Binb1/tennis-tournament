@@ -35,7 +35,7 @@ struct FlagDisc: View {
 
     var body: some View {
         Text(verbatim: player.map { $0.flag ?? String($0.name.prefix(1)) } ?? "?")
-            .font(.system(size: size * 0.5, weight: .semibold))
+            .font(.custom("Archivo", fixedSize: size * 0.5).weight(.semibold))
             .foregroundStyle(.quiet)
             .frame(width: size, height: size)
             .background(.white.opacity(0.12), in: .circle)

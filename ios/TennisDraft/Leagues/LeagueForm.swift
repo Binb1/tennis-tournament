@@ -54,8 +54,7 @@ struct LeagueFormView: View {
             }
             .animation(.arrive, value: error)
             .animation(.arrive, value: invite?.id)
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .pageTitle(title)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(.leaguesCancel) { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
@@ -176,7 +175,7 @@ private struct CodeCells: View {
         HStack(spacing: 8) {
             ForEach(0..<6, id: \.self) { i in
                 Text(verbatim: i < letters.count ? String(letters[i]) : " ")
-                    .font(.system(.title, design: .monospaced).bold())
+                    .font(.display(40))
                     .minimumScaleFactor(0.5)
                     .contentTransition(.opacity)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

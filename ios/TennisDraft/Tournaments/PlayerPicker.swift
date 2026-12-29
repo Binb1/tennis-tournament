@@ -111,7 +111,7 @@ struct ChampionPicker: View {
                 }
             }
             .playerSearch($query)
-            .navigationTitle(.tournamentChampion)
+            .pageTitle(.tournamentChampion)
         }
         .onChange(of: store.detail?.championOpen(now: store.now)) { _, open in if open == false { dismiss() } }
     }
@@ -174,7 +174,7 @@ private struct PlayerList<Header: View>: View {
             }
         }
         .playerSearch($query)
-        .navigationTitle(roundName(round.name))
+        .pageTitle(roundName(round.name))
         .sensoryFeedback(trigger: toConfirm) { _, choice in choice == nil ? nil : .selection } // a choice that asks first: the others are answered by the save
         .sheet(item: $toConfirm) { choice in
             ConfirmSheet(
@@ -265,7 +265,6 @@ private struct SheetStack<Content: View>: View {
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if store.outdated != nil { OutdatedNote(store: store).padding(.horizontal).padding(.vertical, 8)}
                 }
-                .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
                 }

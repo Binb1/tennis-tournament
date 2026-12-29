@@ -185,8 +185,7 @@ private struct GridPage: View {
                 Section { Text(.tournamentGridEmpty) }
             }
         }
-        .navigationTitle(.tournamentViewGrid)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(.tournamentViewGrid)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.tournamentSearchBoard))
         .autocorrectionDisabled()
     }
@@ -250,8 +249,7 @@ private struct StatsPage: View {
                 }
             }
         }
-        .navigationTitle(.tournamentViewStats)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(.tournamentViewStats)
     }
 
     @ViewBuilder private func highlight(_ title: LocalizedStringResource, _ pick: BoardStats.Pick?, empty: LocalizedStringResource) -> some View {
@@ -339,8 +337,7 @@ private struct EntryPicksView: View {
                 }
             }
         }
-        .navigationTitle(name)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(name)
         .toolbar {
             if let id = entry.userID, id != myID {
                 PlayerMenu(id: id, name: entry.name, place: detail.tournament.title) { Label(.playerMore, systemImage: "ellipsis") }

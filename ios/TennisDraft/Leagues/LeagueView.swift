@@ -65,7 +65,7 @@ struct LeagueView: View {
                     .frame(width: 180, height: 180)
                     .accessibilityLabel(Text(.leaguesQrLabel(name: league.name)))
                 Text(verbatim: league.code)
-                    .font(.system(.largeTitle, design: .monospaced).bold())
+                    .font(.display(40))
                     .tracking(4)
                     .textSelection(.enabled)
                 ShareLink(item: league.inviteURL, subject: Text(league.name), message: Text(.leaguesShareText(name: league.name))) {
