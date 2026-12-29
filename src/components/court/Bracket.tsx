@@ -75,7 +75,7 @@ export function Bracket({
   })
 
   return (
-    <div className={cn("overflow-x-auto overscroll-x-contain border-2 border-chalk/90", className)}>
+    <div className={cn("overflow-x-auto overscroll-x-contain rounded-lg border-2 border-chalk/90", className)}>
       <div className="flex w-max py-3">
         {cols.map(({ r }, k) => (
           <div key={r.id} className="w-[212px] shrink-0">
@@ -147,7 +147,7 @@ function MatchBox({ s, playerById, pick }: { s: Slot; playerById: Map<string, Pl
     )
   }
   return (
-    <div className={cn("w-full border-2 bg-ink/15", m ? "border-chalk/80" : "border-dashed border-chalk/40")}>
+    <div className={cn("w-full overflow-clip rounded-md border-2 bg-ink/15", m ? "border-chalk/80" : "border-dashed border-chalk/40")}>
       {row(s.p1)}
       <div className="border-t border-chalk/30">{row(s.p2)}</div>
       {m?.score && (

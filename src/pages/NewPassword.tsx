@@ -52,7 +52,7 @@ export default function NewPassword() {
       ) : !ready ? (
         <div className="space-y-4">
           <ErrorBox message={badLink ? t("login.linkExpired") : t("login.openLink")} />
-          <Link to="/connexion" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+          <Link to="/connexion" className="text-action">
             {t("login.backToLogin")}
           </Link>
         </div>

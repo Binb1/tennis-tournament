@@ -31,7 +31,6 @@
 
 @theme inline {
   --font-heading: var(--font-display);
-  --color-button-ink: var(--button-ink);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -63,9 +62,9 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
+  --radius-sm: calc(var(--radius) * 0.4); /* tags */
+  --radius-md: calc(var(--radius) * 0.7); /* inside a frame: the choices of a tray, the matches of a draw */
+  --radius-lg: var(--radius); /* buttons, inputs, boxes */
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
@@ -83,9 +82,12 @@
   --wall-texture: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 4px);
   --band: linear-gradient(to bottom, #f7f2e8 0 2px, #0a3a2c 2px 3px);
   --band-height: 3px;
-  --button-ink: #00503c;
   /* The wall's shadow on the court, under the header. */
   --surface-light: linear-gradient(to bottom, rgb(20 8 2 / 0.22), transparent 26px);
+  /* Buttons that are not solid cream: the court, darker. On the wall, the wall lighter (see the wall utility). */
+  --tint: color-mix(in srgb, var(--color-ink) 32%, transparent);
+  --tint-hover: color-mix(in srgb, var(--color-ink) 46%, transparent);
+  --tint-press: color-mix(in srgb, var(--color-ink) 58%, transparent);
   /* Countdown scoreboard. */
   --board-bg: #00503c;
   --board-edge: #f7f2e8;
@@ -116,7 +118,7 @@
   --chart-3: #cb7a4f;
   --chart-4: #5e2311;
   --chart-5: #dce33b;
-  --radius: 0.375rem;
+  --radius: 0.625rem;
   --sidebar: #f2eadd;
   --sidebar-foreground: #1e1611;
   --sidebar-primary: #b35635;
@@ -191,7 +193,6 @@
   --wall-texture: linear-gradient(to bottom, #07162b, transparent);
   --band: linear-gradient(to bottom, #557f49 0 5px, #ffffff 5px 7px);
   --band-height: 7px;
-  --button-ink: #0b1f3a;
   --surface-light: linear-gradient(to bottom, rgb(4 12 26 / 0.3), transparent 22px);
   --board-bg: #0b1f3a;
   --board-edge: #0b1f3a;
@@ -217,7 +218,6 @@
   --wall-texture: none;
   --band: #00b4e6;
   --band-height: 4px;
-  --button-ink: #062a4d;
   --surface-light: linear-gradient(to bottom, rgb(2 16 34 / 0.22), transparent 20px);
   --board-bg: #062a4d;
   --board-edge: #00b4e6;
@@ -244,7 +244,6 @@
   --wall-texture: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 5px);
   --band: linear-gradient(to bottom, #4f2683 0 4px, #0c3b1f 4px 6px, #4f2683 6px 8px);
   --band-height: 8px;
-  --button-ink: #0c3b1f;
   --surface-light: linear-gradient(to bottom, rgb(6 22 10 / 0.3), transparent 24px);
   --board-bg: #0c3b1f;
   --board-edge: #0c3b1f;
@@ -274,7 +273,6 @@
   --wall-texture: none;
   --band: linear-gradient(to bottom, #d9bb8b 0 4px, #b8905a 4px 5px);
   --band-height: 5px;
-  --button-ink: #1b3a2b;
   --surface-light: linear-gradient(to bottom, rgb(10 16 30 / 0.25), transparent 22px);
   --board-bg: #1b3a2b;
   --board-edge: #d9bb8b;
@@ -299,7 +297,6 @@
   --wall-texture: none;
   --band: linear-gradient(to bottom, #ff7f6e 0 3px, #0a3140 3px 4px, #42cfc4 4px 6px);
   --band-height: 6px;
-  --button-ink: #0a3140;
   --surface-light: linear-gradient(to bottom, rgb(4 20 30 / 0.25), transparent 22px);
   --board-bg: #0a3140;
   --board-edge: #ff7f6e;
@@ -323,7 +320,6 @@
   --wall-texture: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 5px);
   --band: linear-gradient(to bottom, #ce1126 0 3px, #ffffff 3px 6px);
   --band-height: 6px;
-  --button-ink: #0a2d5c;
   --surface-light: linear-gradient(to bottom, rgb(20 8 2 / 0.22), transparent 26px);
   --board-bg: #0a2d5c;
   --board-edge: #ce1126;
@@ -347,7 +343,6 @@
   --wall-texture: none;
   --band: linear-gradient(to bottom, #e0197d 0 4px, #2a0a1f 4px 5px);
   --band-height: 5px;
-  --button-ink: #2a0a1f;
   --surface-light: linear-gradient(to bottom, rgb(30 6 10 / 0.25), transparent 26px);
   --board-bg: #2a0a1f;
   --board-edge: #e0197d;
@@ -372,7 +367,6 @@
   --band: linear-gradient(to bottom, #f1e9d8 0 2px, transparent 2px 3px),
     linear-gradient(to right, #0a8f4a 0 33.33%, #f1e9d8 33.33% 66.66%, #cf2e3a 66.66%) bottom / 100% 4px no-repeat, #1a3a2a;
   --band-height: 7px;
-  --button-ink: #1a3a2a;
   --surface-light: linear-gradient(to bottom, rgb(20 8 2 / 0.22), transparent 26px);
   --board-bg: #1a3a2a;
   --board-edge: #f1e9d8;
@@ -397,7 +391,6 @@
   --wall-texture: none;
   --band: linear-gradient(to bottom, #ffffff 0 4px, #7d0e20 4px 5px);
   --band-height: 5px;
-  --button-ink: #9c1229;
   --surface-light: linear-gradient(to bottom, rgb(8 14 30 / 0.28), transparent 22px);
   --board-bg: #b0162f;
   --board-edge: #ffffff;
@@ -422,7 +415,6 @@
   --wall-texture: none;
   --band: linear-gradient(to bottom, #d52b2b 0 4px, #ffffff 4px 5px);
   --band-height: 5px;
-  --button-ink: #13301f;
   --surface-light: linear-gradient(to bottom, rgb(6 14 24 / 0.28), transparent 22px);
   --board-bg: #13301f;
   --board-edge: #d52b2b;
@@ -447,7 +439,6 @@
   --wall-texture: none;
   --band: linear-gradient(to bottom, #d9ad45 0 3px, #4a080c 3px 4px);
   --band-height: 4px;
-  --button-ink: #7a1016;
   --surface-light: linear-gradient(to bottom, rgb(14 6 30 / 0.28), transparent 22px);
   --board-bg: #7a1016;
   --board-edge: #d9ad45;
@@ -472,7 +463,6 @@
   --wall-texture: none;
   --band: linear-gradient(to bottom, #8da2c8 0 2px, #07090f 2px 4px, #3b4a6b 4px 5px);
   --band-height: 5px;
-  --button-ink: #111a2e;
   --surface-light: linear-gradient(to bottom, rgb(0 0 0 / 0.35), transparent 22px);
   --board-bg: #07090f;
   --board-edge: #3b4a6b;
@@ -511,6 +501,16 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  :focus-visible {
+    outline: 2px solid var(--color-chalk);
+    outline-offset: 2px;
+  }
+  /* Rows of a list: the ring stays inside, or the frame cuts it. */
+  li > :is(a, button, [role="button"]):focus-visible,
+  summary:focus-visible {
+    outline-color: currentColor;
+    outline-offset: -4px;
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -545,15 +545,156 @@
 
 /* Yellow note on the court: a dark strip behind it, like the alerts (yellow alone is too faint on every court). */
 @utility ball-note {
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background-color: color-mix(in srgb, var(--color-ink) 70%, transparent);
   padding: 1px 5px;
   color: var(--color-ball);
   box-decoration-break: clone;
 }
 
+/* ------------------------------------------------------------------
+   Buttons and fields. Flat, 10 px corners, the capitals of the logo.
+   ------------------------------------------------------------------ */
+
+/* A tinted block with cream text: second action, header, rounds and filters. The selected one (aria-checked, -pressed or
+   -selected) is solid cream, like btn-chalk. Smaller: btn-sm. */
+@utility btn {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius);
+  background-color: var(--btn, var(--tint));
+  padding: 4px 20px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--btn-text, var(--color-chalk));
+  transition: background-color 0.15s;
+  & > svg {
+    flex-shrink: 0;
+    stroke-width: 2.5;
+  }
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--btn-hover, var(--tint-hover));
+    }
+  }
+  &:active {
+    background-color: var(--btn-press, var(--tint-press));
+  }
+  &:disabled {
+    background-color: var(--btn, var(--tint));
+    opacity: 0.5;
+  }
+  &:is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]) {
+    @apply btn-chalk;
+  }
+}
+
+/* Main action: solid cream, ink text. */
+@utility btn-chalk {
+  --btn: var(--color-chalk);
+  --btn-hover: #ffffff;
+  --btn-press: color-mix(in srgb, var(--color-chalk) 85%, var(--color-ink));
+  --btn-text: var(--color-ink);
+}
+
+/* Something that can't be undone: the ink and yellow of the alerts. */
+@utility btn-danger {
+  --btn: var(--color-ink);
+  --btn-hover: color-mix(in srgb, var(--color-ink) 88%, var(--color-chalk));
+  --btn-press: #000000;
+  --btn-text: var(--color-ball);
+}
+
+@utility btn-sm {
+  min-height: 44px;
+  padding-inline: 14px;
+  font-size: 18px;
+}
+
+/* One choice out of a few: buttons (btn tray-btn) in one tinted tray, only the selected one is a block. */
+@utility tray {
+  display: flex;
+  border-radius: var(--radius);
+  background-color: var(--tint);
+  padding: 4px;
+}
+@utility tray-btn {
+  --btn: transparent;
+  flex: 1 1 auto;
+  min-height: 40px;
+  border-radius: var(--radius-md);
+  padding-inline: 12px;
+  font-size: 18px;
+  @media (width < 400px) {
+    padding-inline: 8px;
+    font-size: 17px;
+  }
+}
+
+/* Small action: underlined text, at thumb height. Inside a sentence, a plain underline is enough. */
+@utility text-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+/* Input, select, text area: a box of the court. */
+@utility field {
+  display: block;
+  height: 48px;
+  width: 100%;
+  border: 2px solid color-mix(in srgb, var(--color-chalk) 90%, transparent);
+  border-radius: var(--radius);
+  background-color: color-mix(in srgb, var(--color-brick) 25%, transparent);
+  padding-inline: 12px;
+  font-size: 16px;
+  color: var(--color-chalk);
+  &:focus,
+  &:focus-within {
+    background-color: color-mix(in srgb, var(--color-brick) 40%, transparent);
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
+  &:is(select) {
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf6ea' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 18px;
+    padding-right: 36px;
+  }
+  & option,
+  & optgroup {
+    color: var(--color-ink);
+  }
+}
+
 /* Backdrop wall behind the baseline: header, popovers. */
 @utility wall {
+  --tint: color-mix(in srgb, var(--color-chalk) 16%, transparent);
+  --tint-hover: color-mix(in srgb, var(--color-chalk) 22%, transparent);
+  --tint-press: color-mix(in srgb, var(--color-chalk) 10%, transparent);
   background-color: var(--wall);
   background-image: var(--wall-texture);
   color: var(--color-chalk);

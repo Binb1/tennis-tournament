@@ -5,7 +5,7 @@ import { Navigate } from "react-router-dom"
 import { identify, resetIdentity } from "@/lib/analytics"
 import { t } from "@/lib/i18n"
 import { supabase, type Profile } from "@/lib/supabase"
-import { AppShell, ErrorBox, LineButton, Loading } from "@/components/court/AppShell"
+import { AppShell, ErrorBox, Loading, TintButton } from "@/components/court/AppShell"
 
 type Auth = {
   session: Session | null
@@ -108,9 +108,9 @@ export function Protected({
     return (
       <AppShell bare>
         <ErrorBox message={t("auth.accountDeleted")} />
-        <LineButton onClick={() => supabase.auth.signOut()} className="mt-4 w-full">
+        <TintButton onClick={() => supabase.auth.signOut()} className="mt-4 w-full">
           {t("auth.signOut")}
-        </LineButton>
+        </TintButton>
       </AppShell>
     )
   if (admin && !profile?.is_admin) return <Navigate to="/tournois" replace />

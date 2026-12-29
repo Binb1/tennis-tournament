@@ -17,15 +17,12 @@ const roundNames = (count: number) => [...EARLY_ROUNDS.slice(0, Math.max(0, coun
 const DRAW_SIZES = [16, 32, 64, 128]
 const DAY = 24 * 3600 * 1000
 
-export const selectClass =
-  "h-12 w-full rounded-[2px] border-2 border-chalk/90 bg-brick/25 px-3 text-base text-chalk focus:bg-brick/40 focus:outline-none [&>option]:text-ink"
-
 /** Tournament style: "" = the player's own surface, else a theme id. */
 export function ThemeSelect({ value, onChange, disabled, bare = false }: { value: string; onChange: (v: string) => void; disabled?: boolean; bare?: boolean }) {
   return (
     <label className="block">
       <span className={bare ? "sr-only" : "micro-label mb-2"}>Style</span>
-      <select className={selectClass} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+      <select className="field" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
         <option value="">Aucun (choix du joueur)</option>
         {THEME_GROUPS.map((g) => (
           <optgroup key={g.id} label={g.label}>
@@ -46,7 +43,7 @@ export function CategorySelect({ value, onChange, disabled, bare = false }: { va
   return (
     <label className="block">
       <span className={bare ? "sr-only" : "micro-label mb-2"}>Catégorie</span>
-      <select className={selectClass} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as Category)}>
+      <select className="field" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as Category)}>
         {CATEGORIES.map((c) => (
           <option key={c.id} value={c.id}>
             {c.label} · points ×{c.mult}
@@ -64,7 +61,7 @@ export function CountryField({ value, onChange, disabled }: { value: string; onC
       <span className="micro-label mb-2">Pays</span>
       <span className="flex items-center gap-3">
         <input
-          className="h-12 w-28 rounded-[2px] border-2 border-chalk/90 bg-brick/25 px-3 text-base text-chalk uppercase placeholder:text-chalk/50 focus:bg-brick/40 focus:outline-none"
+          className="field w-28 uppercase"
           value={value}
           disabled={disabled}
           maxLength={3}
@@ -186,7 +183,7 @@ export default function AdminHome() {
               <h2 className="micro-label mb-3">{title}</h2>
               <div className="space-y-3">
                 {list.map((t) => (
-                  <Link key={t.id} to={`/admin/tournois/${t.id}`} className="block">
+                  <Link key={t.id} to={`/admin/tournois/${t.id}`} className="block rounded-lg">
                     <Box className="flex items-center gap-3 px-4 py-4 transition-colors hover:bg-chalk/10">
                       <div className="min-w-0 flex-1">
                         <Tag tone={t.status === "draft" ? "out" : "neutral"}>{statusLabel(t.status, hasDraw(t))}</Tag>
@@ -221,7 +218,7 @@ export default function AdminHome() {
               {resetting ? "Préparation…" : testT ? "Réinitialiser le tournoi test" : "Créer le tournoi test"}
             </ChalkButton>
             {testT && (
-              <Link to={`/tournois/${testT.id}`} className="self-center text-sm font-bold underline underline-offset-4">
+              <Link to={`/tournois/${testT.id}`} className="text-action">
                 Ouvrir
               </Link>
             )}
@@ -237,14 +234,14 @@ export default function AdminHome() {
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
                 <span className="micro-label mb-2">Circuit</span>
-                <select className={selectClass} value={tour} onChange={(e) => setTour(e.target.value as "ATP" | "WTA")}>
+                <select className="field" value={tour} onChange={(e) => setTour(e.target.value as "ATP" | "WTA")}>
                   <option value="ATP">ATP</option>
                   <option value="WTA">WTA</option>
                 </select>
               </label>
               <label className="block">
                 <span className="micro-label mb-2">Tableau</span>
-                <select className={selectClass} value={drawSize} onChange={(e) => setDrawSize(Number(e.target.value))}>
+                <select className="field" value={drawSize} onChange={(e) => setDrawSize(Number(e.target.value))}>
                   {DRAW_SIZES.map((n) => (
                     <option key={n} value={n}>
                       {n} joueurs

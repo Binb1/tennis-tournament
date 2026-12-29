@@ -59,7 +59,7 @@ function Example({
           {title}
         </h2>
         {replay && (
-          <button onClick={replay} className="min-h-11 shrink-0 text-sm font-bold underline underline-offset-4">
+          <button onClick={replay} className="text-action shrink-0">
             Rejouer
           </button>
         )}
@@ -94,7 +94,7 @@ function Won() {
         <Box className="flex justify-center px-4 py-4">
           <PixelWin />
         </Box>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
           <span className="text-chalk/90">Ton choix · 2e tour :</span>
           <strong className="font-bold">Valentin Vacherot</strong>
           <span className="relative inline-flex">
@@ -115,7 +115,7 @@ function Lost() {
         <Box className="flex justify-center px-4 py-4">
           <PixelNetFault />
         </Box>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
           <span className="text-chalk/90">Ton choix · 2e tour :</span>
           <strong className="font-bold">Alexander Zverev</strong>
           <ResultTag result="lost" />
@@ -153,7 +153,7 @@ function LockMock({ label, ms }: { label: string; ms: number }) {
   return (
     <div>
       <p className="micro-label mb-2 opacity-80">{label}</p>
-      <div className="border-2 border-chalk bg-clay-deep/80">
+      <div className="rounded-lg border-2 border-chalk bg-clay-deep/80">
         <div className="flex items-end justify-between gap-4 px-4 pt-4">
           <div>
             <p className="micro-label">2e tour · verrouillage dans</p>
@@ -183,7 +183,7 @@ function Ranking() {
         <Box className="px-4 pt-4 pb-3">
           <PixelPodium names={["Robin", "nadal", "Valtiebreak"]} />
         </Box>
-        <ol className="border-2 border-chalk/90">
+        <ol className="overflow-clip rounded-lg border-2 border-chalk/90">
           {ROWS.map((r, i) => (
             <li
               key={r.name}

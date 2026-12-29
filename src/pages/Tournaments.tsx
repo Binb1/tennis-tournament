@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { ChevronDown, ChevronRight } from "lucide-react"
 
-import { AppShell, Box, ErrorBox, Loading, PageTitle, ResultTag, Tag } from "@/components/court/AppShell"
+import { AppShell, Box, ChipButton, ErrorBox, Loading, PageTitle, ResultTag, Tag } from "@/components/court/AppShell"
 import { Flag } from "@/components/court/PlayerLabel"
 import { CategoryBadge, StakeTag } from "@/components/court/PointsStake"
 import { MiniCourt } from "@/components/court/SurfacePicker"
@@ -104,18 +104,9 @@ export default function Tournaments() {
       {years.length > 1 && (
         <div role="radiogroup" aria-label={t("tournaments.season")} className="mb-4 flex flex-wrap gap-2">
           {years.map((y) => (
-            <button
-              key={y}
-              role="radio"
-              aria-checked={y === year}
-              onClick={() => setChosenYear(y)}
-              className={cn(
-                "min-h-11 rounded-[2px] border-2 px-3 text-sm font-bold tabular-nums",
-                y === year ? "border-chalk bg-chalk text-ink" : "border-chalk/60 hover:bg-chalk/10",
-              )}
-            >
+            <ChipButton key={y} role="radio" aria-checked={y === year} onClick={() => setChosenYear(y)}>
               {y}
-            </button>
+            </ChipButton>
           ))}
         </div>
       )}
@@ -168,7 +159,7 @@ function ThisWeek({ rows, now }: { rows: Row[]; now: number }) {
             <li
               key={c.id}
               title={list.map((x) => x.name).join(", ") || undefined}
-              className={cn("border-2 border-l-[6px] px-2.5 py-2", list.length ? "border-chalk/90" : "border-chalk/40")}
+              className={cn("rounded-lg border-2 border-l-[6px] px-2.5 py-2", list.length ? "border-chalk/90" : "border-chalk/40")}
               style={{ borderLeftColor: c.color }}
             >
               {/* Badge alone on its line: "Masters 1000" / "Grand Slam" fill a quarter of the row. */}
@@ -220,7 +211,7 @@ function ToDo({
   if (!picks.length && !joinable.length) return null
 
   return (
-    <section className="mb-8 border-l-4 border-ball bg-ink/70">
+    <section className="mb-8 rounded-r-lg border-l-4 border-ball bg-ink/70">
       <h2 className="micro-label px-4 pt-3">{picks.length ? t("tournaments.toDo") : t("tournaments.joinOpen")}</h2>
       <ul>
         {picks.map(({ tour, round, ms }) => (
@@ -325,14 +316,14 @@ function TournamentCard({
 export function MyPickLine({ me, last, open, live = false }: { me: EntryStatus; last?: LastPick; open?: Round; live?: boolean }) {
   if (me.alive && open && !last?.picked.includes(open.id)) {
     return (
-      <p role="status" className="mt-3 border-l-4 border-ball bg-ink/70 px-3 py-2 text-sm font-medium">
+      <p role="status" className="mt-3 rounded-r-lg border-l-4 border-ball bg-ink/70 px-3 py-2 text-sm font-medium">
         {t("tournaments.noPickYet", { round: roundName(open.name) })}
       </p>
     )
   }
   if (!me.alive && last?.roundIdx !== me.eliminated_round) {
     return (
-      <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
+      <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
         <span>{t("tournaments.noPickAtLock")}</span>
         <ResultTag result="lost" />
       </p>
@@ -340,7 +331,7 @@ export function MyPickLine({ me, last, open, live = false }: { me: EntryStatus; 
   }
   if (!last) return null
   return (
-    <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
+    <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
       <span className="text-chalk/90">{t("tournaments.yourPick", { round: roundName(last.roundName) })}</span>
       <strong className="inline-flex items-center gap-1.5 font-bold">
         <Flag code={last.country} />

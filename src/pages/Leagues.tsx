@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { ChevronRight } from "lucide-react"
 
-import { AppShell, Box, ChalkButton, ErrorBox, Field, LineButton, Loading, PageTitle } from "@/components/court/AppShell"
+import { AppShell, Box, ChalkButton, ErrorBox, Field, Loading, PageTitle, TintButton } from "@/components/court/AppShell"
 import { track } from "@/lib/analytics"
 import { useAuth } from "@/lib/auth"
 import { dbError, t } from "@/lib/i18n"
@@ -40,14 +40,14 @@ export default function Leagues() {
       {!leagues && !error && <Loading />}
 
       {leagues && leagues.length === 0 && (
-        <p className="mb-6 border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("leagues.none")}</p>
+        <p className="mb-6 rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("leagues.none")}</p>
       )}
 
       {leagues && leagues.length > 0 && (
         <ul className="mb-8 space-y-3">
           {leagues.map((l) => (
             <li key={l.id}>
-              <Link to={`/ligues/${l.id}`} className="flex min-h-16 items-center gap-3 border-2 border-chalk/90 px-4 py-3 hover:bg-chalk/10">
+              <Link to={`/ligues/${l.id}`} className="flex min-h-16 items-center gap-3 rounded-lg border-2 border-chalk/90 px-4 py-3 hover:bg-chalk/10">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-display text-xl leading-tight">{l.name}</span>
                   <span className="text-xs text-chalk/80">
@@ -62,7 +62,7 @@ export default function Leagues() {
         </ul>
       )}
 
-      {leagues && full && <p className="border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">{t("leagues.full", { max: MAX_LEAGUES })}</p>}
+      {leagues && full && <p className="rounded-r-lg border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">{t("leagues.full", { max: MAX_LEAGUES })}</p>}
 
       {leagues && !full && (
         <div className="space-y-6">
@@ -102,13 +102,13 @@ function JoinForm({ onJoined }: { onJoined: (id: string) => void }) {
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
-          className="h-12 w-full rounded-[2px] border-2 border-chalk/90 bg-brick/25 px-3 font-num text-xl tracking-[0.3em] text-chalk uppercase placeholder:text-chalk/50 focus:bg-brick/40 focus:outline-none"
+          className="font-num text-xl tracking-[0.3em] uppercase"
           placeholder="ABC234"
         />
         {error && <ErrorBox message={error} />}
-        <LineButton type="submit" disabled={busy || code.length !== 6} className="w-full">
+        <TintButton type="submit" disabled={busy || code.length !== 6} className="w-full">
           {busy ? t("leagues.joining") : t("leagues.join")}
-        </LineButton>
+        </TintButton>
       </form>
     </Box>
   )

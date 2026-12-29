@@ -6,7 +6,6 @@ import { SiteFooter, SiteHeader } from "@/components/court/AppShell"
 import { BACK, Stadium } from "@/components/court/Stadium"
 import { STADIUMS } from "@/components/court/stadiums"
 import { Wordmark } from "@/components/court/Wordmark"
-import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
 import { useTheme } from "@/lib/theme"
@@ -61,14 +60,13 @@ function useMedia(query: string) {
 function Header() {
   const href = useEntryHref()
   return (
-    <SiteHeader>
-      <Link
-        to={href}
-        className="inline-flex min-h-11 items-center font-sans text-sm font-medium underline decoration-chalk/40 underline-offset-[6px] transition-colors hover:decoration-chalk"
-      >
-        {t("landing.login")}
-      </Link>
-    </SiteHeader>
+    <SiteHeader
+      action={
+        <Link to={href} className="btn btn-sm btn-chalk whitespace-nowrap">
+          {t("landing.login")}
+        </Link>
+      }
+    />
   )
 }
 
@@ -90,7 +88,7 @@ function FullCourt() {
           <Tagline className="text-[calc(14.5*var(--s))]" />
         </Zone>
         <Zone className="col-start-2">
-          <Cta className="w-[calc(118*var(--s))] gap-[calc(3*var(--s))] px-1.5 py-[calc(7*var(--s))] text-[max(13px,calc(11*var(--s)))] tracking-[0.08em]" />
+          <Cta className="w-[calc(122*var(--s))] px-[calc(6*var(--s))] py-[calc(13*var(--s))] text-[calc(16*var(--s))]" arrow="inline size-[1em] align-[-0.12em]" />
         </Zone>
         <Steps
           className="contents"
@@ -115,7 +113,7 @@ function UprightCourt() {
           <Tagline className="text-base" />
         </Zone>
         <Zone>
-          <Cta className="w-full max-w-36 gap-2 px-1 py-3.5 text-[13px] tracking-[0.03em]" />
+          <Cta className="w-full max-w-36 px-1 py-3.5 text-base leading-[1.15]" arrow="mx-auto mt-1.5 block size-5" />
         </Zone>
         <Steps className="contents" zone={["", "", "col-span-2"]} size={{ n: "text-sm", title: "text-2xl", text: "text-sm" }} />
       </div>
@@ -148,23 +146,15 @@ function Tagline({ className }: { className?: string }) {
   )
 }
 
-function Cta({ className }: { className?: string }) {
+function Cta({ className, arrow }: { className: string; arrow: string }) {
   const href = useEntryHref()
   return (
-    <Button
-      asChild
-      className={cn(
-        "animate-rise h-auto flex-col rounded-[2px] bg-chalk font-sans font-bold whitespace-normal uppercase text-button-ink shadow-none outline outline-1 outline-offset-2 outline-chalk/70 [font-stretch:85%] hover:bg-white hover:outline-chalk",
-        className,
-        "leading-tight", // after the size, which resets it
-      )}
-      style={{ animationDelay: "500ms" }}
-    >
-      <Link to={href}>
-        {t("landing.join")}
-        <ArrowRight className="size-[1.25em] transition-transform group-hover/button:translate-x-1" />
-      </Link>
-    </Button>
+    <Link to={href} className={cn("btn btn-chalk group animate-rise", className)} style={{ animationDelay: "500ms" }}>
+      <span className="text-balance">
+        {t("landing.join")}{" "}
+        <ArrowRight className={cn("transition-transform group-hover:translate-x-1", arrow)} strokeWidth={2.75} aria-hidden="true" />
+      </span>
+    </Link>
   )
 }
 

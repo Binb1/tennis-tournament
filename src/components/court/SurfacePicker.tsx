@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { ChevronDown } from "lucide-react"
 
 import { t } from "@/lib/i18n"
 import { dynamicTheme, setTheme, SLAMS, themeLabel, THEMES, useTheme, useThemeChoice, type ThemeChoice, type ThemeId } from "@/lib/theme"
@@ -23,7 +24,7 @@ export function SurfacePicker({ className, onPick }: { className?: string; onPic
         role="radio"
         aria-checked={current === "dynamic"}
         onClick={() => pick("dynamic")}
-        className="group flex w-full items-center gap-3 rounded-[2px] px-2 py-2 text-left hover:bg-chalk/10"
+        className="group flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-chalk/10"
       >
         <Swatch id={dynamic} on={current === "dynamic"} />
         <span className="min-w-0">
@@ -46,7 +47,7 @@ export function SurfacePicker({ className, onPick }: { className?: string; onPic
                 aria-checked={on}
                 title={themeLabel(id)}
                 onClick={() => pick(id)}
-                className="group flex min-w-0 flex-col items-center gap-1.5 rounded-[2px] px-0.5 py-2 text-center hover:bg-chalk/10"
+                className="group flex min-w-0 flex-col items-center gap-1.5 rounded-md px-0.5 py-2 text-center hover:bg-chalk/10"
               >
                 <Swatch id={id} on={on} />
                 <span className={cn("text-[11px] leading-tight font-bold tracking-[0.04em] [font-stretch:85%]", on ? "text-chalk" : "text-chalk/80")}>
@@ -114,22 +115,16 @@ export function SurfaceMenu() {
         aria-haspopup="true"
         aria-label={t("theme.surfaceCurrent", { name: THEMES.find((x) => x.id === current)!.label })}
         onClick={() => setOpen((o) => !o)}
-        className="group -mr-1.5 flex min-h-11 min-w-11 items-center justify-center rounded-[2px]"
+        className="btn btn-sm"
       >
-        <span
-          className={cn(
-            "block rounded-[2px] outline outline-offset-2 transition-[outline-color]",
-            open ? "outline-2 outline-chalk" : "outline-1 outline-chalk/50 group-hover:outline-chalk",
-          )}
-        >
-          <MiniCourt id={current} small />
-        </span>
+        <MiniCourt id={current} small className="md:h-6 md:w-[42px]" />
+        <ChevronDown className="size-4 max-[480px]:hidden" aria-hidden="true" />
       </button>
       {open && (
         <div
           // Focusable, so a click on a swatch that doesn't take focus (Safari) keeps focus inside instead of closing.
           tabIndex={-1}
-          className="wall absolute top-full right-0 z-50 mt-2 max-h-[calc(100svh-5rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-[2px] p-2 shadow-[0_12px_32px_rgb(0_0_0/0.35)] outline outline-1 outline-chalk/25"
+          className="wall absolute top-full right-0 z-50 mt-2 max-h-[calc(100svh-5rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-lg p-2 outline outline-1 outline-chalk/25"
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false)
           }}

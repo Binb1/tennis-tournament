@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom"
 
-import { AppShell, ChalkButton, ErrorBox, LineButton, Loading, PageTitle } from "@/components/court/AppShell"
+import { AppShell, ChalkButton, ErrorBox, Loading, PageTitle, TintButton } from "@/components/court/AppShell"
 import { track } from "@/lib/analytics"
 import { useAuth } from "@/lib/auth"
 import { dbError, t } from "@/lib/i18n"
@@ -68,9 +68,9 @@ export default function JoinLeague() {
       {preview === null && (
         <>
           <PageTitle eyebrow={t("leagues.inviteEyebrow")}>{code.toUpperCase()}</PageTitle>
-          <p className="mb-6 border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("leagues.badCode")}</p>
+          <p className="mb-6 rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("leagues.badCode")}</p>
           {session && (
-            <Link to="/ligues" className="underline underline-offset-4">
+            <Link to="/ligues" className="text-action">
               {t("leagues.back")}
             </Link>
           )}
@@ -85,9 +85,9 @@ export default function JoinLeague() {
           {preview.is_member ? (
             <>
               <p className="mb-4 text-sm text-chalk/85">{t("leagues.alreadyIn")}</p>
-              <LineButton onClick={() => navigate(`/ligues/${preview.id}`, { replace: true })} className="w-full">
+              <TintButton onClick={() => navigate(`/ligues/${preview.id}`, { replace: true })} className="w-full">
                 {t("leagues.open")}
-              </LineButton>
+              </TintButton>
             </>
           ) : session ? (
             <ChalkButton onClick={join} disabled={busy} className="w-full">
