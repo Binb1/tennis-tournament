@@ -3,12 +3,13 @@ import SwiftUI
 /// How the game works (src/pages/Rules.tsx), in one page.
 struct RulesView: View {
     var body: some View {
-        CourtList {
-            Section {
-                VStack(alignment: .leading, spacing: Space.line) {
-                    Text(.rulesTagline).font(.title3.bold())
-                    Text(.rulesIntro).foregroundStyle(.quiet)
+        CourtList(printed: true) {
+            PageHeader(title: String(localized: .rulesTitle)) {
+                VStack(spacing: Space.line) {
+                    Text(.rulesTagline).font(.headline)
+                    Text(.rulesIntro).font(.subheadline).foregroundStyle(.quiet)
                 }
+                .multilineTextAlignment(.center)
             }
             rule(.rulesPickTitle, [.rulesPick1, .rulesPick2, .rulesPick3, .rulesPick4])
             rule(.rulesLockTitle, [.rulesLock1, .rulesLock2, .rulesLock3, .rulesLock4])
@@ -18,7 +19,7 @@ struct RulesView: View {
             rule(.rulesReprieveTitle, [.rulesReprieve1, .rulesReprieve2])
             rule(.rulesSeasonTitle, [.rulesSeason2, .rulesSeason3, .rulesSeason4], first: seasonSummary)
         }
-        .navigationTitle(.rulesTitle)
+        .barTitle(String(localized: .rulesTitle))
     }
 
     /// The first rule of the season, then the link to the page that explains the points.

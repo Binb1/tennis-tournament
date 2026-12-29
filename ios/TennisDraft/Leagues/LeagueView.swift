@@ -25,17 +25,21 @@ struct LeagueView: View {
     }
 
     var body: some View {
-        CourtList {
-            OfflineNote(since: store.leagueOffline)
+        CourtList(printed: true) {
             if let league = store.league(id) {
+                header(league)
+                OfflineNote(since: store.leagueOffline)
                 content(league)
             } else if store.leaguesError == nil && store.leagues == nil {
+                PageHeader(title: String(localized: .shellNavLeagues))
                 LoadingView()
             } else {
+                PageHeader(title: String(localized: .shellNavLeagues))
                 Section { Text(.leaguesNotFound) }
             }
         }
-        .navigationTitle(store.league(id)?.name ?? "")
+        .animation(.arrive, value: store.season == nil)
+        .barTitle(store.league(id)?.name ?? "")
         .toolbar {
             if let league = store.league(id), league.ownerID == store.userID {
                 Button(.leaguesRename) { form = .rename(league) }
@@ -52,13 +56,23 @@ struct LeagueView: View {
         .task { await store.loadSeason() }
     }
 
+    /// The league's name, then my place in it once the season has started.
+    private func header(_ league: League) -> some View {
+        PageHeader(title: league.name) {
+            Text(league.subtitle(for: store.userID)).chip()
+            if let data = store.season, !data.isPreSeason(data.current) {
+                let ranked = data.ranking(of: data.current, among: league.memberIDs)
+                if let me = ranked.first(where: { $0.id == store.userID }) { MyFigures(me: me, count: ranked.count) }
+            }
+        }
+    }
+
     @ViewBuilder private func content(_ league: League) -> some View {
         let owner = league.ownerID == store.userID
         if let error { Section { Text(error).foregroundStyle(.danger) } }
         standings(league, owner: owner)
         Section {
             VStack(spacing: Space.card) {
-                Text(.leaguesInviteBody).foregroundStyle(.quiet).frame(maxWidth: .infinity, alignment: .leading)
                 QRCode(text: league.inviteURL.absoluteString)
                     .frame(width: 180, height: 180)
                     .accessibilityLabel(Text(.leaguesQrLabel(name: league.name)))
@@ -71,11 +85,15 @@ struct LeagueView: View {
                 }
                 .buttonStyle(.primary)
             }
-            if owner { Button { confirm = .newCode } label: { Text(.leaguesNewCode).fontWeight(.semibold) } }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
         } header: {
             CourtHeader(.leaguesInviteTitle)
+        } footer: {
+            Text(.leaguesInviteBody)
         }
         Section {
+            if owner { Button(.leaguesNewCode) { confirm = .newCode } }
             Button(role: .destructive) { confirm = .leave } label: { Text(.leaguesLeave).foregroundStyle(.danger) }
         }
     }
@@ -94,9 +112,9 @@ struct LeagueView: View {
                 ForEach(members) { member in
                     let mine = member.id == store.userID
                     StandingRow(
-                        rank: preSeason ? "–" : ranks[member.id].map { String($0.rank) } ?? "–", id: member.id, name: member.name,
+                        rank: preSeason ? nil : ranks[member.id].map { String($0.rank) } ?? "–", id: member.id, name: member.name,
                         detail: member.id == league.ownerID ? String(localized: .leaguesOwner) : nil,
-                        points: ranks[member.id]?.row.points ?? 0, mine: mine, place: league.name,
+                        points: preSeason ? nil : ranks[member.id]?.row.points ?? 0, mine: mine, place: league.name,
                         remove: owner && !mine ? { confirm = .remove(member) } : nil
                     )
                 }
