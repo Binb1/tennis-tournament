@@ -1,10 +1,15 @@
 import { ns } from "@/locales/ns"
 
-/** Tournament list (pages/Tournaments.tsx): this week, to do, cards, my state. */
+/** Tournament list (pages/Tournaments.tsx): season line, this week, to do, cards, my state. */
 export default ns(
   {
     eyebrow: "Saison {year}",
     season: "Saison",
+    seasonPlayed: { zero: "{total} tournois à jouer", one: "{count} tournoi joué sur {total}", other: "{count} tournois joués sur {total}" },
+    slamAo: "Melbourne",
+    slamRg: "Paris",
+    slamWimbledon: "Londres",
+    slamUsOpen: "New York",
     title: "Tournois",
     empty: "Aucun tournoi pour l'instant.",
     thisWeek: "Cette semaine",
@@ -30,6 +35,11 @@ export default ns(
   {
     eyebrow: "Season {year}",
     season: "Season",
+    seasonPlayed: { zero: "{total} tournaments to play", one: "{count} of {total} tournaments played", other: "{count} of {total} tournaments played" },
+    slamAo: "Melbourne",
+    slamRg: "Paris",
+    slamWimbledon: "London",
+    slamUsOpen: "New York",
     title: "Tournaments",
     empty: "No tournaments yet.",
     thisWeek: "This week",
@@ -55,6 +65,11 @@ export default ns(
   {
     eyebrow: "Temporada {year}",
     season: "Temporada",
+    seasonPlayed: { zero: "{total} torneos por jugar", one: "{count} de {total} torneos jugados", other: "{count} de {total} torneos jugados" },
+    slamAo: "Melbourne",
+    slamRg: "París",
+    slamWimbledon: "Londres",
+    slamUsOpen: "Nueva York",
     title: "Torneos",
     empty: "Todavía no hay torneos.",
     thisWeek: "Esta semana",
@@ -80,6 +95,11 @@ export default ns(
   {
     eyebrow: "Stagione {year}",
     season: "Stagione",
+    seasonPlayed: { zero: "{total} tornei da giocare", one: "{count} torneo giocato su {total}", other: "{count} tornei giocati su {total}" },
+    slamAo: "Melbourne",
+    slamRg: "Parigi",
+    slamWimbledon: "Londra",
+    slamUsOpen: "New York",
     title: "Tornei",
     empty: "Ancora nessun torneo.",
     thisWeek: "Questa settimana",
@@ -105,6 +125,11 @@ export default ns(
   {
     eyebrow: "{year} 赛季",
     season: "赛季",
+    seasonPlayed: { zero: "{total} 项赛事待开赛", one: "已完成 {count}/{total} 项赛事", other: "已完成 {count}/{total} 项赛事" },
+    slamAo: "墨尔本",
+    slamRg: "巴黎",
+    slamWimbledon: "伦敦",
+    slamUsOpen: "纽约",
     title: "赛事",
     empty: "暂无赛事。",
     thisWeek: "本周",

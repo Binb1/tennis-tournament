@@ -767,6 +767,20 @@
   animation: rise 0.9s var(--ease-serve) both;
 }
 
+/* Season line (Tournaments): the ball rolls from the start of the season to today. */
+@keyframes season-played {
+  from { width: 0; }
+}
+
+@utility season-played {
+  transition: width 0.9s var(--ease-serve);
+  animation: season-played 0.9s var(--ease-serve);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rise {
     animation: none;

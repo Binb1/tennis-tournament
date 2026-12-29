@@ -2,13 +2,13 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { ChevronDown, ChevronRight } from "lucide-react"
 
-import { AppShell, Box, ChipButton, ErrorBox, Loading, PageTitle, ResultTag, Tag } from "@/components/court/AppShell"
+import { AppShell, Box, ChipButton, ErrorBox, Loading, Note, PageTitle, ResultTag, Tag } from "@/components/court/AppShell"
 import { Flag } from "@/components/court/PlayerLabel"
 import { CategoryBadge, StakeTag } from "@/components/court/PointsStake"
 import { MiniCourt } from "@/components/court/SurfacePicker"
 import { BallConfetti } from "@/components/pixel/Animations"
 import { useAuth } from "@/lib/auth"
-import { roundName, t, tr } from "@/lib/i18n"
+import { roundName, t, tr, type MsgKey } from "@/lib/i18n"
 import { CATEGORIES, categoryOf, roundsOfDraw } from "@/lib/scoring"
 import { Once } from "@/lib/seen"
 import { isThemeId, themeLabel } from "@/lib/theme"
@@ -95,14 +95,11 @@ export default function Tournaments() {
 
   return (
     <AppShell>
-      <PageTitle eyebrow={t("tournaments.eyebrow", { year })}>{t("tournaments.title")}</PageTitle>
+      <PageTitle>{t("tournaments.title")}</PageTitle>
       {error && <ErrorBox message={error} onRetry={() => setReload((n) => n + 1)} />}
       {!rows && !error && <Loading />}
-      {rows && <ThisWeek rows={rows} now={now} />}
-      {rows && <ToDo rows={rows} mine={mine} openRound={openRound} lastPicks={lastPicks} now={now} />}
-      {rows && rows.length === 0 && <p className="py-8 text-center text-chalk/85">{t("tournaments.empty")}</p>}
       {years.length > 1 && (
-        <div role="radiogroup" aria-label={t("tournaments.season")} className="mb-4 flex flex-wrap gap-2">
+        <div role="radiogroup" aria-label={t("tournaments.season")} className="mb-5 flex flex-wrap gap-2">
           {years.map((y) => (
             <ChipButton key={y} role="radio" aria-checked={y === year} onClick={() => setChosenYear(y)}>
               {y}
@@ -110,6 +107,10 @@ export default function Tournaments() {
           ))}
         </div>
       )}
+      {rows && <SeasonLine year={year} rows={shown} />}
+      {rows && <ThisWeek rows={rows} now={now} />}
+      {rows && <ToDo rows={rows} mine={mine} openRound={openRound} lastPicks={lastPicks} now={now} />}
+      {rows && rows.length === 0 && <p className="py-8 text-center text-chalk/85">{t("tournaments.empty")}</p>}
       {rows &&
         // One section per month, folded except the current one (another season: its first month), what's urgent is
         // in "This week" / "To do" above.
@@ -140,9 +141,74 @@ export default function Tournaments() {
   )
 }
 
+/** Where each Grand Slam is played, by its style: a short name for the season line. */
+const SLAM_CITY: Record<string, MsgKey> = {
+  ao: "tournaments.slamAo",
+  clay: "tournaments.slamRg",
+  wimbledon: "tournaments.slamWimbledon",
+  usopen: "tournaments.slamUsOpen",
+}
+
+/**
+ * The season as a court line, one equal step per tournament in date order: played in cream, the ball where we are, a mark
+ * in the middle of each Grand Slam's step, so the ball is past it once that Slam is over.
+ */
+function SeasonLine({ year, rows }: { year: number; rows: Row[] }) {
+  const list = rows.filter((x) => !x.test && x.starts_at).sort((a, b) => a.starts_at!.localeCompare(b.starts_at!))
+  const total = list.length
+  // Too short a season for a line.
+  if (total < 5) return null
+  const played = list.filter((x) => x.status === "finished").length
+  const label = t("tournaments.eyebrow", { year })
+  const progress = t("tournaments.seasonPlayed", { count: played, total })
+  const slams = list.flatMap((x, i) => (x.category === "grand_slam" ? [{ x, left: `${((i + 0.5) / total) * 100}%` }] : []))
+  return (
+    <section className="mb-8">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="micro-label">{label}</h2>
+        <span className="text-right text-xs font-bold">{progress}</span>
+      </div>
+      {/* The side margins are half a ball: at both ends of the season it sits on the tip of the line. */}
+      <div className="relative mx-2.5">
+        <div
+          role="progressbar"
+          aria-label={label}
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={played}
+          aria-valuetext={progress}
+          className="relative h-5"
+        >
+          <span className="absolute -inset-x-2.5 top-2 h-1 bg-chalk/35" />
+          {slams.map(({ x, left }) => (
+            <span key={x.id} className="absolute inset-y-0.5 -ml-px w-0.5 bg-chalk" style={{ left }} />
+          ))}
+          <span className="season-played absolute inset-y-0 left-0" style={{ width: `${(played / total) * 100}%` }}>
+            <span className="absolute top-2 right-0 -left-2.5 h-1 bg-chalk" />
+            <span className="absolute top-0 -right-2.5 size-5 rounded-full border-2 border-ink bg-ball" />
+          </span>
+        </div>
+        <ul className="relative mt-1 h-4 text-xs [font-stretch:85%]">
+          {slams.map(({ x, left }) => (
+            <li
+              key={x.id}
+              title={x.name}
+              className="absolute -translate-x-1/2 whitespace-nowrap"
+              style={{ left: `clamp(1.25rem, ${left}, calc(100% - 1.25rem))` }}
+            >
+              <span className="sr-only">{x.name}</span>
+              <span aria-hidden="true">{SLAM_CITY[x.theme ?? ""] && t(SLAM_CITY[x.theme ?? ""])}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 /**
  * The category ladder, lit up for what's played this week (live, or starting within 7 days): count and names per
- * category, the others dimmed. Shows at a glance which categories are on and what each is worth.
+ * category, the others stay in the background. Shows at a glance which categories are on and what each is worth.
  */
 function ThisWeek({ rows, now }: { rows: Row[]; now: number }) {
   const week = rows.filter(
@@ -159,16 +225,15 @@ function ThisWeek({ rows, now }: { rows: Row[]; now: number }) {
             <li
               key={c.id}
               title={list.map((x) => x.name).join(", ") || undefined}
-              className={cn("rounded-lg border-2 border-l-[6px] px-2.5 py-2", list.length ? "border-chalk/90" : "border-chalk/40")}
-              style={{ borderLeftColor: c.color }}
+              className={cn("rounded-lg border-2 px-2.5 py-2 text-xs", list.length ? "border-chalk bg-ink/25 font-bold" : "border-transparent")}
             >
               {/* Badge alone on its line: "Masters 1000" / "Grand Slam" fill a quarter of the row. */}
-              <CategoryBadge category={c.id} className={cn(!list.length && "opacity-70")} />
-              <span className="mt-1.5 flex items-baseline justify-between gap-2 text-xs">
+              <span className="flex h-5 items-center">{list.length ? <CategoryBadge category={c.id} /> : c.label}</span>
+              <span className="mt-1 flex items-baseline justify-between gap-2">
                 <span className="min-w-0 truncate">
                   {list.length ? t("tournaments.weekCount", { count: list.length }) : t("tournaments.weekNone")}
                 </span>
-                <span className="shrink-0 font-bold">×{c.mult}</span>
+                <span className="shrink-0">×{c.mult}</span>
               </span>
             </li>
           )
@@ -211,7 +276,7 @@ function ToDo({
   if (!picks.length && !joinable.length) return null
 
   return (
-    <section className="mb-8 rounded-r-lg border-l-4 border-ball bg-ink/70">
+    <section className="mb-8 overflow-clip rounded-lg bg-ink/85">
       <h2 className="micro-label px-4 pt-3">{picks.length ? t("tournaments.toDo") : t("tournaments.joinOpen")}</h2>
       <ul>
         {picks.map(({ tour, round, ms }) => (
@@ -269,10 +334,7 @@ function TournamentCard({
   const ms = open ? new Date(open.locks_at).getTime() - now : 0
   return (
     <Link to={`/tournois/${tour.id}`} className="block">
-      <Box
-        className={cn("relative flex items-center gap-3 px-4 py-4 transition-colors hover:bg-chalk/10", !tour.test && "border-l-[6px]")}
-        style={tour.test ? undefined : { borderLeftColor: categoryOf(tour.category).color }}
-      >
+      <Box className="relative flex items-center gap-3 px-4 py-4 transition-colors hover:bg-chalk/10">
         <div className="min-w-0 flex-1">
           {/* The tournament's own style, in the top corner. */}
           {isThemeId(tour.theme) && (
@@ -316,22 +378,22 @@ function TournamentCard({
 export function MyPickLine({ me, last, open, live = false }: { me: EntryStatus; last?: LastPick; open?: Round; live?: boolean }) {
   if (me.alive && open && !last?.picked.includes(open.id)) {
     return (
-      <p role="status" className="mt-3 rounded-r-lg border-l-4 border-ball bg-ink/70 px-3 py-2 text-sm font-medium">
+      <Note todo role="status" className="mt-3 px-3 py-2">
         {t("tournaments.noPickYet", { round: roundName(open.name) })}
-      </p>
+      </Note>
     )
   }
   if (!me.alive && last?.roundIdx !== me.eliminated_round) {
     return (
-      <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
+      <Note className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2">
         <span>{t("tournaments.noPickAtLock")}</span>
         <ResultTag result="lost" />
-      </p>
+      </Note>
     )
   }
   if (!last) return null
   return (
-    <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
+    <Note className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2">
       <span className="text-chalk/90">{t("tournaments.yourPick", { round: roundName(last.roundName) })}</span>
       <strong className="inline-flex items-center gap-1.5 font-bold">
         <Flag code={last.country} />
@@ -346,7 +408,7 @@ export function MyPickLine({ me, last, open, live = false }: { me: EntryStatus; 
           </Once>
         )}
       </span>
-    </p>
+    </Note>
   )
 }
 
