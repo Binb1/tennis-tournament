@@ -13,12 +13,12 @@ struct Theme: Identifiable {
     private let colors: (court: UInt32, surround: UInt32, wall: UInt32, canvas: UInt32)
 
     /// The playing surface. At night, every colour keeps its hue and loses its light.
-    func court(_ scheme: ColorScheme) -> Color { shade(colors.court, scheme, night: 0.38) }
+    func court(_ scheme: ColorScheme) -> Color { shade(colors.court, scheme, night: 0.28) }
     /// Between the lines and the wall.
-    func surround(_ scheme: ColorScheme) -> Color { shade(colors.surround, scheme, night: 0.42) }
-    func wall(_ scheme: ColorScheme) -> Color { shade(colors.wall, scheme, night: 0.42) }
+    func surround(_ scheme: ColorScheme) -> Color { shade(colors.surround, scheme, night: 0.36) }
+    func wall(_ scheme: ColorScheme) -> Color { shade(colors.wall, scheme, night: 0.36) }
     /// Behind the wall, and behind every screen: calm and deep.
-    func canvas(_ scheme: ColorScheme) -> Color { shade(colors.canvas, scheme, night: 0.55) }
+    func canvas(_ scheme: ColorScheme) -> Color { shade(colors.canvas, scheme, night: 0.6) }
 
     private func shade(_ hex: UInt32, _ scheme: ColorScheme, night: Double) -> Color {
         scheme == .dark ? Color(hex: hex).mix(with: .black, by: night, in: .device) : Color(hex: hex)

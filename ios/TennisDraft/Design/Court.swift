@@ -205,6 +205,8 @@ private struct OnCourt: ViewModifier {
     let printed: Bool
     @State private var scroll = ScrollOffset()
     @Environment(\.inSheet) private var inSheet
+    @Environment(\.theme) private var theme
+    @Environment(\.cardScheme) private var scheme
 
     func body(content: Content) -> some View {
         content
@@ -213,7 +215,9 @@ private struct OnCourt: ViewModifier {
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in
                 if printed { scroll.y = y }
             }
-            .scrollEdgeEffectStyle(printed ? .soft : .hard, for: .top)
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            // Through the glass alone, the cards would mix with the bar's title. A print is dark enough by itself.
+            .toolbarBackground(printed || inSheet ? .clear : theme.canvas(scheme).opacity(0.75), for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }

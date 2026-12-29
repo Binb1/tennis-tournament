@@ -119,7 +119,7 @@ private struct TournamentPage: View {
     private var header: some View {
         VStack(spacing: 12) {
             VStack(spacing: 10) {
-                Text(tournament.name)
+                Text(tournament.shortName)
                     .font(.display(46))
                     .textCase(.uppercase)
                     .multilineTextAlignment(.center)

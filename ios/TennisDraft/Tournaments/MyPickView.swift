@@ -58,10 +58,9 @@ struct MyPickView: View {
     @ViewBuilder private func current(_ round: Round) -> some View {
         Section {
             if let player = detail.pick(in: round) {
-                OpenRoundRow(store: store, round: round, player: player) {
+                OpenRoundRow(store: store, round: round, player: player, settled: settled) {
                     PickedMatch(player: player, round: round, detail: detail)
                 } action: { sheet = .round(round) }
-                .settling(settled)
             } else {
                 HStack(spacing: Space.item) {
                     FlagDisc(player: nil)
@@ -96,7 +95,7 @@ struct MyPickView: View {
             Section {
                 ForEach(steps) { step in
                     if step.state == .open {
-                        OpenRoundRow(store: store, round: step.round, player: step.player) {
+                        OpenRoundRow(store: store, round: step.round, player: step.player, settled: settled) {
                             TimelineView(.periodic(from: .now, by: 30)) { context in
                                 openLabel(step, now: context.date)
                             }
@@ -137,13 +136,13 @@ struct MyPickView: View {
         let kind: PixelResult.Kind? = step.round.id == latest?.round.id ? (step.state == .won ? .won : .lost) : nil
         return AdaptiveStack(spacing: Space.item) {
             if let player = step.player { FlagDisc(player: player) }
-            RowLabel(title: step.player?.name ?? round, subtitle: step.player == nil ? nil : round)
-            HStack(spacing: 7) {
-                if step.state == .inPlay { LiveDot() }
-                Text(step.word)
+            if step.state == .inPlay {
+                RowLabel(title: step.player?.name ?? round, subtitle: "\(round) · \(step.word)")
+                LiveDot()
+            } else {
+                RowLabel(title: step.player?.name ?? round, subtitle: step.player == nil ? nil : round)
+                Text(step.word).chip().layoutPriority(1)
             }
-            .chip()
-            .layoutPriority(1)
             if let kind { PixelResult(kind: kind, id: "\(detail.me?.entryID.uuidString ?? "")/\(step.round.id)") }
         }
     }
@@ -231,31 +230,38 @@ private struct PickedMatch: View {
     }
 }
 
-private extension View {
-    /// A pick just saved drops into its place with a small spring, under a flash of the accent.
-    func settling(_ trigger: Int) -> some View { modifier(Settling(trigger: trigger)) }
-}
-
+/// A pick just saved drops into its place with a small spring, under a flash of the accent: once the sheet it was made in
+/// has closed, and only if it changed.
 private struct Settling: ViewModifier {
     private struct Drop { var scale = 1.0, light = 0.0 }
-    let trigger: Int
+    let player: Player?
+    /// Goes up when a sheet closes on a change that was saved.
+    let settled: Int
+    @State private var shown: Player?
+    @State private var drops = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        content.keyframeAnimator(initialValue: Drop(), trigger: trigger) { view, drop in
-            view
-                .scaleEffect(reduceMotion ? 1 : drop.scale)
-                .background { Rectangle().fill(.ball.opacity(drop.light)).padding(.horizontal, -Space.card).padding(.vertical, -Space.row) }
-        } keyframes: { _ in
-            KeyframeTrack(\.scale) {
-                CubicKeyframe(1.12, duration: 0.12)
-                SpringKeyframe(1, duration: 0.6, spring: .bouncy)
+        content
+            .keyframeAnimator(initialValue: Drop(), trigger: drops) { view, drop in
+                view
+                    .scaleEffect(reduceMotion ? 1 : drop.scale)
+                    .background { Rectangle().fill(.ball.opacity(drop.light)).padding(.horizontal, -Space.card).padding(.vertical, -Space.row) }
+            } keyframes: { _ in
+                KeyframeTrack(\.scale) {
+                    CubicKeyframe(1.08, duration: 0.12)
+                    SpringKeyframe(1, duration: 0.6, spring: .bouncy)
+                }
+                KeyframeTrack(\.light) {
+                    CubicKeyframe(0.4, duration: 0.12)
+                    CubicKeyframe(0, duration: 0.8)
+                }
             }
-            KeyframeTrack(\.light) {
-                CubicKeyframe(0.35, duration: 0.12)
-                CubicKeyframe(0, duration: 0.8)
+            .onAppear { shown = player }
+            .onChange(of: settled) {
+                if player != nil, player != shown { drops += 1 }
+                shown = player
             }
-        }
     }
 }
 
@@ -264,11 +270,13 @@ private struct OpenRoundRow<Label: View>: View {
     let store: TournamentStore
     let round: Round
     let player: Player?
+    let settled: Int
     @ViewBuilder let label: Label
     let action: () -> Void
 
     var body: some View {
         Button(action: action) { label }
+            .modifier(Settling(player: player, settled: settled))
             .disabled(store.saving != nil)
             .opacity(store.saving == round.id ? 0.5 : 1)
             .contextMenu {

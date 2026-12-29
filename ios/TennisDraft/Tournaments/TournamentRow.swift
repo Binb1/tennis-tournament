@@ -15,6 +15,9 @@ extension Tournament {
     /// Its own court; nil is the player's.
     var court: Theme? { theme.flatMap(Theme.ID.init).map { Theme[$0] } }
 
+    /// Without its year, for the big titles: the date is always beside it.
+    var shortName: String { name.replacing(/\s+20\d\d$/, with: "") }
+
     /// "29 December · Masters 1000".
     var dates: String {
         let day = startsAt?.formatted(.dateTime.day().month(.wide)) ?? String(localized: .commonDateTbd)
@@ -55,7 +58,7 @@ struct TournamentCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(tournament.name)
+            Text(tournament.shortName)
                 .font(.display(28, relativeTo: .title))
                 .textCase(.uppercase)
                 .lineSpacing(-4)

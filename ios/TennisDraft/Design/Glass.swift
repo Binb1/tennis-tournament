@@ -53,7 +53,7 @@ private struct PaneModifier<S: Shape>: ViewModifier {
                         if contrast == .increased { shape.fill(.black.opacity(0.4)) }
                     }
                     .environment(\.colorScheme, .dark)
-                    .overlay(shape.fill(theme.court(scheme).opacity(0.2)).blendMode(.color))
+                    .overlay(shape.fill(theme.court(scheme).opacity(0.35)).blendMode(.color))
                 }
             }
             .glassEdge(shape)
