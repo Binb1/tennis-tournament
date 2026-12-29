@@ -84,10 +84,10 @@ function FullCourt() {
     <Stadium>
       <div className="grid size-full grid-rows-2" style={columns}>
         <Zone className="row-span-2">
-          <Title className="w-[80%]" />
+          <Title className="w-[92%]" />
         </Zone>
         <Zone>
-          <Tagline className="text-[calc(13*var(--s))]" />
+          <Tagline className="text-[calc(14.5*var(--s))]" />
         </Zone>
         <Zone className="col-start-2">
           <Cta className="w-[calc(118*var(--s))] gap-[calc(3*var(--s))] px-1.5 py-[calc(7*var(--s))] text-[max(13px,calc(11*var(--s)))] tracking-[0.08em]" />
@@ -142,7 +142,7 @@ function Title({ className }: { className?: string }) {
 
 function Tagline({ className }: { className?: string }) {
   return (
-    <p className={cn("animate-rise font-sans font-medium text-balance", className, "leading-[1.4]")} style={{ animationDelay: "400ms" }}>
+    <p className={cn("animate-rise font-sans font-semibold text-balance", className, "leading-[1.4]")} style={{ animationDelay: "400ms" }}>
       {t("landing.tagline")}
     </p>
   )

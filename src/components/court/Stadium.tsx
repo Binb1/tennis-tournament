@@ -4,11 +4,22 @@ import { bowl, depth, lighter, RIM, STAIR, turnAt, WALL, type Seat } from "@/com
 import { STADIUMS, type Stand, type StadiumLook } from "@/components/court/stadiums"
 import { useTheme } from "@/lib/theme"
 
-/** Same cream, ink and yellow on every court, as in index.css. */
+/** Same cream and ink on every court, as in index.css. */
 const CREAM = "#fbf6ea"
 const INK = "#1d1a2b"
-const BALL = "#e4e65a"
 const GREY = "#dfe3ea"
+
+/** The eye goes to the court: everything in the stands fades into the colour of the seats, by these shares. */
+const CALM = { crowd: 0.5, concrete: 0.45, doors: 0.55 }
+
+/** `share` (0 to 1) of the way from one #rrggbb colour to another. */
+function blend(from: string, to: string, share: number) {
+  const channels = [1, 3, 5].map((i) => {
+    const [a, b] = [from, to].map((color) => parseInt(color.slice(i, i + 2), 16))
+    return Math.round(a + (b - a) * share)
+  })
+  return `rgb(${channels.join(" ")})`
+}
 
 /** Real court proportions (m): doubles for the full court, singles for the upright one on phones. */
 const LENGTH = 23.77
@@ -37,7 +48,7 @@ export function Stadium({ upright = false, children }: { upright?: boolean; chil
         style={
           {
             left: (origin.x - court.w / 2) * scale,
-            top: (origin.y + court.y - singles / 2) * scale,
+            top: (origin.y - singles / 2) * scale,
             width: court.w * scale,
             height: singles * scale,
             "--s": `${(court.w * scale) / DESIGN.w}px`,
@@ -74,7 +85,7 @@ function useRoom(upright: boolean) {
 type Plan = ReturnType<typeof makePlan>
 
 /** `scale` is px per stadium unit, `width` and `height` are the stadium in px, the rest is in units. `origin`: centre of the pit. */
-function makePlan(stands: ReturnType<typeof bowl>, scale: number, court: { w: number; h: number; y: number }, singles: number) {
+function makePlan(stands: ReturnType<typeof bowl>, scale: number, court: { w: number; h: number }, singles: number) {
   const { left, right, top, bottom } = stands.bounds
   return { stands, scale, court, singles, width: (right - left) * scale, height: (bottom - top) * scale, origin: { x: -left, y: -top } }
 }
@@ -82,7 +93,7 @@ function makePlan(stands: ReturnType<typeof bowl>, scale: number, court: { w: nu
 /** The court the pits of stadiums.ts are made for, in units. */
 const DESIGN = { w: 502, h: (502 * DOUBLES) / LENGTH }
 /** The wide court we draw: larger, or it would be too small to read once the whole stadium fits. */
-const COURT = { w: 790, h: (790 * DOUBLES) / LENGTH, y: 9 }
+const COURT = { w: 880, h: (880 * DOUBLES) / LENGTH }
 /** Px per unit. Any smaller, the words no longer fit in the boxes of the court, and the crowd is hard to read. */
 const MIN_SCALE = 0.7
 const MAX_SCALE = 2
@@ -105,7 +116,7 @@ function widePlan(look: StadiumLook, room: string) {
 
 /** The pit and the stands around the wide court, with a `share` (0 to 1) of the full rows. */
 function aroundCourt({ pit, tiers }: Stand, share: number): Stand {
-  const side = Math.max(43, ((pit.h - DESIGN.h) / 2) * share)
+  const side = Math.max(26, ((pit.h - DESIGN.h) / 2) * share)
   const h = COURT.h + 2 * side
   // As rounded as the full one, and enough room at both ends for the corners of the court.
   const corner = (pit.corner * h) / pit.h
@@ -134,7 +145,7 @@ function uprightPlan(look: StadiumLook, room: string) {
   const corner = Math.min(80, (0.73 * pit.corner * (w / 2 + GAP)) / (pit.h / 2))
   const end = Math.max(14, 3 + corner - Math.sqrt(Math.max(0, corner ** 2 - (corner - GAP) ** 2)))
   const stands = bowl({ pit: { ...pit, w: (w + 2 * GAP) / scale, h: (h + 2 * end) / scale, corner: corner / scale }, tiers })
-  return makePlan(stands, scale, { w: w / scale, h: h / scale, y: 0 }, h / scale)
+  return makePlan(stands, scale, { w: w / scale, h: h / scale }, h / scale)
 }
 /** Between the sidelines and the wall, on phones (px). */
 const GAP = 11
@@ -142,6 +153,7 @@ const GAP = 11
 /* ------------------------------ Still part ------------------------------ */
 
 function Stands({ look: { colors, pit }, plan, upright }: { look: StadiumLook; plan: Plan; upright: boolean }) {
+  const concrete = blend(colors.concrete, colors.seats, CALM.concrete)
   const { width, height, scale, court, singles, stands, origin } = plan
   const { outline } = stands
   const corners = pit.facets === "round" ? "round" : "miter"
@@ -157,7 +169,7 @@ function Stands({ look: { colors, pit }, plan, upright }: { look: StadiumLook; p
       {/* The rim is a thick stroke around all the tiers, drawn before them. */}
       <path d={all} transform="translate(16 20)" fill={INK} stroke={INK} strokeWidth={2 * RIM + 6} opacity="0.35" />
       <path d={all} stroke={CREAM} strokeWidth={2 * RIM} />
-      <path d={all} fill={colors.concrete} stroke={colors.concrete} strokeWidth={2 * RIM - 8} />
+      <path d={all} fill={concrete} stroke={concrete} strokeWidth={2 * RIM - 8} />
       {stands.tiers.map((tier, i) => (
         <path key={i} d={tier.ribs} fill="none" stroke={CREAM} strokeWidth="11" strokeDasharray="1.6 22.4" />
       ))}
@@ -165,28 +177,24 @@ function Stands({ look: { colors, pit }, plan, upright }: { look: StadiumLook; p
       {stands.tiers
         .map((tier, i) => (
           <g key={i}>
-            <path d={tier.floor} fill={colors.concrete} />
+            <path d={tier.floor} fill={concrete} />
             {i > 0 && <Shade on={tier.floor} from={tier.seats} />}
             <path d={tier.seats} fill={colors.seats} />
-            <path d={tier.stairs} stroke={colors.concrete} strokeWidth={STAIR} />
+            <path d={tier.stairs} stroke={concrete} strokeWidth={STAIR} />
             <path d={tier.stairs} stroke={colors.seats} strokeWidth={STAIR} strokeDasharray="1 3.4" strokeDashoffset="-3" opacity="0.75" />
           </g>
         ))
         .reverse()}
       {stands.tiers.map((tier, i) => (
-        <g key={i}>
-          <path d={tier.doors} stroke={CREAM} strokeWidth="15" />
-          <path d={tier.doors} stroke={INK} strokeWidth="10.5" />
-        </g>
+        <path key={i} d={tier.doors} stroke={blend(INK, colors.seats, CALM.doors)} strokeWidth="11" />
       ))}
       <path d={outline(WALL + 1.5)} fill={CREAM} />
       <path d={outline(WALL)} fill={colors.wall} />
       <path d={stands.boards} fill="none" stroke={CREAM} strokeWidth="2.7" opacity="0.8" />
       <path d={outline(0)} fill={colors.surround} />
-      <rect x={-court.w / 2} y={court.y - court.h / 2} width={court.w} height={court.h} fill="var(--color-clay)" />
+      <rect x={-court.w / 2} y={-court.h / 2} width={court.w} height={court.h} fill="var(--color-clay)" />
       <Hollow d={outline(0)} />
       {upright ? <UprightLines w={court.w} h={court.h} px={1 / scale} /> : <Lines court={court} singles={singles} />}
-      {!upright && <Staff wall={colors.wall} court={court} />}
     </svg>
   )
 }
@@ -223,14 +231,14 @@ function Hollow({ d }: { d: string }) {
 }
 
 /** Doubles court in landscape, net across the middle. */
-function Lines({ court: { w, h, y }, singles }: { court: Plan["court"]; singles: number }) {
+function Lines({ court: { w, h }, singles }: { court: Plan["court"]; singles: number }) {
   const box = w / 2 - w * BACK
-  const [top, bottom] = [y - singles / 2, y + singles / 2]
-  const net = `M0 ${y - h * 0.55}V${y + h * 0.55}`
+  const [top, bottom] = [-singles / 2, singles / 2]
+  const net = `M0 ${-h * 0.55}V${h * 0.55}`
   return (
     <g fill="none" stroke={CREAM}>
-      <rect x={-w / 2} y={y - h / 2} width={w} height={h} strokeWidth="4.5" />
-      <path d={`M${-w / 2} ${top}h${w}M${-w / 2} ${bottom}h${w}M${-box} ${top}V${bottom}M${box} ${top}V${bottom}M${-box} ${y}H${box}`} strokeWidth="2.7" />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} strokeWidth="4.5" />
+      <path d={`M${-w / 2} ${top}h${w}M${-w / 2} ${bottom}h${w}M${-box} ${top}V${bottom}M${box} ${top}V${bottom}M${-box} 0H${box}`} strokeWidth="2.7" />
       <path d={net} stroke={INK} strokeWidth="7.6" />
       <path d={net} strokeWidth="2.7" />
     </g>
@@ -251,41 +259,12 @@ function UprightLines({ w, h, px }: { w: number; h: number; px: number }) {
   )
 }
 
-/** The umpire's chair, the two benches under their parasols, and the ball kids. */
-function Staff({ wall, court }: { wall: string; court: Plan["court"] }) {
-  const y = court.y - court.h * 0.55
-  // The ball kids, just outside the corners of the court.
-  const [end, top, bottom] = [court.w / 2 + 14, court.y - court.h / 2 - 8, court.y + court.h / 2 + 3]
-  return (
-    <>
-      <rect x="4" y={y - 22} width="18" height="18" fill={INK} opacity="0.3" />
-      <rect x="-9" y={y - 23} width="18" height="18" rx="3" fill={wall} stroke={CREAM} strokeWidth="2" />
-      <circle cy={y - 14} r="4" fill={CREAM} />
-      {[-1, 1].map((side) => (
-        <g key={side} transform={`translate(${side * 62} ${y})`}>
-          <rect x="-22" y="-24" width="44" height="8" rx="3" fill={CREAM} />
-          <circle cx={side * 34 + 4} cy="-17" r="12" fill={INK} opacity="0.28" />
-          <circle cx={side * 34} cy="-21" r="12" fill={BALL} />
-          <circle cx={side * 34} cy="-21" r="3" fill={CREAM} />
-        </g>
-      ))}
-      {[[-end, top], [-end, bottom], [end, top - 10], [end, bottom], [-7, court.y + court.h * 0.55 + 11]].map(([x, y]) => (
-        <g key={`${x} ${y}`} transform={`translate(${x} ${y})`}>
-          <path d="M0 0l15 8" stroke={INK} strokeWidth="6.2" strokeLinecap="round" opacity="0.32" />
-          <ellipse rx="5" ry="3.3" fill={wall} />
-          <circle r="2.3" fill="#3a2a22" />
-        </g>
-      ))}
-    </>
-  )
-}
-
 /* -------------------------------- Crowd -------------------------------- */
 
 const WAVE = 3.8 // seconds for one wave
 const REST = 13 // seconds between two waves
 
-/** Every spectator is a dot on one canvas: they sway a little, and stand up when the wave passes. */
+/** Every spectator is a dot on one canvas: they sway a little, and stand up in brighter colours when the wave passes. */
 function Crowd({ look, plan: { width, height, scale, stands, origin } }: { look: StadiumLook; plan: Plan }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const start = useRef<(turn: number) => void>(undefined)
@@ -298,8 +277,10 @@ function Crowd({ look, plan: { width, height, scale, stands, origin } }: { look:
     el.height = Math.round(height * dpr)
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, origin.x * scale * dpr, origin.y * scale * dpr)
 
-    const colors = [CREAM, INK, ...look.colors.shirts, GREY, BALL]
-    const people = colors.map((_, i) => stands.seats.filter((s) => s.person === i))
+    // One colour per kind of people, in the order of bowl.ts. No yellow: it is for the ball.
+    const bright = [CREAM, INK, ...look.colors.shirts, GREY, CREAM]
+    const calm = bright.map((color) => blend(color, look.colors.seats, CALM.crowd))
+    const people = bright.map((_, i) => stands.seats.filter((s) => s.person === i))
     const now = () => performance.now() / 1000
     let from = 0 // where the wave starts, 0 to 1 around the bowl
     let waveAt = -WAVE
@@ -326,7 +307,10 @@ function Crowd({ look, plan: { width, height, scale, stands, origin } }: { look:
       ctx.globalAlpha = 0.5
       dots(stands.seats, INK, t, wave, true)
       ctx.globalAlpha = 1
-      people.forEach((seats, i) => dots(seats, colors[i], t, wave, false))
+      people.forEach((seats, i) => dots(seats, calm[i], t, wave, false))
+      if (wave <= 0 || wave >= 1) return
+      // Their full colour for the people standing up: the wave lights up the stands.
+      people.forEach((seats, i) => dots(seats.filter((s) => standing(s, wave, from) > 0.25), bright[i], t, wave, false))
     }
     function loop() {
       frame = requestAnimationFrame(loop)
