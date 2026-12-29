@@ -27,7 +27,7 @@ struct LandingView: View {
         }
         .foregroundStyle(.white)
         .padding()
-        .background(StadiumColors[theme.id].ground, ignoresSafeAreaEdges: .all)
+        .background(StadiumLook[theme.id].ground, ignoresSafeAreaEdges: .all)
         .toolbarVisibility(.hidden, for: .navigationBar)
         .trackScreen("landing")
         // The crowd does a wave now and then.

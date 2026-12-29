@@ -42,9 +42,9 @@ private struct OpeningView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // The board is as tall as the screen: on every iPhone the court is whole, and the stands reach the sides.
-            let scale = proxy.size.height / 844
-            let size = CGSize(width: Stadium.board.width * scale, height: Stadium.board.height * scale)
+            // From one side of the screen to the other.
+            let board = Stadium.bowl(theme.id).board, scale = proxy.size.width / Bowl.screen
+            let size = CGSize(width: board.width * scale, height: board.height * scale)
             let moving = !reduceMotion && !played
             Stadium(arrival: moving ? start : nil, wave: moving ? Stadium.Wave(start: start + 0.7, duration: 0.85) : nil, clock: clock)
                 .frame(width: size.width, height: size.height)
@@ -53,7 +53,7 @@ private struct OpeningView: View {
                 .opacity(!appeared || (leaving && landing == nil) ? 0 : 1)
         }
         // From the launch screen's green, the ground of the clay stadium, to this court's ground.
-        .background { StadiumColors[appeared ? theme.id : .clay].ground.opacity(leaving ? 0 : 1) }
+        .background { StadiumLook[appeared ? theme.id : .clay].ground.opacity(leaving ? 0 : 1) }
         .ignoresSafeArea()
         .contentShape(.rect)
         .onTapGesture { leave() }
