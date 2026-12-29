@@ -233,7 +233,7 @@ private struct Arrive: Transition {
 extension View {
     /// Figures that roll when they change: a countdown, a rank, points.
     func rolling(_ value: some Equatable, down: Bool = false) -> some View {
-        monospacedDigit().contentTransition(.numericText(countsDown: down)).animation(.snappy, value: value)
+        modifier(Rolling(value: value, down: down))
     }
 
     /// Breathes softly between full and faint: something live, or still on its way. Still under Reduce Motion.
@@ -246,6 +246,18 @@ extension View {
         } else {
             self
         }
+    }
+}
+
+private struct Rolling<Value: Equatable>: ViewModifier {
+    let value: Value
+    let down: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.monospacedDigit()
+            .contentTransition(reduceMotion ? .opacity : .numericText(countsDown: down))
+            .animation(.snappy, value: value)
     }
 }
 

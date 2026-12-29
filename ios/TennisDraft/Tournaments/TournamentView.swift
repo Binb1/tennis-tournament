@@ -141,7 +141,7 @@ private struct TournamentPage: View {
             if canJoin(detail) {
                 PrimaryButton(title: joining ? .tournamentJoining : .tournamentJoin, busy: joining, style: .floating) { Task { await join() } }
             } else if tab == .pick, !pickInView, !detail.players.isEmpty, let round = store.openRounds.first, detail.pick(in: round) == nil {
-                PrimaryButton(title: .pickPlayer, style: .floating) { sheet = .round(round) }.transition(.scale(0.9).combined(with: .opacity))
+                PrimaryButton(title: .pickPlayer, style: .floating) { sheet = .round(round) }.transition(.arrive)
             }
         }
     }

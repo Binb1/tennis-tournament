@@ -23,15 +23,17 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
   reads (`Tournament`, `TournamentDetail`), the pick rules (`PickRules`, which only explain: the database decides), the
   draw as a bracket (`Bracket`), what a tournament's page shows and saves (`TournamentStore`), scoring, flags, and `Offline` (reads fall back on their last answer when the network fails; writes never do).
 - `TennisDraft/Design`: `Theme` (the 13 courts: a surface and an accent; read with `@Environment(\.theme)`), `Court`
-  (the background of every screen, and `CourtStack` and `CourtList`, a navigation stack and a list of frosted cards on
-  it), `Space` (the few sizes every screen shares), `ThemeStore` (which court to paint), shared components.
+  (the one background of every screen: change it there; `CourtStack`, a navigation stack on it; `CourtList`, a list of glass cards; `CourtPage`, a page
+  with a header on the court and, if needed, tabs that stay under the bar), `CourtPrint` (the court's lines, on pages and
+  cards), `Glass` (cards, buttons, chips, tabs and motion), `Space` (the few sizes every screen shares), `ThemeStore` (which court to paint), shared components.
 - `TennisDraft/Design`, the brand: `Stadium` (seen from above; `StadiumLook` has each
   tournament's shape and colours, the values of the website's `stadiums.ts`, and `Bowl` turns a shape into paths and seats), `Opening` (the stadium fills up on a
-  cold start, then becomes the welcome screen's), `Brand` (the logo, and Big Shoulders for the few big titles and numbers).
+  cold start, then becomes the welcome screen's), `Brand` (the logo), `Fonts` (Archivo behind `.headline`, `.body` and the other
+  styles, Big Shoulders with `.display(size)` for titles and numbers; both scale with the player's text size).
 - `TennisDraft/AppIcon*.icon`: the app icon and its three alternates, which open in Icon Composer. The player chooses in
   Settings, where the small pictures are the `AppIconPreview-*` images.
-- `TennisDraft/Auth`, `TennisDraft/Tabs`, `TennisDraft/Tournaments`: the screens. Standard iOS components on the court:
-  lists, large titles, the system's light and dark. A tournament's page wears its own court.
+- `TennisDraft/Auth`, `TennisDraft/Tabs`, `TennisDraft/Tournaments`: the screens. A tournament's page
+  wears its own court, by day or by night after the system's light and dark.
 - `TennisDraft/Localizable.xcstrings`: French (source), English, Spanish. Keys are the website's:
   `login.email` is `Text(.loginEmail)`. Copy strings from the website with
   `node ios/scripts/strings.mjs login.email login.password`.
