@@ -204,6 +204,8 @@ extension EnvironmentValues {
 private struct OnCourt: ViewModifier {
     let printed: Bool
     @State private var scroll = ScrollOffset()
+    /// The large title has left the page for the bar.
+    @State private var scrolled = false
     @Environment(\.inSheet) private var inSheet
     @Environment(\.theme) private var theme
     @Environment(\.cardScheme) private var scheme
@@ -214,10 +216,21 @@ private struct OnCourt: ViewModifier {
             .background { if !inSheet { Court(scroll: printed ? scroll : nil) } }
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in
                 if printed { scroll.y = y }
+                if scrolled != (y > 40) { scrolled = y > 40 }
             }
             .scrollEdgeEffectStyle(.soft, for: .top)
-            // Through the glass alone, the cards would mix with the bar's title. A print is dark enough by itself.
-            .toolbarBackground(printed || inSheet ? .clear : theme.canvas(scheme).opacity(0.75), for: .navigationBar)
+            // Through the glass alone, the cards would mix with the bar's title: they sink into the court under it.
+            // A print is dark enough by itself.
+            .overlay(alignment: .top) {
+                if !printed, !inSheet {
+                    let canvas = theme.canvas(scheme)
+                    Color.clear.frame(height: 18)
+                        .background(LinearGradient(stops: [.init(color: canvas.opacity(0.9), location: 0.6), .init(color: canvas.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom), ignoresSafeAreaEdges: .top)
+                        .opacity(scrolled ? 1 : 0)
+                        .animation(.smooth(duration: 0.2), value: scrolled)
+                        .allowsHitTesting(false)
+                }
+            }
             .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }

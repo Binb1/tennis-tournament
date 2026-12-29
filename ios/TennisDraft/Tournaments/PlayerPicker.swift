@@ -49,7 +49,9 @@ struct FillRounds: View {
                 .safeAreaBar(edge: .bottom, spacing: 0) {
                     // Short at any text size, so it never takes the room of the rows.
                     HStack(spacing: Space.item) {
-                        Button(.pickPrevious) { roundID = rounds[step - 1].id }.buttonStyle(.secondary).disabled(step == 0)
+                        if step > 0 {
+                            Button(.pickPrevious) { roundID = rounds[step - 1].id }.buttonStyle(.secondary)
+                        }
                         if step < rounds.count - 1 {
                             Button(.pickNext) { roundID = rounds[step + 1].id }.buttonStyle(.primary)
                         } else {
