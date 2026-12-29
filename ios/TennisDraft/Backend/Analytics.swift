@@ -13,6 +13,8 @@ enum Analytics {
         case leagueJoined(via: String)
         /// The contact address: "email" written to, or "copy".
         case sponsorContactClicked(via: String)
+        /// Only in the app: the Slam whose icon the player chose.
+        case appIconChanged(court: Theme.ID)
 
         var name: String {
             switch self {
@@ -22,6 +24,7 @@ enum Analytics {
             case .leagueCreated: "league_created"
             case .leagueJoined: "league_joined"
             case .sponsorContactClicked: "sponsor_contact_clicked"
+            case .appIconChanged: "app_icon_changed"
             }
         }
 
@@ -29,6 +32,7 @@ enum Analytics {
             switch self {
             case .signedUp, .leagueCreated: [:]
             case .leagueJoined(let via), .sponsorContactClicked(let via): ["via": via]
+            case .appIconChanged(let court): ["court": court.rawValue]
             case .tournamentJoined(let t): ["tournament_id": t.id.uuidString.lowercased(), "tournament_name": t.name, "category": t.category.rawValue]
             case .pickMade(let t, let round, let isChange): ["tournament_id": t.id.uuidString.lowercased(), "round_name": round.name, "is_change": isChange]
             }

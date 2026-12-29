@@ -22,9 +22,10 @@ struct SettingsView: View {
                 } label: {
                     Text(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials)
                 }
+                NavigationLink { AppIconView() } label: { Text(.settingsAppIcon) }
                 Picker(selection: $themes.slam) {
                     Text(.themeDynamic).tag(Theme.ID?.none)
-                    ForEach(ThemeStore.slams, id: \.id) { Text(label(of: $0.id)).tag(Theme.ID?.some($0.id)) }
+                    ForEach(ThemeStore.slams, id: \.id) { Text($0.id.slamName).tag(Theme.ID?.some($0.id)) }
                 } label: {
                     Text(.themeSurface)
                 }
@@ -60,7 +61,7 @@ struct SettingsView: View {
                 }
             }
             Section { RowLabel(title: String(localized: .settingsVersion), value: version) } header: {
-                Wordmark().foregroundStyle(.white).frame(width: 150).frame(maxWidth: .infinity).padding(.bottom, Space.header)
+                Wordmark().foregroundStyle(StadiumLook.cream).frame(width: 150).frame(maxWidth: .infinity).padding(.bottom, Space.header)
             }
             Section { SignOutButton() }
             if let deleteError { Section { Text(deleteError).foregroundStyle(.danger) } }
@@ -85,15 +86,6 @@ struct SettingsView: View {
         .trackScreen("settings")
     }
 
-    private func label(of slam: Theme.ID) -> LocalizedStringResource {
-        switch slam {
-        case .clay: "Roland-Garros"
-        case .usopen: "US Open"
-        case .ao: .themeAo
-        default: "Wimbledon"
-        }
-    }
-
     /// The language the app is shown in.
     private var language: String {
         let code = Bundle.main.preferredLocalizations.first ?? "en"
@@ -116,6 +108,66 @@ struct SettingsView: View {
             deleteError = dbError((error as? PostgrestError)?.message ?? errorText(error))
         }
         deleting = false
+    }
+}
+
+/// The four icons of the app, one per Slam. iOS keeps the choice, and tells the player itself that the icon has changed.
+private struct AppIconView: View {
+    @State private var current = UIApplication.shared.alternateIconName
+    @State private var failed = false
+
+    var body: some View {
+        CourtList {
+            Section {
+                ForEach(ThemeStore.slams.map(\.id), id: \.self) { slam in
+                    let chosen = current == iconName(slam)
+                    Button { Task { await choose(slam) } } label: {
+                        HStack(spacing: Space.item) {
+                            Image("AppIconPreview-\(slam.rawValue)")
+                                .resizable()
+                                .frame(width: 48, height: 48)
+                                .clipShape(.rect(cornerRadius: 11))
+                                .accessibilityHidden(true)
+                            Text(slam.slamName).frame(maxWidth: .infinity, alignment: .leading)
+                            if chosen { Image(systemName: "checkmark").fontWeight(.semibold).accessibilityHidden(true) }
+                        }
+                        .foregroundStyle(.white)
+                    }
+                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                }
+            }
+            if failed { Section { Text(.settingsAppIconError).foregroundStyle(.danger) } }
+        }
+        .navigationTitle(.settingsAppIcon)
+        .navigationBarTitleDisplayMode(.inline)
+        .trackScreen("app_icon")
+    }
+
+    /// Roland-Garros is the app's main icon, which has no name for iOS.
+    private func iconName(_ slam: Theme.ID) -> String? { slam == .clay ? nil : "AppIcon-\(slam.rawValue)" }
+
+    private func choose(_ slam: Theme.ID) async {
+        guard current != iconName(slam) else { return }
+        failed = false
+        do {
+            try await UIApplication.shared.setAlternateIconName(iconName(slam))
+            Analytics.track(.appIconChanged(court: slam))
+        } catch {
+            failed = true
+        }
+        current = UIApplication.shared.alternateIconName
+    }
+}
+
+private extension Theme.ID {
+    /// The official name of a Slam.
+    var slamName: LocalizedStringResource {
+        switch self {
+        case .clay: "Roland-Garros"
+        case .usopen: "US Open"
+        case .ao: .themeAo
+        default: "Wimbledon"
+        }
     }
 }
 

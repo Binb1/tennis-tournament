@@ -25,8 +25,11 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
 - `TennisDraft/Design`: `Theme` (the 13 courts: a surface and an accent; read with `@Environment(\.theme)`), `Court`
   (the background of every screen, and `CourtStack` and `CourtList`, a navigation stack and a list of frosted cards on
   it), `Space` (the few sizes every screen shares), `ThemeStore` (which court to paint), shared components.
-- `TennisDraft/Design`, the brand: `Stadium` (seen from above, in each court's colours), `Opening` (the stadium fills up on a
+- `TennisDraft/Design`, the brand: `Stadium` (seen from above; `StadiumLook` has each
+  tournament's shape and colours, the values of the website's `stadiums.ts`, and `Bowl` turns a shape into paths and seats), `Opening` (the stadium fills up on a
   cold start, then becomes the welcome screen's), `Brand` (the logo, and Big Shoulders for the few big titles and numbers).
+- `TennisDraft/AppIcon*.icon`: the app icon and its three alternates, which open in Icon Composer. The player chooses in
+  Settings, where the small pictures are the `AppIconPreview-*` images.
 - `TennisDraft/Auth`, `TennisDraft/Tabs`, `TennisDraft/Tournaments`: the screens. Standard iOS components on the court:
   lists, large titles, the system's light and dark. A tournament's page wears its own court.
 - `TennisDraft/Localizable.xcstrings`: French (source), English, Spanish. Keys are the website's:
