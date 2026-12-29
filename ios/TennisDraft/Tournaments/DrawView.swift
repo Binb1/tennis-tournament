@@ -18,8 +18,8 @@ struct DrawView: View {
                 MenuRow(.drawRound, selection: Binding(get: { selected.id }, set: { roundID = $0 })) {
                     ForEach(detail.rounds) { Text(roundName($0.name)).tag($0.id) }
                 }
-                Button { showBracket = true } label: { Text(.drawFull).fontWeight(.semibold).chevron() }
             }
+            Section { Button(.drawFull) { showBracket = true }.buttonStyle(.secondary).onCourtRow() }
             // A bye is not a match: the bracket shows them.
             let matches = detail.bracket(withMyPicks: false).joined().filter { $0.round.id == selected.id && $0.isKnown && !$0.isBye }
             Section {

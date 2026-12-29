@@ -293,7 +293,7 @@ private struct OnCourt: ViewModifier {
             .scrollEdgeEffectStyle(.soft, for: .top)
             // Through the glass alone, the cards would mix with the bar's title: they sink into the court under it.
             .underBar {
-                if !inSheet { Veil().padding(.bottom, -Veil.fade).opacity(scrolled ? 1 : 0).animation(.smooth(duration: 0.2), value: scrolled) }
+                Veil().padding(.bottom, -Veil.fade).opacity(scrolled ? 1 : 0).animation(.smooth(duration: 0.2), value: scrolled)
             }
             .toolbarColorScheme(.dark, for: .navigationBar)
     }

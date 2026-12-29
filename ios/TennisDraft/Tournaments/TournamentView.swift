@@ -87,8 +87,11 @@ private struct TournamentPage: View {
             guard store.detail == nil else { return }
             Analytics.screen("tournament")
             await store.reload()
-            // Nothing of mine in it, and too late to join: the ranking is what there is to see.
-            if let detail = store.detail, detail.me == nil, !canJoin(detail), tab == .pick { tab = .board }
+            // Nothing of mine in it, and too late to join: the ranking is what there is to see, or the draw if nobody played.
+            guard let detail = store.detail, detail.me == nil, !canJoin(detail), tab == .pick else { return }
+            tab = .board
+            await board.load(detail: detail, userID: store.userID, now: store.readAt ?? store.now)
+            if board.board?.entries.isEmpty == true, !detail.matches.isEmpty { tab = .draw }
         }
         // On coming back to the app: results and locks may have moved. (`scenePhase` does not reach a page under another.)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in Task { await store.reload() } }

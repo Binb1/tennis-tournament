@@ -137,17 +137,9 @@ struct MyPickView: View {
 
     /// A played round of my run: who, how it went, and for the latest result the little animation.
     private func resultRow(_ step: TournamentDetail.Step) -> some View {
-        let round = roundName(step.round.name)
         let kind: PixelResult.Kind? = step.round.id == latest?.round.id ? (step.state == .won ? .won : .lost) : nil
         return AdaptiveStack(spacing: Space.item) {
-            if let player = step.player { FlagDisc(player: player) }
-            if step.state == .inPlay {
-                RowLabel(title: step.player?.name ?? round, subtitle: "\(round) · \(step.word)")
-                LiveDot()
-            } else {
-                RowLabel(title: step.player?.name ?? round, subtitle: step.player == nil ? nil : round)
-                Text(step.word).chip().layoutPriority(1)
-            }
+            StepRow(step: step)
             if let kind { PixelResult(kind: kind, id: "\(detail.me?.entryID.uuidString ?? "")/\(step.round.id)") }
         }
     }
@@ -183,6 +175,26 @@ struct MyPickView: View {
                 CourtHeader(.tournamentChampion)
             }
         }
+    }
+}
+
+/// A round of a run: who was picked, and how it went.
+struct StepRow: View {
+    let step: TournamentDetail.Step
+
+    var body: some View {
+        let round = roundName(step.round.name)
+        AdaptiveStack(spacing: Space.item) {
+            FlagDisc(player: step.player)
+            if step.state == .inPlay {
+                RowLabel(title: step.player?.name ?? round, subtitle: "\(round) · \(step.word)")
+                LiveDot()
+            } else {
+                RowLabel(title: step.player?.name ?? round, subtitle: step.player == nil ? nil : round)
+                Text(step.word).chip().layoutPriority(1)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
