@@ -6,9 +6,23 @@ struct Stadium: View {
     /// A wave going once round the bowl.
     struct Wave { let start: Date, duration: Double }
 
+    /// Time that only passes while the crowd is drawn, from its first frame: a stall delays the crowd, it does not skip it.
+    final class Clock {
+        private(set) var now = Date(timeIntervalSinceReferenceDate: 0)
+        private var last: Date?
+
+        func tick(_ date: Date) -> Date {
+            if let last { now += min(1 / 30, max(0, date.timeIntervalSince(last))) }
+            last = date
+            return now
+        }
+    }
+
     /// When the crowd starts to come in; nil: everyone is seated.
     var arrival: Date?
     var wave: Wave?
+    /// The clock `arrival` and `wave` are set on; nil: the real one.
+    var clock: Clock?
     @Environment(\.theme) private var theme
 
     /// The bowl and its shadow, on the board.
@@ -24,7 +38,7 @@ struct Stadium: View {
             TimelineView(.animation(paused: arrival == nil && wave == nil)) { timeline in
                 Canvas { context, size in
                     context.toBoard(size)
-                    drawCrowd(in: context, colors, at: timeline.date)
+                    drawCrowd(in: context, colors, at: clock?.tick(timeline.date) ?? timeline.date)
                 }
             }
         }

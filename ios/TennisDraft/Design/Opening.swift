@@ -31,21 +31,22 @@ private struct OpeningView: View {
     let ready: Bool
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var arrival: Date? = .distantFuture
-    @State private var wave: Stadium.Wave?
+    @State private var clock = Stadium.Clock()
     @State private var appeared = false
     @State private var played = false
     @State private var settled = false
     @State private var leaving = false
     /// Where the stadium goes as the opening leaves; nil: it fades out.
     @State private var landing: CGRect?
+    private let start = Date(timeIntervalSinceReferenceDate: 0) // on `clock`
 
     var body: some View {
         GeometryReader { proxy in
             // The board is as tall as the screen: on every iPhone the court is whole, and the stands reach the sides.
             let scale = proxy.size.height / 844
             let size = CGSize(width: Stadium.board.width * scale, height: Stadium.board.height * scale)
-            Stadium(arrival: reduceMotion ? nil : arrival, wave: wave)
+            let moving = !reduceMotion && !played
+            Stadium(arrival: moving ? start : nil, wave: moving ? Stadium.Wave(start: start + 0.7, duration: 0.85) : nil, clock: clock)
                 .frame(width: size.width, height: size.height)
                 .scaleEffect(landing.map { $0.width / size.width } ?? (leaving && !reduceMotion ? 1.1 : 1))
                 .position(landing.map { CGPoint(x: $0.midX, y: $0.midY) } ?? CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2))
@@ -65,16 +66,12 @@ private struct OpeningView: View {
         .onChange(of: played && settled) { leave() }
         .task {
             withAnimation(.easeOut(duration: 0.2)) { appeared = true }
-            try? await Task.sleep(for: .seconds(0.05)) // on a slow start, the crowd waits for the first frame
             if reduceMotion {
                 try? await Task.sleep(for: .seconds(0.9))
             } else {
-                arrival = .now
-                wave = Stadium.Wave(start: .now + 0.7, duration: 0.85)
-                try? await Task.sleep(for: .seconds(1.55))
+                let limit = Date.now + 4 // a slow phone is never held longer
+                while clock.now < start + 1.6, .now < limit, (try? await Task.sleep(for: .milliseconds(20))) != nil {}
             }
-            arrival = nil
-            wave = nil
             played = true
         }
     }
