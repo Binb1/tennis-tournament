@@ -86,7 +86,7 @@ struct LeagueFormView: View {
     @ViewBuilder private var field: some View {
         if case .join = form {
             Section {
-                TextField(text: $text) { Text(label) }
+                TextField(text: $text, prompt: Text(verbatim: "")) { Text(label) }
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .focused($typing)
