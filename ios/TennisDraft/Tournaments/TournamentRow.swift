@@ -74,7 +74,7 @@ struct TournamentCard: View {
         .multilineTextAlignment(.leading)
         .padding(Space.card)
         .frame(maxWidth: .infinity, minHeight: hasChips ? 150 : 96, alignment: .topLeading)
-        .background { CourtPrint(crop: .card) }
+        .background { CourtPrint(crop: .card(piece)) }
         .clipShape(.card)
         .glassEdge()
         .livePulse(tournament.status == .live)
@@ -82,6 +82,9 @@ struct TournamentCard: View {
         .contentShape(.card)
         .accessibilityElement(children: .combine)
     }
+
+    /// The piece of court on the card, always the same for a tournament.
+    private var piece: Int { tournament.id.uuidString.utf8.reduce(0) { ($0 * 31 + Int($1)) % 9973 } }
 
     /// Before its draw is out, there is nothing more to say than its date.
     private var hasChips: Bool { tournament.status == .live || tournament.hasDraw }

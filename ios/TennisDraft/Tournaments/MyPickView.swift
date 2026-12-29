@@ -7,6 +7,7 @@ struct MyPickView: View {
     /// Goes up when a sheet closes on a change that was saved.
     let settled: Int
     @Binding var sheet: TournamentSheet?
+    @Binding var pickInView: Bool
 
     var body: some View {
         if detail.me == nil {
@@ -66,6 +67,10 @@ struct MyPickView: View {
                     FlagDisc(player: nil)
                     Text(.tournamentNoPickYet).font(.subheadline)
                 }
+                Button(.pickPlayer) { sheet = .round(round) }
+                    .buttonStyle(.primary)
+                    .onScrollVisibilityChange(threshold: 0.3) { pickInView = $0 }
+                    .onDisappear { pickInView = true }
             }
             LockRow(round: round, points: detail.points(for: round))
             if store.openRounds.count > 1 {

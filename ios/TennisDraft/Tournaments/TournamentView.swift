@@ -23,6 +23,8 @@ private struct TournamentPage: View {
     @State private var tab = Tab.pick
     @State private var showBracket = false
     @State private var titleInBar = false
+    /// The button of the round to pick for is on screen; the floating one takes over once it is not.
+    @State private var pickInView = true
     /// The changes saved when the last sheet closed: the page then shows them settling in.
     @State private var settled = 0
     @State private var joining = false
@@ -37,15 +39,18 @@ private struct TournamentPage: View {
     private var tournament: Tournament { store.tournament }
 
     var body: some View {
-        CourtList(printed: true) {
+        CourtPage {
             header
+        } tabs: {
+            TextTabs(tabs: [(.pick, .tournamentTabPick), (.board, .tournamentTabBoard), (.draw, .tournamentTabDraw)], selection: $tab)
+        } content: {
             OfflineNote(since: store.offlineSince)
             if store.outdated != nil { Section { OutdatedNote(store: store).onCourtRow() } }
             if let error = store.error { ErrorRow(message: error) { await store.reload() } }
             if let detail = store.detail {
                 joinNotes(detail)
                 switch tab {
-                case .pick: MyPickView(store: store, detail: detail, settled: settled, sheet: $sheet)
+                case .pick: MyPickView(store: store, detail: detail, settled: settled, sheet: $sheet, pickInView: $pickInView)
                 case .board: LeaderboardView(store: store, detail: detail, board: board, query: query)
                 case .draw: DrawView(detail: detail, showBracket: $showBracket)
                 }
@@ -54,12 +59,12 @@ private struct TournamentPage: View {
             }
         }
         .animation(.arrive, value: store.detail == nil)
-        .safeAreaInset(edge: .bottom) { nextAction.padding(.bottom, 12).animation(.snappy, value: store.saved) }
+        .safeAreaInset(edge: .bottom) { nextAction.padding(.bottom, 12).animation(.snappy, value: store.saved).animation(.snappy, value: pickInView) }
         .boardSearch($query, active: tab == .board && board.board?.entries.isEmpty == false)
         .navigationTitle(tournament.name)
         .navigationBarTitleDisplayMode(.inline)
         // The bar takes the name once the big one has gone under it.
-        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 150 } action: { _, under in
+        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 80 } action: { _, under in
             withAnimation(.arrive) { titleInBar = under }
         }
         .toolbar {
@@ -82,6 +87,8 @@ private struct TournamentPage: View {
             guard store.detail == nil else { return }
             Analytics.screen("tournament")
             await store.reload()
+            // Nothing of mine in it, and too late to join: the ranking is what there is to see.
+            if let detail = store.detail, detail.me == nil, !canJoin(detail), tab == .pick { tab = .board }
         }
         // On coming back to the app: results and locks may have moved. (`scenePhase` does not reach a page under another.)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in Task { await store.reload() } }
@@ -117,26 +124,23 @@ private struct TournamentPage: View {
     // MARK: The top of the page
 
     private var header: some View {
-        VStack(spacing: 12) {
-            VStack(spacing: 10) {
-                Text(tournament.shortName)
-                    .font(.display(46))
-                    .textCase(.uppercase)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .accessibilityAddTraits(.isHeader)
-                HStack(spacing: 7) {
-                    if isLive { LiveDot() }
-                    Text("\(isLive ? String(localized: .commonStatusLive) : tournament.statusLabel) · \(formatDate(tournament.startsAt))")
-                }
-                .chip()
+        VStack(spacing: 10) {
+            Text(tournament.shortName)
+                .font(.display(46))
+                .textCase(.uppercase)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 7) {
+                if isLive { LiveDot() }
+                Text("\(isLive ? String(localized: .commonStatusLive) : tournament.statusLabel) · \(formatDate(tournament.startsAt))")
             }
-            .frame(maxWidth: .infinity)
-            TextTabs(tabs: [(.pick, .tournamentTabPick), (.board, .tournamentTabBoard), (.draw, .tournamentTabDraw)], selection: $tab)
+            .chip()
         }
-        .padding(.top, 128) // the court
-        .onCourtRow()
+        .frame(maxWidth: .infinity)
+        .padding(.top, 34) // the court
+        .padding(.bottom, 8)
     }
 
     /// The server sets a tournament live a little after its first round locks.
@@ -152,7 +156,7 @@ private struct TournamentPage: View {
         if let detail = store.detail {
             if canJoin(detail) {
                 PrimaryButton(title: joining ? .tournamentJoining : .tournamentJoin, busy: joining, style: .floating) { Task { await join() } }
-            } else if tab == .pick, !detail.players.isEmpty, let round = store.openRounds.first, detail.pick(in: round) == nil {
+            } else if tab == .pick, !pickInView, !detail.players.isEmpty, let round = store.openRounds.first, detail.pick(in: round) == nil {
                 PrimaryButton(title: .pickPlayer, style: .floating) { sheet = .round(round) }.transition(.scale(0.9).combined(with: .opacity))
             }
         }

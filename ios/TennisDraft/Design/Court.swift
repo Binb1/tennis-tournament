@@ -12,8 +12,8 @@ struct Court: View {
         theme.canvas(scheme)
             .overlay(alignment: .top) {
                 if let scroll {
-                    let height: CGFloat = 480
-                    CourtPrint(crop: .page)
+                    let height = scroll.wall + 160
+                    CourtPrint(crop: .page(wall: scroll.wall))
                         .frame(height: height)
                         .scaleEffect(1 + max(0, -scroll.y) / height, anchor: .top) // pulled down, it stretches
                         .offset(y: -max(0, scroll.y) * (reduceMotion ? 1 : 0.5))
@@ -24,10 +24,15 @@ struct Court: View {
     }
 }
 
-/// How far a page is scrolled. Only the print reads it: the page is not drawn again at each step.
+/// How far a page is scrolled, and where its header ends. Only the print reads it: the page is not drawn again at each step.
 @Observable
 private final class ScrollOffset {
     var y: CGFloat = 0
+    /// The height of the bars.
+    var inset: CGFloat = 0
+    var header: CGFloat = 0
+    /// The wall passes just under the header, so that its words sit on one colour.
+    var wall: CGFloat { inset + header + 4 }
 }
 
 // MARK: - The page
@@ -35,31 +40,95 @@ private final class ScrollOffset {
 /// A page of cards: each `Section` is a title and one pane of glass with its rows. Buttons and links of a row take the
 /// whole row. A row marked `onCourtRow` sits on the court itself.
 struct CourtList<Content: View>: View {
-    /// With the print of the court at the top.
-    var printed = false
-    var spacing: CGFloat = 24
     @ViewBuilder let content: Content
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: spacing) {
-                Group(sections: content) { sections in
-                    ForEach(sections) { section in
-                        if !section.content.isEmpty { CardSection(section: section).transition(ArriveTransition()) }
-                    }
+            CourtSections { content }.padding(.top, Space.header)
+        }
+        .modifier(CourtStyle())
+        .onCourt()
+    }
+}
+
+/// A page of cards with the print of its court at the top: a header on the court, then tabs, which stay under the bar once
+/// the header has left.
+struct CourtPage<Header: View, Tabs: View, Content: View>: View {
+    @ViewBuilder let header: Header
+    @ViewBuilder let tabs: Tabs
+    @ViewBuilder let content: Content
+    @State private var scroll = ScrollOffset()
+    @State private var pinned = false
+    @Environment(\.theme) private var theme
+    @Environment(\.cardScheme) private var scheme
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
+                header.padding(.horizontal, Space.card).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { scroll.header = $0 + 44 }
+                Section {
+                    CourtSections { content }.padding(.top, Space.item)
+                } header: {
+                    // What passes under the bar and the tabs sinks into the court.
+                    tabs.frame(height: 44).padding(.horizontal, Space.card)
+                        .background { Veil().padding(.bottom, -Veil.fade).opacity(pinned ? 1 : 0) }
                 }
             }
-            .padding(.horizontal, Space.card)
-            .padding(.top, Space.header)
-            .padding(.bottom, 28)
         }
-        .buttonStyle(RowStyle())
-        .disclosureGroupStyle(RowDisclosureStyle())
-        .labeledContentStyle(RowLabeledStyle())
-        .environment(\.colorScheme, .dark)
-        .tint(.white)
-        .foregroundStyle(.white)
-        .onCourt(printed: printed)
+        .modifier(CourtStyle())
+        .background { Court(scroll: scroll) }
+        .underBar { Rectangle().fill(theme.canvas(scheme)).opacity(pinned ? 1 : 0) }
+        .onScrollGeometryChange(for: CGPoint.self) { CGPoint(x: $0.contentInsets.top, y: $0.contentOffset.y + $0.contentInsets.top) } action: { _, new in
+            scroll.y = new.y
+            scroll.inset = new.x
+            // The name has left.
+            if pinned != (new.y > scroll.header - 90) { withAnimation(.smooth(duration: 0.2)) { pinned.toggle() } }
+        }
+        .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+}
+
+/// The court over what scrolls away, solid then fading out at its lower edge.
+private struct Veil: View {
+    static let fade: CGFloat = 14
+    @Environment(\.theme) private var theme
+    @Environment(\.cardScheme) private var scheme
+
+    var body: some View {
+        let canvas = theme.canvas(scheme)
+        VStack(spacing: 0) {
+            canvas
+            LinearGradient(colors: [canvas, canvas.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: Self.fade)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+private struct CourtStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .buttonStyle(RowStyle())
+            .disclosureGroupStyle(RowDisclosureStyle())
+            .labeledContentStyle(RowLabeledStyle())
+            .environment(\.colorScheme, .dark)
+            .tint(.white)
+            .foregroundStyle(.white)
+    }
+}
+
+private struct CourtSections<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Group(sections: content) { sections in
+                ForEach(sections) { section in
+                    if !section.content.isEmpty { CardSection(section: section).transition(ArriveTransition()) }
+                }
+            }
+        }
+        .padding(.horizontal, Space.card)
+        .padding(.bottom, 28)
     }
 }
 
@@ -112,7 +181,17 @@ extension View {
     func courtNote() -> some View { font(.footnote).foregroundStyle(.quiet).padding(.horizontal, 4).onCourtRow() }
 
     /// Puts a screen of a `CourtStack` on the court.
-    func onCourt(printed: Bool = false) -> some View { modifier(OnCourt(printed: printed)) }
+    func onCourt() -> some View { modifier(OnCourt()) }
+}
+
+private extension View {
+    /// Between a page and the bar over it.
+    func underBar(@ViewBuilder _ cover: () -> some View) -> some View {
+        let cover = cover()
+        return overlay(alignment: .top) {
+            Color.clear.frame(height: 0).background(alignment: .bottom) { cover.frame(height: 200) }.allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
 }
 
 private struct RowDisclosureStyle: DisclosureGroupStyle {
@@ -202,34 +281,19 @@ extension EnvironmentValues {
 }
 
 private struct OnCourt: ViewModifier {
-    let printed: Bool
-    @State private var scroll = ScrollOffset()
     /// The large title has left the page for the bar.
     @State private var scrolled = false
     @Environment(\.inSheet) private var inSheet
-    @Environment(\.theme) private var theme
-    @Environment(\.cardScheme) private var scheme
 
     func body(content: Content) -> some View {
         content
             .scrollContentBackground(.hidden)
-            .background { if !inSheet { Court(scroll: printed ? scroll : nil) } }
-            .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in
-                if printed { scroll.y = y }
-                if scrolled != (y > 40) { scrolled = y > 40 }
-            }
+            .background { if !inSheet { Court() } }
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 40 } action: { _, new in scrolled = new }
             .scrollEdgeEffectStyle(.soft, for: .top)
             // Through the glass alone, the cards would mix with the bar's title: they sink into the court under it.
-            // A print is dark enough by itself.
-            .overlay(alignment: .top) {
-                if !printed, !inSheet {
-                    let canvas = theme.canvas(scheme)
-                    Color.clear.frame(height: 24)
-                        .background(LinearGradient(stops: [.init(color: canvas.opacity(0.9), location: 0.45), .init(color: canvas.opacity(0.55), location: 0.75), .init(color: canvas.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom), ignoresSafeAreaEdges: .top)
-                        .opacity(scrolled ? 1 : 0)
-                        .animation(.smooth(duration: 0.2), value: scrolled)
-                        .allowsHitTesting(false)
-                }
+            .underBar {
+                if !inSheet { Veil().padding(.bottom, -Veil.fade).opacity(scrolled ? 1 : 0).animation(.smooth(duration: 0.2), value: scrolled) }
             }
             .toolbarColorScheme(.dark, for: .navigationBar)
     }
