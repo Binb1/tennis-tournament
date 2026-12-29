@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
 
 import { bowl, depth, lighter, RIM, STAIR, turnAt, WALL, type Seat } from "@/components/court/bowl"
-import { STADIUMS, type StadiumLook } from "@/components/court/stadiums"
+import { STADIUMS, type Stand, type StadiumLook } from "@/components/court/stadiums"
 import { useTheme } from "@/lib/theme"
 
 /** Same cream, ink and yellow on every court, as in index.css. */
@@ -20,8 +20,8 @@ export const BACK = (LENGTH / 2 - SERVICE_FROM_NET) / LENGTH
 
 /**
  * The stadium of the current tournament, seen from above, with a crowd that does the wave (tap the stands to start one).
- * It takes the width of the window, and on a wide screen the court always fits in the first screen.
- * `children` go on the court, in the singles area; `--s` there is the size of one stadium unit, to scale the text.
+ * On a phone it takes the width of the window; on a wide screen the whole stadium fits between the header and the footer.
+ * `children` go on the court, in the singles area; `--s` there is the zoom of the court (1: 502 px long), to scale the text.
  */
 export function Stadium({ upright = false, children }: { upright?: boolean; children: ReactNode }) {
   const look = STADIUMS[useTheme()]
@@ -40,7 +40,7 @@ export function Stadium({ upright = false, children }: { upright?: boolean; chil
             top: (origin.y + court.y - singles / 2) * scale,
             width: court.w * scale,
             height: singles * scale,
-            "--s": `${scale}px`,
+            "--s": `${(court.w * scale) / DESIGN.w}px`,
           } as CSSProperties
         }
       >
@@ -50,12 +50,12 @@ export function Stadium({ upright = false, children }: { upright?: boolean; chil
   )
 }
 
-/** Header and gap above the stadium. */
-const ABOVE = 100
+/** Header, footer, and the ground above and below a wide stadium. */
+const AROUND = 178
 
 /**
- * The width to draw in (px). Wide screens: also the height left for the court, joined in one string because a store
- * snapshot has to be a plain value.
+ * The width to draw in (px). Wide screens: also the height, joined in one string because a store snapshot has to be a
+ * plain value.
  */
 function useRoom(upright: boolean) {
   return useSyncExternalStore(
@@ -65,9 +65,8 @@ function useRoom(upright: boolean) {
     },
     () => {
       const width = document.documentElement.clientWidth
-      const height = innerHeight - ABOVE
       // An upright stadium is about twice as tall as wide: on a tablet it stops before it needs a long scroll.
-      return upright ? `${Math.min(width, Math.max(430, Math.min(640, Math.round(height * 0.47))))}` : `${width} ${height}`
+      return upright ? `${Math.min(width, Math.max(430, Math.min(640, Math.round((innerHeight - 100) * 0.47))))}` : `${width} ${innerHeight - AROUND}`
     },
   )
 }
@@ -80,15 +79,48 @@ function makePlan(stands: ReturnType<typeof bowl>, scale: number, court: { w: nu
   return { stands, scale, court, singles, width: (right - left) * scale, height: (bottom - top) * scale, origin: { x: -left, y: -top } }
 }
 
-/** Doubles court in landscape. */
+/** The court the pits of stadiums.ts are made for, in units. */
+const DESIGN = { w: 502, h: (502 * DOUBLES) / LENGTH }
+/** The wide court we draw: larger, or it would be too small to read once the whole stadium fits. */
+const COURT = { w: 790, h: (790 * DOUBLES) / LENGTH, y: 9 }
+/** Px per unit. Any smaller, the words no longer fit in the boxes of the court, and the crowd is hard to read. */
+const MIN_SCALE = 0.7
+const MAX_SCALE = 2
+
+/**
+ * Doubles court in landscape: the largest whole stadium that fits. As `size` goes down everything shrinks together, until
+ * MIN_SCALE; from there only the stands and their distance to the court get smaller, by losing rows.
+ */
 function widePlan(look: StadiumLook, room: string) {
   const [width, height] = room.split(" ").map(Number)
-  const court = { w: 502, h: (502 * DOUBLES) / LENGTH, y: 7.6 }
-  const stands = bowl(look)
-  const { left, right, top } = stands.bounds
-  const fit = Math.min((width - 24) / (right - left), height / (court.y + court.h / 2 - top), 1.8)
-  // Below 1.1 the words no longer fit in the boxes: the stands run off the sides instead.
-  return makePlan(stands, Math.max(1.1, fit), court, (court.h * SINGLES) / DOUBLES)
+  for (let size = MAX_SCALE; ; size -= 0.005) {
+    const scale = Math.max(size, MIN_SCALE)
+    const stand = aroundCourt(look, Math.min(1, size / MIN_SCALE))
+    const { pit, tiers } = stand
+    const across = (pit.w + depth(tiers, "l") + depth(tiers, "r")) * scale
+    const down = (pit.h + depth(tiers, "t") + depth(tiers, "b")) * scale
+    if ((across <= width - 24 && down <= height) || size < 0.1) return makePlan(bowl(stand), scale, COURT, (COURT.h * SINGLES) / DOUBLES)
+  }
+}
+
+/** The pit and the stands around the wide court, with a `share` (0 to 1) of the full rows. */
+function aroundCourt({ pit, tiers }: Stand, share: number): Stand {
+  const side = Math.max(43, ((pit.h - DESIGN.h) / 2) * share)
+  const h = COURT.h + 2 * side
+  // As rounded as the full one, and enough room at both ends for the corners of the court.
+  const corner = (pit.corner * h) / pit.h
+  const end = Math.max((pit.w - DESIGN.w) / 2, corner - Math.sqrt(Math.max(0, (corner - 16) ** 2 - (corner - side) ** 2)))
+  const walk = tiers.length > 2 ? 9 : 14
+  return {
+    pit: { ...pit, w: COURT.w + 2 * end, h, corner },
+    tiers: tiers.map((tier) => ({
+      ...tier,
+      rows: Math.max(2, Math.round(tier.rows * share)),
+      walk: tier.walk && Math.max(walk, tier.walk * share),
+      // The rim keeps its width, so the end of a stand counts with it: separate stands stay separate.
+      ends: ((tier.ends ?? 0) + RIM) * share - RIM,
+    })),
+  }
 }
 
 /** Singles court upright: it keeps a readable width, the stands take what is left. */
@@ -222,6 +254,8 @@ function UprightLines({ w, h, px }: { w: number; h: number; px: number }) {
 /** The umpire's chair, the two benches under their parasols, and the ball kids. */
 function Staff({ wall, court }: { wall: string; court: Plan["court"] }) {
   const y = court.y - court.h * 0.55
+  // The ball kids, just outside the corners of the court.
+  const [end, top, bottom] = [court.w / 2 + 14, court.y - court.h / 2 - 8, court.y + court.h / 2 + 3]
   return (
     <>
       <rect x="4" y={y - 22} width="18" height="18" fill={INK} opacity="0.3" />
@@ -235,7 +269,7 @@ function Staff({ wall, court }: { wall: string; court: Plan["court"] }) {
           <circle cx={side * 34} cy="-21" r="3" fill={CREAM} />
         </g>
       ))}
-      {[[-265, -116], [-265, 126], [265, -126], [265, 126], [-7, court.y + court.h * 0.55 + 11]].map(([x, y]) => (
+      {[[-end, top], [-end, bottom], [end, top - 10], [end, bottom], [-7, court.y + court.h * 0.55 + 11]].map(([x, y]) => (
         <g key={`${x} ${y}`} transform={`translate(${x} ${y})`}>
           <path d="M0 0l15 8" stroke={INK} strokeWidth="6.2" strokeLinecap="round" opacity="0.32" />
           <ellipse rx="5" ry="3.3" fill={wall} />

@@ -15,8 +15,7 @@ import { cn } from "@/lib/utils"
 /**
  * Landing: the tournament's stadium seen from above, and everything there is to say is on its court.
  *
- * Wide screens: a doubles court in landscape, true scale. The whole court fits in the first screen; on a narrow window
- * the stands run off the sides.
+ * Wide screens: a doubles court in landscape, true scale. Header, whole stadium and footer fit in the window, without scrolling.
  *   ┌───────┬────────┬────────┬───────┐
  *   │ Tennis│ pitch  │   1    │       │
  *   │ Draft ├────────┼────────┤   3   │
@@ -36,7 +35,7 @@ export default function Landing() {
   return (
     <div className="flex min-h-svh flex-col overflow-x-clip text-chalk" style={{ backgroundColor: ground }}>
       <Header />
-      <main className={cn("flex flex-1 justify-center", wide ? "pt-3 pb-9" : "pt-2 pb-6")}>{wide ? <FullCourt /> : <UprightCourt />}</main>
+      <main className={cn("flex flex-1 justify-center", wide ? "items-center py-2" : "pt-2 pb-6")}>{wide ? <FullCourt /> : <UprightCourt />}</main>
       <SiteFooter />
     </div>
   )
@@ -127,7 +126,7 @@ function UprightCourt() {
 /** A box of the court, content centred. */
 function Zone({ className, children, role }: { className?: string; children: ReactNode; role?: string }) {
   return (
-    <div role={role} className={cn("flex min-w-0 flex-col items-center justify-center px-2 text-center", className)}>
+    <div role={role} className={cn("flex min-w-0 flex-col items-center justify-center px-[max(8px,calc(10*var(--s)))] text-center", className)}>
       {children}
     </div>
   )
