@@ -15,55 +15,112 @@ struct PointsView: View {
     }
 
     var body: some View {
-        CourtList {
-            Section {
-                VStack(alignment: .leading, spacing: Space.line) {
-                    Text(.pointsLead).font(.title3.bold())
-                    Text(.pointsLeadSub).foregroundStyle(.quiet)
+        CourtPage {
+            PageHeader(title: String(localized: .pointsTitle)) {
+                VStack(spacing: Space.line) {
+                    Text(.pointsLead).font(.headline)
+                    Text(.pointsLeadSub).font(.subheadline).foregroundStyle(.quiet)
                 }
-                .wholeHeight()
+                .multilineTextAlignment(.center)
             }
-
+        } content: {
             Section {
-                Picker(selection: $category) {
-                    ForEach(Category.allCases, id: \.self) { Text($0.label).tag($0) }
-                } label: { Text(.pointsCategoryLabel) }
-                ForEach((0..<rounds).reversed(), id: \.self) { left in
-                    RowLabel(title: name(left: left), value: points(Category.weight(left: left) * category.multiplier))
-                }
-                Text(.pointsStep1Note).font(.subheadline).foregroundStyle(.quiet)
+                categories.onCourtRow()
             } header: {
                 CourtHeader(.pointsStep1)
             }
+            Section {
+                ForEach((0..<rounds).reversed(), id: \.self) { left in
+                    RoundRow(name: name(left: left), weight: Category.weight(left: left), category: category)
+                }
+            } footer: {
+                Text(.pointsStep1Note)
+            }
 
             Section {
-                ForEach(Category.allCases, id: \.self) { RowLabel(title: $0.label, value: "×\($0.multiplier)") }
-                Text(.pointsStep2Note).font(.subheadline).foregroundStyle(.quiet)
+                AdaptiveStack(alignment: .top, spacing: 8) {
+                    ForEach(Category.allCases, id: \.self) { category in
+                        VStack(spacing: 0) {
+                            Text(verbatim: "×\(category.multiplier)").font(.display(40))
+                            Text(category.label).font(.caption).foregroundStyle(.quiet).multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
             } header: {
                 CourtHeader(.pointsStep2)
+            } footer: {
+                Text(.pointsStep2Note)
             }
 
             Section {
                 RowLabel(title: String(localized: .pointsLastStandingTitle), subtitle: String(localized: .pointsLastStandingText))
                 RowLabel(title: String(localized: .pointsChampionTitle), subtitle: String(localized: .pointsChampionText))
-                Text(.pointsBonusNote(small: String(Category.atp250.bonusPoints), big: String(Category.grandSlam.bonusPoints))).font(.subheadline).foregroundStyle(.quiet)
             } header: {
                 CourtHeader(.pointsStep3)
+            } footer: {
+                Text(.pointsBonusNote(small: String(Category.atp250.bonusPoints), big: String(Category.grandSlam.bonusPoints)))
             }
 
             // Ten first rounds of a 250 against one semi-final of a Slam.
             Section {
                 RowLabel(title: String(localized: .pointsCompareMany(count: 10)), value: points(10 * Category.weight(left: 4) * Category.atp250.multiplier))
                 RowLabel(title: String(localized: .pointsCompareOne), value: points(Category.weight(left: 1) * Category.grandSlam.multiplier))
-                Text(.pointsStep4Note).font(.subheadline).foregroundStyle(.quiet)
             } header: {
                 CourtHeader(.pointsStep4)
+            } footer: {
+                Text(.pointsStep4Note)
             }
 
-            Section { NavigationLink(.pointsRules, value: SeasonPage.rules) }
+            Section { NavigationLink(value: SeasonPage.rules) { Text(.pointsRules).chevron() } }
         }
-        .navigationTitle(.pointsTitle)
+        .barTitle(String(localized: .pointsTitle))
+        .sensoryFeedback(.selection, trigger: category)
     }
 
-    private func points(_ value: Int) -> String { "\(value) \(String(localized: .pointsPts))" }
+    /// The kind of tournament the rounds are counted for.
+    private var categories: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(Category.allCases.reversed(), id: \.self) { item in
+                    Button { withAnimation(.snappy) { category = item } } label: {
+                        Text(item.label).chip(tint: item == category ? .ball : nil).contentShape(.rect.inset(by: -7))
+                    }
+                    .buttonStyle(.pressable)
+                    .accessibilityAddTraits(item == category ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, Space.card)
+            .padding(.vertical, 6)
+        }
+        .scrollIndicators(.hidden)
+        .padding(.horizontal, -Space.card) // out to the edges of the screen
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(.pointsCategoryLabel))
+    }
+}
+
+private func points(_ value: Int) -> String { "\(value) \(String(localized: .pointsPts))" }
+
+/// A round and its points, over a bar as long as its weight.
+private struct RoundRow: View {
+    let name: String
+    let weight: Int
+    let category: Category
+
+    var body: some View {
+        VStack(spacing: 8) {
+            RowLabel(title: name, value: points(weight * category.multiplier))
+            Capsule().fill(.white.opacity(0.14)).frame(height: 5)
+                .overlay(alignment: .leading) {
+                    // Against the final of a Grand Slam: a round grows with its place and with the tournament.
+                    Capsule().fill(.white).containerRelativeFrame(.horizontal) { width, _ in
+                        (width - 4 * Space.card) * Double(weight * category.multiplier) / Double(Category.weight(left: 0) * Category.grandSlam.multiplier)
+                    }
+                }
+                .clipShape(.capsule)
+                .accessibilityHidden(true)
+        }
+    }
 }

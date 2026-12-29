@@ -16,24 +16,31 @@ struct OnboardingView: View {
     @State private var error: String?
 
     var body: some View {
-        CourtList {
+        CourtPage {
+            PageHeader(title: String(localized: .welcomeTitle))
+        } content: {
             Section {
-                TextField(.welcomeUsername, text: $username)
-                    .textContentType(.nickname)
-                    .autocorrectionDisabled()
-                Text(.welcomeUsernameHint).font(.footnote).foregroundStyle(.quiet)
+                FormField(.welcomeUsername) {
+                    TextField(.welcomeUsername, text: $username, prompt: Text(verbatim: ""))
+                        .textContentType(.nickname)
+                        .autocorrectionDisabled()
+                }
+            } footer: {
+                Text(.welcomeUsernameHint)
             }
             Section {
                 HandleField(network: "X (Twitter)", text: $x)
                 HandleField(network: "Instagram", text: $instagram)
-                Text(.welcomeSocialsHint).font(.footnote).foregroundStyle(.quiet)
+            } footer: {
+                Text(.welcomeSocialsHint)
             }
             Section {
-                TextField(.welcomeRanking, text: $ranking, prompt: Text(.welcomeRankingPlaceholder))
-                TextField(.welcomeRegion, text: $region).textContentType(.addressState)
-                TextField(.welcomeCity, text: $city).textContentType(.addressCity)
-                TextField(.welcomeCountry, text: $country).textContentType(.countryName)
-                Text(.welcomePrivateNote).font(.footnote).foregroundStyle(.quiet)
+                FormField(.welcomeRanking) { TextField(.welcomeRanking, text: $ranking, prompt: Text(.welcomeRankingPlaceholder).foregroundStyle(.hint)) }
+                optional(.welcomeRegion, $region).textContentType(.addressState)
+                optional(.welcomeCity, $city).textContentType(.addressCity)
+                optional(.welcomeCountry, $country).textContentType(.countryName)
+            } footer: {
+                Text(.welcomePrivateNote)
             }
             if let error {
                 Section { Text(error).foregroundStyle(.danger) }
@@ -43,10 +50,15 @@ struct OnboardingView: View {
                     .onCourtRow()
             }
         }
+        .animation(.arrive, value: error)
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(.welcomeTitle)
+        .barTitle(String(localized: .welcomeTitle))
         .toolbar { Button(.authSignOut) { Task { await session.signOut() } } }
         .trackScreen("welcome")
+    }
+
+    private func optional(_ label: LocalizedStringResource, _ text: Binding<String>) -> some View {
+        FormField(label) { TextField(label, text: text, prompt: Text(.profileOptional).foregroundStyle(.hint)) }
     }
 
     private func submit() {
@@ -112,14 +124,13 @@ struct HandleField: View {
     @Binding var text: String
 
     var body: some View {
-        LabeledContent(network) {
+        FormField(network) {
             HStack(spacing: 2) {
                 Text(verbatim: "@").foregroundStyle(.quiet)
-                TextField(network, text: $text, prompt: Text(.profileOptional))
+                TextField(network, text: $text, prompt: Text(.profileOptional).foregroundStyle(.hint))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             }
-            .multilineTextAlignment(.leading)
         }
     }
 }

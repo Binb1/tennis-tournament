@@ -18,12 +18,12 @@ struct LandingView: View {
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 8)
-            NavigationLink { LoginView(mode: .signUp) } label: { Text(.loginSwitchToSignup) }
-                .buttonStyle(.primary)
-            NavigationLink { LoginView(mode: .signIn) } label: {
-                Text(.loginSignIn).bold()
+            GlassEffectContainer {
+                VStack(spacing: Space.item) {
+                    NavigationLink { LoginView(mode: .signUp) } label: { Text(.loginSwitchToSignup) }.buttonStyle(.primary)
+                    NavigationLink { LoginView(mode: .signIn) } label: { Text(.loginSignIn) }.buttonStyle(.secondary)
+                }
             }
-            .buttonStyle(.secondary)
         }
         .foregroundStyle(.white)
         .padding()

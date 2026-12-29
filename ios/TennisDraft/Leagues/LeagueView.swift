@@ -25,9 +25,11 @@ struct LeagueView: View {
     }
 
     var body: some View {
-        CourtList {
-            OfflineNote(since: store.leagueOffline)
+        CourtPage {
+            if let league = store.league(id) { PageHeader(title: league.name) { Text(league.subtitle(for: store.userID)).font(.subheadline).foregroundStyle(.quiet) } } else { PageHeader(title: String(localized: .shellNavLeagues)) }
+        } content: {
             if let league = store.league(id) {
+                OfflineNote(since: store.leagueOffline)
                 content(league)
             } else if store.leaguesError == nil && store.leagues == nil {
                 LoadingView()
@@ -35,7 +37,8 @@ struct LeagueView: View {
                 Section { Text(.leaguesNotFound) }
             }
         }
-        .navigationTitle(store.league(id)?.name ?? "")
+        .animation(.arrive, value: store.season == nil)
+        .barTitle(store.league(id)?.name ?? "")
         .toolbar {
             if let league = store.league(id), league.ownerID == store.userID {
                 Button(.leaguesRename) { form = .rename(league) }
@@ -58,12 +61,11 @@ struct LeagueView: View {
         standings(league, owner: owner)
         Section {
             VStack(spacing: Space.card) {
-                Text(.leaguesInviteBody).foregroundStyle(.quiet).frame(maxWidth: .infinity, alignment: .leading)
                 QRCode(text: league.inviteURL.absoluteString)
                     .frame(width: 180, height: 180)
                     .accessibilityLabel(Text(.leaguesQrLabel(name: league.name)))
                 Text(verbatim: league.code)
-                    .font(.system(.largeTitle, design: .monospaced).bold())
+                    .font(.display(40))
                     .tracking(4)
                     .textSelection(.enabled)
                 ShareLink(item: league.inviteURL, subject: Text(league.name), message: Text(.leaguesShareText(name: league.name))) {
@@ -71,12 +73,15 @@ struct LeagueView: View {
                 }
                 .buttonStyle(.primary)
             }
-            .wholeHeight()
-            if owner { Button { confirm = .newCode } label: { Text(.leaguesNewCode).fontWeight(.semibold) } }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
         } header: {
             CourtHeader(.leaguesInviteTitle)
+        } footer: {
+            Text(.leaguesInviteBody)
         }
         Section {
+            if owner { Button(.leaguesNewCode) { confirm = .newCode } }
             Button(role: .destructive) { confirm = .leave } label: { Text(.leaguesLeave).foregroundStyle(.danger) }
         }
     }
@@ -91,20 +96,16 @@ struct LeagueView: View {
                 let (x, y) = (preSeason ? nil : ranks[a.id]?.rank, preSeason ? nil : ranks[b.id]?.rank)
                 return x != y ? (x ?? .max) < (y ?? .max) : a.name.localizedCompare(b.name) == .orderedAscending
             }
+            if !preSeason, let me = ranks[store.userID] { Section { MyFigures(me: me, count: ranks.count) } }
             Section {
                 ForEach(members) { member in
                     let mine = member.id == store.userID
                     StandingRow(
-                        rank: preSeason ? "–" : ranks[member.id].map { String($0.rank) } ?? "–", id: member.id, name: member.name,
+                        rank: preSeason ? nil : ranks[member.id].map { String($0.rank) } ?? "–", id: member.id, name: member.name,
                         detail: member.id == league.ownerID ? String(localized: .leaguesOwner) : nil,
-                        points: ranks[member.id]?.row.points ?? 0, mine: mine, place: league.name
+                        points: preSeason ? nil : ranks[member.id]?.row.points ?? 0, mine: mine, place: league.name,
+                        remove: owner && !mine ? { confirm = .remove(member) } : nil
                     )
-                    .swipeActions {
-                        if owner && !mine {
-                            Button(role: .destructive) { confirm = .remove(member) } label: { Text(.tournamentRemove) }
-                                .tint(Color(hex: 0xb3261e))
-                        }
-                    }
                 }
             } header: {
                 CourtHeader(.leaguesStandingsTitle(year: String(season)))

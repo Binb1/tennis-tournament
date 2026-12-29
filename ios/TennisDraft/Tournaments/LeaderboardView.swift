@@ -6,8 +6,7 @@ struct LeaderboardView: View {
     let store: TournamentStore
     let detail: TournamentDetail
     let board: BoardStore
-    /// The search of the ranking, held by the page, which shows the search bar.
-    let query: String
+    @State private var query = ""
     /// The league the ranking is limited to: its id, or empty for everyone. Kept on the device, as on the website.
     @AppStorage("league-scope") private var scope = ""
     @State private var showGrid = false
@@ -44,27 +43,19 @@ struct LeaderboardView: View {
         let winners = detail.tournament.status == .finished ? alive : 0
         Section {
             if let me = ranked.first(where: { $0.entry.userID == store.userID }) {
-                NavigationLink { entryPage(me, winners: winners) } label: {
-                    RowLabel(
-                        title: String(localized: .tournamentMyRanking),
-                        subtitle: "\(detail.status(of: me.entry, winners: winners)) · \(alive) / \(ranked.count) \(String(localized: .tournamentStillAlive).lowercased())",
-                        value: "\(me.rank)\(me.tied ? String(localized: .tournamentTied) : "") / \(ranked.count)"
-                    )
+                NavigationLink { entryPage(me, of: ranked.count, winners: winners) } label: {
+                    Place(title: .tournamentMyRanking, row: me, count: ranked.count, status: detail.status(of: me.entry, winners: winners)).chevron()
                 }
-            } else {
-                RowLabel(title: String(localized: .tournamentStillAlive), value: "\(alive) / \(ranked.count)")
             }
+            RowLabel(title: String(localized: .tournamentStillAlive), value: "\(alive) / \(ranked.count)")
             if !leagues.isEmpty {
-                Picker(selection: $scope) {
+                MenuRow(.shellNavLeagues, selection: $scope) {
                     Text(.leaguesScopeAll).tag("")
                     ForEach(leagues) { Text($0.name).tag($0.id.uuidString) }
-                } label: {
-                    Text(.shellNavLeagues)
                 }
-                .pickerStyle(.menu)
             }
         }
-        .navigationDestination(isPresented: $showGrid) { GridPage(ranked: ranked, detail: detail, now: now).environment(\.theme, theme) }
+        .navigationDestination(isPresented: $showGrid) { GridPage(ranked: ranked, detail: detail, now: now, myID: store.userID).environment(\.theme, theme) }
         .navigationDestination(isPresented: $showStats) { StatsPage(ranked: ranked, detail: detail, now: now).environment(\.theme, theme) }
         list(ranked, winners: winners)
     }
@@ -73,19 +64,20 @@ struct LeaderboardView: View {
 
     @ViewBuilder private func list(_ ranked: [Leaderboard.Ranked], winners: Int) -> some View {
         Section {
-            HStack(spacing: Space.item) {
-                Button { showGrid = true } label: { Text(.tournamentViewGrid).frame(maxWidth: .infinity) }
-                Button { showStats = true } label: { Text(.tournamentViewStats).frame(maxWidth: .infinity) }
+            GlassEffectContainer {
+                HStack(spacing: Space.item) {
+                    Button(.tournamentViewGrid) { showGrid = true }
+                    Button(.tournamentViewStats) { showStats = true }
+                }
+                .buttonStyle(.secondary)
             }
-            .foregroundStyle(.white)
-            .buttonStyle(.glass)
-            .controlSize(.large)
             .onCourtRow()
         }
+        Section { SearchRow(prompt: .tournamentSearchBoard, query: $query) }
         let shown = ranked.filter { $0.entry.matches(query, as: blocked.name(of: $0.entry.userID, $0.entry.name), in: detail) }
         Section {
             ForEach(shown) { row in
-                NavigationLink { entryPage(row, winners: winners) } label: {
+                NavigationLink { entryPage(row, of: ranked.count, winners: winners) } label: {
                     let me = row.entry.userID == store.userID
                     AdaptiveStack(spacing: Space.item) {
                         HStack(spacing: Space.header) {
@@ -94,21 +86,51 @@ struct LeaderboardView: View {
                             if me { Text(.tournamentMe).font(.subheadline).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(detail.status(of: row.entry, winners: winners)).font(.subheadline).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+                        Text(detail.status(of: row.entry, winners: winners)).font(.subheadline.weight(row.entry.alive ? .semibold : .regular))
+                            .foregroundStyle(row.entry.alive ? .white : .quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                     }
-                    .wholeHeight()
                     .accessibilityElement(children: .combine)
                 }
-                .listRowBackground(Frost(mine: row.entry.userID == store.userID))
+                .myRow(row.entry.userID == store.userID)
             }
             if shown.isEmpty { Text(.tournamentNoResults) }
         }
     }
 
-    private func entryPage(_ row: Leaderboard.Ranked, winners: Int) -> some View {
-        EntryPicksView(row: row, detail: detail, status: detail.status(of: row.entry, winners: winners), now: now, myID: store.userID)
+    private func entryPage(_ row: Leaderboard.Ranked, of count: Int, winners: Int) -> some View {
+        EntryPicksView(row: row, count: count, detail: detail, status: detail.status(of: row.entry, winners: winners), now: now, myID: store.userID)
             .environment(\.theme, theme)
     }
+}
+
+/// Where a player stands: his place in big figures, out of how many, and whether he is still in.
+private struct Place: View {
+    let title: LocalizedStringResource
+    let row: Leaderboard.Ranked
+    let count: Int
+    let status: String
+
+    var body: some View {
+        AdaptiveStack(spacing: Space.item) {
+            VStack(alignment: .leading, spacing: Space.line) {
+                Text(title).font(.subheadline).foregroundStyle(.quiet)
+                Text(verbatim: rankOrdinal(row.rank)).font(.display(48)).rolling(row.rank)
+                Text("\(Text(.profileOutOf(count: String(count))))\(row.tied ? String(localized: .tournamentTied) : "")").font(.subheadline).foregroundStyle(.quiet)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 7) {
+                if row.entry.alive { LiveDot() }
+                Text(status)
+            }
+            .chip()
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A player's result, or his prediction's, in a word.
+private func resultWord(_ result: String?) -> LocalizedStringResource {
+    result == "won" ? .shellResultWon : result == "lost" ? .shellResultLost : .shellResultPending
 }
 
 extension TournamentDetail {
@@ -138,6 +160,7 @@ private struct GridPage: View {
     let ranked: [Leaderboard.Ranked]
     let detail: TournamentDetail
     let now: Date
+    let myID: UUID
     @State private var roundID: UUID?
     @State private var query = ""
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -146,50 +169,48 @@ private struct GridPage: View {
     var body: some View {
         let locked = detail.rounds.filter { $0.locksAt <= now }
         CourtList {
-            if let round = locked.first(where: { $0.id == roundID }) ?? (detail.tournament.status == .finished ? locked.first : locked.last) {
+            // Opens on the last round with picks.
+            if let round = locked.first(where: { $0.id == roundID }) ?? locked.last(where: { round in ranked.contains { $0.entry.picks[round.id] != nil } }) ?? locked.last {
                 Section {
-                    Picker(selection: Binding(get: { round.id }, set: { roundID = $0 })) {
+                    MenuRow(.drawRound, selection: Binding(get: { round.id }, set: { roundID = $0 })) {
                         ForEach(locked) { Text(roundName($0.name)).tag($0.id) }
-                    } label: {
-                        Text(.drawRound)
                     }
-                    .pickerStyle(.menu)
                 }
                 // Out before this round: not in it.
                 let shown = ranked.map(\.entry).filter { ($0.eliminatedRound.map { round.idx <= $0 } ?? true) && $0.matches(query, as: blocked.name(of: $0.userID, $0.name), in: detail) }
                 Section {
-                    ForEach(shown) { row($0, in: round) }
+                    ForEach(shown) { row($0, in: round).myRow($0.userID == myID) }
                     if shown.isEmpty { Text(.tournamentNoResults) }
                 }
             } else {
                 Section { Text(.tournamentGridEmpty) }
             }
         }
-        .navigationTitle(.tournamentViewGrid)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(.tournamentViewGrid)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.tournamentSearchBoard))
         .autocorrectionDisabled()
     }
 
     private func row(_ entry: Leaderboard.Entry, in round: Round) -> some View {
         let step = detail.run(of: entry, now: now).first { $0.round.id == round.id }
-        let pick = step?.player.map { "\($0.flag.map { "\($0) " } ?? "")\($0.shortName)" }
         let name = blocked.name(of: entry.userID, entry.name)
         return AdaptiveStack(spacing: Space.item) {
             Text(name).font(.headline).lineLimit(typeSize.isAccessibilitySize ? nil : 1).frame(maxWidth: .infinity, alignment: .leading)
             if let step {
-                if let pick {
-                    Text(pick).strikethrough(step.state == .lost).fontWeight(step.state == .won ? .bold : .regular)
-                        .foregroundStyle(step.state == .lost ? .quiet : Color.primary).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+                if let player = step.player {
+                    HStack(spacing: Space.header) {
+                        Text(player.shortName).strikethrough(step.state == .lost).fontWeight(step.state == .won ? .bold : .regular)
+                            .foregroundStyle(step.state == .lost ? .quiet : .white).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+                        FlagDisc(player: player, size: 30).opacity(step.state == .lost ? 0.6 : 1)
+                    }
                 } else {
                     Text(step.word).foregroundStyle(.quiet).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                 }
             }
         }
         .font(.subheadline)
-        .wholeHeight()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [name, pick, step?.word].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityLabel(Text(verbatim: [name, step?.player?.name, step?.word].compactMap { $0 }.joined(separator: ", ")))
     }
 }
 
@@ -210,18 +231,18 @@ private struct StatsPage: View {
                 highlight(.tournamentUpset, stats.upset, empty: .tournamentNoUpset)
                 ForEach(stats.rounds.reversed()) { round in
                     Section {
-                        RowLabel(
-                            title: String(localized: .tournamentSurvival),
-                            value: round.pending
-                                ? String(localized: .tournamentChipPending)
-                                : "\(round.survived)/\(round.entering) · \(percent(round.survived, of: round.entering))"
-                        )
+                        if round.pending {
+                            RowLabel(title: String(localized: .tournamentSurvival), value: String(localized: .tournamentChipPending))
+                        } else {
+                            Share(count: round.survived, total: round.entering, shown: "\(round.survived)/\(round.entering)") { Text(.tournamentSurvival).font(.headline) }
+                        }
                         ForEach(round.top) { pick in
-                            RowLabel(
-                                title: pick.player.title,
-                                subtitle: String(localized: pick.result == "won" ? .shellResultWon : pick.result == "lost" ? .shellResultLost : .shellResultPending),
-                                value: "\(pick.count) · \(percent(pick.count, of: round.picks))"
-                            )
+                            HStack(spacing: Space.item) {
+                                FlagDisc(player: pick.player)
+                                Share(count: pick.count, total: round.picks, shown: "\(pick.count)") {
+                                    Text("\(Text(pick.player.name).font(.headline))  \(Text(resultWord(pick.result)).font(.subheadline).foregroundStyle(.quiet))")
+                                }
+                            }
                         }
                     } header: {
                         CourtHeader(roundName(round.round.name))
@@ -229,14 +250,17 @@ private struct StatsPage: View {
                 }
             }
         }
-        .navigationTitle(.tournamentViewStats)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(.tournamentViewStats)
     }
 
     @ViewBuilder private func highlight(_ title: LocalizedStringResource, _ pick: BoardStats.Pick?, empty: LocalizedStringResource) -> some View {
         Section {
             if let pick {
-                RowLabel(title: pick.player.title, subtitle: roundName(pick.round.name), value: "\(pick.count)")
+                HStack(spacing: Space.item) {
+                    FlagDisc(player: pick.player)
+                    RowLabel(title: pick.player.name, subtitle: roundName(pick.round.name))
+                    Text(pick.count, format: .number).font(.display(32)).accessibilityLabel(Text(verbatim: "\(pick.count)"))
+                }
             } else {
                 Text(empty)
             }
@@ -244,9 +268,28 @@ private struct StatsPage: View {
             CourtHeader(title)
         }
     }
+}
 
-    private func percent(_ n: Int, of total: Int) -> String {
-        (total == 0 ? 0 : Double(n) / Double(total)).formatted(.percent.precision(.fractionLength(0)))
+/// A part of the entries: its name, how many, and a bar as long as its share.
+private struct Share<Title: View>: View {
+    let count: Int
+    let total: Int
+    let shown: String
+    @ViewBuilder let title: Title
+
+    var body: some View {
+        let share = total == 0 ? 0 : Double(count) / Double(total)
+        VStack(spacing: 7) {
+            AdaptiveStack(spacing: Space.item) {
+                title.frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: "\(shown) · \(share.formatted(.percent.precision(.fractionLength(0))))").font(.subheadline).monospacedDigit().foregroundStyle(.quiet)
+            }
+            Capsule().fill(.white.opacity(0.14)).frame(height: 5)
+                .overlay { Capsule().fill(.white.opacity(0.85)).scaleEffect(x: share, anchor: .leading) }
+                .clipShape(.capsule)
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -270,6 +313,7 @@ extension TournamentDetail.Step {
 /// A player's picks, round by round, and who he predicts to win.
 private struct EntryPicksView: View {
     let row: Leaderboard.Ranked
+    let count: Int
     let detail: TournamentDetail
     let status: String
     let now: Date
@@ -280,28 +324,21 @@ private struct EntryPicksView: View {
         let entry = row.entry
         let name = blocked.name(of: entry.userID, entry.name)
         CourtList {
-            Section {
-                RowLabel(title: status, value: rankOrdinal(row.rank) + (row.tied ? String(localized: .tournamentTied) : ""))
-            }
-            Section {
-                ForEach(detail.run(of: entry, now: now)) { step in
-                    let round = roundName(step.round.name)
-                    RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: step.word)
-                }
-            }
+            Section { Place(title: .profileRanking, row: row, count: count, status: status) }
+            Section { ForEach(detail.run(of: entry, now: now)) { StepRow(step: $0) } }
             // As on the website, predictions show once round 1 locks.
             if let champion = entry.champion.flatMap({ detail.draw.players[$0] }),
                detail.rounds.first(where: { $0.idx == 1 })?.locksAt ?? .distantFuture <= now {
                 Section {
-                    RowLabel(
-                        title: champion.title, subtitle: String(localized: .tournamentChampion),
-                        value: String(localized: detail.championResult(champion) == "won" ? .shellResultWon : detail.championResult(champion) == "lost" ? .shellResultLost : .shellResultPending)
-                    )
+                    AdaptiveStack(spacing: Space.item) {
+                        FlagDisc(player: champion)
+                        RowLabel(title: champion.name, subtitle: String(localized: .tournamentChampion))
+                        Text(resultWord(detail.championResult(champion))).chip()
+                    }
                 }
             }
         }
-        .navigationTitle(name)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(name)
         .toolbar {
             if let id = entry.userID, id != myID {
                 PlayerMenu(id: id, name: entry.name, place: detail.tournament.title) { Label(.playerMore, systemImage: "ellipsis") }

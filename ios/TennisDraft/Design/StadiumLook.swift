@@ -33,15 +33,17 @@ struct StadiumLook {
     let tiers: [Tier]
     /// Around the stadium.
     let ground: Color
+    // The eye goes to the court: everything in the stands fades into the colour of the seats.
     /// Rim, walkways and stairs.
     let concrete: Color
+    let doors: Color
     let seats: Color
     /// Courtside wall.
     let wall: Color
     /// Around the court, which has the theme's colour.
     let surround: Color
-    /// What people wear, in the order of `Bowl.people`.
-    let clothes: [Color]
+    /// What people wear, in the order of `Bowl.people`, seated and standing up in a wave. No yellow: it is for the ball.
+    let seated, standing: [Color]
 
     private init(
         _ pit: Pit, _ tiers: [Tier],
@@ -50,11 +52,14 @@ struct StadiumLook {
         self.pit = pit
         self.tiers = tiers
         self.ground = Color(hex: ground)
-        self.concrete = Color(hex: concrete)
-        self.seats = Color(hex: seats)
+        let seats = Color(hex: seats)
+        self.concrete = Color(hex: concrete).mix(with: seats, by: 0.45, in: .device)
+        doors = Self.ink.mix(with: seats, by: 0.55, in: .device)
+        self.seats = seats
         self.wall = Color(hex: wall)
         self.surround = Color(hex: surround)
-        clothes = [Self.cream, Self.ink] + shirts.map { Color(hex: $0) } + [Color(hex: 0xdfe3ea), Color(hex: 0xe4e65a)]
+        standing = [Self.cream, Self.ink] + shirts.map { Color(hex: $0) } + [Color(hex: 0xdfe3ea), Self.cream]
+        seated = standing.map { $0.mix(with: seats, by: 0.5, in: .device) }
     }
 
     static subscript(id: Theme.ID) -> StadiumLook { all[id]! }

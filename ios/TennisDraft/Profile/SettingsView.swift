@@ -14,37 +14,38 @@ struct SettingsView: View {
     @State private var deleteError: String?
 
     var body: some View {
-        @Bindable var themes = themes
         CourtList {
             Section {
+                surfaces.onCourtRow()
+            } header: {
+                CourtHeader(.themeSurface)
+            } footer: {
+                Text(.themeDynamicHint)
+            }
+            Section {
+                NavigationLink { AppIconView() } label: {
+                    HStack(spacing: Space.item) {
+                        Text(.settingsAppIcon).frame(maxWidth: .infinity, alignment: .leading)
+                        AppIconImage(slam: .chosenIcon, size: 34)
+                    }
+                    .chevron()
+                }
                 NavigationLink {
                     SocialsForm(store: store)
                 } label: {
-                    Text(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials)
+                    Text(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials).chevron()
                 }
-                NavigationLink { AppIconView() } label: { Text(.settingsAppIcon) }
-                Picker(selection: $themes.slam) {
-                    Text(.themeDynamic).tag(Theme.ID?.none)
-                    ForEach(ThemeStore.slams, id: \.id) { Text($0.id.slamName).tag(Theme.ID?.some($0.id)) }
-                } label: {
-                    Text(.themeSurface)
-                }
-                .pickerStyle(.menu)
-            } footer: {
-                Text(.themeDynamicHint).courtText()
-            }
-            Section {
                 Button { openURL(URL(string: UIApplication.openSettingsURLString)!) } label: {
-                    RowLabel(title: String(localized: .langLabel), value: language).foregroundStyle(.white)
+                    RowLabel(title: String(localized: .langLabel), value: language)
                 }
             } footer: {
-                Text(.settingsLanguageHint).courtText()
+                Text(.settingsLanguageHint)
             }
             Section {
-                NavigationLink(.pointsRules, value: SeasonPage.rules)
-                NavigationLink(.seasonHowToScore, value: SeasonPage.points)
-                NavigationLink { PrivacyView() } label: { Text(.loginPrivacyTitle) }
-                Button { draft = MailDraft(isContact: true) } label: { RowLabel(title: String(localized: .sponsorContactTitle), value: Contact.email).foregroundStyle(.white) }
+                NavigationLink(value: SeasonPage.rules) { Text(.pointsRules).chevron() }
+                NavigationLink(value: SeasonPage.points) { Text(.seasonHowToScore).chevron() }
+                NavigationLink { PrivacyView() } label: { Text(.loginPrivacyTitle).chevron() }
+                Button { draft = MailDraft(isContact: true) } label: { RowLabel(title: String(localized: .sponsorContactTitle), subtitle: Contact.email) }
             }
             if !blocked.names.isEmpty {
                 Section {
@@ -57,15 +58,13 @@ struct SettingsView: View {
                 } header: {
                     CourtHeader(.settingsBlocked)
                 } footer: {
-                    Text(.settingsBlockedHint).courtText()
+                    Text(.settingsBlockedHint)
                 }
             }
-            Section { RowLabel(title: String(localized: .settingsVersion), value: version) } header: {
-                Wordmark().foregroundStyle(StadiumLook.cream).frame(width: 150).frame(maxWidth: .infinity).padding(.bottom, Space.header)
-            }
-            Section { SignOutButton() }
             if let deleteError { Section { Text(deleteError).foregroundStyle(.danger) } }
             Section {
+                if let email = supabase.auth.currentUser?.email { RowLabel(title: String(localized: .loginEmail), subtitle: email) }
+                SignOutButton()
                 Button(role: .destructive) { confirmDelete = true } label: {
                     Text(.profileDeleteAccount).foregroundStyle(.danger)
                         .opacity(deleting ? 0 : 1)
@@ -73,9 +72,17 @@ struct SettingsView: View {
                 }
                 .disabled(deleting)
             }
+            Section {
+                VStack(spacing: Space.item) {
+                    Wordmark().foregroundStyle(StadiumLook.cream).frame(width: 130)
+                    Text(verbatim: "\(String(localized: .settingsVersion)) \(version)").font(.footnote).foregroundStyle(.quiet)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 8)
+                .onCourtRow()
+            }
         }
-        .navigationTitle(.settingsTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(.settingsTitle)
         .mailDraft($draft)
         .sheet(isPresented: $confirmDelete) {
             ConfirmSheet(
@@ -85,6 +92,25 @@ struct SettingsView: View {
         }
         .trackScreen("settings")
     }
+
+    /// The courts to choose from, each one painted: the whole app changes under the finger.
+    private var surfaces: some View {
+        ScrollView(.horizontal) {
+            HStack(alignment: .top, spacing: Space.item) {
+                SurfaceTile(name: .themeDynamic, court: themes.dynamic, chosen: themes.slam == nil) { choose(nil) }
+                ForEach(ThemeStore.slams, id: \.id) { slam, _ in
+                    SurfaceTile(name: slam.slamName, court: slam, chosen: themes.slam == slam) { choose(slam) }
+                }
+            }
+            .padding(.horizontal, Space.card)
+            .padding(.vertical, 7) // the ring of the chosen one
+        }
+        .scrollIndicators(.hidden)
+        .padding(.horizontal, -Space.card) // out to the edges of the screen
+        .sensoryFeedback(.selection, trigger: themes.slam)
+    }
+
+    private func choose(_ slam: Theme.ID?) { withAnimation(.smooth(duration: 0.35)) { themes.slam = slam } }
 
     /// The language the app is shown in.
     private var language: String {
@@ -111,6 +137,51 @@ struct SettingsView: View {
     }
 }
 
+/// A court to wear, as a small print of it.
+private struct SurfaceTile: View {
+    let name: LocalizedStringResource
+    let court: Theme.ID
+    let chosen: Bool
+    let action: () -> Void
+    @ScaledMetric(relativeTo: .caption) private var width = 84
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                CourtPrint(crop: .thumbnail)
+                    .frame(width: width, height: width)
+                    .environment(\.theme, Theme[court])
+                    .chosenTile(chosen, corner: 20)
+                Text(name).font(.caption.weight(chosen ? .bold : .medium)).multilineTextAlignment(.center)
+            }
+            .frame(width: width)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+}
+
+private extension View {
+    /// A picture to choose, cut to a tile; the chosen one has the accent around it.
+    func chosenTile(_ chosen: Bool, corner: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
+        return clipShape(shape).glassEdge(shape)
+            .overlay { shape.inset(by: -4).stroke(.ball, lineWidth: 3).opacity(chosen ? 1 : 0) }
+            .animation(.snappy, value: chosen)
+    }
+}
+
+private struct AppIconImage: View {
+    let slam: Theme.ID
+    let size: CGFloat
+
+    var body: some View {
+        Image("AppIconPreview-\(slam.rawValue)").resizable().frame(width: size, height: size)
+            .clipShape(.rect(cornerRadius: size * 0.225, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
 /// The four icons of the app, one per Slam. iOS keeps the choice, and tells the player itself that the icon has changed.
 private struct AppIconView: View {
     @State private var current = UIApplication.shared.alternateIconName
@@ -119,38 +190,38 @@ private struct AppIconView: View {
     var body: some View {
         CourtList {
             Section {
-                ForEach(ThemeStore.slams.map(\.id), id: \.self) { slam in
-                    let chosen = current == iconName(slam)
-                    Button { Task { await choose(slam) } } label: {
-                        HStack(spacing: Space.item) {
-                            Image("AppIconPreview-\(slam.rawValue)")
-                                .resizable()
-                                .frame(width: 48, height: 48)
-                                .clipShape(.rect(cornerRadius: 11))
-                                .accessibilityHidden(true)
-                            Text(slam.slamName).frame(maxWidth: .infinity, alignment: .leading)
-                            if chosen { Image(systemName: "checkmark").fontWeight(.semibold).accessibilityHidden(true) }
+                LazyVGrid(columns: [GridItem(spacing: Space.card), GridItem()], spacing: Space.card) {
+                    ForEach(ThemeStore.slams.map(\.id), id: \.self) { slam in
+                        let chosen = current == slam.iconName
+                        Button { Task { await choose(slam) } } label: {
+                            VStack(spacing: 14) {
+                                AppIconImage(slam: slam, size: 96).chosenTile(chosen, corner: 96 * 0.225)
+                                Text(slam.slamName).font(.subheadline.weight(chosen ? .bold : .medium)).multilineTextAlignment(.center)
+                            }
+                            .padding(.vertical, 20)
+                            .padding(.horizontal, 8)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                            .pane()
+                            .contentShape(.card)
                         }
-                        .foregroundStyle(.white)
+                        .buttonStyle(.pressable)
+                        .accessibilityAddTraits(chosen ? .isSelected : [])
                     }
-                    .accessibilityAddTraits(chosen ? .isSelected : [])
                 }
+                .onCourtRow()
             }
             if failed { Section { Text(.settingsAppIconError).foregroundStyle(.danger) } }
         }
-        .navigationTitle(.settingsAppIcon)
-        .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.selection, trigger: current)
+        .pageTitle(.settingsAppIcon)
         .trackScreen("app_icon")
     }
 
-    /// Roland-Garros is the app's main icon, which has no name for iOS.
-    private func iconName(_ slam: Theme.ID) -> String? { slam == .clay ? nil : "AppIcon-\(slam.rawValue)" }
-
     private func choose(_ slam: Theme.ID) async {
-        guard current != iconName(slam) else { return }
+        guard current != slam.iconName else { return }
         failed = false
         do {
-            try await UIApplication.shared.setAlternateIconName(iconName(slam))
+            try await UIApplication.shared.setAlternateIconName(slam.iconName)
             Analytics.track(.appIconChanged(court: slam))
         } catch {
             failed = true
@@ -160,6 +231,11 @@ private struct AppIconView: View {
 }
 
 private extension Theme.ID {
+    /// Roland-Garros is the app's main icon, which has no name for iOS.
+    var iconName: String? { self == .clay ? nil : "AppIcon-\(rawValue)" }
+    /// The icon on the home screen.
+    static var chosenIcon: Theme.ID { ThemeStore.slams.first { $0.id.iconName == UIApplication.shared.alternateIconName }?.id ?? .clay }
+
     /// The official name of a Slam.
     var slamName: LocalizedStringResource {
         switch self {
@@ -186,7 +262,7 @@ private struct SocialsForm: View {
                 HandleField(network: "X (Twitter)", text: $x)
                 HandleField(network: "Instagram", text: $instagram)
             } footer: {
-                Text(.profileSocialsHint).courtText()
+                Text(.profileSocialsHint)
             }
             if let error { Section { Text(error).foregroundStyle(.danger) } }
             Section {
@@ -194,8 +270,8 @@ private struct SocialsForm: View {
                     .onCourtRow()
             }
         }
-        .navigationTitle(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials)
-        .navigationBarTitleDisplayMode(.inline)
+        .animation(.arrive, value: error)
+        .pageTitle(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials)
         .scrollDismissesKeyboard(.interactively)
         .onAppear {
             x = store.xHandle ?? ""
@@ -225,10 +301,9 @@ private struct SocialsForm: View {
 private struct PrivacyView: View {
     var body: some View {
         CourtList {
-            Section { Text(.loginPrivacyBody).wholeHeight() }
+            Section { Text(.loginPrivacyBody) }
         }
-        .navigationTitle(.loginPrivacyTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(.loginPrivacyTitle)
         .trackScreen("privacy")
     }
 }

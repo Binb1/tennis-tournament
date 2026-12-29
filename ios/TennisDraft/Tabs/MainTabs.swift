@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Signed in: the four tabs, one navigation stack each.
+/// Signed in: the five tabs, one navigation stack each.
 struct MainTabs: View {
-    private enum Page { case tournaments, season, leagues, profile }
+    private enum Page { case tournaments, live, season, leagues, profile }
 
     let profile: Profile
     @State private var seasonStore: SeasonStore
@@ -27,6 +27,9 @@ struct MainTabs: View {
                         .trackScreen("tournaments")
                 }
             }
+            Tab(.shellNavLive, systemImage: "dot.radiowaves.left.and.right", value: .live) {
+                CourtStack { LiveView(userID: profile.id).trackScreen("live") }
+            }
             Tab(.shellNavSeason, systemImage: "list.number", value: .season) {
                 CourtStack { SeasonView(store: seasonStore).trackScreen("season") }
             }
@@ -41,7 +44,7 @@ struct MainTabs: View {
                 }
             }
         }
-        .tint(.white)
+        .tint(.ball)
         .environment(\.playerScheme, scheme)
         .environment(\.colorScheme, .dark) // neutral dark glass for the tab bar; the court keeps the player's mode
         .environment(seasonStore)

@@ -19,6 +19,8 @@ struct Bowl {
 
     struct Tier {
         var floor = Path(), seats = Path(), ribs = Path(), stairs = Path(), doors = Path()
+        /// How far the middle of each row of seats is from the pit.
+        var rows: [Double] = []
     }
 
     /// The screen the stadium is made for: it touches both sides, and the court's size is set in points of that screen.
@@ -28,7 +30,7 @@ struct Bowl {
     private static let row = 8.8, seat = 7.4, dot = 6.3
     /// Between the sidelines and the wall, in points of the screen.
     private static let gap = 11.0
-    /// Share of each kind of people: cream, ink, the three shirts of the tournament, pale grey, yellow.
+    /// Share of each kind of people: cream, ink, the three shirts of the tournament, pale grey, and more cream.
     private static let people = [0.5, 0.13, 0.12, 0.08, 0.06, 0.07, 0.04]
 
     /// Points of the screen in one unit.
@@ -84,6 +86,7 @@ struct Bowl {
         let runs = runs(of: level.tier), first = level.first, end = level.end
         let from = isFirst ? first - 4 : first - 3 // the seats' floor starts just before the first row
         var tier = Tier()
+        tier.rows = (0..<level.tier.rows).map { first + (Double($0) + 0.5) * Self.row }
         for run in runs {
             tier.floor.addPath(run.area(level.walkway - 6, end))
             tier.seats.addPath(run.area(from, end))
@@ -258,7 +261,7 @@ private struct Run {
 }
 
 /// Always the same numbers (mulberry32, as on the website): the same crowd every time.
-private struct Random {
+struct Random {
     private var seed: UInt32 = 4
 
     mutating func next() -> Double {

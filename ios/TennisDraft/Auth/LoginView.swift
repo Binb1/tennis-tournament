@@ -23,65 +23,75 @@ struct LoginView: View {
 
     var body: some View {
         Group {
-            if let notice {
-                ContentUnavailableView {
-                    Text(notice.title)
-                } description: {
-                    Text(notice.body).courtText()
-                } actions: {
-                    Button(.loginBackToLogin) {
-                        self.notice = nil
-                        mode = .signIn
-                    }
-                    .buttonStyle(.glass)
-                }
-                .foregroundStyle(.white)
-                .onCourt()
-            } else {
-                form
-            }
+            if let notice { sent(notice) } else { form }
         }
-        .navigationTitle(signUp ? .loginSwitchToSignup : .loginSignIn)
-        .navigationBarTitleDisplayMode(.large)
+        .barTitle(String(localized: signUp ? .loginSwitchToSignup : .loginSignIn))
+        .animation(.arrive, value: notice == nil)
         .trackScreen("login")
     }
 
-    private var form: some View {
-        CourtList {
+    /// The e-mail is on its way.
+    private func sent(_ notice: Notice) -> some View {
+        CourtPage {
+            PageHeader(title: String(localized: notice.title)) {
+                Text(notice.body).multilineTextAlignment(.center)
+            }
+        } content: {
             Section {
-                TextField(.loginEmail, text: $email, prompt: Text(.loginEmailPlaceholder).foregroundStyle(.quiet))
-                    .textContentType(.username)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .focused($focus, equals: .email)
-                    .submitLabel(.next)
-                    .onSubmit { focus = .password }
-                SecureField(.loginPassword, text: $password, prompt: Text(.loginPassword).foregroundStyle(.quiet))
-                    .textContentType(signUp ? .newPassword : .password)
-                    .focused($focus, equals: .password)
-                    .submitLabel(.go)
-                    .onSubmit(submit)
-                if signUp { Text(.loginPasswordHint).font(.footnote).foregroundStyle(.quiet) }
+                Button(.loginBackToLogin) {
+                    self.notice = nil
+                    mode = .signIn
+                }
+                .buttonStyle(.secondary)
+                .onCourtRow()
+            }
+        }
+    }
+
+    private var form: some View {
+        CourtPage {
+            PageHeader(title: String(localized: signUp ? .loginSwitchToSignup : .loginSignIn))
+        } content: {
+            Section {
+                FormField(.loginEmail) {
+                    TextField(.loginEmail, text: $email, prompt: Text(.loginEmailPlaceholder).foregroundStyle(.hint))
+                        .textContentType(.username)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($focus, equals: .email)
+                        .submitLabel(.next)
+                        .onSubmit { focus = .password }
+                }
+                FormField(.loginPassword) {
+                    SecureField(.loginPassword, text: $password, prompt: Text(signUp ? .loginPasswordHint : .loginPassword).foregroundStyle(.hint))
+                        .textContentType(signUp ? .newPassword : .password)
+                        .focused($focus, equals: .password)
+                        .submitLabel(.go)
+                        .onSubmit(submit)
+                }
             }
             if let error {
                 Section { Text(error).foregroundStyle(.danger) }
             }
             Section {
-                PrimaryButton(title: signUp ? .loginCreateAccount : .loginSignIn, busy: busy, action: submit)
-                    .disabled(address.isEmpty || password.isEmpty)
-                    .onCourtRow()
-            }
-            Section {
-                if !signUp { Button(.loginForgot, action: forgot).disabled(busy) }
-                Button(signUp ? .loginSignIn : .loginSwitchToSignup) {
-                    mode = signUp ? .signIn : .signUp
-                    error = nil
+                VStack(spacing: Space.item) {
+                    let ready = !address.isEmpty && !password.isEmpty
+                    // It lights up once there is something to send.
+                    PrimaryButton(title: signUp ? .loginCreateAccount : .loginSignIn, busy: busy, style: ready ? .primary : .secondary, action: submit)
+                        .disabled(!ready)
+                        .animation(.smooth(duration: 0.25), value: ready)
+                    if !signUp { TextButton(title: .loginForgot, action: forgot).disabled(busy) }
+                    TextButton(title: signUp ? .loginSignIn : .loginSwitchToSignup) {
+                        withAnimation(.arrive) { mode = signUp ? .signIn : .signUp }
+                        error = nil
+                    }
                 }
+                .onCourtRow()
             }
-            .fontWeight(.semibold)
-            if signUp { Section { Text(.loginPrivacyBody).font(.footnote).foregroundStyle(.quiet) } }
+            if signUp { Section { Text(.loginPrivacyBody).courtNote() } }
         }
+        .animation(.arrive, value: error)
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -127,5 +137,18 @@ struct LoginView: View {
             do { try await request() } catch { self.error = authMessage(error) }
             busy = false
         }
+    }
+}
+
+/// A second way out of a form, in plain words under its button.
+private struct TextButton: View {
+    let title: LocalizedStringResource
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+        }
+        .buttonStyle(.pressable)
     }
 }
