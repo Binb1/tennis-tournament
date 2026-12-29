@@ -78,6 +78,7 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
         .modifier(CourtStyle())
         .background { Court(scroll: scroll) }
         .underBar { Rectangle().fill(theme.canvas(scheme)).opacity(pinned ? 1 : 0) }
+        .underBar { if Tabs.self == EmptyView.self { Veil().padding(.bottom, -Veil.fade).opacity(pinned ? 1 : 0) } } // no tabs to fade under
         .onScrollGeometryChange(for: CGPoint.self) { CGPoint(x: $0.contentInsets.top, y: $0.contentOffset.y + $0.contentInsets.top) } action: { _, new in
             scroll.y = new.y
             scroll.inset = new.x
