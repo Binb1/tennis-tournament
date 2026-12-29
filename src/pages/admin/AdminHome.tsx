@@ -325,7 +325,7 @@ function AdminLeagues() {
                     {members.map((m) => (
                       <li key={m.user_id} className="truncate">
                         {displayName(m.profiles)}
-                        {m.user_id === l.owner_id && <span className="ml-1.5 text-xs opacity-75">· Créateur</span>}
+                        {m.user_id === l.owner_id && <span className="ml-1.5 text-xs">· Créateur</span>}
                       </li>
                     ))}
                   </ul>

@@ -67,7 +67,7 @@ function TabBar({ items }: { items: [string, string, LucideIcon][] }) {
           className={({ isActive }) =>
             cn(
               "flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-bold tracking-[0.1em] uppercase [font-stretch:85%]",
-              isActive ? "text-chalk" : "text-chalk/65",
+              isActive ? "text-chalk" : "text-chalk/80",
             )
           }
         >

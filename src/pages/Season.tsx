@@ -186,7 +186,7 @@ export default function Season() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">
                     {displayName(r)}
-                    {mine && <span className="ml-1.5 text-xs opacity-75">{t("season.me")}</span>}
+                    {mine && <span className="ml-1.5 text-xs">{t("season.me")}</span>}
                   </p>
                   <p className="text-xs text-chalk/80">
                     {t("season.roundsWon", { count: r.rounds_won })} · {t("season.tournaments", { count: r.tournaments_played })}

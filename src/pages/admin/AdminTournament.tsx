@@ -495,7 +495,7 @@ function DrawSection({ data, onChanged }: Props) {
       <ul className="border-2 border-chalk/90">
         {data.players.map((p) => (
           <li key={p.id} className="flex min-h-11 items-center gap-3 border-t-2 border-chalk/50 px-3 py-1.5 first:border-t-0">
-            <span className="w-8 shrink-0 text-xs font-bold opacity-70 tabular-nums">{p.seed ? `[${p.seed}]` : ""}</span>
+            <span className="w-8 shrink-0 text-xs font-bold tabular-nums">{p.seed ? `[${p.seed}]` : ""}</span>
             <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
             {editable && (
               <button
@@ -633,7 +633,7 @@ function ResultsSection({ data, onChanged }: Props) {
                   const key = `${p.id}:${r.id}`
                   return (
                     <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t-2 border-chalk/50 px-3 py-2">
-                      <span className="w-8 shrink-0 text-xs font-bold opacity-70 tabular-nums">{p.seed ? `[${p.seed}]` : ""}</span>
+                      <span className="w-8 shrink-0 text-xs font-bold tabular-nums">{p.seed ? `[${p.seed}]` : ""}</span>
                       {/* Name + source on the first line; result controls wrap below on phones. */}
                       <span className="min-w-0 flex-1 basis-40 truncate font-medium">{p.name}</span>
                       {res && <Tag tone={res.source === "api" ? "neutral" : "alert"}>{res.source === "api" ? "API" : "Manuel"}</Tag>}

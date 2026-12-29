@@ -411,7 +411,7 @@ function Tabs({ value, onChange }: { value: Tab; onChange: (v: Tab) => void }) {
           aria-selected={value === key}
           onClick={() => onChange(key)}
           className={cn(
-            "min-h-11 px-2 py-2 transition-colors",
+            "min-h-11 px-1 py-2 transition-colors",
             i > 0 && "border-l-2 border-chalk/90",
             value === key ? "bg-chalk text-ink" : "hover:bg-chalk/10",
           )}
@@ -569,7 +569,7 @@ function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived; onChan
           {openRounds.length > 1 && (
             <FillButton onClick={onPlan} className="w-full">
               {t("tournament.fillAll")}
-              <span className="ml-2 tabular-nums opacity-75">
+              <span className="ml-2 tabular-nums">
                 {filled}/{openRounds.length}
               </span>
             </FillButton>
@@ -663,18 +663,18 @@ function RunList({
           <>
             <Icon aria-hidden="true" className={cn("size-4 shrink-0", state === "won" && "text-ball", state === "lost" && "opacity-60", isOpen && "opacity-70")} />
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-bold tracking-[0.08em] uppercase opacity-80 [font-stretch:85%]">
+              <span className="block text-[11px] font-bold tracking-[0.08em] uppercase [font-stretch:85%]">
                 {roundName(round.name)}
               </span>
               {pid ? (
                 <PlayerName p={d.playerById.get(pid)} className={cn("text-sm font-semibold", (state === "lost" || out) && "line-through")} />
               ) : (
-                <span className={cn("text-sm", isOpen ? "font-semibold text-ball" : "opacity-80")}>
+                <span className={cn("text-sm", isOpen && "font-semibold", isOpen && !on && "ball-note")}>
                   {isOpen ? t("tournament.chipOpen") : "–"}
                 </span>
               )}
             </span>
-            <span className={cn("shrink-0 text-right text-[11px] font-bold tracking-[0.08em] uppercase [font-stretch:85%]", clash && !on && "text-ball")}>
+            <span className={cn("max-w-28 shrink-0 text-right text-[11px] font-bold tracking-[0.08em] uppercase [font-stretch:85%] min-[520px]:max-w-none", clash && !on && "ball-note")}>
               {status}
             </span>
             {round.id === resultRound?.id && pid && <ResultMoment id={`${entryId}:${round.id}`} result={d.pickResult(pid, round)} />}
@@ -846,7 +846,7 @@ function ChampionCard({ data, d, onChanged }: { data: Data; d: Derived; onChange
                       selected ? "bg-chalk text-clay" : "hover:bg-chalk/10",
                     )}
                   >
-                    <span className={cn("w-7 shrink-0 text-xs font-bold tabular-nums", !selected && "opacity-70")}>
+                    <span className="w-7 shrink-0 text-xs font-bold tabular-nums">
                       {p.seed ? `[${p.seed}]` : ""}
                     </span>
                     <PlayerName p={p} className={cn("min-w-0 flex-1", selected ? "font-bold" : "font-medium")} />
@@ -892,8 +892,8 @@ function RoundGrid({
               out && !on && "border-ball",
             )}
           >
-            <span className="block truncate text-[11px] font-bold tracking-[0.08em] uppercase [font-stretch:85%]">{roundName(r.name)}</span>
-            <span className={cn("flex items-center gap-1 text-xs", !pid && "opacity-70", out && "line-through")}>
+            <span className="block truncate text-[11px] font-bold tracking-[0.04em] uppercase [font-stretch:75%]">{roundName(r.name)}</span>
+            <span className={cn("flex items-center gap-1 text-xs", out && "line-through")}>
               {pid && <Flag code={d.playerById.get(pid)?.country} />}
               <span className="min-w-0 truncate">{pid ? shortName(d.playerById.get(pid)?.name ?? "") : t("tournament.chipOpen")}</span>
             </span>
@@ -1030,10 +1030,10 @@ function PlayerPicker({
                 className={cn(
                   "flex min-h-12 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors",
                   selected ? "bg-chalk text-clay" : "hover:bg-chalk/10",
-                  why && "cursor-not-allowed opacity-55",
+                  why && "cursor-not-allowed",
                 )}
               >
-                <span className={cn("w-7 shrink-0 text-xs font-bold tabular-nums", !selected && "opacity-70")}>
+                <span className="w-7 shrink-0 text-xs font-bold tabular-nums">
                   {p.seed ? `[${p.seed}]` : ""}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -1042,17 +1042,14 @@ function PlayerPicker({
                     className={cn(selected ? "font-bold" : "font-medium", why && "line-through decoration-1")}
                   />
                   {!why && <MatchLine m={d.matchOf.get(`${round.id}:${p.id}`)} pid={p.id} playerById={d.playerById} />}
-                </span>
-                {why && <span className="shrink-0 text-xs">{why}</span>}
-                {notes.length > 0 && !selected && (
-                  <span className="shrink-0 text-right text-xs font-medium text-ball">
-                    {notes.map((n) => (
-                      <span key={n} className="block">
+                  {!selected &&
+                    notes.map((n) => (
+                      <span key={n} className="ball-note mt-1 block w-fit text-xs font-medium">
                         {n}
                       </span>
                     ))}
-                  </span>
-                )}
+                </span>
+                {why && <span className="shrink-0 text-xs">{why}</span>}
                 {selected && (
                   // Inverted tag on the chalk row: surface colour fill, chalk text.
                   <span className="shrink-0 rounded-[2px] bg-clay px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] whitespace-nowrap text-chalk uppercase [font-stretch:85%]">
@@ -1385,7 +1382,7 @@ function Leaderboard({ data, d, uid }: { data: Data; d: Derived; uid?: string })
           <ol className="mt-4 space-y-1.5 border-t-2 border-chalk/50 pt-4">
             {[{ label: t("tournament.funnelEntries"), n: total }, ...funnel.map((f) => ({ label: roundName(f.r.name), n: f.n }))].map((f) => (
               <li key={f.label} className="flex items-center gap-3 text-xs font-bold [font-stretch:85%]">
-                <span className="w-14 shrink-0 tracking-[0.08em] uppercase">{f.label}</span>
+                <span className="w-20 shrink-0 tracking-[0.08em] uppercase">{f.label}</span>
                 <span className="h-2.5 flex-1 bg-brick/50">
                   <span className="block h-full bg-chalk" style={{ width: `${(f.n / total) * 100}%` }} />
                 </span>
@@ -1450,7 +1447,7 @@ function Leaderboard({ data, d, uid }: { data: Data; d: Derived; uid?: string })
                   <span className="flex min-w-0 flex-1 items-center gap-1.5">
                     <span className="min-w-0 truncate font-medium">
                       {r.name}
-                      {me && <span className="ml-1.5 text-xs opacity-75">{t("tournament.me")}</span>}
+                      {me && <span className="ml-1.5 text-xs">{t("tournament.me")}</span>}
                     </span>
                     {!r.e.profiles?.deleted_at && <SocialIcons p={r.e.profiles} />}
                   </span>
@@ -1786,7 +1783,7 @@ function Stats({
                 )}
               </p>
               <div className="mt-1.5 flex items-center gap-3 text-xs font-bold [font-stretch:85%]">
-                <span className="w-14 shrink-0 tracking-[0.08em] uppercase">{t("tournament.survival")}</span>
+                <span className="min-w-14 shrink-0 tracking-[0.08em] uppercase">{t("tournament.survival")}</span>
                 <span className="h-2.5 flex-1 bg-brick/50">
                   <span className="block h-full bg-chalk" style={{ width: `${pending ? 0 : pct(survived, entering)}%` }} />
                 </span>
@@ -1899,7 +1896,7 @@ function Draw({ data, d }: { data: Data; d: Derived }) {
           <div role="group" aria-label={t("tournament.filterPlayers")} className="flex flex-wrap gap-1.5">
             {filters.map(([f, label]) => (
               <ChipButton key={f} on={filter === f} onClick={() => setFilter(f)}>
-                {label} <span className="tabular-nums opacity-80">{count(f)}</span>
+                {label} <span className="tabular-nums">{count(f)}</span>
               </ChipButton>
             ))}
           </div>
@@ -1918,7 +1915,7 @@ function Draw({ data, d }: { data: Data; d: Derived }) {
                     aria-expanded={open === p.id}
                     className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left hover:bg-chalk/10"
                   >
-                    <span className="w-7 shrink-0 text-xs font-bold tabular-nums opacity-75">{p.seed ? `[${p.seed}]` : ""}</span>
+                    <span className="w-7 shrink-0 text-xs font-bold tabular-nums">{p.seed ? `[${p.seed}]` : ""}</span>
                     <span className="min-w-0 flex-1">
                       <PlayerName p={p} className={cn(res === "won" ? "font-bold" : "font-medium", res === "lost" && "line-through")} />
                       <MatchLine m={d.matchOf.get(`${round.id}:${p.id}`)} pid={p.id} playerById={d.playerById} wrap={open === p.id} />

@@ -105,8 +105,8 @@ export default function LeaguePage() {
                 <span className="w-7 shrink-0 text-sm font-bold tabular-nums">{r?.rank ?? "–"}</span>
                 <span className="min-w-0 flex-1 truncate font-medium">
                   {displayName(m.profiles)}
-                  {me && <span className="ml-1.5 text-xs opacity-75">{t("leagues.me")}</span>}
-                  {m.user_id === league.owner_id && <span className="ml-1.5 text-xs opacity-75">· {t("leagues.owner")}</span>}
+                  {me && <span className="ml-1.5 text-xs">{t("leagues.me")}</span>}
+                  {m.user_id === league.owner_id && <span className="ml-1.5 text-xs">· {t("leagues.owner")}</span>}
                 </span>
                 <span className="shrink-0">
                   <span className="font-display text-xl tabular-nums">{r?.points ?? 0}</span>

@@ -128,14 +128,14 @@ function MatchBox({ s, playerById, pick }: { s: Slot; playerById: Map<string, Pl
           "flex h-6 items-center gap-1.5 px-1.5 text-[12px]",
           won && "font-bold",
           lost && "text-chalk/45",
-          pid && (pid === pick || pid === s.ahead) && "bg-chalk/20 shadow-[inset_3px_0_0_var(--color-ball)]",
+          pid && (pid === pick || pid === s.ahead) && "bg-ink/30 shadow-[inset_3px_0_0_var(--color-ball)]",
           lost && pid === s.ahead && "line-through",
         )}
       >
         {p ? (
           <>
             <Flag code={p.country} />
-            {p.seed && <span className="shrink-0 text-[10px] tabular-nums opacity-75">[{p.seed}]</span>}
+            {p.seed && <span className="shrink-0 text-[10px] tabular-nums">[{p.seed}]</span>}
             <span className="min-w-0 flex-1 truncate">{p.name}</span>
             {won && <Check aria-label={t("bracket.won")} className="size-3.5 shrink-0" />}
             {goesOn && <ChevronRight aria-label={t("bracket.throughPlanned")} className="size-3.5 shrink-0 text-ball" />}

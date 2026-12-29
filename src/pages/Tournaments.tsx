@@ -168,11 +168,11 @@ function ThisWeek({ rows, now }: { rows: Row[]; now: number }) {
             <li
               key={c.id}
               title={list.map((x) => x.name).join(", ") || undefined}
-              className={cn("border-2 border-chalk/90 border-l-[6px] px-2.5 py-2", !list.length && "opacity-45")}
+              className={cn("border-2 border-l-[6px] px-2.5 py-2", list.length ? "border-chalk/90" : "border-chalk/40")}
               style={{ borderLeftColor: c.color }}
             >
               {/* Badge alone on its line: "Masters 1000" / "Grand Slam" fill a quarter of the row. */}
-              <CategoryBadge category={c.id} />
+              <CategoryBadge category={c.id} className={cn(!list.length && "opacity-70")} />
               <span className="mt-1.5 flex items-baseline justify-between gap-2 text-xs">
                 <span className="min-w-0 truncate">
                   {list.length ? t("tournaments.weekCount", { count: list.length }) : t("tournaments.weekNone")}

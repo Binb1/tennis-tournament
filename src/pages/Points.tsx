@@ -76,7 +76,7 @@ export default function Points() {
             </div>
             <div className="mt-1.5 flex gap-1.5">
               {rounds.map((left) => (
-                <span key={left} className="min-w-0 flex-1 truncate text-center text-[10px] font-bold tracking-[0.04em] uppercase [font-stretch:85%]">
+                <span key={left} className="min-w-0 flex-1 truncate text-center text-[10px] font-bold uppercase [font-stretch:65%]">
                   {t(FROM_END[left])}
                 </span>
               ))}
