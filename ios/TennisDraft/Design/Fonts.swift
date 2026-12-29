@@ -28,15 +28,14 @@ extension Font {
 @MainActor enum SystemText {
     static func useFonts() {
         let tabs = UITabBarAppearance()
+        // One size whatever the text size, as the system does: the names sit against the icons.
+        let names = UIFont(name: "Archivo-SemiBold", size: 11) ?? .systemFont(ofSize: 11)
         for layout in [tabs.stackedLayoutAppearance, tabs.inlineLayoutAppearance, tabs.compactInlineLayoutAppearance] {
-            for state in [layout.normal, layout.selected] { state.titleTextAttributes = [.font: font("Archivo-SemiBold", 11, .caption2)] }
+            for state in [layout.normal, layout.selected] { state.titleTextAttributes = [.font: names] }
         }
         UITabBar.appearance().standardAppearance = tabs
         UITabBar.appearance().scrollEdgeAppearance = tabs
-        UITextField.appearance(whenContainedInInstancesOf: [UISearchBar.self]).font = font("ArchivoRoman-Regular", 17, .body)
-    }
-
-    private static func font(_ name: String, _ size: CGFloat, _ style: UIFont.TextStyle) -> UIFont {
-        UIFont(name: name, size: size).map { UIFontMetrics(forTextStyle: style).scaledFont(for: $0) } ?? .preferredFont(forTextStyle: style)
+        let search = UIFont(name: "ArchivoRoman-Regular", size: 17).map { UIFontMetrics(forTextStyle: .body).scaledFont(for: $0) }
+        UITextField.appearance(whenContainedInInstancesOf: [UISearchBar.self]).font = search
     }
 }
