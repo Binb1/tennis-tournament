@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactNode } from "react"
 import { Link, NavLink } from "react-router-dom"
-import { Eye, EyeOff, ListOrdered, Search, Shield, Trophy, User, Users, type LucideIcon } from "lucide-react"
+import { CircleAlert, Eye, EyeOff, ListOrdered, Search, Shield, Trophy, User, Users, type LucideIcon } from "lucide-react"
 
 import { LangSwitch } from "@/components/court/LangSwitch"
 import { PixelLoader } from "@/components/pixel/Animations"
@@ -287,17 +287,30 @@ export function Loading({ label = t("shell.loading") }: { label?: string }) {
   return <PixelLoader label={label} />
 }
 
+/** A note in a filled box. `todo`: something to do or a warning, darker, with an icon and bold text. */
+export function Note({ todo = false, className, children, ...props }: ComponentProps<"div"> & { todo?: boolean }) {
+  if (!todo) return <div className={cn("rounded-lg bg-brick/40 px-4 py-3 text-sm", className)} {...props}>{children}</div>
+  return (
+    <div className={cn("flex gap-2.5 rounded-lg bg-ink/85 px-4 py-3 text-sm font-semibold", className)} {...props}>
+      <CircleAlert className="size-5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  )
+}
+
 /** Inline error (RPC messages: pass them through lib/i18n dbError). */
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex items-start justify-between gap-3 rounded-r-lg border-l-4 border-chalk bg-brick/60 px-4 py-3 text-sm">
-      <span>{message}</span>
-      {onRetry && (
-        <button onClick={onRetry} className="text-action -my-3 shrink-0">
-          {t("shell.retry")}
-        </button>
-      )}
-    </div>
+    <Note todo role="alert">
+      <div className="flex items-start justify-between gap-3">
+        <span>{message}</span>
+        {onRetry && (
+          <button onClick={onRetry} className="text-action -my-3 shrink-0">
+            {t("shell.retry")}
+          </button>
+        )}
+      </div>
+    </Note>
   )
 }
 

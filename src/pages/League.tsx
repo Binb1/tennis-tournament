@@ -100,10 +100,10 @@ export default function LeaguePage() {
             return (
               <li
                 key={m.user_id}
-                className={cn("flex items-center gap-3 border-t-2 border-chalk/50 px-3 py-2 first:border-t-0", me && "bg-brick/35 shadow-[inset_4px_0_0_var(--color-chalk)]")}
+                className={cn("flex items-center gap-3 border-t-2 border-chalk/50 px-3 py-2 first:border-t-0", me && "row-mine")}
               >
                 <span className="w-7 shrink-0 text-sm font-bold tabular-nums">{r?.rank ?? "–"}</span>
-                <span className="min-w-0 flex-1 truncate font-medium">
+                <span className={cn("min-w-0 flex-1 truncate", me ? "font-bold" : "font-medium")}>
                   {displayName(m.profiles)}
                   {me && <span className="ml-1.5 text-xs">{t("leagues.me")}</span>}
                   {m.user_id === league.owner_id && <span className="ml-1.5 text-xs">· {t("leagues.owner")}</span>}

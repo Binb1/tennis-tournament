@@ -474,6 +474,10 @@
 :root[data-theme="wimbledon"] .sticky.clay-surface {
   background-image: none;
 }
+/* Its dark green tags would melt into the dark of my own row. */
+:root[data-theme="wimbledon"] .row-mine {
+  --color-canvas: #376b48;
+}
 
 @layer base {
   * {
@@ -550,6 +554,12 @@
   padding: 1px 5px;
   color: var(--color-ball);
   box-decoration-break: clone;
+}
+
+/* My row in a ranking, the round in play: far darker than a hovered or open row, on every court. Opaque, as it can slide
+   over the others. */
+@utility row-mine {
+  background-color: color-mix(in srgb, var(--color-ink) 70%, var(--color-clay));
 }
 
 /* ------------------------------------------------------------------

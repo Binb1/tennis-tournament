@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ArrowLeft, Check, ChevronRight, Minus, Pencil, X } from "lucide-react"
 
-import { AppShell, Box, ChalkButton, ChipButton, ErrorBox, FindMe, Loading, ME_ROW, PageTitle, ResultTag, SearchInput, Segmented, Tag, TintButton } from "@/components/court/AppShell"
+import { AppShell, Box, ChalkButton, ChipButton, ErrorBox, FindMe, Loading, ME_ROW, Note, PageTitle, ResultTag, SearchInput, Segmented, Tag, TintButton } from "@/components/court/AppShell"
 import { Bracket } from "@/components/court/Bracket"
 import { StakeCard } from "@/components/court/PointsStake"
 import { LeagueScope, useLeagueScope } from "@/components/court/LeagueScope"
@@ -568,20 +568,18 @@ function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived; onChan
           <LockBlock round={round} planned={!isCurrent} points={d.pointsOf(round)} />
 
           {stale.length > 0 && (
-            <div role="alert" className="rounded-r-lg border-l-4 border-ball bg-ink/70 px-4 py-3 text-sm font-medium">
+            <Note todo role="alert">
               {t("tournament.stale", { rounds: stale.map((r) => roundName(r.name)).join(", ") })}
-            </div>
+            </Note>
           )}
 
           {!pickedId &&
             (isCurrent ? (
-              <div role="status" className="rounded-r-lg border-l-4 border-ball bg-ink/70 px-4 py-3 text-sm font-medium">
+              <Note todo role="status">
                 {t("tournament.noPickYet")}
-              </div>
+              </Note>
             ) : (
-              <div role="status" className="rounded-r-lg border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
-                {t("tournament.canPrepare")}
-              </div>
+              <Note role="status">{t("tournament.canPrepare")}</Note>
             ))}
 
           <PlayerPicker key={round.id} data={data} d={d} round={round} onChanged={onChanged} onPicked={picked} />
@@ -677,7 +675,7 @@ function RunList({
             className={cn(
               "border-t-2 border-chalk/40 first:border-t-0",
               state === "lost" && "text-chalk/70",
-              state === "pending" && "bg-brick/40 shadow-[inset_4px_0_0_var(--color-chalk)]",
+              state === "pending" && "row-mine",
               on && "bg-chalk text-ink",
             )}
           >
@@ -1140,7 +1138,7 @@ function Planner({ data, d, onChanged, onClose }: { data: Data; d: Derived; onCh
                 )}
               </p>
               {pickedId && d.lostRound.has(pickedId) && (
-                <p className="mt-2 border-l-4 border-ball pl-3 text-sm font-medium">{t("tournament.playerOutChange")}</p>
+                <Note todo className="mt-3 px-3 py-2">{t("tournament.playerOutChange")}</Note>
               )}
             </Box>
 
@@ -1237,10 +1235,7 @@ function BracketLegend({ predicted = false }: { predicted?: boolean }) {
         <Check className="size-3.5" aria-hidden="true" />
         {t("tournament.legendReal")}
       </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="inline-block h-3 w-1 bg-ball" aria-hidden="true" />
-        {t("tournament.legendMine")}
-      </span>
+      <span className="ball-note">{t("tournament.legendMine")}</span>
       {predicted && (
         <span className="inline-flex items-center gap-1">
           <ChevronRight className="size-3.5 text-ball" aria-hidden="true" />
@@ -1429,13 +1424,13 @@ function Leaderboard({ data, d, uid }: { data: Data; d: Derived; uid?: string })
                 aria-expanded={on}
                 className={cn(
                   "w-full cursor-pointer px-3 py-3 text-left transition-colors",
-                  on ? "bg-brick/75 shadow-[inset_4px_0_0_var(--color-chalk)]" : me ? "bg-brick/35 hover:bg-brick/50" : "hover:bg-chalk/10",
+                  me ? "row-mine" : on ? "bg-ink/20" : "hover:bg-chalk/10",
                 )}
               >
                 <div className="flex items-center gap-3">
                   <span className="w-6 shrink-0 text-sm font-bold tabular-nums">{r.rank}</span>
                   <span className="flex min-w-0 flex-1 items-center gap-1.5">
-                    <span className="min-w-0 truncate font-medium">
+                    <span className={cn("min-w-0 truncate", me ? "font-bold" : "font-medium")}>
                       {r.name}
                       {me && <span className="ml-1.5 text-xs">{t("tournament.me")}</span>}
                     </span>
@@ -1537,12 +1532,12 @@ function Grid({
             const picks = d.picksByEntry.get(row.e.id)
             const me = !!uid && row.e.user_id === uid
             return (
-              <tr key={row.e.id} className="border-t-2 border-chalk/40 first:border-t-0">
+              <tr key={row.e.id} className={cn("border-t-2 border-chalk/40 first:border-t-0", me && "row-mine")}>
                 <th
                   scope="row"
                   className={cn(
-                    "sticky left-0 z-10 clay-surface max-w-[8.5rem] truncate border-r-2 border-chalk/90 px-3 py-2 font-medium",
-                    me && "shadow-[inset_4px_0_0_var(--color-chalk)]",
+                    "sticky left-0 z-10 max-w-[8.5rem] truncate border-r-2 border-chalk/90 px-3 py-2",
+                    me ? "row-mine font-bold" : "clay-surface font-medium",
                   )}
                   title={row.name}
                 >

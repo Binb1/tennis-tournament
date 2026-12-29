@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { ChevronRight } from "lucide-react"
 
-import { AppShell, Box, ChalkButton, ErrorBox, Field, Loading, PageTitle, TintButton } from "@/components/court/AppShell"
+import { AppShell, Box, ChalkButton, ErrorBox, Field, Loading, Note, PageTitle, TintButton } from "@/components/court/AppShell"
 import { track } from "@/lib/analytics"
 import { useAuth } from "@/lib/auth"
 import { dbError, t } from "@/lib/i18n"
@@ -62,7 +62,7 @@ export default function Leagues() {
         </ul>
       )}
 
-      {leagues && full && <p className="rounded-r-lg border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">{t("leagues.full", { max: MAX_LEAGUES })}</p>}
+      {leagues && full && <Note>{t("leagues.full", { max: MAX_LEAGUES })}</Note>}
 
       {leagues && !full && (
         <div className="space-y-6">

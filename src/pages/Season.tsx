@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react"
 import { Link } from "react-router-dom"
 
-import { AppShell, Box, ChipButton, ErrorBox, FindMe, Loading, ME_ROW, PageTitle, SearchInput } from "@/components/court/AppShell"
+import { AppShell, Box, ChipButton, ErrorBox, FindMe, Loading, ME_ROW, Note, PageTitle, SearchInput } from "@/components/court/AppShell"
 import { LeagueScope, useLeagueScope } from "@/components/court/LeagueScope"
 import { ClimbArrow, PixelPodium } from "@/components/pixel/Animations"
 import { useAuth } from "@/lib/auth"
@@ -79,14 +79,14 @@ export default function Season() {
         </Link>
       </p>
       {rows && preSeason && latest?.season === season && ranked.length > 0 && (
-        <p className="-mt-3 mb-6 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
+        <Note className="-mt-3 mb-6">
           {t("season.startsOn", { year: season, date: formatDate(latest.opensAt) })}
-        </p>
+        </Note>
       )}
       {resetAt && new Date(resetAt).getFullYear() === season && (
-        <p className="-mt-3 mb-6 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
+        <Note className="-mt-3 mb-6">
           {t("season.resetNote", { date: formatDate(resetAt) })}
-        </p>
+        </Note>
       )}
 
       <LeagueScope scope={scope} className="mb-4" />
@@ -170,14 +170,14 @@ export default function Season() {
                 id={mine ? ME_ROW : undefined}
                 className={cn(
                   "flex scroll-mt-24 items-center gap-3 border-t-2 border-chalk/50 px-3 py-3 first:border-t-0",
-                  mine && "shadow-[inset_4px_0_0_var(--color-chalk)]",
-                  mine && (rising ? "px-climb relative z-10 bg-brick" : "bg-brick/35"),
+                  mine && "row-mine",
+                  rising && "px-climb relative z-10",
                 )}
                 style={rising ? ({ "--from": `${Math.min(climb, 6) * 66}px` } as CSSProperties) : undefined}
               >
                 <span className="w-7 shrink-0 text-sm font-bold tabular-nums">{preSeason ? "–" : r.rank}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">
+                  <p className={cn("truncate", mine ? "font-bold" : "font-medium")}>
                     {displayName(r)}
                     {mine && <span className="ml-1.5 text-xs">{t("season.me")}</span>}
                   </p>

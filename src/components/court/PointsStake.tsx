@@ -54,7 +54,7 @@ export function StakeCard({ category, rounds, scored }: { category: Category; ro
   ]
 
   return (
-    <Box className="mb-6 border-l-[6px]" style={{ borderLeftColor: c.color }}>
+    <Box className="mb-6">
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
