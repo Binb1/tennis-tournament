@@ -35,34 +35,43 @@ private struct OpeningView: View {
     @State private var wave: Stadium.Wave?
     @State private var appeared = false
     @State private var played = false
+    @State private var settled = false
     @State private var leaving = false
+    /// Where the stadium goes as the opening leaves; nil: it fades out.
+    @State private var landing: CGRect?
 
     var body: some View {
         GeometryReader { proxy in
             // The board is as tall as the screen: on every iPhone the court is whole, and the stands reach the sides.
             let scale = proxy.size.height / 844
             let size = CGSize(width: Stadium.board.width * scale, height: Stadium.board.height * scale)
-            let landing = leaving && !reduceMotion ? opening.landing : nil
             Stadium(arrival: reduceMotion ? nil : arrival, wave: wave)
                 .frame(width: size.width, height: size.height)
                 .scaleEffect(landing.map { $0.width / size.width } ?? (leaving && !reduceMotion ? 1.1 : 1))
                 .position(landing.map { CGPoint(x: $0.midX, y: $0.midY) } ?? CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2))
                 .opacity(!appeared || (leaving && landing == nil) ? 0 : 1)
         }
-        .background { (appeared ? StadiumColors[theme.id].ground : Color(.launchBackground)).opacity(leaving ? 0 : 1) }
+        // From the launch screen's green, the ground of the clay stadium, to this court's ground.
+        .background { StadiumColors[appeared ? theme.id : .clay].ground.opacity(leaving ? 0 : 1) }
         .ignoresSafeArea()
         .contentShape(.rect)
         .onTapGesture { leave() }
         .onOpenURL { _ in leave() }
-        .onChange(of: played && ready) { leave() }
+        .task(id: ready) {
+            guard ready else { return }
+            try? await Task.sleep(for: .seconds(0.2)) // the screen underneath takes its place
+            settled = true
+        }
+        .onChange(of: played && settled) { leave() }
         .task {
             withAnimation(.easeOut(duration: 0.2)) { appeared = true }
+            try? await Task.sleep(for: .seconds(0.05)) // on a slow start, the crowd waits for the first frame
             if reduceMotion {
                 try? await Task.sleep(for: .seconds(0.9))
             } else {
-                arrival = .now + 0.1
-                wave = Stadium.Wave(start: .now + 0.75, duration: 0.85)
-                try? await Task.sleep(for: .seconds(1.6))
+                arrival = .now
+                wave = Stadium.Wave(start: .now + 0.7, duration: 0.85)
+                try? await Task.sleep(for: .seconds(1.55))
             }
             arrival = nil
             wave = nil
@@ -72,6 +81,7 @@ private struct OpeningView: View {
 
     private func leave() {
         guard !leaving else { return }
+        landing = reduceMotion ? nil : opening.landing
         withAnimation(.smooth(duration: 0.4)) { leaving = true } completion: { opening.done = true }
     }
 }
