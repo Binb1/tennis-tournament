@@ -15,7 +15,7 @@ export function CategoryBadge({ category, short = false, className }: { category
     <span
       style={{ backgroundColor: c.color }}
       className={cn(
-        "inline-flex items-center rounded-[2px] px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] whitespace-nowrap text-ink uppercase [font-stretch:85%]",
+        "inline-flex items-center rounded-sm px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] whitespace-nowrap text-ink uppercase [font-stretch:85%]",
         className,
       )}
     >

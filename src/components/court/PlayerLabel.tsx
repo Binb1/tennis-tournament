@@ -25,7 +25,7 @@ export function PlayerName({ p, className, rank = true }: { p?: Player | null; c
     <span className={cn("flex min-w-0 items-center gap-1.5", className)}>
       <Flag code={p.country} />
       <span className="min-w-0 truncate">{p.name}</span>
-      {rank && p.ranking && <span className="shrink-0 text-[10px] font-medium no-underline opacity-70 tabular-nums">#{p.ranking}</span>}
+      {rank && p.ranking && <span className="shrink-0 text-[10px] font-medium no-underline tabular-nums">#{p.ranking}</span>}
     </span>
   )
 }
@@ -69,5 +69,5 @@ export function MatchLine({
     parts = [live ? t("match.live") : null, t("match.vs", { opp: oppLabel }), formatMatchTime(m.scheduled_at), live ? m.score : null]
   }
   const text = parts.filter(Boolean).join(" · ")
-  return <span className={cn("block text-xs font-normal no-underline opacity-80", !wrap && "truncate", className)}>{text}</span>
+  return <span className={cn("block text-xs font-normal no-underline", !wrap && "truncate", className)}>{text}</span>
 }

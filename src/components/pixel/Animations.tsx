@@ -19,7 +19,7 @@ import "@/components/pixel/pixel.css"
 
 /* 1 ------------------------------------------------------------------ */
 
-/** Landing: two players rallying over the net. The ball bounces once on each side. */
+/** Two players rallying over the net. The ball bounces once on each side. */
 export function PixelRally({ className }: { className?: string }) {
   return (
     <PixelSvg w={100} h={40} className={cn("w-full", className)}>

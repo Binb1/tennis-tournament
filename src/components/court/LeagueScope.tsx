@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 
+import { ChipButton } from "@/components/court/AppShell"
 import { t } from "@/lib/i18n"
 import { fetchMyLeagues, memberIds, type League } from "@/lib/leagues"
 import { readSeen, writeSeen } from "@/lib/seen"
@@ -42,23 +43,11 @@ export function LeagueScope({ scope, className }: { scope: ReturnType<typeof use
   const options: [string | null, string][] = [[null, t("leagues.scopeAll")], ...scope.leagues.map((l): [string, string] => [l.id, l.name])]
   return (
     <div role="radiogroup" aria-label={t("leagues.scopeLabel")} className={cn("flex flex-wrap gap-2", className)}>
-      {options.map(([id, label]) => {
-        const on = (scope.league?.id ?? null) === id
-        return (
-          <button
-            key={id ?? "all"}
-            role="radio"
-            aria-checked={on}
-            onClick={() => scope.choose(id)}
-            className={cn(
-              "min-h-11 max-w-full truncate rounded-[2px] border-2 px-3 text-sm font-bold",
-              on ? "border-chalk bg-chalk text-ink" : "border-chalk/60 hover:bg-chalk/10",
-            )}
-          >
-            {label}
-          </button>
-        )
-      })}
+      {options.map(([id, label]) => (
+        <ChipButton key={id ?? "all"} role="radio" aria-checked={(scope.league?.id ?? null) === id} onClick={() => scope.choose(id)} className="max-w-full">
+          <span className="truncate">{label}</span>
+        </ChipButton>
+      ))}
     </div>
   )
 }

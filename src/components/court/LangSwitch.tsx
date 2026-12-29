@@ -1,15 +1,14 @@
-import { Languages } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 
 import { LANGS, setLang, t, useLang, type Lang } from "@/lib/i18n"
-import { cn } from "@/lib/utils"
 
 /** The language: a native select (phone pickers for free), shown as the short code. Saved on this device. */
-export function LangSwitch({ className }: { className?: string }) {
+export function LangSwitch() {
   const lang = useLang()
   return (
-    <label className={cn("relative flex min-h-11 items-center gap-1 text-xs font-bold tracking-[0.12em] [font-stretch:85%]", className)}>
-      <Languages className="size-4 opacity-80" aria-hidden="true" />
+    <label className="btn btn-sm relative whitespace-nowrap has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-chalk">
       <span aria-hidden="true">{LANGS.find((l) => l.id === lang)!.label}</span>
+      <ChevronDown className="size-4 max-[480px]:hidden" aria-hidden="true" />
       <select
         aria-label={t("lang.label")}
         value={lang}

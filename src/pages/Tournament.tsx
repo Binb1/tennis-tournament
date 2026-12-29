@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ArrowLeft, Check, ChevronRight, Minus, Pencil, X } from "lucide-react"
 
-import { AppShell, Box, ChalkButton, ErrorBox, FindMe, LineButton, Loading, ME_ROW, PageTitle, ResultTag, SearchInput, Tag } from "@/components/court/AppShell"
+import { AppShell, Box, ChalkButton, ChipButton, ErrorBox, FindMe, Loading, ME_ROW, PageTitle, ResultTag, SearchInput, Segmented, Tag, TintButton } from "@/components/court/AppShell"
 import { Bracket } from "@/components/court/Bracket"
 import { StakeCard } from "@/components/court/PointsStake"
 import { LeagueScope, useLeagueScope } from "@/components/court/LeagueScope"
@@ -401,23 +401,13 @@ function Tabs({ value, onChange }: { value: Tab; onChange: (v: Tab) => void }) {
     ["board", t("tournament.tabBoard"), t("tournament.tabBoardHint")],
     ["draw", t("tournament.tabDraw"), t("tournament.tabDrawHint")],
   ] as const
-  // Three court boxes separated by chalk lines; the small line says whose it is (this game, or the real tournament).
+  // The small line says whose it is (this game, or the real tournament).
   return (
-    <div role="tablist" className="grid grid-cols-3 border-2 border-chalk/90">
-      {tabs.map(([key, label, hint], i) => (
-        <button
-          key={key}
-          role="tab"
-          aria-selected={value === key}
-          onClick={() => onChange(key)}
-          className={cn(
-            "min-h-11 px-2 py-2 transition-colors",
-            i > 0 && "border-l-2 border-chalk/90",
-            value === key ? "bg-chalk text-ink" : "hover:bg-chalk/10",
-          )}
-        >
-          <span className="block text-[12px] font-bold tracking-[0.14em] uppercase [font-stretch:85%]">{label}</span>
-          <span className={cn("block text-[11px] leading-tight", value === key ? "text-ink/70" : "text-chalk/75")}>{hint}</span>
+    <div role="tablist" className="tray">
+      {tabs.map(([key, label, hint]) => (
+        <button key={key} role="tab" aria-selected={value === key} onClick={() => onChange(key)} className="btn tray-btn flex-col gap-0 px-1 py-1.5 text-[17px] leading-tight min-[520px]:text-xl min-[520px]:leading-tight">
+          {label}
+          <span className="font-sans text-xs font-medium tracking-normal normal-case">{hint}</span>
         </button>
       ))}
     </div>
@@ -446,7 +436,7 @@ function Chip({ step, withPlayer = false }: { step: TrailStep; withPlayer?: bool
     <span
       title={`${roundName(step.round.name)} · ${step.player?.name ?? t(CHIP_LABEL[step.state])}`}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[2px] border-2 px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap [font-stretch:85%]",
+        "inline-flex items-center gap-1.5 rounded-sm border-2 px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap [font-stretch:85%]",
         CHIP_STYLE[step.state],
       )}
     >
@@ -517,7 +507,7 @@ function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived; onChan
     gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
   }
 
-  const FillButton = filled < openRounds.length ? ChalkButton : LineButton
+  const FillButton = filled < openRounds.length ? ChalkButton : TintButton
 
   // Top to bottom: the champion side bet, my run (every round, with where it stands), then the selected round to pick.
   return (
@@ -569,7 +559,7 @@ function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived; onChan
           {openRounds.length > 1 && (
             <FillButton onClick={onPlan} className="w-full">
               {t("tournament.fillAll")}
-              <span className="ml-2 tabular-nums opacity-75">
+              <span className="ml-2 tabular-nums">
                 {filled}/{openRounds.length}
               </span>
             </FillButton>
@@ -578,18 +568,18 @@ function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived; onChan
           <LockBlock round={round} planned={!isCurrent} points={d.pointsOf(round)} />
 
           {stale.length > 0 && (
-            <div role="alert" className="border-l-4 border-ball bg-ink/70 px-4 py-3 text-sm font-medium">
+            <div role="alert" className="rounded-r-lg border-l-4 border-ball bg-ink/70 px-4 py-3 text-sm font-medium">
               {t("tournament.stale", { rounds: stale.map((r) => roundName(r.name)).join(", ") })}
             </div>
           )}
 
           {!pickedId &&
             (isCurrent ? (
-              <div role="status" className="border-l-4 border-ball bg-ink/70 px-4 py-3 text-sm font-medium">
+              <div role="status" className="rounded-r-lg border-l-4 border-ball bg-ink/70 px-4 py-3 text-sm font-medium">
                 {t("tournament.noPickYet")}
               </div>
             ) : (
-              <div role="status" className="border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
+              <div role="status" className="rounded-r-lg border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
                 {t("tournament.canPrepare")}
               </div>
             ))}
@@ -643,7 +633,7 @@ function RunList({
   ]
   if (rows.length === 0) return null
   return (
-    <ol className="border-2 border-chalk/90">
+    <ol className="overflow-clip rounded-lg border-2 border-chalk/90">
       {rows.map(({ round, state, pid }) => {
         const Icon = RUN_ICON[state]
         const isOpen = state === "open"
@@ -663,18 +653,18 @@ function RunList({
           <>
             <Icon aria-hidden="true" className={cn("size-4 shrink-0", state === "won" && "text-ball", state === "lost" && "opacity-60", isOpen && "opacity-70")} />
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-bold tracking-[0.08em] uppercase opacity-80 [font-stretch:85%]">
+              <span className="block text-[11px] font-bold tracking-[0.08em] uppercase [font-stretch:85%]">
                 {roundName(round.name)}
               </span>
               {pid ? (
                 <PlayerName p={d.playerById.get(pid)} className={cn("text-sm font-semibold", (state === "lost" || out) && "line-through")} />
               ) : (
-                <span className={cn("text-sm", isOpen ? "font-semibold text-ball" : "opacity-80")}>
+                <span className={cn("text-sm", isOpen && "font-semibold", isOpen && !on && "ball-note")}>
                   {isOpen ? t("tournament.chipOpen") : "–"}
                 </span>
               )}
             </span>
-            <span className={cn("shrink-0 text-right text-[11px] font-bold tracking-[0.08em] uppercase [font-stretch:85%]", clash && !on && "text-ball")}>
+            <span className={cn("max-w-28 shrink-0 text-right text-[11px] font-bold tracking-[0.08em] uppercase [font-stretch:85%] min-[520px]:max-w-none", clash && !on && "ball-note")}>
               {status}
             </span>
             {round.id === resultRound?.id && pid && <ResultMoment id={`${entryId}:${round.id}`} result={d.pickResult(pid, round)} />}
@@ -728,7 +718,7 @@ function RoundRecap({ data, d }: { data: Data; d: Derived }) {
             key={r.id}
             title={`${roundName(r.name)} · ${label}`}
             className={cn(
-              "inline-flex items-center gap-1 rounded-[2px] border-2 px-1.5 py-0.5 text-[11px] font-bold tracking-[0.06em] whitespace-nowrap uppercase [font-stretch:85%]",
+              "inline-flex items-center gap-1 rounded-sm border-2 px-1.5 py-0.5 text-[11px] font-bold tracking-[0.06em] whitespace-nowrap uppercase [font-stretch:85%]",
               state ? CHIP_STYLE[state] : "border-chalk/20 text-chalk/40",
               state === "open" && !pid && "border-dashed",
             )}
@@ -813,14 +803,14 @@ function ChampionCard({ data, d, onChanged }: { data: Data; d: Derived; onChange
         </p>
         {editable && (
           <div className="mt-3 flex flex-wrap items-center gap-4">
-            <LineButton onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+            <TintButton onClick={() => setOpen((o) => !o)} aria-expanded={open}>
               {open ? t("tournament.close") : pid ? t("tournament.change") : t("tournament.pickChampion")}
-            </LineButton>
+            </TintButton>
             {pid && (
               <button
                 onClick={() => save(null)}
                 disabled={!!saving}
-                className="min-h-11 text-xs font-medium text-chalk/90 underline underline-offset-2 hover:text-chalk"
+                className="text-action shrink-0"
               >
                 {saving === "clear" ? "…" : t("tournament.remove")}
               </button>
@@ -832,7 +822,7 @@ function ChampionCard({ data, d, onChanged }: { data: Data; d: Derived; onChange
       {open && editable && (
         <>
           <SearchInput value={q} onChange={setQ} placeholder={t("tournament.searchPlayer")} />
-          <ul className="max-h-[50svh] overflow-y-auto border-2 border-chalk/90">
+          <ul className="max-h-[50svh] overflow-y-auto rounded-lg border-2 border-chalk/90">
             {list.map((p) => {
               const selected = p.id === pid
               return (
@@ -846,7 +836,7 @@ function ChampionCard({ data, d, onChanged }: { data: Data; d: Derived; onChange
                       selected ? "bg-chalk text-clay" : "hover:bg-chalk/10",
                     )}
                   >
-                    <span className={cn("w-7 shrink-0 text-xs font-bold tabular-nums", !selected && "opacity-70")}>
+                    <span className="w-7 shrink-0 text-xs font-bold tabular-nums">
                       {p.seed ? `[${p.seed}]` : ""}
                     </span>
                     <PlayerName p={p} className={cn("min-w-0 flex-1", selected ? "font-bold" : "font-medium")} />
@@ -887,13 +877,13 @@ function RoundGrid({
             onClick={() => onSelect(r.id)}
             aria-pressed={on}
             className={cn(
-              "min-h-12 min-w-0 rounded-[2px] border-2 px-2 py-1 text-left",
-              on ? "border-chalk bg-chalk text-ink" : pid ? "border-chalk/80 hover:bg-chalk/10" : "border-dashed border-chalk/60 hover:bg-chalk/10",
-              out && !on && "border-ball",
+              "btn min-w-0 flex-col items-stretch gap-0.5 border-2 border-transparent px-2 text-left text-base",
+              !on && !pid && "border-dashed border-chalk/60",
+              !on && out && "border-ball",
             )}
           >
-            <span className="block truncate text-[11px] font-bold tracking-[0.08em] uppercase [font-stretch:85%]">{roundName(r.name)}</span>
-            <span className={cn("flex items-center gap-1 text-xs", !pid && "opacity-70", out && "line-through")}>
+            <span className="truncate">{roundName(r.name)}</span>
+            <span className={cn("flex items-center gap-1 font-sans text-xs font-medium tracking-normal normal-case", out && "line-through")}>
               {pid && <Flag code={d.playerById.get(pid)?.country} />}
               <span className="min-w-0 truncate">{pid ? shortName(d.playerById.get(pid)?.name ?? "") : t("tournament.chipOpen")}</span>
             </span>
@@ -1009,7 +999,7 @@ function PlayerPicker({
           <button
             onClick={() => save("clear_pick", "clear", { p_round_id: round.id })}
             disabled={!!saving}
-            className="min-h-11 text-xs font-medium text-chalk/90 underline underline-offset-2 hover:text-chalk"
+            className="text-action shrink-0"
           >
             {saving === "clear" ? "…" : t("tournament.removePick")}
           </button>
@@ -1018,7 +1008,7 @@ function PlayerPicker({
         )}
       </div>
       <SearchInput value={q} onChange={setQ} placeholder={t("tournament.searchPlayer")} />
-      <ul className="border-2 border-chalk/90">
+      <ul className="overflow-clip rounded-lg border-2 border-chalk/90">
         {list.map(({ p, why, notes }) => {
           const selected = p.id === pickedId
           return (
@@ -1030,10 +1020,10 @@ function PlayerPicker({
                 className={cn(
                   "flex min-h-12 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors",
                   selected ? "bg-chalk text-clay" : "hover:bg-chalk/10",
-                  why && "cursor-not-allowed opacity-55",
+                  why && "cursor-not-allowed",
                 )}
               >
-                <span className={cn("w-7 shrink-0 text-xs font-bold tabular-nums", !selected && "opacity-70")}>
+                <span className="w-7 shrink-0 text-xs font-bold tabular-nums">
                   {p.seed ? `[${p.seed}]` : ""}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -1042,20 +1032,17 @@ function PlayerPicker({
                     className={cn(selected ? "font-bold" : "font-medium", why && "line-through decoration-1")}
                   />
                   {!why && <MatchLine m={d.matchOf.get(`${round.id}:${p.id}`)} pid={p.id} playerById={d.playerById} />}
-                </span>
-                {why && <span className="shrink-0 text-xs">{why}</span>}
-                {notes.length > 0 && !selected && (
-                  <span className="shrink-0 text-right text-xs font-medium text-ball">
-                    {notes.map((n) => (
-                      <span key={n} className="block">
+                  {!selected &&
+                    notes.map((n) => (
+                      <span key={n} className="ball-note mt-1 block w-fit text-xs font-medium">
                         {n}
                       </span>
                     ))}
-                  </span>
-                )}
+                </span>
+                {why && <span className="shrink-0 text-xs">{why}</span>}
                 {selected && (
                   // Inverted tag on the chalk row: surface colour fill, chalk text.
-                  <span className="shrink-0 rounded-[2px] bg-clay px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] whitespace-nowrap text-chalk uppercase [font-stretch:85%]">
+                  <span className="shrink-0 rounded-sm bg-clay px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] whitespace-nowrap text-chalk uppercase [font-stretch:85%]">
                     {t("tournament.myPick")}
                   </span>
                 )}
@@ -1070,7 +1057,7 @@ function PlayerPicker({
         <button
           onClick={() => setShowOut(!showOut)}
           aria-expanded={showOut}
-          className="min-h-11 text-xs font-medium text-chalk/90 underline underline-offset-2 hover:text-chalk"
+          className="text-action shrink-0"
         >
           {t(showOut ? "tournament.hideUnavailable" : "tournament.showUnavailable", { count: hidden })}
         </button>
@@ -1107,9 +1094,9 @@ function Planner({ data, d, onChanged, onClose }: { data: Data; d: Derived; onCh
             </span>
             <h1 className="font-display text-3xl leading-tight">{t("tournament.fillMine")}</h1>
           </div>
-          <LineButton onClick={onClose} className="shrink-0">
+          <TintButton onClick={onClose} className="shrink-0">
             {t("tournament.close")}
-          </LineButton>
+          </TintButton>
         </div>
 
         {!round ? (
@@ -1161,9 +1148,9 @@ function Planner({ data, d, onChanged, onClose }: { data: Data; d: Derived; onCh
 
             {/* Step nav, always at hand under the long player list. */}
             <div className="clay-surface sticky bottom-(--tabbar) z-10 -mx-4 flex gap-2 border-t-2 border-chalk/90 px-4 py-3 lg:mx-0 lg:px-0">
-              <LineButton onClick={() => go(step - 1)} disabled={step === 0} className="flex-1">
+              <TintButton onClick={() => go(step - 1)} disabled={step === 0} className="flex-1">
                 {t("tournament.prev")}
-              </LineButton>
+              </TintButton>
               {step < openRounds.length - 1 ? (
                 <ChalkButton onClick={() => go(step + 1)} className="flex-1">
                   {t("tournament.next")}
@@ -1214,7 +1201,7 @@ function MyBracket({ data, d, round, boxClassName }: { data: Data; d: Derived; r
     <div className="space-y-3">
       <p className="text-sm text-chalk/90">{t("tournament.myBracketHint")}</p>
       <BracketLegend predicted />
-      <div ref={drawRef} className={cn("overflow-auto overscroll-contain border-2 border-chalk/90", boxClassName)}>
+      <div ref={drawRef} className={cn("overflow-auto overscroll-contain rounded-lg border-2 border-chalk/90", boxClassName)}>
         <Bracket
           rounds={data.rounds.slice(from)}
           before={data.rounds[from - 1]}
@@ -1385,7 +1372,7 @@ function Leaderboard({ data, d, uid }: { data: Data; d: Derived; uid?: string })
           <ol className="mt-4 space-y-1.5 border-t-2 border-chalk/50 pt-4">
             {[{ label: t("tournament.funnelEntries"), n: total }, ...funnel.map((f) => ({ label: roundName(f.r.name), n: f.n }))].map((f) => (
               <li key={f.label} className="flex items-center gap-3 text-xs font-bold [font-stretch:85%]">
-                <span className="w-14 shrink-0 tracking-[0.08em] uppercase">{f.label}</span>
+                <span className="w-20 shrink-0 tracking-[0.08em] uppercase">{f.label}</span>
                 <span className="h-2.5 flex-1 bg-brick/50">
                   <span className="block h-full bg-chalk" style={{ width: `${(f.n / total) * 100}%` }} />
                 </span>
@@ -1423,7 +1410,7 @@ function Leaderboard({ data, d, uid }: { data: Data; d: Derived; uid?: string })
 
       {view === "grid" && <Grid d={d} rounds={lockedRounds} rows={shown} uid={uid} />}
 
-      {view === "list" && <ul className="border-2 border-chalk/90">
+      {view === "list" && <ul className="overflow-clip rounded-lg border-2 border-chalk/90">
         {shown.map((r) => {
           const on = highlight === r.e.id
           const me = !!uid && r.e.user_id === uid
@@ -1450,7 +1437,7 @@ function Leaderboard({ data, d, uid }: { data: Data; d: Derived; uid?: string })
                   <span className="flex min-w-0 flex-1 items-center gap-1.5">
                     <span className="min-w-0 truncate font-medium">
                       {r.name}
-                      {me && <span className="ml-1.5 text-xs opacity-75">{t("tournament.me")}</span>}
+                      {me && <span className="ml-1.5 text-xs">{t("tournament.me")}</span>}
                     </span>
                     {!r.e.profiles?.deleted_at && <SocialIcons p={r.e.profiles} />}
                   </span>
@@ -1484,39 +1471,6 @@ function Leaderboard({ data, d, uid }: { data: Data; d: Derived; uid?: string })
         })}
         {shown.length === 0 && <li className="px-3 py-4 text-sm text-chalk/80">{t("tournament.noResults")}</li>}
       </ul>}
-    </div>
-  )
-}
-
-/** Chalk-boxed segmented control (same look as the tabs, smaller). */
-function Segmented<T extends string>({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string
-  value: T
-  onChange: (v: T) => void
-  options: [T, string][]
-}) {
-  return (
-    <div role="radiogroup" aria-label={label} className="flex border-2 border-chalk/90">
-      {options.map(([key, text], i) => (
-        <button
-          key={key}
-          role="radio"
-          aria-checked={value === key}
-          onClick={() => onChange(key)}
-          className={cn(
-            "min-h-11 flex-1 px-2 text-[11px] font-bold tracking-[0.12em] uppercase transition-colors [font-stretch:85%]",
-            i > 0 && "border-l-2 border-chalk/90",
-            value === key ? "bg-chalk text-ink" : "hover:bg-chalk/10",
-          )}
-        >
-          {text}
-        </button>
-      ))}
     </div>
   )
 }
@@ -1560,7 +1514,7 @@ function Grid({
   if (rows.length === 0) return <Empty>{t("tournament.noResults")}</Empty>
 
   return (
-    <div className="relative overflow-x-auto overscroll-x-contain border-2 border-chalk/90">
+    <div className="relative overflow-x-auto overscroll-x-contain rounded-lg border-2 border-chalk/90">
       <table className="w-max min-w-full border-collapse text-left text-[13px]">
         <thead>
           <tr className="border-b-2 border-chalk/90">
@@ -1786,7 +1740,7 @@ function Stats({
                 )}
               </p>
               <div className="mt-1.5 flex items-center gap-3 text-xs font-bold [font-stretch:85%]">
-                <span className="w-14 shrink-0 tracking-[0.08em] uppercase">{t("tournament.survival")}</span>
+                <span className="min-w-14 shrink-0 tracking-[0.08em] uppercase">{t("tournament.survival")}</span>
                 <span className="h-2.5 flex-1 bg-brick/50">
                   <span className="block h-full bg-chalk" style={{ width: `${pending ? 0 : pct(survived, entering)}%` }} />
                 </span>
@@ -1842,7 +1796,7 @@ function Draw({ data, d }: { data: Data; d: Derived }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <BracketLegend />
               {inPlay > 0 && (
-                <ChipButton on={withPlayed} onClick={() => setWithPlayed(!withPlayed)}>
+                <ChipButton aria-pressed={withPlayed} onClick={() => setWithPlayed(!withPlayed)}>
                   {t("tournament.showPlayed")}
                 </ChipButton>
               )}
@@ -1884,7 +1838,7 @@ function Draw({ data, d }: { data: Data; d: Derived }) {
       {toggle}
       <div className="flex flex-wrap gap-1.5">
         {data.rounds.map((r) => (
-          <ChipButton key={r.id} on={r.id === round.id} onClick={() => setRoundId(r.id)}>
+          <ChipButton key={r.id} aria-pressed={r.id === round.id} onClick={() => setRoundId(r.id)}>
             {roundName(r.name)}
           </ChipButton>
         ))}
@@ -1898,15 +1852,15 @@ function Draw({ data, d }: { data: Data; d: Derived }) {
         <>
           <div role="group" aria-label={t("tournament.filterPlayers")} className="flex flex-wrap gap-1.5">
             {filters.map(([f, label]) => (
-              <ChipButton key={f} on={filter === f} onClick={() => setFilter(f)}>
-                {label} <span className="tabular-nums opacity-80">{count(f)}</span>
+              <ChipButton key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                {label} <span className="tabular-nums">{count(f)}</span>
               </ChipButton>
             ))}
           </div>
           {shown.length === 0 ? (
             <Empty>{t("tournament.noPlayerInFilter")}</Empty>
           ) : (
-            <ul className="grid grid-cols-1 border-2 border-chalk/90 min-[520px]:grid-cols-2">
+            <ul className="grid grid-cols-1 overflow-clip rounded-lg border-2 border-chalk/90 min-[520px]:grid-cols-2">
               {shown.map(({ p, res }) => (
                 <li
                   key={p.id}
@@ -1918,7 +1872,7 @@ function Draw({ data, d }: { data: Data; d: Derived }) {
                     aria-expanded={open === p.id}
                     className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left hover:bg-chalk/10"
                   >
-                    <span className="w-7 shrink-0 text-xs font-bold tabular-nums opacity-75">{p.seed ? `[${p.seed}]` : ""}</span>
+                    <span className="w-7 shrink-0 text-xs font-bold tabular-nums">{p.seed ? `[${p.seed}]` : ""}</span>
                     <span className="min-w-0 flex-1">
                       <PlayerName p={p} className={cn(res === "won" ? "font-bold" : "font-medium", res === "lost" && "line-through")} />
                       <MatchLine m={d.matchOf.get(`${round.id}:${p.id}`)} pid={p.id} playerById={d.playerById} wrap={open === p.id} />
@@ -1935,22 +1889,8 @@ function Draw({ data, d }: { data: Data; d: Derived }) {
   )
 }
 
-/** Toggle chip: round picker and filters in the Tableau tab. */
-function ChipButton({ on, ...props }: ComponentProps<"button"> & { on: boolean }) {
-  return (
-    <button
-      aria-pressed={on}
-      {...props}
-      className={cn(
-        "min-h-11 rounded-[2px] border-2 px-2.5 text-[12px] font-bold tracking-[0.1em] uppercase [font-stretch:85%]",
-        on ? "border-chalk bg-chalk text-ink" : "border-chalk/60 hover:bg-chalk/10",
-      )}
-    />
-  )
-}
-
 /* ------------------------------------------------------------------ */
 
 function Empty({ children }: { children: ReactNode }) {
-  return <p className="border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{children}</p>
+  return <p className="rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{children}</p>
 }

@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
 
 import { AppShell, Box, PageTitle, ResultTag, Tag } from "@/components/court/AppShell"
-import { BallMark } from "@/components/court/BallMark"
+import { Wordmark } from "@/components/court/Wordmark"
 import {
   BallBoyRun,
   BallConfetti,
@@ -59,7 +59,7 @@ function Example({
           {title}
         </h2>
         {replay && (
-          <button onClick={replay} className="min-h-11 shrink-0 text-sm font-bold underline underline-offset-4">
+          <button onClick={replay} className="text-action shrink-0">
             Rejouer
           </button>
         )}
@@ -78,7 +78,7 @@ function useReplay(): [number, () => void] {
 
 function Rally() {
   return (
-    <Example n={1} title="Échange sur la page d'accueil" where="Landing : sous le titre, un échange en continu par-dessus le filet.">
+    <Example n={1} title="Échange" where="Ancienne animation de la page d'accueil : un échange en continu par-dessus le filet. Plus utilisée.">
       <Box className="px-4 pt-6 pb-4">
         <PixelRally />
       </Box>
@@ -94,7 +94,7 @@ function Won() {
         <Box className="flex justify-center px-4 py-4">
           <PixelWin />
         </Box>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
           <span className="text-chalk/90">Ton choix · 2e tour :</span>
           <strong className="font-bold">Valentin Vacherot</strong>
           <span className="relative inline-flex">
@@ -115,7 +115,7 @@ function Lost() {
         <Box className="flex justify-center px-4 py-4">
           <PixelNetFault />
         </Box>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
           <span className="text-chalk/90">Ton choix · 2e tour :</span>
           <strong className="font-bold">Alexander Zverev</strong>
           <ResultTag result="lost" />
@@ -153,7 +153,7 @@ function LockMock({ label, ms }: { label: string; ms: number }) {
   return (
     <div>
       <p className="micro-label mb-2 opacity-80">{label}</p>
-      <div className="border-2 border-chalk bg-clay-deep/80">
+      <div className="rounded-lg border-2 border-chalk bg-clay-deep/80">
         <div className="flex items-end justify-between gap-4 px-4 pt-4">
           <div>
             <p className="micro-label">2e tour · verrouillage dans</p>
@@ -183,7 +183,7 @@ function Ranking() {
         <Box className="px-4 pt-4 pb-3">
           <PixelPodium names={["Robin", "nadal", "Valtiebreak"]} />
         </Box>
-        <ol className="border-2 border-chalk/90">
+        <ol className="overflow-clip rounded-lg border-2 border-chalk/90">
           {ROWS.map((r, i) => (
             <li
               key={r.name}
@@ -219,10 +219,12 @@ function Ranking() {
 function Logo() {
   const [k, replay] = useReplay()
   return (
-    <Example n={10} title="Service du logo" where="En-tête, déjà actif sur cette page : survole ou touche la balle à côté de « Tennis Fantasy »." replay={replay}>
+    <Example n={10} title="Service du logo" where="Titre de la page d'accueil : survole ou touche le logo." replay={replay}>
       <Box className="flex items-center justify-center gap-4 px-4 py-8">
-        <BallMark key={k} className={cn("px-serve-ball size-12", k > 0 && "px-serve-now")} />
-        <Tag tone="neutral">Survole le logo en haut</Tag>
+        <span className="px-serve">
+          <Wordmark key={k} className="h-20 w-auto" ballClassName={cn("px-serve-ball", k > 0 && "px-serve-now")} />
+        </span>
+        <Tag tone="neutral">Survole le logo</Tag>
       </Box>
     </Example>
   )

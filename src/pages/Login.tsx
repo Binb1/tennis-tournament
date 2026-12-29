@@ -93,7 +93,7 @@ export default function Login() {
               setNotice(null)
               setMode("signin")
             }}
-            className="mt-4 min-h-11 text-sm underline underline-offset-4"
+            className="text-action mt-4"
           >
             {t("login.backToLogin")}
           </button>
@@ -125,7 +125,7 @@ export default function Login() {
                 type="button"
                 onClick={forgot}
                 disabled={busy}
-                className="mt-1 min-h-11 text-sm underline underline-offset-4 disabled:opacity-60"
+                className="text-action mt-1"
               >
                 {t("login.forgot")}
               </button>
@@ -138,7 +138,7 @@ export default function Login() {
           </ChalkButton>
           <p className="text-center text-sm text-chalk/90">
             {signup ? t("login.haveAccount") : t("login.noAccount")}{" "}
-            <button type="button" onClick={switchMode} className="min-h-11 font-bold underline underline-offset-4">
+            <button type="button" onClick={switchMode} className="text-action">
               {signup ? t("login.signIn") : t("login.switchToSignup")}
             </button>
           </p>

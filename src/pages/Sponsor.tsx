@@ -1,11 +1,10 @@
 import { useState } from "react"
 import { Copy, Mail } from "lucide-react"
 
-import { AppShell, Box, CHALK_BUTTON, LineButton, PageTitle } from "@/components/court/AppShell"
+import { AppShell, Box, PageTitle, TintButton } from "@/components/court/AppShell"
 import { track } from "@/lib/analytics"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
-import { cn } from "@/lib/utils"
 
 const EMAIL = "valtiebreak@outlook.com"
 
@@ -47,15 +46,15 @@ export default function Sponsor() {
           <a
             href={`mailto:${EMAIL}?subject=${encodeURIComponent(t("sponsor.subject"))}`}
             onClick={() => track("sponsor_contact_clicked", { via: "email" })}
-            className={cn(CHALK_BUTTON, "flex-1")}
+            className="btn btn-chalk flex-1"
           >
             <Mail className="size-4" aria-hidden="true" />
             {t("sponsor.write")}
           </a>
-          <LineButton onClick={copy} className="min-h-12 flex-1">
+          <TintButton onClick={copy} className="flex-1">
             <Copy className="size-4" aria-hidden="true" />
             {copied ? t("sponsor.copied") : t("sponsor.copy")}
-          </LineButton>
+          </TintButton>
         </div>
       </Box>
     </AppShell>
