@@ -206,7 +206,7 @@ private struct LiveCard: View {
     @ViewBuilder private func standing(_ detail: TournamentDetail) -> some View {
         VStack(alignment: .leading, spacing: Space.item) {
             if detail.me != nil, let step = step(detail) {
-                StepRow(step: step).padding(.horizontal, Space.item).padding(.vertical, Space.header).liveCardPane()
+                StepRow(step: step, detail: detail).padding(.horizontal, Space.item).padding(.vertical, Space.header).liveCardPane()
             }
             // One under the other when they are too long for a line.
             ViewThatFits(in: .horizontal) {

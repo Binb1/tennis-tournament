@@ -162,11 +162,11 @@ private struct SurfaceTile: View {
 }
 
 private extension View {
-    /// A picture to choose, cut to a tile; the chosen one has the accent around it.
+    /// A picture to choose, cut to a tile; the chosen one has a white line around it.
     func chosenTile(_ chosen: Bool, corner: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
         return clipShape(shape).glassEdge(shape)
-            .overlay { shape.inset(by: -4).stroke(.ball, lineWidth: 3).opacity(chosen ? 1 : 0) }
+            .overlay { shape.inset(by: -4).stroke(.white, lineWidth: 3).opacity(chosen ? 1 : 0) }
             .animation(.snappy, value: chosen)
     }
 }

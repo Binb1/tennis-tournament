@@ -3,14 +3,20 @@ import SwiftUI
 extension Player {
     /// "🇮🇹 Jannik Sinner".
     var title: String { [flag, name].compactMap { $0 }.joined(separator: " ") }
+    /// "Davidovich Fokina".
+    var familyName: String { name.split(separator: " ", maxSplits: 1).last.map(String.init) ?? name }
     var shortName: String { name.split(separator: " ").last.map(String.init) ?? name }
 }
 
 extension TournamentDetail {
+    func opponent(of player: Player, in round: Round) -> Player? {
+        match(of: player, in: round)?.playerIDs.first { $0 != player.id }.flatMap { draw.players[$0] }
+    }
+
     /// A player's match in a round: "vs Flavio Cobolli (#18) · 30 Dec, 14:00", or how it went.
     func matchLine(_ player: Player, in round: Round) -> String? {
         guard let match = match(of: player, in: round), !match.isBye else { return nil }
-        let other = match.playerIDs.first { $0 != player.id }.flatMap { draw.players[$0] }
+        let other = opponent(of: player, in: round)
         let ranking = other?.ranking.map { " (#\($0))" } ?? ""
         let opponent = (other?.name ?? String(localized: .matchTbd)) + ranking
         let parts: [String?] = if match.status == .done, let winner = match.winnerID {

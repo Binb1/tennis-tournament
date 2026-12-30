@@ -187,10 +187,14 @@ private struct CardSection: View {
             } else {
                 // A ranking has more than a thousand rows: only those on screen are made.
                 let layout = section.content.count > 40
-                Group { if layout { LazyVStack(spacing: 0) { rows } } else { VStack(spacing: 0) { rows } } }.pane()
+                Group { if layout { LazyVStack(spacing: 0) { rows } } else { VStack(spacing: 0) { rows } } }.pane(raised: !layout)
             }
             if !section.footer.isEmpty { section.footer.font(.footnote).foregroundStyle(.quiet).padding(.horizontal, 4) }
         }
+    }
+
+    @ViewBuilder private func line(over row: Subview) -> some View {
+        if row.containerValues.ground == nil { RowDivider().padding(.leading, Space.card) } else { Chalk() }
     }
 
     private var rows: some View {
@@ -199,11 +203,15 @@ private struct CardSection: View {
                 .frame(maxWidth: .infinity, minHeight: 26, alignment: .leading)
                 .padding(.horizontal, Space.card)
                 .padding(.vertical, Space.row)
-                .background { if row.containerValues.mine { Color.white.opacity(0.12) } }
-                .overlay(alignment: .top) { if row.id != section.content.first?.id { RowDivider().padding(.leading, Space.card) } }
+                .background { if row.containerValues.ground == .shade || row.containerValues.ground == .mine { Color.shade } }
+                .overlay(alignment: .top) { if row.id != section.content.first?.id { line(over: row) } }
+                .overlay(alignment: .bottom) { if row.containerValues.ground == .mine { Chalk() } }
         }
     }
 }
+
+/// What a row of a card stands on: the court, the shade beside it, or for my row in a ranking, the shade between two lines.
+enum RowGround { case court, shade, mine }
 
 struct RowDivider: View {
     var body: some View { Rectangle().fill(.white.opacity(0.14)).frame(height: 0.5) }
@@ -211,15 +219,18 @@ struct RowDivider: View {
 
 extension ContainerValues {
     @Entry fileprivate var onCourt = false
-    @Entry fileprivate var mine = false
+    @Entry fileprivate var ground: RowGround?
 }
 
 extension View {
     /// Content of a `CourtList` that sits on the court itself, without a pane: a button, a note, a card of its own.
     func onCourtRow() -> some View { containerValue(\.onCourt, true) }
 
-    /// My row in a ranking: a little lighter.
-    func myRow(_ mine: Bool) -> some View { containerValue(\.mine, mine) }
+    /// The rows of a run are parted by the lines of the court; those of every other card by a hairline.
+    func rowGround(_ ground: RowGround?) -> some View { containerValue(\.ground, ground) }
+
+    /// My row in a ranking.
+    func myRow(_ mine: Bool) -> some View { rowGround(mine ? .mine : nil) }
 
     /// Small text on the court.
     func courtNote() -> some View { font(.footnote).foregroundStyle(.quiet).padding(.horizontal, 4).onCourtRow() }

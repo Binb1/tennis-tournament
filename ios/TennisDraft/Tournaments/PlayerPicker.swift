@@ -137,7 +137,7 @@ private struct PlayerList<Header: View>: View {
                 if query.isEmpty {
                     Section {
                         header
-                        LockRow(round: round, points: detail.points(for: round), planned: round != store.openRounds.first)
+                        LockLine(round: round, points: detail.points(for: round), planned: round != store.openRounds.first)
                     }
                 }
                 if let mine, mine.matches(query) {

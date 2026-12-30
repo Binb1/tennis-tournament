@@ -5,6 +5,8 @@ import SwiftUI
 struct StandingRow: View {
     /// nil before the season starts, as are the points.
     let rank: String?
+    /// The figures of the last rank.
+    var digits = 2
     let id: UUID
     let name: String
     var detail: String?
@@ -26,8 +28,8 @@ struct StandingRow: View {
     private var row: some View {
         let name = blocked.name(of: id, name)
         return AdaptiveStack(spacing: Space.item) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.header) {
-                if let rank { Rank(text: rank) }
+            HStack(spacing: Space.item) {
+                if let rank { Rank(text: rank, digits: digits) }
                 VStack(alignment: .leading, spacing: Space.line) {
                     Text(mine ? "\(name) \(String(localized: .seasonMe))" : name).font(.headline)
                     if let detail { SecondLine(detail) }

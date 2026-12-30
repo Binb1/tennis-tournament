@@ -68,11 +68,13 @@ extension EnvironmentValues {
 }
 
 extension ShapeStyle where Self == Color {
-    /// The one accent, the brand's ball yellow: the main action, what is selected, what is live. Text on it is `ballInk`.
+    /// The one accent, the brand's ball yellow: the what I still have to do. Text on it is `ballInk`.
     static var ball: Color { Color(hex: 0xe4e65a) }
     static var ballInk: Color { StadiumLook.ink }
     /// Second-level text.
     static var quiet: Color { .white.opacity(0.78) }
+    /// The ground beside the court, on a card: its colour, darker. White and yellow both stand out on it (7:1).
+    static var shade: Color { .black.opacity(0.28) }
     /// What an empty field asks for: fainter than what is typed in it.
     static var hint: Color { .white.opacity(0.72) }
     /// Errors, and actions that cannot be undone.

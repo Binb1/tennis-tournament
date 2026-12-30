@@ -85,7 +85,7 @@ struct PointsView: View {
             HStack(spacing: 8) {
                 ForEach(Category.allCases.reversed(), id: \.self) { item in
                     Button { withAnimation(.snappy) { category = item } } label: {
-                        Text(item.label).chip(tint: item == category ? .ball : nil).contentShape(.rect.inset(by: -7))
+                        Text(item.label).chip(tint: item == category ? .white : nil).contentShape(.rect.inset(by: -7))
                     }
                     .buttonStyle(.pressable)
                     .accessibilityAddTraits(item == category ? .isSelected : [])
