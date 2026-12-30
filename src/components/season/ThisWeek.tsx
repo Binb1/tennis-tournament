@@ -17,8 +17,8 @@ export function ThisWeek({ all, today, onOpen }: { all: SeasonTournament[]; toda
           return (
             <li
               key={id}
-              className={cn("glass flex min-h-[104px] flex-col items-start p-3 [--rim-share:55%] [--slab-share:72%] lg:px-6", !list.length && "shadow-none [--rim-share:24%] [--rim-top:40%] [--slab-share:30%]")}
-              style={{ "--rim": color, "--slab": `oklch(from ${color} 0.37 calc(c * 0.75) h)` } as CSSProperties}
+              className={cn("glass flex min-h-[104px] flex-col items-start p-3 [--rim-share:55%] [--slab-share:72%] lg:px-6", !list.length && "shadow-none [--rim-share:24%] [--rim-top:40%] [--slab-share:18%]")}
+              style={{ "--rim": color, "--slab": list.length ? `oklch(from ${color} 0.37 calc(c * 0.75) h)` : undefined } as CSSProperties}
             >
               <Badge category={id} className={cn("mb-3", !list.length && "bg-[color-mix(in_srgb,var(--rim)_45%,var(--color-ink))]! text-chalk")} />
               {list.length === 1 && <button className="cover" onClick={() => onOpen(list[0].id)} aria-label={list[0].name} />}

@@ -70,7 +70,7 @@ export function Calendar({ all, today, run, onOpen }: { all: SeasonTournament[];
   }, [])
   return (
     <div className="animate-arrive space-y-2.5 lg:space-y-3">
-      <p className="type-text flex flex-wrap items-center gap-x-5 gap-y-1 pb-1 lg:pl-6">
+      <p className="type-text flex flex-wrap items-center gap-x-5 gap-y-1 pb-1">
         <Key>{TEXT.youPlay}</Key>
         <Key off>{TEXT.youDoNot}</Key>
         {nowId && (
@@ -81,7 +81,7 @@ export function Calendar({ all, today, run, onOpen }: { all: SeasonTournament[];
         )}
       </p>
       {monthsOf(all).map((month, i) => (
-        <section key={month.key} className="flex gap-2 lg:gap-5 lg:pl-6" aria-label={`${month.name}, ${TEXT.tournaments(month.list.length)}`}>
+        <section key={month.key} className="flex gap-2 lg:gap-5" aria-label={`${month.name}, ${TEXT.tournaments(month.list.length)}`}>
           <p className="w-9 shrink-0 pt-2.5 lg:w-12 lg:pt-3" aria-hidden="true">
             <span className="type-label block">{month.name.slice(0, 3)}</span>
             <span className="type-text block">{month.list.length}</span>

@@ -65,7 +65,7 @@ export function Ball({ className }: { className?: string }) {
 export function Block({ title, over = false, children }: { title: string; over?: boolean; children: ReactNode }) {
   return (
     <section className="mb-5 lg:mb-9">
-      <h2 className={cn("type-head lg:pl-6", over ? "mb-10 lg:mb-6" : "mb-3")}>{title}</h2>
+      <h2 className={cn("type-head", over ? "mb-10 lg:mb-6" : "mb-3")}>{title}</h2>
       {children}
     </section>
   )

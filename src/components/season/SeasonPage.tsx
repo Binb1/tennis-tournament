@@ -171,7 +171,7 @@ function Year({ children }: { children: (view: View) => React.ReactNode }) {
 
   return (
     <section ref={top} className="relative">
-      <h2 className="type-head mb-3 lg:absolute lg:top-[15px] lg:left-6">{TEXT.year}</h2>
+      <h2 className="type-head mb-3 lg:absolute lg:top-[15px] lg:left-0">{TEXT.year}</h2>
       <div role="group" aria-label={TEXT.year} className="glass glass-clear max-lg:sticky! max-lg:top-3 z-10 mb-5 grid grid-cols-2 rounded-full p-1 [--slab-share:58%] lg:ml-auto lg:w-80">
         {(["list", "calendar"] as const).map((v) => (
           <button
