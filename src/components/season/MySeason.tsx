@@ -91,7 +91,7 @@ function SeasonLine({ list, now, label }: { list: SeasonTournament[]; now: numbe
           const name = shortMonth(date)
           const letter = /^(\d+|.)/.exec(name)![0]
           return (
-            <span key={middle} className={cn("absolute -translate-x-1/2", monthKey(date.getTime()) === monthKey(now) ? "font-bold" : "opacity-75")} style={{ left: `${middle}%` }}>
+            <span key={middle} className={cn("absolute -translate-x-1/2 whitespace-nowrap", monthKey(date.getTime()) === monthKey(now) ? "font-bold" : "opacity-75")} style={{ left: `${middle}%` }}>
               <span className="uppercase">{letter}</span>
               <span className="@max-md:hidden">{name.slice(letter.length)}</span>
             </span>

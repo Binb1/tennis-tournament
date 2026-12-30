@@ -57,7 +57,8 @@ function ToPick({ t, round, left, win }: Play) {
           {round && roundName(round.name)}
         </p>
         <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 pb-0.5 whitespace-nowrap tabular-nums lg:mt-6 lg:pb-1.5">
-          <span className="type-count -ml-0.5 max-[380px]:text-[min(4.5rem,25vw)]">{big}</span>
+          {/* Chinese characters are taller than the digits: smaller, so that they don't touch the next line. */}
+          <span className="type-count -ml-0.5 max-[380px]:text-[min(4.5rem,25vw)] [&:lang(zh)]:text-[3.5rem]">{big}</span>
           {/* Long in some languages: smaller, so that it stays beside the time. */}
           <span className={cn("normal-case", small.length > 12 ? "type-name" : "type-title")}>{small}</span>
         </p>
