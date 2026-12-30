@@ -1,5 +1,6 @@
 import { Check } from "lucide-react"
 
+import { SMALL } from "@/components/season/arena"
 import { Arena, Badge, Block, Dot, Name } from "@/components/season/Parts"
 import { roundsOf, slab, type Run, type SeasonTournament } from "@/components/season/season"
 import { TEXT } from "@/components/season/texts"
@@ -12,7 +13,7 @@ export function NextPick({ t, run, mainButton, onPick, onOpen }: { t: SeasonTour
   const mustPick = run.moment === "empty" || run.moment === "won"
   const title = { empty: TEXT.toDo, won: TEXT.toDo, picked: TEXT.yourPick, live: TEXT.live, out: TEXT.over(t.name) }[run.moment]
   return (
-    <Block title={title} over>
+    <Block title={title} over={mustPick}>
       {/* The key: another moment is another card, which arrives. */}
       <div key={run.moment} className="animate-arrive">
         {mustPick ? <ToPick t={t} run={run} mainButton={mainButton} onPick={onPick} onOpen={onOpen} /> : <Waiting t={t} run={run} onPick={onPick} onOpen={onOpen} />}
@@ -26,10 +27,10 @@ type CardProps = { t: SeasonTournament; run: Run; onPick: () => void; onOpen: ()
 function ToPick({ t, run, mainButton, onPick, onOpen }: CardProps & { mainButton: string }) {
   const [big, small] = run.left ?? ["", ""]
   return (
-    <div className="glass p-4 pt-[105px] short:pt-[80px] lg:min-h-[300px] lg:p-6" style={slab(t.court)}>
+    <div className="glass corner-22 p-4 pt-[105px] short:pt-[80px] lg:min-h-[300px] lg:p-6" style={slab(t.court)}>
       <button className="cover" onClick={onOpen} aria-label={t.name} />
-      <Arena t={t} crowd="full" length={220} className="absolute -top-[58px] left-1/2 origin-top -translate-x-1/2 short:scale-80 lg:hidden" />
-      <Arena t={t} crowd="full" length={350} className="absolute top-1/2 -right-4 hidden -translate-y-1/2 lg:block" />
+      <Arena t={t} crowd="full" size={224} className="absolute -top-[58px] left-1/2 origin-top -translate-x-1/2 short:scale-80 lg:hidden" />
+      <Arena t={t} crowd="full" size={350} className="absolute top-1/2 -right-4 hidden -translate-y-1/2 lg:block" />
       <div className="pointer-events-none relative lg:w-[330px]">
         {run.moment === "won" && run.player && (
           <p className="type-text mb-3 flex items-center gap-2">
@@ -61,14 +62,14 @@ function Waiting({ t, run, onPick, onOpen }: CardProps) {
   const { moment, player = "" } = run
   const out = moment === "out"
   return (
-    <div className="glass press p-4 lg:flex lg:items-center lg:gap-8 lg:p-6" style={slab(t.court)}>
+    <div className="glass corner-22 press p-4 lg:flex lg:items-center lg:gap-8 lg:p-6" style={slab(t.court)}>
       <button className="cover" onClick={onOpen} aria-label={t.name} />
-      <Arena t={t} crowd={out ? "out" : "full"} length={132} leans className="absolute -top-4 right-1 origin-top-right max-[380px]:scale-75 lg:hidden" />
+      <Arena t={t} crowd={out ? "out" : "full"} size={SMALL} leans className="absolute top-3.5 right-4 origin-top-right max-[359px]:scale-75 lg:hidden" />
       <div className="pointer-events-none relative flex flex-1 gap-4 lg:gap-6">
         <p className="type-name w-11 shrink-0 self-center text-center lg:text-4xl">{TEXT.shortRound(run.round, roundsOf(t))}</p>
         <div className="min-w-0 flex-1">
           {/* Beside the stadium. */}
-          <div className="max-[380px]:pr-[88px] min-[381px]:max-lg:pr-[122px]">
+          <div className="max-[359px]:pr-[86px] min-[360px]:max-lg:pr-[112px]">
             <h3><Name className="type-name">{t.name}</Name></h3>
             <Badge category={t.category} className="mt-1.5" />
           </div>
@@ -86,7 +87,7 @@ function Waiting({ t, run, onPick, onOpen }: CardProps) {
           {TEXT.change}
         </button>
       )}
-      <Arena t={t} crowd={out ? "out" : "full"} length={178} leans className={`-my-14 hidden lg:block ${moment === "picked" ? "" : "ml-auto"}`} />
+      <Arena t={t} crowd={out ? "out" : "full"} size={{ w: 130, h: 100 }} leans className={`hidden lg:block ${moment === "picked" ? "" : "ml-auto"}`} />
     </div>
   )
 }

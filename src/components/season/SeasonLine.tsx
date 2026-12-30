@@ -36,7 +36,7 @@ export function SeasonLine({ all, today, me }: { all: SeasonTournament[]; today:
 
   return (
     <Block title={TEXT.season}>
-      <div className="glass glass-clear @container p-4 lg:px-6">
+      <div className="glass glass-clear corner-22 @container p-4 lg:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <p className="type-name @max-[17rem]:[--size:1.375rem]">{TEXT.points(me.points)}</p>
           {me.rank && (

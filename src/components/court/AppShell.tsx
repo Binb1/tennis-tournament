@@ -16,8 +16,8 @@ import "@/components/pixel/pixel.css"
  * Structure is drawn with chalk lines; the net separates the header from the play area.
  */
 
-/** `wide`: desktop pages that need more than the phone column (the picks planner and its draw). */
-export function AppShell({ children, bare = false, wide = false }: { children: ReactNode; bare?: boolean; wide?: boolean }) {
+/** `wide`: desktop pages that need more than the phone column (the picks planner and its draw). `grain`: the court has the grain of the app. */
+export function AppShell({ children, bare = false, wide = false, grain = false }: { children: ReactNode; bare?: boolean; wide?: boolean; grain?: boolean }) {
   const { profile } = useAuth()
   const items: [string, string, LucideIcon][] = [
     ["/tournois", t("shell.navTournaments"), Trophy],
@@ -31,6 +31,7 @@ export function AppShell({ children, bare = false, wide = false }: { children: R
     <div
       className={cn(
         "page-surface flex min-h-svh flex-col overflow-x-clip text-chalk",
+        grain && "page-grain",
         !bare && "pb-(--tabbar) [--tabbar:calc(3.5rem+env(safe-area-inset-bottom))] md:[--tabbar:0px]",
       )}
     >

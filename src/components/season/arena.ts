@@ -40,17 +40,29 @@ const mix = (a: string, b: string, share: number) => "#" + channels(a).map((c, i
 /** Always the same text for the same number, as short as it can be. */
 const n = (value: number) => String(Math.round(value * 100) / 100)
 
+export type Size = number | { w: number; h: number }
+/** Every small stadium is as large as this box lets it be. */
+export const SMALL = { w: 104, h: 80 }
+
 /**
- * `length`: in px, from one end of the stadium to the other; lines and people are drawn for that size. `turn`: in degrees
- * from upright. The court is in the middle of the picture; `pad` is the room around the stadium, for its shadow.
+ * `size`: in px, from one end of the stadium to the other; or the box it fits in once turned, as wide or as high as it can be.
+ * Lines and people are drawn for that size. `turn`: in degrees from upright. What the eye sees of the stadium is in the middle
+ * of the picture (stands that are open on one side are not round their court); `pad` is the room around it, for its shadow.
  */
-export function arena(place: Place, { crowd = "day", length, turn }: { crowd?: Crowd; length: number; turn: number }) {
+export function arena(place: Place, { crowd = "day", size, turn }: { crowd?: Crowd; size: Size; turn: number }) {
   const look = lookOf(place)
   const stand = standOf(look)
-  const { bounds, tiers, seats, outline } = bowl(stand)
+  const { edge, tiers, seats, outline } = bowl(stand)
   const heights = levels(stand.tiers)
-  // 1 at full size. The last tier counts, even when it is only on some sides.
-  const points = length / 2 / (248 + (heights.at(-1)!.end + RIM) * SCALE)
+  const [cos, sin] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)]
+  // Its edge once turned, at full size.
+  const across = edge.map(([x, y]) => (cos * x - sin * y) * SCALE)
+  const down = edge.map(([x, y]) => (sin * x + cos * y) * SCALE)
+  const seen = { left: Math.min(...across), right: Math.max(...across), top: Math.min(...down), bottom: Math.max(...down) }
+  // 1 at full size. For a length, the last tier counts, even when it is only on some sides.
+  const points = typeof size === "number"
+    ? size / 2 / (248 + (heights.at(-1)!.end + RIM) * SCALE)
+    : Math.min(size.w / (seen.right - seen.left), size.h / (seen.bottom - seen.top))
   const unit = SCALE * points // px in one unit
   const small = points < 0.2
 
@@ -61,7 +73,6 @@ export function arena(place: Place, { crowd = "day", length, turn }: { crowd?: C
   /** The stands, lighter or darker. */
   const tone = (by: number) => lit(mix(stands, by < 0 ? "#000000" : "#ffffff", Math.abs(by)))
 
-  const [cos, sin] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)]
   /** Moves by some px of the screen, whatever the turn. */
   const moved = (dx: number, dy: number) => ` transform="translate(${n((cos * dx + sin * dy) / unit)} ${n((cos * dy - sin * dx) / unit)})"`
 
@@ -137,8 +148,8 @@ export function arena(place: Place, { crowd = "day", length, turn }: { crowd?: C
     if (look.roof && o > inner && (look.roof === "ring" || Math.abs(y) < reach)) continue
     if (free(x, y)) people[person] += `M${small ? `${Math.round(x)} ${Math.round(y)}` : `${n(x)} ${n(y)}`}h0`
   }
-  const [calm, size] = crowd === "full" ? [0.26, 1.12] : [0.42, 1]
-  const everyone = people.map((d, i) => line(d, lit(mix(wear[i], stands, calm)), 2 * size * Math.max(DOT / 2, least), ' stroke-linecap="round"')).join("")
+  const [calm, large] = crowd === "full" ? [0.26, 1.12] : [0.42, 1]
+  const everyone = people.map((d, i) => line(d, lit(mix(wear[i], stands, calm)), 2 * large * Math.max(DOT / 2, least), ' stroke-linecap="round"')).join("")
 
   /* ---------- the floor and the court ---------- */
 
@@ -160,11 +171,10 @@ export function arena(place: Place, { crowd = "day", length, turn }: { crowd?: C
 
   /* ---------- the picture ---------- */
 
-  const [x, y] = [Math.max(-bounds.left, bounds.right), Math.max(-bounds.top, bounds.bottom)]
   const pad = Math.ceil(12 + 40 * points)
-  const [width, height] = [Math.abs(cos) * x + Math.abs(sin) * y, Math.abs(sin) * x + Math.abs(cos) * y].map((half) => 2 * Math.ceil(half * unit))
+  const [width, height] = [seen.right - seen.left, seen.bottom - seen.top].map((side) => side * points)
   const [W, H] = [width + 2 * pad, height + 2 * pad]
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${-W / 2} ${-H / 2} ${W} ${H}"><defs>`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n(W)}" height="${n(H)}" viewBox="${n(seen.left * points - pad)} ${n(seen.top * points - pad)} ${n(W)} ${n(H)}"><defs>`
     + `<filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${n((10 * points + 1) / unit)}"/></filter>`
     + `<path id="b" d="${tiers.map((tier) => tier.floor).join("")}${outline(WALL + 2)}" stroke-linejoin="${look.pit.facets === "round" ? "round" : "miter"}"/>`
     + tiers.map((tier, i) => shape(`f${i}`, tier.floor) + shape(`s${i}`, tier.seats)).join("")

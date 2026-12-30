@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 
-import { arena, type Crowd } from "@/components/season/arena"
+import { arena, type Crowd, type Size } from "@/components/season/arena"
 import type { SeasonTournament } from "@/components/season/season"
 import { TEXT } from "@/components/season/texts"
 import { CategoryBadge } from "@/components/court/PointsStake"
@@ -9,23 +9,23 @@ import { cn } from "@/lib/utils"
 
 /** Drawn once for each size and crowd. */
 const drawings = new Map<string, ReturnType<typeof arena> & { src: string }>()
-function drawing(t: SeasonTournament, crowd: Crowd, length: number, turn: number) {
-  const key = [t.name, crowd, length, turn].join()
+function drawing(t: SeasonTournament, crowd: Crowd, size: Size, turn: number) {
+  const key = JSON.stringify([t.name, crowd, size, turn])
   let picture = drawings.get(key)
   if (!picture) {
-    const drawn = arena(t, { crowd, length, turn })
+    const drawn = arena(t, { crowd, size, turn })
     drawings.set(key, (picture = { ...drawn, src: `data:image/svg+xml,${drawn.svg.replace(/[%#<>"]/g, encodeURIComponent)}` }))
   }
   return picture
 }
 
 /**
- * The stadium of a tournament, lying on its card like an object. `length`: in px, from end to end. As in the app, the big
- * ones lean a little to the left; the ones of a list (`leans`) lean to the right, all the same way. Its box is the stadium
- * alone: the shadow goes over it.
+ * The stadium of a tournament, lying on its card like an object. `size`: in px, from end to end, or the
+ * box it fits in. As in the app, the big ones lean a little to the left; the ones of a list (`leans`) lean to the right, all
+ * the same way. Its box is what the eye sees of the stadium: the shadow goes over it.
  */
-export function Arena({ t, crowd = "day", length, leans = false, className }: { t: SeasonTournament; crowd?: Crowd; length: number; leans?: boolean; className?: string }) {
-  const { src, width, height, pad } = drawing(t, crowd, length, leans ? 108 : 82)
+export function Arena({ t, crowd = "day", size, leans = false, className }: { t: SeasonTournament; crowd?: Crowd; size: Size; leans?: boolean; className?: string }) {
+  const { src, width, height, pad } = drawing(t, crowd, size, leans ? 108 : 82)
   return (
     <span className={cn("pointer-events-none block shrink-0", className)} style={{ width, height }}>
       <img src={src} width={width + 2 * pad} height={height + 2 * pad} alt="" draggable={false} className="max-w-none select-none" style={{ margin: -pad }} />
@@ -104,7 +104,7 @@ export function Ball({ className }: { className?: string }) {
 export function Block({ title, over = false, children }: { title: string; over?: boolean; children: ReactNode }) {
   return (
     <section className="mb-5 lg:mb-9">
-      <h2 className={cn("type-head", over ? "mb-10 lg:mb-6" : "mb-3")}>{title}</h2>
+      <h2 className={cn("type-head", over ? "mb-10 lg:mb-6" : "mb-2.5")}>{title}</h2>
       {children}
     </section>
   )

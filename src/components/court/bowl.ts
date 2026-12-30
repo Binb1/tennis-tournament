@@ -153,6 +153,8 @@ export function bowl({ pit, tiers }: Stand) {
   const random = seeded(4)
   const seats: Seat[] = []
   const bounds = { left: 0, right: 0, top: 0, bottom: 0 }
+  /** The points of its outer edge. */
+  const edge: Point[] = []
 
   const drawn = levels(tiers).map((level, i) => {
     const { walkway, first, end } = level
@@ -160,6 +162,7 @@ export function bowl({ pit, tiers }: Stand) {
     const from = i ? first - 3 : first - 4 // the seats' floor starts just before the first row
     const areas = (a: number, b: number, grow = 0) => (grow ? runsOf(walls, level, grow) : runs).map((run) => area(run, a - grow, b + grow)).join("")
     for (const [x, y] of runsOf(walls, level, RIM).flatMap((run) => line(run, end + RIM))) {
+      edge.push([x, y])
       bounds.left = Math.min(bounds.left, x)
       bounds.right = Math.max(bounds.right, x)
       bounds.top = Math.min(bounds.top, y)
@@ -219,7 +222,7 @@ export function bowl({ pit, tiers }: Stand) {
     }
   }
 
-  return { bounds, tiers: drawn, seats, boards: walls.map(boardsOf).join(""), outline: (o: number) => `${path(line(whole, o))}Z` }
+  return { bounds, edge, tiers: drawn, seats, boards: walls.map(boardsOf).join(""), outline: (o: number) => `${path(line(whole, o))}Z` }
 }
 
 /** The advertising boards of a wall: dashes that never go over a corner. */

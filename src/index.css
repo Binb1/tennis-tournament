@@ -536,6 +536,29 @@
   --micro-color: var(--color-chalk);
 }
 
+/* The court with the grain of the app instead of its own: one plain colour, printed. The tile is laid with one of its points
+   on each point of the screen, so it is crisp on every screen. Its strength is in the file, and its mean is the middle grey,
+   which changes no colour. */
+@layer utilities {
+  .page-surface.page-grain {
+    background-image: var(--surface-light), url("./assets/grain.png");
+    background-size: auto, 384px;
+    background-blend-mode: normal, overlay;
+    @media (resolution >= 1.5dppx) {
+      background-size: auto, 256px;
+    }
+    @media (resolution >= 2dppx) {
+      background-size: auto, 192px;
+    }
+    @media (resolution >= 2.5dppx) {
+      background-size: auto, 153.6px;
+    }
+    @media (resolution >= 3dppx) {
+      background-size: auto, 128px;
+    }
+  }
+}
+
 /* Every court is tuned so that full chalk just reaches 4.5:1 on it: small text can't be faded there. On an app page the
    text-chalk/NN steps are all full chalk, size and weight make the difference. */
 @layer utilities {
@@ -799,50 +822,61 @@
 /* A low phone: the big stadium gets smaller, and the main action stays on the first screen. */
 @custom-variant short (@media (max-height: 700px) and (max-width: 1023px));
 
-/* A slab of glass: the colour of a court (--slab), the page blurred behind it, a rim, a soft shadow. The colour is a little
-   purer, as the page behind greys it. Without --slab: the page's own court, darker. */
+/* The corners of the app, which start further along the edge than those of a circle and turn more softly. `corner-22`: the
+   app's radius, in px. Where the browser only knows circles, a circle. */
+@utility corner-* {
+  border-radius: calc(--value(integer) * 1px);
+  @supports (corner-shape: squircle) {
+    border-radius: calc(--value(integer) * 1.528px);
+    corner-shape: superellipse(1.7);
+  }
+}
+
+/* A slab, as every card of the app: the colour of a court (--slab), a bright edge, its shadow on the page. It is opaque, so
+   the grain of the court stops at its edge. With less of --slab-share: some of the page's court, greyer, is mixed in. */
 @utility glass {
   position: relative;
-  border-radius: 22px;
-  background-color: color-mix(in srgb, oklch(from var(--slab, var(--color-ink)) l calc(c * 1.07) h) var(--slab-share, 80%), transparent);
-  background-image: linear-gradient(rgb(255 255 255 / 0.05), transparent 4rem);
-  box-shadow: 0 1px 2px rgb(10 8 24 / 0.2), 0 12px 24px -8px rgb(10 8 24 / 0.42);
-  backdrop-filter: blur(14px) saturate(0.2);
+  background-color: color-mix(in srgb, var(--slab, var(--color-ink)) var(--slab-share, 100%), var(--under, oklch(from var(--color-clay) l calc(c * 0.2) h)));
+  box-shadow: 0 5px 18px rgb(0 0 0 / 0.35);
   &::before {
     @apply rim;
   }
+}
+/* The bright edge, as thick all round: the light falls on it from above, and fades down the sides. */
+@utility rim {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--rim, #fff);
+  border-radius: inherit;
+  corner-shape: inherit;
+  mask: linear-gradient(rgb(0 0 0 / var(--rim-top, 90%)), rgb(0 0 0 / var(--rim-share, 32%)) 2.5rem);
+  pointer-events: none;
+}
+/* For what belongs to no tournament: the page's own court, darker. */
+@utility glass-clear {
+  --slab-share: 36%;
+  --under: var(--color-clay);
+}
+/* What lies over the page while it moves: real glass, the page blurred behind it. */
+@utility glass-see {
+  @apply glass;
+  background-color: color-mix(in srgb, var(--slab, var(--color-ink)) var(--slab-share, 80%), transparent);
+  backdrop-filter: blur(14px);
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--slab, color-mix(in srgb, var(--color-ink) 45%, var(--color-clay)));
     backdrop-filter: none;
   }
 }
-/* The rim of light: 1px, the same all round. At the top it is brighter, never thicker. */
-@utility rim {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    color-mix(in srgb, var(--rim, #fff) var(--rim-top, 85%), transparent),
-    color-mix(in srgb, var(--rim, #fff) var(--rim-share, 36%), transparent) 2.75rem
-  );
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-/* For what belongs to no tournament: the court under it, darkened. */
-@utility glass-clear {
-  --slab-share: 36%;
-  backdrop-filter: blur(14px);
-}
 
-/* A tile of the calendar: the same glass, without its own blur (there are dozens). */
+/* A tile of the calendar: the same slab, smaller. */
 @utility tile {
   position: relative;
-  background-color: color-mix(in srgb, var(--slab) var(--slab-share, 100%), transparent);
-  box-shadow: 0 4px 10px -4px rgb(10 8 24 / 0.5);
+  background-color: color-mix(in srgb, var(--slab) var(--slab-share, 100%), var(--color-clay));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
   &::before {
     @apply rim;
+    border-width: 1px;
   }
 }
 /* What steps back, as a tournament I do not play: clear glass, no colour, no shadow, a thin quiet rim. */
@@ -851,7 +885,6 @@
   --slab-share: 10%;
   --rim-top: 24%;
   --rim-share: 24%;
-  background-image: none;
   box-shadow: none;
 }
 /* What is on now: its rim is ball yellow, the same all round. */
@@ -863,10 +896,10 @@
 
 /* A card springs down a little under the finger. */
 @utility press {
-  transition: scale 0.22s var(--ease-serve);
+  transition: scale 0.24s var(--ease-serve);
   &:active,
   &:has(> .cover:active) {
-    scale: 0.975;
+    scale: 0.97;
   }
   @media (prefers-reduced-motion: reduce) {
     transition: none;

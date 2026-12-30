@@ -25,7 +25,7 @@ export function ThisWeek({ all, today, onOpen }: { all: SeasonTournament[]; toda
           return (
             <li
               key={id}
-              className={cn("flex min-h-[104px] flex-col items-start p-3", list.length ? "glass [--rim-share:55%] [--slab-share:72%]" : "tile glass-off rounded-[22px]", on && "rim-ball")}
+              className={cn("corner-22 flex min-h-[104px] flex-col items-start p-3", list.length ? "glass [--slab-share:72%]" : "tile glass-off", on && "rim-ball")}
               style={list.length ? ({ ...(!on && { "--rim": color }), "--slab": `oklch(from ${color} 0.37 calc(c * 0.75) h)` } as CSSProperties) : undefined}
             >
               <Badge category={id} quiet={!list.length} className="mb-2 lg:mb-3" />

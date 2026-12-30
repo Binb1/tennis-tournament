@@ -71,7 +71,7 @@ export function Sheet({ open, onClose, className, style, object, children }: {
     <dialog
       ref={dialog}
       aria-labelledby="sheet-title"
-      className={cn("sheet glass fixed! max-md:rounded-b-none", className)}
+      className={cn("sheet glass-see corner-22 fixed! max-md:rounded-b-none", className)}
       style={style}
       onCancel={(e) => {
         e.preventDefault()

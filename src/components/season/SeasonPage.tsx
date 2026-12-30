@@ -29,10 +29,12 @@ type Props = {
   onJoin: (id: string, joined: boolean) => void
   /** The look of the main action: btn-ball, or the site's btn btn-chalk. */
   mainButton?: string
+  /** The grain of the court, as on the backgrounds of the app. */
+  grain?: boolean
 }
 
 /** The Tournaments page: what to do now, this week, my season, then the whole year as a list or as a calendar. */
-export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin, mainButton = "btn-ball" }: Props) {
+export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin, mainButton = "btn-ball", grain = true }: Props) {
   // What the sheet shows ("players", or a tournament) stays while it goes away.
   const [sheet, setSheet] = useState({ open: false, shows: "" })
   const [left, setLeft] = useState<SeasonTournament | null>(null)
@@ -85,7 +87,7 @@ export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin,
   }
 
   return (
-    <AppShell wide>
+    <AppShell wide grain={grain}>
       <div className="mx-auto max-w-[720px]" onClickCapture={remember}>
         {/* Its height ends on a whole pixel, and all the cards under it too: sharp rims. */}
         <div className="pb-[0.2px] md:pb-[0.6px]">
@@ -111,7 +113,7 @@ export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin,
         onClose={close}
         className={shown ? "[--slab-share:90%]" : "[--slab-share:62%]"}
         style={shown && slab(shown.court)}
-        object={shown && <Arena t={shown} crowd={crowdOf(shown, today, run)} length={250} className="absolute -top-[40px] left-1/2 -translate-x-1/2" />}
+        object={shown && <Arena t={shown} crowd={crowdOf(shown, today, run)} size={250} className="absolute -top-[40px] left-1/2 -translate-x-1/2" />}
       >
         {shown ? (
           <TournamentDetails t={shown} run={run?.id === shown.id ? run : undefined} today={today} left={left?.id === shown.id} mainButton={mainButton} onPick={() => open("players")} onJoin={(joined) => join(shown, joined)} />
@@ -132,7 +134,7 @@ export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin,
         )}
       </Sheet>
       {left && !sheet.open && (
-        <YouLeft t={left} className="glass animate-arrive fixed! inset-x-4 bottom-[calc(var(--tabbar)+0.75rem)] z-20 mx-auto max-w-md rounded-[26px] [--slab-share:94%] [--slab:var(--color-ink)]" onUndo={() => join(left, true)} />
+        <YouLeft t={left} className="glass-see animate-arrive fixed! inset-x-4 bottom-[calc(var(--tabbar)+0.75rem)] z-20 mx-auto max-w-md rounded-[26px] [--slab-share:94%] [--slab:var(--color-ink)]" onUndo={() => join(left, true)} />
       )}
     </AppShell>
   )
@@ -170,7 +172,7 @@ function Year({ children }: { children: (view: View) => React.ReactNode }) {
   return (
     <section ref={top} className="relative">
       <h2 className="type-head mb-3 lg:absolute lg:top-[15px] lg:left-0">{TEXT.year}</h2>
-      <div role="group" aria-label={TEXT.year} className="glass glass-clear max-lg:sticky! max-lg:top-3 z-10 mb-5 grid grid-cols-2 rounded-full p-1 [--slab-share:58%] lg:ml-auto lg:w-80">
+      <div role="group" aria-label={TEXT.year} className="glass-see glass-clear max-lg:sticky! max-lg:top-3 z-10 mb-5 grid grid-cols-2 rounded-full p-1 [--slab-share:58%] lg:ml-auto lg:w-80">
         {(["list", "calendar"] as const).map((v) => (
           <button
             key={v}

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 const GROW: Record<Category, number> = { atp250: 3, atp500: 4, masters1000: 6, grand_slam: 8 }
 
 /** The least width of a tile, in px at the normal text size: its name is on one line, beside its stadium and its mark. */
-const leastOf = (t: SeasonTournament, mark: number) => Math.max(isSlam(t) ? 130 : 66, t.place.length * 9.4 + 26) + (isSlam(t) ? 98 : 0) + mark
+const leastOf = (t: SeasonTournament, mark: number) => Math.max(isSlam(t) ? 130 : 66, t.place.length * 9.4 + 26) + (isSlam(t) ? 86 : 0) + mark
 type Least = (t: SeasonTournament) => number
 
 /** Between two tiles. */
@@ -92,7 +92,7 @@ export function Calendar({ all, today, run, pastOpen, onPast, onOpen }: { all: S
         ))}
       </p>
       {past.length > 0 && (
-        <button className="tile glass-off flex min-h-11 w-full flex-wrap items-center justify-between rounded-[13px] pr-3 pl-4 md:hidden" aria-expanded={pastOpen} onClick={() => onPast(!pastOpen)}>
+        <button className="tile glass-off flex min-h-11 w-full flex-wrap items-center justify-between corner-13 pr-3 pl-4 md:hidden" aria-expanded={pastOpen} onClick={() => onPast(!pastOpen)}>
           <span className="type-text">{TEXT.fromTo(past[0].name, past[past.length - 1].name)}</span>
           <span className="type-text flex items-center gap-2">
             {TEXT.points(sumPoints(past.flatMap((m) => m.list)))}
@@ -148,7 +148,7 @@ function Tile({ t, width, mark, crowd, when, label, onOpen }: { t: SeasonTournam
       aria-label={label}
       onClick={() => onOpen(t.id)}
       className={cn(
-        "tile press flex min-h-[58px] flex-wrap items-center justify-between gap-x-2 rounded-[13px] px-2.5 py-1.5 text-left lg:min-h-[66px] lg:px-3",
+        "tile press flex min-h-[58px] flex-wrap items-center justify-between gap-x-2 corner-13 px-2.5 py-1.5 text-left lg:min-h-[66px] lg:px-3",
         !mine && "glass-off",
         !mine && when === "now" && "[--rim-share:55%] [--rim-top:55%] [--slab-share:18%]",
         mine && when === "past" && "shadow-none [--rim-share:30%] [--rim-top:45%] [--slab-share:72%]",
@@ -162,7 +162,7 @@ function Tile({ t, width, mark, crowd, when, label, onOpen }: { t: SeasonTournam
         <Badge category={t.category} short quiet={when === "past"} className="mt-1 py-0.5" />
       </span>
       {mark}
-      {isSlam(t) && <Arena t={t} crowd={crowd === "full" ? "full" : "day"} length={92} className={cn("-my-3 -mr-1 max-[340px]:-ml-7 max-[340px]:origin-right max-[340px]:scale-75", when === "past" && "opacity-60")} />}
+      {isSlam(t) && <Arena t={t} crowd={crowd === "full" ? "full" : "day"} size={{ w: 88, h: 50 }} className={cn("-my-1 -mr-0.5", when === "past" && "opacity-60")} />}
     </button>
   )
 }

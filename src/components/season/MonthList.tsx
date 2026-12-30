@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react"
 import type { MouseEvent, ReactNode } from "react"
 import { flushSync } from "react-dom"
 
+import { SMALL } from "@/components/season/arena"
 import { Arena, Badge, LevelCount, Name, OnNow } from "@/components/season/Parts"
 import { crowdOf, slab, countCategories, dayOf, isOn, isSlam, monthsOf, shortMonth, sumPoints, type Month, type Run, type SeasonTournament } from "@/components/season/season"
 import { stateOf, TEXT } from "@/components/season/texts"
@@ -40,7 +41,7 @@ export function MonthList({ all, today, month: opened, onMonth, ...line }: Props
   return (
     <div className="[overflow-anchor:none]">
       {current && (
-        <section className="glass px-3 pt-5 pb-1.5 min-[375px]:px-4 lg:px-6 [--rim-share:70%] [--rim-top:100%]" style={slab(current.court)}>
+        <section className="glass corner-22 px-3 pt-5 pb-1.5 min-[375px]:px-4 lg:px-6" style={slab(current.court)}>
           <div className="flex flex-wrap items-baseline gap-x-3 pb-3">
             <h3 className="type-title">{current.name}</h3>
             <MonthFacts month={current} />
@@ -50,7 +51,7 @@ export function MonthList({ all, today, month: opened, onMonth, ...line }: Props
       )}
       <ol className="mt-4 space-y-3">
         {ahead.map((month) => (
-          <li key={month.key} className={cn("glass", !fold(month).open && "press")} style={slab(month.court)}>
+          <li key={month.key} className={cn("glass corner-22", !fold(month).open && "press")} style={slab(month.court)}>
             <Fold {...fold(month)} className="px-4 pt-3 pb-3.5 lg:px-6 [&>svg]:top-4" inside={<div className="px-3 pb-1.5 min-[375px]:px-4 lg:px-6">{lines(month)}</div>}>
               <span className="flex flex-wrap items-baseline gap-x-3 pr-7">
                 <span className="type-name">{month.name}</span>
@@ -68,7 +69,7 @@ export function MonthList({ all, today, month: opened, onMonth, ...line }: Props
       {past.length > 0 && (
         <>
           <h3 className="type-text mt-8 mb-2.5">{TEXT.alreadyPlayed}</h3>
-          <ol className="tile glass-off rounded-[22px] divide-y divide-chalk/15">
+          <ol className="tile glass-off corner-22 divide-y divide-chalk/15">
             {past.map((month) => (
               <li key={month.key}>
                 <Fold {...fold(month)} className="px-4 py-3 lg:px-6" inside={<div className="px-3 pb-1.5 min-[375px]:px-4 lg:px-6">{lines(month)}</div>}>
@@ -102,7 +103,7 @@ function MonthFacts({ month: { list } }: { month: Month }) {
 function Fold({ open, onToggle, className, inside, children }: { open: boolean; onToggle: (e: MouseEvent) => void; className: string; inside: ReactNode; children: ReactNode }) {
   return (
     <>
-      <button className={cn("relative block w-full rounded-[22px] text-left", className)} aria-expanded={open} onClick={onToggle}>
+      <button className={cn("corner-22 relative block w-full text-left", className)} aria-expanded={open} onClick={onToggle}>
         {children}
         <ChevronDown className={cn("absolute top-3 right-4 size-5 transition-transform lg:right-6", open && "rotate-180")} strokeWidth={2.5} aria-hidden="true" />
       </button>
@@ -123,8 +124,9 @@ function Lines({ list, ...props }: { list: SeasonTournament[] } & Pick<Props, "t
 }
 
 /**
- * The day, the official name (over it, "On now"), its level and where I stand in it. At the right its stadium, on the same axis for all; before
- * it, the button to join (with very large text there is no room for the stadium, as in the app). A Grand Slam has a bigger one, on a phone above its name.
+ * The day, the official name (over it, "On now"), its level and where I stand in it. At the right its stadium, before it the
+ * button to join (with very large text there is no room for the stadium, as in the app). Every line has the same height; only
+ * a Grand Slam has more, for a bigger stadium, on a phone above its name.
  */
 function Line({ t, today, run, onOpen, onJoin }: { t: SeasonTournament } & Pick<Props, "today" | "run" | "onOpen" | "onJoin">) {
   const slam = isSlam(t)
@@ -139,16 +141,16 @@ function Line({ t, today, run, onOpen, onJoin }: { t: SeasonTournament } & Pick<
       </button>
     )
   return (
-    <li data-on={on || undefined} className={cn("press relative flex min-h-[96px] items-center gap-x-2.5 py-2 lg:min-h-[104px] lg:gap-x-4 has-[+[data-on]]:border-transparent", on && "border-transparent py-[18px]", slam && "max-lg:pt-[178px] lg:min-h-[140px]", slam && !on && "max-lg:pb-3")}>
+    <li data-on={on || undefined} className={cn("press relative flex min-h-[116px] items-center gap-x-2.5 py-2 lg:gap-x-4 has-[+[data-on]]:border-transparent", on && "border-transparent", slam && "max-lg:pt-[178px] max-lg:pb-3.5 lg:min-h-[140px]")}>
       {/* What is on now is lit: a lighter ground, and an even rim of ball yellow. */}
-      <button className={cn("cover -mx-2 rounded-2xl", on && "rim-ball inset-y-1.5 bg-chalk/9 before:rim lg:-mx-3.5")} onClick={() => onOpen(t.id)} aria-label={[t.name, on && TEXT.onNow, state, points].filter(Boolean).join(", ")} />
-      {slam && <Arena t={t} crowd={crowd} length={210} className="absolute top-3 left-1/2 -translate-x-1/2 lg:hidden" />}
+      <button className={cn("cover corner-16 -mx-2", on && "rim-ball inset-y-[3px] bg-chalk/9 before:rim lg:-mx-3.5")} onClick={() => onOpen(t.id)} aria-label={[t.name, on && TEXT.onNow, state, points].filter(Boolean).join(", ")} />
+      {slam && <Arena t={t} crowd={crowd} size={210} className="absolute top-3 left-1/2 -translate-x-1/2 lg:hidden" />}
       <p className="pointer-events-none relative w-9 shrink-0 text-center lg:w-10">
-        <span className="type-name block">{dayOf(t.start)}</span>
-        <span className="type-label block">{shortMonth(t.start)}</span>
+        <span className="type-name block [--size:2rem]">{dayOf(t.start)}</span>
+        <span className="block font-sans text-[0.8125rem] leading-4 font-semibold uppercase">{shortMonth(t.start)}</span>
       </p>
       <div className="pointer-events-none relative min-w-0 flex-1">
-        {on && <OnNow className="mb-1.5" />}
+        {on && <OnNow className="mb-1" />}
         <Name className={cn("type-name", !slam && "max-lg:[--size:1.375rem]")}>{t.name}</Name>
         <p className="type-text mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-2.5">
           {/* The longest one is short on a small phone, to leave room for the state. */}
@@ -160,8 +162,8 @@ function Line({ t, today, run, onOpen, onJoin }: { t: SeasonTournament } & Pick<
         </p>
       </div>
       {join("mr-4 max-lg:hidden")}
-      <span className={cn("relative h-16 w-16 shrink-0 min-[350px]:w-20 @max-[14rem]:hidden lg:w-[116px]", slam && "max-lg:hidden")}>
-        <Arena t={t} crowd={crowd} length={slam ? 144 : 100} leans className={cn("absolute top-1/2 left-1/2 -translate-1/2", !slam && "max-[349px]:scale-62 min-[350px]:max-lg:scale-76")} />
+      <span className={cn("relative h-20 w-[78px] shrink-0 min-[360px]:w-[104px] @max-[14rem]:hidden", slam && "max-lg:hidden lg:w-[142px]")}>
+        <Arena t={t} crowd={crowd} size={slam ? { w: 142, h: 112 } : SMALL} leans className="absolute top-1/2 right-0 origin-right -translate-y-1/2 max-[359px]:scale-75" />
       </span>
     </li>
   )
