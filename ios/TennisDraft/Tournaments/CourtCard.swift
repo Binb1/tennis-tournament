@@ -82,13 +82,16 @@ struct PickCourt: View {
         } right: {
             if let player { opponent(of: player) } else { Text(points).font(.display(24, relativeTo: .title3)).textCase(.uppercase) }
         } back: {
-            if let player {
-                OpenRoundRow(store: store, round: round, player: player, settled: settled) { name(player) } action: { sheet = .round(round) }
-                    .accessibilityLabel(Text(verbatim: [player.name, detail.matchLine(player, in: round)].compactMap { $0 }.joined(separator: ", ")))
-                    .accessibilityHint(Text(.tournamentChange))
-            } else {
-                noPick
+            VStack(spacing: 0) {
+                if let player {
+                    OpenRoundRow(store: store, round: round, player: player) { name(player) } action: { sheet = .round(round) }
+                        .accessibilityLabel(Text(verbatim: [player.name, detail.matchLine(player, in: round)].compactMap { $0 }.joined(separator: ", ")))
+                        .accessibilityHint(Text(.tournamentChange))
+                } else {
+                    noPick
+                }
             }
+            .settling(player, settled)
         } beside: {
             LockLine(round: round, toDo: player == nil)
         }
@@ -111,13 +114,15 @@ struct PickCourt: View {
         let first = player.name == player.familyName ? nil : String(player.name.prefix { $0 != " " })
         return VStack(alignment: .leading, spacing: 0) {
             AdaptiveStack(spacing: Space.header) {
-                FlagDisc(player: player, size: 38)
-                Group {
-                    if let first { Text(first).textCase(.uppercase) } else { Text(.tournamentMyPick) }
+                HStack(spacing: Space.header) {
+                    FlagDisc(player: player, size: 38)
+                    Group {
+                        if let first { Text(first).textCase(.uppercase) } else { Text(.tournamentMyPick) }
+                    }
+                    .font(.display(28, relativeTo: .title2)).lineLimit(1).minimumScaleFactor(0.7)
+                    if let ranking = player.ranking { Text(verbatim: "#\(ranking)").font(.headline).monospacedDigit() }
                 }
-                .font(.display(28, relativeTo: .title2)).lineLimit(1).minimumScaleFactor(0.7)
-                if let ranking = player.ranking { Text(verbatim: "#\(ranking)").font(.headline).monospacedDigit() }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Text(.tournamentChange).chip().fixedSize()
             }
             Text(player.familyName).font(.display(66)).textCase(.uppercase).lineLimit(1).minimumScaleFactor(0.3)
@@ -146,7 +151,7 @@ struct Statement: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             ViewThatFits(in: .horizontal) {
-                ForEach([36, 33, 30], id: \.self) { Text(title).font(.display($0)).lineLimit(1) }
+                ForEach([34, 31, 28], id: \.self) { Text(title).font(.display($0)).lineLimit(1) }
                 Text(title).font(.display(34)).lineSpacing(-5)
             }
             .textCase(.uppercase)
@@ -181,7 +186,8 @@ struct LockLine: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Countdown(left: left).foregroundStyle(toDo ? .ball : .white).layoutPriority(1)
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "\(String(localized: .tournamentRunLocksIn(left: formatLeft(left)))), \(date)"))
                 if !planned, left > 0, left < 3600 { BallBoyRun() }
             }
         }
@@ -199,8 +205,8 @@ private struct Countdown: View {
     let left: TimeInterval
 
     var body: some View {
-        let text = formatLeft(left, seconds: left < 3600)
-        // In French the unit is apart: "17 h 25 min".
+        // In French the unit is apart, "17 h 25 min": here by a hair.
+        let text = formatLeft(left, seconds: left < 3600).replacing("\u{a0}", with: "\u{200a}")
         let parts = text.matches(of: /[\d<]+\s?[^\d\s]+/).map { String($0.output) }
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(parts.first ?? text).font(.display(48, relativeTo: .largeTitle)).rolling(parts.first, down: true)
@@ -208,8 +214,6 @@ private struct Countdown: View {
         }
         .lineLimit(1).minimumScaleFactor(0.5)
         .padding(.vertical, -6) // the font's own air
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(text))
     }
 }
 
@@ -228,8 +232,10 @@ struct StepRow: View {
 
     var body: some View {
         AdaptiveStack(spacing: Space.item) {
-            Text(roundShort(step.round.name)).font(.display(30, relativeTo: .title2)).lineLimit(1).frame(minWidth: 44, alignment: .leading)
-            if let player = step.player { FlagDisc(player: player, size: 38) }
+            HStack(spacing: Space.item) {
+                Text(roundShort(step.round.name)).font(.display(30, relativeTo: .title2)).lineLimit(1).frame(minWidth: 44, alignment: .leading)
+                if let player = step.player { FlagDisc(player: player, size: 38) }
+            }
             VStack(alignment: .leading, spacing: 0) {
                 Text(step.player?.name ?? roundName(step.round.name)).font(.headline).strikethrough(step.state == .lost)
                 if let line { Text(line).font(.footnote).foregroundStyle(.quiet) }
@@ -242,7 +248,7 @@ struct StepRow: View {
             case .inPlay: LiveDot()
             default:
                 VStack(spacing: 2) {
-                    if let animated { PixelResult(kind: step.state == .won ? .won : .lost, id: animated) }
+                    if let animated { PixelResult(kind: step.state == .won ? .won : .lost, id: animated).padding(.top, -16) } // only the balls fly there
                     Text(step.word).font(.subheadline.weight(.semibold))
                 }
             }
@@ -287,8 +293,11 @@ struct RankCourt: View {
         } back: {
             VStack(alignment: .leading, spacing: -6) {
                 if opens { Text(title).font(.headline).chevron() } else { Text(title).font(.headline) }
-                Text(verbatim: rankOrdinal(row.rank)).font(.display(92)).textCase(.uppercase).rolling(row.rank).lineLimit(1).minimumScaleFactor(0.5)
-                Text(verbatim: String(localized: .profileOutOf(count: String(count))) + (row.tied ? String(localized: .tournamentTied) : "")).font(.headline)
+                AdaptiveStack(alignment: .firstTextBaseline, spacing: Space.item) {
+                    Text(verbatim: rankOrdinal(row.rank)).font(.display(92)).textCase(.uppercase).rolling(row.rank).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1)
+                    Text(verbatim: String(localized: .profileOutOf(count: String(count))) + (row.tied ? String(localized: .tournamentTied) : "")).font(.headline)
+                }
+                .padding(.bottom, -8) // the font's own air
             }
         } beside: {
             Color.clear.frame(height: 0)

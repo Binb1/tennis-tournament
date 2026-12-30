@@ -30,7 +30,7 @@ struct LeaguesView: View {
                     Section {
                         GlassEffectContainer {
                             VStack(spacing: Space.item) {
-                                Button(.leaguesCreateTitle) { form = .create }.buttonStyle(.primary)
+                                Button(.leaguesCreateTitle) { form = .create }.buttonStyle(leagues.isEmpty ? .primary : .secondary)
                                 Button(.leaguesJoinTitle) { form = .join() }.buttonStyle(.secondary)
                             }
                         }

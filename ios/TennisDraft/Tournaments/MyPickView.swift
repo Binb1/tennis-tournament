@@ -67,11 +67,12 @@ struct MyPickView: View {
             Section {
                 ForEach(steps) { step in
                     if step.state == .open {
-                        OpenRoundRow(store: store, round: step.round, player: step.player, settled: settled) {
+                        OpenRoundRow(store: store, round: step.round, player: step.player) {
                             TimelineView(.periodic(from: .now, by: 30)) { context in
                                 StepRow(step: step, detail: detail, now: context.date, warning: step.player.flatMap { detail.earlierClash($0, in: step.round) }?.meetsShort)
                             }
                         } action: { sheet = .round(step.round) }
+                        .settling(step.player, settled)
                         .rowGround(.shade)
                     } else {
                         resultRow(step)
@@ -129,7 +130,7 @@ struct MyPickView: View {
                     case "lost": .shellResultLost
                     default: .shellResultPending
                     }
-                    HStack(spacing: Space.item) {
+                    AdaptiveStack(spacing: Space.item) {
                         FlagDisc(player: champion)
                         RowLabel(title: champion.name, subtitle: worth)
                         Text(result).chip()
@@ -142,7 +143,7 @@ struct MyPickView: View {
     }
 }
 
-/// A pick just saved drops into its place with a small spring, under a flash of the accent: once the sheet it was made in
+/// A pick just saved drops into its place with a small spring, under a flash of light: once the sheet it was made in
 /// has closed, and only if it changed.
 private struct Settling: ViewModifier {
     private struct Drop { var scale = 1.0, light = 0.0 }
@@ -158,14 +159,14 @@ private struct Settling: ViewModifier {
             .keyframeAnimator(initialValue: Drop(), trigger: drops) { view, drop in
                 view
                     .scaleEffect(reduceMotion ? 1 : drop.scale)
-                    .background { Rectangle().fill(.ball.opacity(drop.light)).padding(.horizontal, -Space.card).padding(.vertical, -Space.row) }
+                    .background { Rectangle().fill(.white.opacity(drop.light)).padding(.horizontal, -Space.card).padding(.vertical, -Space.row) }
             } keyframes: { _ in
                 KeyframeTrack(\.scale) {
-                    CubicKeyframe(1.08, duration: 0.12)
+                    CubicKeyframe(1.05, duration: 0.12)
                     SpringKeyframe(1, duration: 0.6, spring: .bouncy)
                 }
                 KeyframeTrack(\.light) {
-                    CubicKeyframe(0.4, duration: 0.12)
+                    CubicKeyframe(0.3, duration: 0.12)
                     CubicKeyframe(0, duration: 0.8)
                 }
             }
@@ -177,18 +178,20 @@ private struct Settling: ViewModifier {
     }
 }
 
+extension View {
+    func settling(_ player: Player?, _ settled: Int) -> some View { modifier(Settling(player: player, settled: settled)) }
+}
+
 /// A round still open: tap to pick or change, hold to remove. Greyed while its pick is being removed.
 struct OpenRoundRow<Label: View>: View {
     let store: TournamentStore
     let round: Round
     let player: Player?
-    let settled: Int
     @ViewBuilder let label: Label
     let action: () -> Void
 
     var body: some View {
         Button(action: action) { label }
-            .modifier(Settling(player: player, settled: settled))
             .disabled(store.saving != nil)
             .opacity(store.saving == round.id ? 0.5 : 1)
             .contextMenu {
