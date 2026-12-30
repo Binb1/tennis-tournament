@@ -39,6 +39,15 @@ export const bonusPoints = (c: Category | null | undefined) => BONUS * multiplie
 /** Rounds of a draw before its rounds exist (same count as the admin's round generator). */
 export const roundsOfDraw = (drawSize: number) => Math.max(1, Math.round(Math.log2(drawSize)))
 
+/**
+ * The names of the rounds of a draw, as stored (in French, see roundName in lib/i18n.tsx). Early rounds are numbered from the
+ * start, the last 4 are always 8es to Finale (32 draw: 1er tour, 8es, …).
+ */
+export const roundNames = (count: number) => [
+  ...["1er tour", "2e tour", "3e tour"].slice(0, Math.max(0, count - 4)),
+  ...["8es de finale", "Quarts", "Demies", "Finale"].slice(-count),
+]
+
 /** A perfect run: every round won, pool won, champion predicted. */
 export const maxPoints = (c: Category, rounds: number) =>
   Array.from({ length: rounds }, (_, i) => roundWeight(i)).reduce((a, b) => a + b, 0) * multiplier(c) + 2 * bonusPoints(c)

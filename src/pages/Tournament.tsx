@@ -12,6 +12,7 @@ import { BallBoyRun, PixelNetFault, PixelWin, ShotClock } from "@/components/pix
 import { track } from "@/lib/analytics"
 import { useAuth } from "@/lib/auth"
 import { dbError, locale, roundName, roundShort, t, tr, type MsgKey } from "@/lib/i18n"
+import { joinTournament } from "@/lib/join"
 import { Once } from "@/lib/seen"
 import { bonusPoints, roundPoints } from "@/lib/scoring"
 import { useThemeOverride } from "@/lib/theme"
@@ -171,12 +172,9 @@ function TournamentView({ id }: { id: string }) {
   async function join() {
     setJoining(true)
     setJoinError(null)
-    const { error } = await supabase.rpc("join_tournament", { p_tournament_id: id })
-    if (error) setJoinError(dbError(error.message))
-    else {
-      if (data) track("tournament_joined", { tournament_id: data.t.id, tournament_name: data.t.name, category: data.t.category })
-      await reload()
-    }
+    const error = await joinTournament(data!.t)
+    if (error) setJoinError(error)
+    else await reload()
     setJoining(false)
   }
 
