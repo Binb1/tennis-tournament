@@ -103,7 +103,7 @@ struct TournamentCard: View {
         HStack(spacing: 7) {
             if case .inPlay = facts.moment { LiveDot() } else if case .live = facts.moment { LiveDot() }
             if typeSize.isAccessibilitySize {
-                Text(facts.line)
+                Text(facts.line).fixedSize(horizontal: false, vertical: true)
             } else {
                 ViewThatFits(in: .horizontal) {
                     Text(facts.line)
