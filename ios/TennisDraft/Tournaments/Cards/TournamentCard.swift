@@ -33,7 +33,7 @@ struct TournamentCard: View {
                         }
                     }
             }
-            .padding(.top, shown ? place.over : 0)
+            .padding(.top, place.over)
             .foregroundStyle(.white)
             .multilineTextAlignment(.leading)
             .contentShape(.card)

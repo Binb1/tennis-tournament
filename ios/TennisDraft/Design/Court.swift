@@ -48,7 +48,7 @@ struct CourtList<Content: View>: View {
     }
 }
 
-/// A page of cards with the print of its court at the top: a header on the court, then tabs, which stay under the bar once
+/// A page of cards with a header on the court, or under the stadium of its tournament, then tabs, which stay under the bar once
 /// the header has left.
 struct CourtPage<Header: View, Tabs: View, Content: View>: View {
     @ViewBuilder let header: Header

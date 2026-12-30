@@ -10,6 +10,7 @@ struct CardSurface<S: InsettableShape>: View {
     var raised = true
     @Environment(\.theme) private var theme
     @Environment(\.cardScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         let slab = shape.fill(theme.ground(scheme)).colorMultiply(light)
@@ -26,16 +27,10 @@ struct CardSurface<S: InsettableShape>: View {
         }
     }
 
+    /// The plain slab is deeper: it stays alone with Increase Contrast.
     @ViewBuilder private var art: some View {
-        if !Self.flat { Image(uiImage: CourtArt.card(theme, scheme)).resizable().clipShape(shape).colorMultiply(light) }
+        if contrast != .increased { Image(uiImage: CourtArt.card(theme, scheme)).resizable().clipShape(shape).colorMultiply(light) }
     }
-
-    #if DEBUG
-    /// `-flatCards YES`: plain colour, to compare.
-    private static var flat: Bool { UserDefaults.standard.bool(forKey: "flatCards") }
-    #else
-    private static var flat: Bool { false }
-    #endif
 }
 
 /// The light comes from above: the edge shines at the top, and fades down the sides.
@@ -113,7 +108,7 @@ struct CardName: View {
             .textCase(.uppercase)
             .lineSpacing(-size / 7)
             .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.55)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

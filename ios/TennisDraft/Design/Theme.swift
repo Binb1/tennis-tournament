@@ -28,7 +28,7 @@ struct Theme: Identifiable {
     /// Between the lines and the wall.
     func surround(_ scheme: ColorScheme) -> Color { shade(colors.surround, scheme, night: 0.36) }
     func wall(_ scheme: ColorScheme) -> Color { shade(colors.wall, scheme, night: 0.36) }
-    /// Behind the wall, and behind every screen: calm and deep.
+    /// The deepest: behind a sheet, under the tab bar, and behind every screen with Increase Contrast.
     func canvas(_ scheme: ColorScheme) -> Color { shade(colors.canvas, scheme, night: 0.6) }
 
     private func shade(_ hex: UInt32, _ scheme: ColorScheme, night: Double) -> Color {
@@ -71,14 +71,14 @@ extension ShapeStyle where Self == Color {
     /// The one accent, the brand's ball yellow: the what I still have to do. Text on it is `ballInk`.
     static var ball: Color { Color(hex: 0xe4e65a) }
     static var ballInk: Color { StadiumLook.ink }
-    /// Second-level text.
-    static var quiet: Color { .white.opacity(0.78) }
+    /// Second-level text: 4.5:1 on the lightest part of a card and of a page.
+    static var quiet: Color { .white.opacity(0.84) }
     /// The ground beside the court, on a card: its colour, darker. White and yellow both stand out on it (7:1).
     static var shade: Color { .black.opacity(0.28) }
     /// What an empty field asks for: fainter than what is typed in it.
-    static var hint: Color { .white.opacity(0.72) }
+    static var hint: Color { .white.opacity(0.8) }
     /// Errors, and actions that cannot be undone.
-    static var danger: Color { Color(hex: 0xffb9b0) }
+    static var danger: Color { Color(hex: 0xffcfc9) }
 }
 
 extension Color {

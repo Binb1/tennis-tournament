@@ -67,16 +67,16 @@ enum CourtArt {
 
     /// The wash of a card, drawn once for a court, by day and by night, then stretched over every card: it has no detail.
     static func card(_ theme: Theme, _ scheme: ColorScheme) -> UIImage {
-        let key = "\(theme.id) \(scheme)"
-        if let card = cards[key] { return card }
+        let key = "\(theme.id) \(scheme)" as NSString
+        if let card = cards.object(forKey: key) { return card }
         let renderer = ImageRenderer(content: card.wash(theme, scheme).frame(width: 180, height: 90))
         renderer.scale = 2
         renderer.isOpaque = true
-        let card = renderer.uiImage ?? UIImage()
-        cards[key] = card
+        guard let card = renderer.uiImage else { return UIImage() }
+        cards.setObject(card, forKey: key)
         return card
     }
-    private static var cards: [String: UIImage] = [:]
+    private static let cards = NSCache<NSString, UIImage>()
 }
 
 /// A hue and how strong it is (OKLCH), without its light: that is chosen by the contrast of white words on it.

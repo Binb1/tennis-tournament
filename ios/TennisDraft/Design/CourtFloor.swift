@@ -19,7 +19,7 @@ struct CourtFloor: View {
         let renderer = ImageRenderer(content: CourtArt.floor(theme, scheme).frame(width: screen.bounds.width, height: screen.bounds.height))
         renderer.scale = screen.scale
         renderer.isOpaque = true
-        let image = renderer.uiImage ?? UIImage()
+        guard let image = renderer.uiImage else { return UIImage() }
         Self.images.setObject(image, forKey: key)
         return image
     }
