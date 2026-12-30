@@ -10,8 +10,8 @@ struct Theme: Identifiable {
         /// The tournaments without a court of their own, by their surface: `Arena` chooses. Not values of `tournaments.theme`.
         case clayOpen, grassOpen, hardTeal, hardGreen, hardNavy, hardViolet, hardSlate
 
-        enum Surface { case clay, grass, hard }
-        var surface: Surface {
+        nonisolated enum Surface { case clay, grass, hard }
+        nonisolated var surface: Surface {
             switch self {
             case .clay, .montecarlo, .madrid, .rome, .clayOpen: .clay
             case .wimbledon, .grassOpen: .grass

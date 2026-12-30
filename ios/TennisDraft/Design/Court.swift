@@ -1,18 +1,18 @@
 import SwiftUI
 
-/// The background of every screen: the floor of the court. A page with a header has the print of its court over it, or the
-/// stadium of its tournament, which leaves with the header.
+/// The background of every screen: the floor of the court. The page of a tournament has its stadium over it, which leaves with
+/// the header.
 struct Court: View {
     fileprivate var scroll: ScrollOffset?
     @Environment(\.pageArena) private var arena
 
     var body: some View {
         Color.clear
-            .overlay(alignment: .top) { CourtFloor(wall: scroll == nil) }
+            .overlay(alignment: .top) { CourtFloor() }
             .overlay(alignment: .top) {
-                if let scroll {
-                    let height = scroll.wall + 160
-                    print(scroll)
+                if let scroll, let arena {
+                    let height = scroll.inset + scroll.header + 164
+                    ArenaHeader(scene: arena, bar: scroll.inset)
                         .frame(height: height)
                         .scaleEffect(1 + max(0, -scroll.y) / height, anchor: .top) // pulled down, it stretches
                         .offset(y: -max(0, scroll.y))
@@ -21,25 +21,15 @@ struct Court: View {
             .ignoresSafeArea()
             .accessibilityHidden(true)
     }
-
-    @ViewBuilder private func print(_ scroll: ScrollOffset) -> some View {
-        if let arena {
-            ArenaHeader(scene: arena, bar: scroll.inset, wall: scroll.wall)
-        } else if CourtArt.page == nil {
-            CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
-        }
-    }
 }
 
-/// How far a page is scrolled, and where its header ends. Only the print reads it: the page is not drawn again at each step.
+/// How far a page is scrolled, and where its header ends. Only the stadium reads it: the page is not drawn again at each step.
 @Observable
 private final class ScrollOffset {
     var y: CGFloat = 0
     /// The height of the bars.
     var inset: CGFloat = 0
     var header: CGFloat = 0
-    /// The wall passes just under the header, so that its words sit on one colour.
-    var wall: CGFloat { inset + header + 4 }
 }
 
 // MARK: - The page

@@ -1,31 +1,9 @@
 import SwiftUI
 
-/// Trial backgrounds, in Debug builds: `-bg n1`, `n12` or `n2` instead of today's floor. Soft washes of the court's own
-/// colours, matte, under the grain of its surface. No line, no form. The cards are of the same matter.
-/// `-grain 0`, `1` or `2`; `-surfaceGrain NO` for the grain of the hard courts everywhere; `-cardGrain NO` for plain cards.
-enum CourtArt: String {
-    /// The court's colour at full strength, as on a printed ticket.
-    case ticket = "n1"
-    /// Between the two: the lights of the first, the cards standing out as on the second.
-    case mix = "n12"
-    /// The first with the lights lower.
-    case deep = "n2"
-    /// The ground of a card, and that of a very high one: it repeats downwards.
-    case card, column
-
-    #if DEBUG || TRIAL
-    private static let settings = UserDefaults.standard
-    private static func flag(_ name: String) -> Bool { settings.object(forKey: name) == nil || settings.bool(forKey: name) }
-    static let page = settings.string(forKey: "bg").flatMap(CourtArt.init)
-    static let onCards = page != nil && flag("cardGrain")
-    /// The background alone, without the page.
-    static let alone = settings.bool(forKey: "bgAlone")
-    private static let level = settings.object(forKey: "grain") == nil ? 1 : settings.integer(forKey: "grain")
-    private static let bySurface = flag("surfaceGrain")
-    #else
-    static let page: CourtArt? = nil, onCards = false, alone = false
-    private static let level = 1, bySurface = true
-    #endif
+/// The matter of the app: soft washes of the court's own colours, matte. No line, no form. The page is under the grain of its
+/// surface; the cards have none.
+enum CourtArt {
+    case page, card
 
     // MARK: The wash
 
@@ -34,15 +12,12 @@ enum CourtArt: String {
     private func tone(_ x: Double, _ y: Double) -> (light: Double, chroma: Double, turn: Double) {
         func pool(_ cx: Double, _ cy: Double, _ rx: Double, _ ry: Double) -> Double { exp(-pow((x - cx) / rx, 2) - pow((y - cy) / ry, 2)) }
         switch self {
-        case .ticket, .deep:
-            let light = min(0.12 + 0.22 * x + 0.85 * pool(0.95, 0.1, 0.55, 0.17) + 0.6 * pool(0.75, 0.72, 0.6, 0.2) - 0.1 * pool(0, 0.35, 0.5, 0.3), 1)
-            return (light, 0.74 - 0.06 * light, 0.34 * light - 0.14)
-        case .mix:
-            // The two pools are lighter and wider than on the second, and the page rests between them, behind the cards.
+        case .page:
+            // Two pools of light, and rest between them, behind the cards.
             let light = min(0.1 + 0.16 * x + 0.9 * pool(0.95, 0.08, 0.62, 0.17) + 0.62 * pool(0.8, 0.86, 0.65, 0.17), 1)
             return (light, 0.72 - 0.05 * light, 0.24 * light - 0.11)
-        case .card, .column:
-            let light = 0.15 + 0.2 * x + (self == .card ? 0.65 * pool(0.95, 0.75, 0.5, 0.6) : 0)
+        case .card:
+            let light = 0.15 + 0.2 * x + 0.65 * pool(0.95, 0.75, 0.5, 0.6)
             return (light, 0.8 - 0.1 * light, 0.34 * light - 0.14)
         }
     }
@@ -50,11 +25,9 @@ enum CourtArt: String {
     /// The contrast of white words on the darkest and on the lightest of it.
     private func depth(_ surface: Theme.ID.Surface) -> (dark: Double, light: Double) {
         switch self {
-        case .ticket: (10, 5.2)
-        // A deep red is brown: clay stays lighter. Its cards are told by their edge and their shadow.
-        case .mix: surface == .clay ? (11.8, 6.6) : (13.5, 6.6)
-        case .deep: (16, 8.2)
-        case .card, .column: (9.2, 6.5)
+        // A deep red is brown: clay stays lighter. The cards are told by their edge and their shadow.
+        case .page: surface == .clay ? (11.8, 6.6) : (13.5, 6.6)
+        case .card: (9.2, 6.5)
         }
     }
 
@@ -69,74 +42,41 @@ enum CourtArt: String {
         }
     }
 
-    // MARK: The grain
-
-    /// The three tiles look as strong as each other; a dark wash takes more to show it.
-    private var grain: Double {
-        let base = switch self {
-        case .deep: 0.6
-        case .mix: 0.52
-        default: 0.46
-        }
-        return [0, base, min(base * 1.8, 1)][min(max(Self.level, 0), 2)]
-    }
-
-    private static func tile(_ surface: Theme.ID.Surface) -> Image {
-        switch bySurface ? surface : .hard {
-        case .hard: Image(decorative: "Background-grain")
-        case .clay: Image(decorative: "Background-grain-clay")
-        case .grass: Image(decorative: "Background-grain-grass")
-        }
-    }
-
-    // MARK: The picture
-
-    func view(_ theme: Theme, _ scheme: ColorScheme) -> some View {
-        let columns = 5, rows = self == .card || self == .column ? 4 : 8
+    private func wash(_ theme: Theme, _ scheme: ColorScheme) -> MeshGradient {
+        let columns = 5, rows = self == .card ? 4 : 8
         return MeshGradient(
             width: columns, height: rows,
             points: (0..<columns * rows).map { [Float($0 % columns) / Float(columns - 1), Float($0 / columns) / Float(rows - 1)] },
             colors: colors(theme, scheme, columns: columns, rows: rows), colorSpace: .perceptual
         )
-        .overlay { Self.tile(theme.id.surface).resizable(resizingMode: .tile).blendMode(.overlay).opacity(grain) }
-        .compositingGroup()
     }
 
-    /// The pictures of the cards, 48 MB at most. The system empties it when memory is short.
-    private static let pictures = { let cache = NSCache<NSString, UIImage>(); cache.totalCostLimit = 48 << 20; return cache }()
+    // MARK: The pictures
 
-    /// Drawn once for a court, a size, and day or night.
-    func picture(_ theme: Theme, _ scheme: ColorScheme, _ size: CGSize) -> UIImage {
-        let key = "\(self) \(theme.id) \(scheme) \(size)" as NSString
-        if let picture = Self.pictures.object(forKey: key) { return picture }
-        let renderer = ImageRenderer(content: view(theme, scheme).frame(width: size.width, height: size.height))
-        renderer.scale = UIScreen.main.scale
-        renderer.isOpaque = true
-        let picture = renderer.uiImage ?? UIImage()
-        Self.pictures.setObject(picture, forKey: key, cost: picture.cgImage.map { $0.bytesPerRow * $0.height } ?? 0)
-        return picture
-    }
-}
-
-/// The wash of a card. Cards of about the same height share a picture, a little higher than they are.
-struct CardArt: View {
-    let theme: Theme
-    let scheme: ColorScheme
-    private static let heights: [CGFloat] = [64, 96, 136, 192, 272, 384, 544, 768]
-
-    var body: some View {
-        GeometryReader { card in
-            let width = card.size.width.rounded(.up)
-            if width > 0 {
-                if let height = Self.heights.first(where: { $0 >= card.size.height }) {
-                    Image(uiImage: CourtArt.card.picture(theme, scheme, CGSize(width: width, height: height)))
-                } else {
-                    // A long ranking: 384 points hold a whole number of tiles of each grain.
-                    Image(uiImage: CourtArt.column.picture(theme, scheme, CGSize(width: width, height: 384))).resizable(resizingMode: .tile)
-                }
-            }
+    /// The page, under its grain. The three tiles look as strong as each other.
+    static func floor(_ theme: Theme, _ scheme: ColorScheme) -> some View {
+        let tile = switch theme.id.surface {
+        case .hard: Image(decorative: "Background-grain")
+        case .clay: Image(decorative: "Background-grain-clay")
+        case .grass: Image(decorative: "Background-grain-grass")
         }
+        return page.wash(theme, scheme)
+            .overlay { tile.resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.43) }
+            .compositingGroup()
     }
+
+    /// The wash of a card, drawn once for a court, by day and by night, then stretched over every card: it has no detail.
+    static func card(_ theme: Theme, _ scheme: ColorScheme) -> UIImage {
+        let key = "\(theme.id) \(scheme)"
+        if let card = cards[key] { return card }
+        let renderer = ImageRenderer(content: card.wash(theme, scheme).frame(width: 180, height: 90))
+        renderer.scale = 2
+        renderer.isOpaque = true
+        let card = renderer.uiImage ?? UIImage()
+        cards[key] = card
+        return card
+    }
+    private static var cards: [String: UIImage] = [:]
 }
 
 /// A hue and how strong it is (OKLCH), without its light: that is chosen by the contrast of white words on it.

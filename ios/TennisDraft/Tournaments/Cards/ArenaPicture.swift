@@ -182,11 +182,17 @@ private nonisolated struct ArenaDrawing {
         fill(pit, paint.surround.mix(.black, 0.12).cg())
         let u = 1 / bowl.scale, w = Bowl.court.width / 2 * u * Arena.courtSize, h = Bowl.court.height / 2 * u * Arena.courtSize, side = 0.75 * w, service = 0.539 * h
         fill(CGPath(rect: CGRect(x: -w, y: -h, width: 2 * w, height: 2 * h), transform: nil), paint.court.mix(.white, 0.06).cg())
+        let metre = w / CourtSurface.half.width // in the units of the bowl
+        clipped(pit) {
+            c.scaleBy(x: metre, y: metre)
+            CourtSurface(kind: picture.arena.court.surface, court: paint.court, metre: metre * bowl.scale * points, degrees: picture.degrees, c: c).draw()
+        }
         // The shade of the stands on it.
         var move = moved(9 * points, 17 * points)
         if let sun = pit.copy(using: &move) { fill(pit.subtracting(sun), ArenaPaint.Ink.black.cg(0.26)) }
 
-        let lines = CGMutablePath(), white = ArenaPaint.Ink.white.cg(paint.night ? 0.88 : 0.97)
+        let dusty = picture.arena.court.surface == .clay && CourtSurface.level > 0
+        let lines = CGMutablePath(), white = ArenaPaint.Ink.white.mix(paint.court, dusty ? 0.05 : 0).cg(paint.night ? 0.88 : 0.97)
         let line = (points < 0.2 ? 0.7 : points < 0.4 ? 1 : 1.9 * max(1, points / 0.7)) / points * u
         lines.addRect(CGRect(x: -w, y: -h, width: 2 * w, height: 2 * h))
         for x in [-side, side] { lines.addLines(between: [CGPoint(x: x, y: -h), CGPoint(x: x, y: h)]) }

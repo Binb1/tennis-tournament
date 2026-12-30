@@ -27,8 +27,15 @@ struct CardSurface<S: InsettableShape>: View {
     }
 
     @ViewBuilder private var art: some View {
-        if CourtArt.onCards { CardArt(theme: theme, scheme: scheme).clipShape(shape).colorMultiply(light) }
+        if !Self.flat { Image(uiImage: CourtArt.card(theme, scheme)).resizable().clipShape(shape).colorMultiply(light) }
     }
+
+    #if DEBUG
+    /// `-flatCards YES`: plain colour, to compare.
+    private static var flat: Bool { UserDefaults.standard.bool(forKey: "flatCards") }
+    #else
+    private static var flat: Bool { false }
+    #endif
 }
 
 /// The light comes from above: the edge shines at the top, and fades down the sides.

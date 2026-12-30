@@ -17,7 +17,6 @@ struct TennisDraftApp: App {
         WindowGroup {
             RootView()
                 .opening(ready: session.state != .loading)
-                .overlay { if CourtArt.alone { CourtFloor().ignoresSafeArea() } }
                 .environment(session)
                 .environment(themes)
                 .environment(blocked)
