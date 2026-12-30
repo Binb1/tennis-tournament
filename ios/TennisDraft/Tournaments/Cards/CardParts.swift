@@ -12,11 +12,12 @@ struct CardSurface<S: InsettableShape>: View {
     @Environment(\.cardScheme) private var scheme
 
     var body: some View {
-        let slab = ground.colorMultiply(light)
+        let slab = shape.fill(theme.ground(scheme)).colorMultiply(light)
         if raised {
-            slab.shadow(color: .black.opacity(0.35), radius: 9, y: 5).overlay { BrightEdge(shape: shape) }
+            slab.shadow(color: .black.opacity(0.35), radius: 9, y: 5).overlay { art }.overlay { BrightEdge(shape: shape) }
         } else {
             slab
+                .overlay { art }
                 .overlay { shape.strokeBorder(.white.opacity(0.32), lineWidth: 1.5) }
                 .overlay(alignment: .top) {
                     BrightEdge(shape: shape).frame(height: 90)
@@ -25,8 +26,8 @@ struct CardSurface<S: InsettableShape>: View {
         }
     }
 
-    @ViewBuilder private var ground: some View {
-        if CourtArt.onCards { CourtArt.card.view(theme, scheme).clipShape(shape) } else { shape.fill(theme.ground(scheme)) }
+    @ViewBuilder private var art: some View {
+        if CourtArt.onCards { CardArt(theme: theme, scheme: scheme).clipShape(shape).colorMultiply(light) }
     }
 }
 
