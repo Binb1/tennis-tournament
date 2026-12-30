@@ -128,39 +128,47 @@ private struct ArenaLayer: View {
     }
 }
 
-/// The people of a live tournament, over the quiet ones of the picture. They light up all around the bowl when it goes live;
-/// now and then a wave goes round.
+/// The people of a live tournament, over the quiet ones of the picture: they light up all around the bowl when it goes live.
 private struct Crowd: View {
     let picture: (ArenaPicture.Layer) -> ArenaPicture
     let full: Bool
-    /// How far the wave is; nil between two.
-    @State private var wave: Double?
-    @State private var onScreen = false
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
-            // One after the other; with Reduce Motion, all at once.
             if full {
+                // One after the other; with Reduce Motion, all at once and without a wave.
                 ArenaLayer(picture: picture(.crowd)).transition(reduceMotion ? .opacity : AnyTransition(ComingIn()))
-            }
-            if let wave {
-                ArenaLayer(picture: picture(.standing)).mask { Crest().rotationEffect(.degrees(360 * wave)) }
+                if !reduceMotion { Wave(picture: picture(.standing)) }
             }
         }
-        // Out of sight, nobody stands up.
+    }
+}
+
+/// Now and then, a wave goes round the bowl. Out of sight, nobody stands up.
+private struct Wave: View {
+    let picture: ArenaPicture
+    /// How far it is; nil between two.
+    @State private var turn: Double?
+    @State private var onScreen = false
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        ZStack {
+            if let turn { ArenaLayer(picture: picture).mask { Crest().rotationEffect(.degrees(360 * turn)) } }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > 0 && $0.frame(in: .global).minY < UIScreen.main.bounds.height } action: { onScreen = $0 }
-        .task(id: full && onScreen && scenePhase == .active && !reduceMotion) {
-            wave = nil
-            guard full, onScreen, scenePhase == .active, !reduceMotion else { return }
+        .task(id: onScreen && scenePhase == .active) {
+            turn = nil
+            guard onScreen, scenePhase == .active else { return }
             try? await Task.sleep(for: .seconds(2.5))
             while !Task.isCancelled {
-                _ = await ArenaPictures.image(picture(.standing))
-                wave = 0
-                withAnimation(.linear(duration: 4)) { wave = 1 }
+                _ = await ArenaPictures.image(picture)
+                turn = 0
+                withAnimation(.linear(duration: 4)) { turn = 1 }
                 try? await Task.sleep(for: .seconds(4))
-                wave = nil
+                turn = nil
                 try? await Task.sleep(for: .seconds(.random(in: 7...12)))
             }
         }
