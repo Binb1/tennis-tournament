@@ -156,11 +156,12 @@ private struct Wave: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        let screen = UIScreen.main.bounds
         ZStack {
             if let turn { ArenaLayer(picture: picture).mask { Crest().rotationEffect(.degrees(360 * turn)) } }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > 0 && $0.frame(in: .global).minY < UIScreen.main.bounds.height } action: { onScreen = $0 }
+        .onGeometryChange(for: Bool.self) { $0.frame(in: .global).intersects(screen) } action: { onScreen = $0 }
         .task(id: onScreen && scenePhase == .active) {
             turn = nil
             guard onScreen, scenePhase == .active else { return }
