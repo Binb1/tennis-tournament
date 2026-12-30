@@ -141,7 +141,7 @@ function Line({ t, today, run, onOpen, onJoin }: { t: SeasonTournament } & Pick<
         <Badge category={t.category} className={cn("mt-1.5", !slam && "lg:mt-0")} />
       </div>
       {slam && <Arena t={t} big width={210} className="-my-6 hidden lg:block" />}
-      <div className="type-text ml-auto flex w-[4.75rem] shrink-0 items-center justify-center gap-1.5 text-center lg:w-24">
+      <div className="type-text ml-auto flex w-[4.75rem] shrink-0 items-center justify-end gap-1.5 text-right lg:w-24">
         {state === TEXT.notJoined ? (
           <button className="btn-glass relative" onClick={() => onJoin(t.id)} aria-label={TEXT.joinName(t.name)}>
             {TEXT.join}

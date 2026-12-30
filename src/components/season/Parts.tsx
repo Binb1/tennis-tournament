@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 
 import { arena, type Crowd } from "@/components/season/arena"
 import type { Court, SeasonTournament } from "@/components/season/season"
@@ -41,18 +41,20 @@ export function Arena({ t, state = "day", width, big = false, className }: { t: 
   )
 }
 
-/** The site's category badge, at the size of this page. `quiet`: at half strength. */
+/** The site's category badge, at the size of this page. `quiet`: only its outline and its text keep the colour. */
 export function Badge({ category, short = false, quiet = false, className }: { category: Category; short?: boolean; quiet?: boolean; className?: string }) {
   return (
-    <CategoryBadge
-      category={category}
-      short={short && category !== "grand_slam"}
-      className={cn(
-        "rounded-[7px] py-[3px] font-sans text-[min(0.8125rem,5vw)] leading-none font-semibold tracking-[0.06em]",
-        quiet && "text-chalk shadow-[inset_0_0_0_2em_color-mix(in_srgb,var(--color-ink)_58%,transparent)]",
-        className,
-      )}
-    />
+    <span className="contents" style={{ "--level": categoryOf(category).color } as CSSProperties}>
+      <CategoryBadge
+        category={category}
+        short={short && category !== "grand_slam"}
+        className={cn(
+          "rounded-[7px] py-[3px] font-sans text-[min(0.8125rem,5vw)] leading-none font-semibold tracking-[0.06em]",
+          quiet && "bg-ink/35! text-(--level) shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--level)_55%,transparent)]",
+          className,
+        )}
+      />
+    </span>
   )
 }
 
