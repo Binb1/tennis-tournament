@@ -1,4 +1,4 @@
-import type { SeasonTournament } from "@/components/season/season"
+import { roundsOf, type Run, type SeasonTournament } from "@/components/season/season"
 
 /** Every word of the season page. In English for now; it moves to src/locales/tournaments.ts as it is. */
 
@@ -8,7 +8,9 @@ const ordinal = (n: number) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n
 export const TEXT = {
   title: "Tournaments",
   toDo: "To do",
+  yourPick: "Your pick",
   live: "Live",
+  over: (name: string) => `${name} is over for you`,
   thisWeek: "This week",
   season: "Your season",
   year: "The year",
@@ -28,17 +30,20 @@ export const TEXT = {
   outWith: (points: number) => `You are out with ${points} points`,
 
   none: "None",
-  worth: (times: number) => `Points ×${times}`,
+  upTo: (points: number) => `Up to ${points} points a win`,
 
   points: (n: number) => count(n, "point", "points"),
-  rank: (rank: number, players: number) => `${ordinal(rank)} of ${players}`,
+  rank: (rank: number) => ordinal(rank),
+  ofPlayers: (n: number) => `of ${count(n, "player", "players")}`,
   behind: (n: number, name: string) => `${n} behind ${name}`,
   ahead: "Number 1",
 
   tournaments: (n: number) => count(n, "tournament", "tournaments"),
   joinedCount: (n: number) => `${n} joined`,
   now: "Now",
-  playingNow: "Playing now",
+  onNow: "On now",
+  outIn: (round: number, rounds: number) => `Out in ${["the final", "the semis", "the quarters"][rounds - round] ?? `round ${round}`}`,
+  last: "Last one standing",
   joined: "Joined",
   skipped: "Skipped",
   notJoined: "Not joined",
@@ -53,19 +58,21 @@ export const TEXT = {
 
   close: "Close",
   pointsPerRound: "Points per round",
-  lastStanding: "Last one standing",
-  steps: ["Quarter", "Semi", "Final"],
+  youWereLast: "You were the last one standing",
+  bonus: "Bonus if you are the last one left",
   stepWon: "won",
-  onlyOnce: "Each player only once",
-  yourPick: "Your pick",
+  roundIn: (round: string, name: string) => `${round} in ${name}`,
+  alreadyPicked: "Already picked",
   plays: (name: string) => `plays ${name}`,
-  used: (round: number) => `Picked in round ${round}`,
 }
 
-/** For screen readers: where I stand in a tournament. */
-export function stateOf(t: SeasonTournament, today: string, now: boolean) {
-  if (now) return TEXT.playingNow
-  if (t.points !== undefined) return `${t.result ?? ""}, ${TEXT.points(t.points)}`
+/** How a tournament ended for me. */
+export const resultOf = (t: SeasonTournament) => (t.outIn ? TEXT.outIn(t.outIn, roundsOf(t)) : TEXT.last)
+
+/** One line: where I stand in a tournament. `run`: the one being played. */
+export function stateOf(t: SeasonTournament, today: string, run?: Run) {
+  if (t.id === run?.id) return run.moment === "out" ? TEXT.outIn(run.round, roundsOf(t)) : TEXT.onNow
+  if (t.points !== undefined) return resultOf(t)
   if (t.end < today) return TEXT.skipped
   return t.joined ? TEXT.joined : TEXT.notJoined
 }

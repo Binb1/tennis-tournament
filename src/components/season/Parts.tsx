@@ -43,7 +43,7 @@ export function Arena({ t, state = "day", width, big = false, className }: { t: 
 
 /** The site's category badge, at the size of this page. */
 export function Badge({ category, short = false, className }: { category: Category; short?: boolean; className?: string }) {
-  return <CategoryBadge category={category} short={short && category !== "grand_slam"} className={cn("rounded-[7px] py-[3px] font-sans text-[13px] leading-none tracking-[0.06em]", className)} />
+  return <CategoryBadge category={category} short={short && category !== "grand_slam"} className={cn("rounded-[7px] py-[3px] font-sans text-[min(0.8125rem,5vw)] leading-none font-semibold tracking-[0.06em]", className)} />
 }
 
 /** A category and how many tournaments it has: "250" in its colour, then the number. */
@@ -52,7 +52,7 @@ export function BadgeCount({ category, count }: { category: Category; count: num
   return (
     <span className="inline-flex rounded-[7px] bg-ink/45" aria-label={`${count} ${label}`} role="img">
       <Badge category={category} short />
-      <span className="min-w-6 px-1.5 text-center text-[13px] leading-[19px] font-bold tabular-nums">{count}</span>
+      <span className="min-w-6 px-1.5 text-center text-[min(0.8125rem,5vw)] leading-[1.1875rem] font-medium tabular-nums">{count}</span>
     </span>
   )
 }
@@ -61,14 +61,11 @@ export function Ball({ className }: { className?: string }) {
   return <span aria-hidden="true" className={cn("block size-4 shrink-0 rounded-full border-2 border-ink bg-ball", className)} />
 }
 
-/** A block of the page, with its heading. */
-export function Block({ title, aside, className, children }: { title: string; aside?: ReactNode; className?: string; children: ReactNode }) {
+/** A block of the page, with its heading. `over`: a stadium stands over the edge of its card, which needs room. */
+export function Block({ title, over = false, children }: { title: string; over?: boolean; children: ReactNode }) {
   return (
-    <section className={cn("mb-9", className)}>
-      <div className="mb-3 flex items-center gap-3">
-        <h2 className="type-head">{title}</h2>
-        {aside}
-      </div>
+    <section className="mb-5 lg:mb-9">
+      <h2 className={cn("type-head lg:pl-6", over ? "mb-10 lg:mb-6" : "mb-3")}>{title}</h2>
       {children}
     </section>
   )

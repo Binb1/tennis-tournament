@@ -20,9 +20,9 @@ export type SeasonTournament = {
   /** Default: from its category. */
   rounds?: number
   joined: boolean
-  /** Once played: how it ended for me, and my points. */
-  result?: string
+  /** Once played: my points, and the round where I went out (none: I was the last one standing). */
   points?: number
+  outIn?: number
 }
 
 export type Moment = "empty" | "picked" | "live" | "won" | "out"
@@ -98,5 +98,8 @@ export const countCategories = (list: SeasonTournament[]) =>
 
 export const sumPoints = (list: SeasonTournament[]) => list.reduce((sum, t) => sum + (t.points ?? 0), 0)
 
-/** The colour of a glass slab: the court of a tournament. `--line`: the same court, bright. */
-export const slab = (court: Court) => ({ "--slab": `var(--court-${court})`, "--line": `var(--line-${court})` }) as CSSProperties
+/** The colour of a court, bright enough for a thin line. */
+export const bright = (court: Court) => `color-mix(in oklab, var(--court-${court}) 70%, white)`
+
+/** The colour of a glass slab: the court of a tournament. */
+export const slab = (court: Court) => ({ "--slab": `var(--court-${court})` }) as CSSProperties

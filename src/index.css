@@ -785,53 +785,50 @@
    Season (Tournaments): the glass of the app, on the site's court.
    ------------------------------------------------------------------ */
 
-/* The seven parts of the season, deep enough for cream text (4.5:1). `line`: the same court on the points bar. */
+/* The seven parts of the season: the courts of the iPhone app, as deep as it makes them for white words. */
 :root {
-  --court-australia: #14588f;
-  --court-sunshine: #4460b4;
-  --court-clay: #a63a10;
-  --court-grass: #33702a;
-  --court-summer: #234a8c;
-  --court-asia: #6245ad;
-  --court-indoor: #3b4869;
-  --line-australia: #55b1ee;
-  --line-sunshine: #a3b7ff;
-  --line-clay: #ee7d4c;
-  --line-grass: #7fc56b;
-  --line-summer: #6d9de8;
-  --line-asia: #b59af2;
-  --line-indoor: #a4b1cf;
+  --court-australia: #005798;
+  --court-sunshine: #3a52a4;
+  --court-clay: #9d3009;
+  --court-grass: #2e631f;
+  --court-summer: #1852a8;
+  --court-asia: #623caf;
+  --court-indoor: #33528f;
 }
 
 /* A low phone: the big stadium gets smaller, and the main action stays on the first screen. */
 @custom-variant short (@media (max-height: 700px) and (max-width: 1023px));
 
-/* A slab of glass: the colour of a court (--slab), the page blurred behind it, a rim of light that is brightest on the
-   top edge, a soft shadow. Without --slab: the page's own court, darker. */
+/* A slab of glass: the colour of a court (--slab), the page blurred behind it, a rim, a soft shadow. The colour is a little
+   purer, as the page behind greys it. Without --slab: the page's own court, darker. */
 @utility glass {
   position: relative;
   border-radius: 22px;
-  background-color: color-mix(in srgb, var(--slab, var(--color-ink)) var(--slab-share, 88%), transparent);
+  background-color: color-mix(in srgb, oklch(from var(--slab, var(--color-ink)) l calc(c * 1.07) h) var(--slab-share, 80%), transparent);
   background-image: linear-gradient(rgb(255 255 255 / 0.05), transparent 4rem);
   box-shadow: 0 1px 2px rgb(10 8 24 / 0.2), 0 12px 24px -8px rgb(10 8 24 / 0.42);
-  backdrop-filter: blur(14px) saturate(0.4);
+  backdrop-filter: blur(14px) saturate(0.2);
   &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.4px;
-    background: linear-gradient(
-      color-mix(in srgb, var(--rim, #fff) 92%, transparent),
-      color-mix(in srgb, var(--rim, #fff) var(--rim-share, 36%), transparent) 2.75rem
-    );
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    pointer-events: none;
+    @apply rim;
   }
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--slab, color-mix(in srgb, var(--color-ink) 45%, var(--color-clay)));
     backdrop-filter: none;
   }
+}
+/* The rim of light: 1px, the same all round. At the top it is brighter, never thicker. */
+@utility rim {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--rim, #fff) var(--rim-top, 85%), transparent),
+    color-mix(in srgb, var(--rim, #fff) var(--rim-share, 36%), transparent) 2.75rem
+  );
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 /* For what belongs to no tournament: the court under it, darkened. */
 @utility glass-clear {
@@ -839,15 +836,23 @@
   backdrop-filter: blur(14px);
 }
 
-/* A tile of the calendar: the same glass, without its own blur (there are dozens). Playing: the full colour. Not playing
-   (tile-clear): see-through, its rim keeps the colour of the court. */
+/* A tile of the calendar: the same glass, without its own blur (there are dozens). */
 @utility tile {
-  background-color: color-mix(in srgb, var(--slab) var(--slab-share, 94%), transparent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.26), 0 4px 10px -4px rgb(10 8 24 / 0.4);
+  position: relative;
+  background-color: color-mix(in srgb, var(--slab) var(--slab-share, 100%), transparent);
+  box-shadow: 0 4px 10px -4px rgb(10 8 24 / 0.5);
+  &::before {
+    @apply rim;
+  }
 }
-@utility tile-clear {
-  --slab-share: 42%;
-  box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--line) 62%, transparent);
+/* A tournament I do not play: clear glass, no colour, no shadow, a thin quiet rim. */
+@utility glass-off {
+  --slab: var(--color-ink);
+  --slab-share: 10%;
+  --rim-top: 24%;
+  --rim-share: 24%;
+  background-image: none;
+  box-shadow: none;
 }
 @utility tile-now {
   box-shadow: inset 0 0 0 2px var(--color-chalk), 0 6px 16px -4px rgb(10 8 24 / 0.5);
@@ -856,7 +861,7 @@
 /* The ground of the page: wide lanes around one far point, barely darker than the court (cream text on it must keep its
    contrast). */
 @utility court-lanes {
-  background-image: repeating-radial-gradient(circle at -300px 1500px, transparent 0 130px, rgb(14 12 40 / 0.055) 130.5px 260px, transparent 260.5px);
+  background-image: repeating-radial-gradient(circle at -300px 1500px, transparent 0 130px, rgb(14 12 40 / 0.09) 130.5px 260px, transparent 260.5px);
 }
 
 /* A card springs down a little under the finger. */
@@ -878,28 +883,30 @@
   border-radius: inherit;
 }
 
-/* Six sizes for the whole page: four in the face of the logo, two in Archivo. */
+/* Six sizes for the whole page: four in the face of the logo, two in Archivo. Heights in whole pixels at the normal text
+   size, so that the rims of the cards stay sharp. The vw: with very large text, a
+   long name still fits on a phone. */
 @utility type-count {
-  font: 800 5.75rem/0.82 var(--font-display);
+  font: 800 min(5.75rem, 25vw)/4.75rem var(--font-display);
 }
 @utility type-title {
-  font: 800 2.5rem/1 var(--font-display);
+  font: 800 min(2.5rem, 13vw)/1 var(--font-display);
   text-transform: uppercase;
 }
 @utility type-name {
-  font: 800 1.625rem/1 var(--font-display);
+  font: 800 min(1.625rem, 10vw)/1 var(--font-display);
   text-transform: uppercase;
 }
 @utility type-label {
-  font: 800 1.0625rem/1.15 var(--font-display);
+  font: 800 1.0625rem/1.25rem var(--font-display);
   letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 @utility type-head {
-  font: 700 1.1875rem/1.3 var(--font-sans);
+  font: 600 1.1875rem/1.5rem var(--font-sans);
 }
 @utility type-text {
-  font: 600 0.9375rem/1.35 var(--font-sans);
+  font: 500 0.9375rem/1.25rem var(--font-sans);
 }
 
 /* Main action, as in the app: a yellow pill. */

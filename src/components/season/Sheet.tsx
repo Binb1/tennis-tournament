@@ -35,7 +35,8 @@ export function Sheet({ open, onClose, className, style, object, children }: {
     if (open) {
       el.showModal()
       settled.current = performance.now() + 400
-      pushHistory()
+      // After a reload, the entry of the sheet that was open is still there: it serves again.
+      if (!history.state?.sheet) pushHistory()
     } else {
       el.close()
       settled.current = performance.now() + 350
@@ -83,7 +84,7 @@ export function Sheet({ open, onClose, className, style, object, children }: {
     >
       <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:p-7">{children}</div>
       {object}
-      <div className="absolute inset-x-0 top-0 h-14 touch-none md:hidden" onPointerDown={pull} />
+      <div className="absolute inset-x-0 top-0 h-[56px] touch-none md:hidden" onPointerDown={pull} />
       <button className="absolute top-3 right-3 z-2 grid size-11 place-items-center rounded-full bg-chalk/15 hover:bg-chalk/25" onClick={onClose} aria-label={TEXT.close}>
         <X className="size-5" strokeWidth={2.5} aria-hidden="true" />
       </button>
