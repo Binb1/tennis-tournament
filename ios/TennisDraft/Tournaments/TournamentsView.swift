@@ -39,7 +39,7 @@ struct TournamentsView: View {
         .navigationDestination(for: Past.self) { _ in if let list { PastTournamentsView(list: list) } }
         .navigationDestination(for: Zoomed.self) { opened in
             TournamentView(tournament: opened.tournament, userID: userID)
-                .openedFrom(hero: list.flatMap { roundsToPick($0, now: .now).first }?.tournament.id == opened.tournament.id)
+                .openedFrom(hero: list.flatMap { roundsToPick($0, now: .now).first }?.tournament.id == opened.tournament.id, over: list?.isOver(opened.tournament) == true)
                 .navigationTransition(.zoom(sourceID: opened.tournament.id, in: zoom))
         }
         .navigationDestination(item: $opened) { TournamentView(tournament: $0, userID: userID) }

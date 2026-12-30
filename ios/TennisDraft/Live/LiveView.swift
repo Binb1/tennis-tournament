@@ -28,7 +28,7 @@ struct LiveView: View {
         }
         .navigationDestination(for: Zoomed.self) { opened in
             TournamentView(tournament: opened.tournament, userID: store.userID)
-                .openedFrom(live: store.pages.contains { $0.tournament.id == opened.tournament.id })
+                .openedFrom(live: store.pages.contains { $0.tournament.id == opened.tournament.id }, over: store.list?.isOver(opened.tournament) == true)
                 .navigationTransition(.zoom(sourceID: opened.tournament.id, in: zoom))
         }
         .fullScreenCover(item: $bracket) { BracketView(store: $0.store).environment(\.theme, $0.store.tournament.court ?? Theme[.clay]) }

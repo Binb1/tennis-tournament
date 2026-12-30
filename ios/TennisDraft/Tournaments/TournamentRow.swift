@@ -68,9 +68,12 @@ struct TournamentCard: View {
     var body: some View {
         #if DEBUG
         if let variant = CardVariant.current {
-            let hero = variant == .s3 && prominent && toPick != nil
-            ArenaCard(variant: variant, facts: CardFacts(tournament, list: list, now: now, toPick: toPick), size: hero ? .hero : slim ? .slim : .regular)
-                .environment(\.theme, tournament.court ?? playerTheme)
+            let hero = variant.hasHero && prominent && toPick != nil
+            let facts = CardFacts(tournament, list: list, now: now, toPick: toPick)
+            Group {
+                if variant.isClean { StadiumCard(variant: variant, facts: facts, hero: hero) } else { ArenaCard(variant: variant, facts: facts, size: hero ? .hero : slim ? .slim : .regular) }
+            }
+            .environment(\.theme, tournament.court ?? playerTheme)
         } else {
             card
         }
@@ -191,9 +194,10 @@ extension View {
     }
 
     /// Which card opens the page: the stadium at its top starts from the one of the card.
-    @ViewBuilder func openedFrom(live: Bool = false, hero: Bool = false) -> some View {
+    /// `over`: the lights are down there for me.
+    @ViewBuilder func openedFrom(live: Bool = false, hero: Bool = false, over: Bool) -> some View {
         #if DEBUG
-        environment(\.openedFrom, live ? .live : hero && CardVariant.current == .s3 ? .hero : .regular)
+        environment(\.openedFrom, live ? .live : hero && CardVariant.current?.hasHero == true ? .hero : .regular).environment(\.openedOver, over)
         #else
         self
         #endif
@@ -206,4 +210,9 @@ extension View {
         buttonStyle(.pressable)
         #endif
     }
+}
+
+extension TournamentList {
+    /// Nothing more to expect from it: I am out, or it is finished and I did not win it.
+    func isOver(_ tournament: Tournament) -> Bool { mine[tournament.id].map { !$0.alive } ?? (tournament.status == .finished) }
 }

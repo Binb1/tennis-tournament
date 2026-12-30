@@ -1,7 +1,7 @@
 #if DEBUG
 import SwiftUI
 
-/// EXPERIMENT: the tournament card as its stadium seen from above. Launch with `-cards s1`, `s2` or `s3`; without it, the
+/// EXPERIMENT: the tournament card as its stadium seen from above. Launch with `-cards s1` to `s3` or `x1` to `x3`; without it, the
 /// card of today. `-cardStates 1` to `4` shows a page of samples instead of the real list, `5` samples that change after a
 /// few seconds, `7` the longest names. `-cardYear 1` shows the whole year as cards with the card of today too, to compare.
 enum CardVariant: String {
@@ -11,6 +11,15 @@ enum CardVariant: String {
     case s2
     /// s2, and the next pick is a large card with its countdown.
     case s3
+    /// s3 as clean cards: a deep ground with a bright edge, the date in its own column.
+    case x1
+    /// x1 in tinted Liquid Glass.
+    case x2
+    /// x1 with the words of the large cards on a plate of glass.
+    case x3
+
+    var isClean: Bool { self == .x1 || self == .x2 || self == .x3 }
+    var hasHero: Bool { self == .s3 || isClean }
 
     static let current = UserDefaults.standard.string(forKey: "cards").flatMap(CardVariant.init)
     static let samplesPage = UserDefaults.standard.integer(forKey: "cardStates")

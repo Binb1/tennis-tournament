@@ -139,6 +139,15 @@ extension ArenaPlace {
             // The end of the stadium is always as far in the card.
             return ArenaPlace(arena: arena, points: points, degrees: degrees, x: 132 - reach(arena, points, degrees).width, y: size == .slim ? 50 : 64, cut: true)
         }
+        if variant.isClean {
+            if slam || size == .hero {
+                let points = (slam ? 118.0 : 112) / arena.half.height, reach = reach(arena, points, 82)
+                return ArenaPlace(arena: arena, points: points, degrees: 82, x: 0, y: reach.height - 34, fromMiddle: true)
+            }
+            let length = tournament.category == .masters1000 ? 122.0 : tournament.category == .atp500 ? 110 : 99
+            let points = length / 2 / arena.half.height, reach = reach(arena, points, 108)
+            return ArenaPlace(arena: arena, points: points, degrees: 108, x: reach.width + 5, y: reach.height - 14)
+        }
         // Whole: its length says how big the tournament is. They all lie the same way, as seen from the same plane.
         let length: Double = switch tournament.category {
         case .grandSlam: size == .hero ? 290 : 250
@@ -180,9 +189,13 @@ struct ArenaLiveCard<Name: View, Standing: View>: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background {
             ZStack {
-                theme.court(scheme).colorMultiply(light)
-                    .overlay { if place.cut { ArenaView(place: place, full: true, lively: true).colorMultiply(light) } }
-                    .clipShape(.card).glassEdge()
+                if variant.isClean {
+                    StadiumSurface(variant: variant, light: light)
+                } else {
+                    theme.court(scheme).colorMultiply(light)
+                        .overlay { if place.cut { ArenaView(place: place, full: true, lively: true).colorMultiply(light) } }
+                        .clipShape(.card).glassEdge()
+                }
                 if !place.cut { ArenaView(place: place, full: true, lively: true).colorMultiply(light) }
             }
         }

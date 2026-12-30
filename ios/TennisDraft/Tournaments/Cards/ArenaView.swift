@@ -209,6 +209,8 @@ extension EnvironmentValues {
     /// How far down a page's title starts, under the bars.
     @Entry var headerTop: CGFloat = 34
     @Entry var openedFrom = ArenaCard.Size.regular
+    /// The lights are down there; nil when no card says it.
+    @Entry var openedOver: Bool?
     /// The list of the whole year.
     @Entry var longPage = false
 }
@@ -224,13 +226,14 @@ private struct ArenaPage: ViewModifier {
     let tournament: Tournament
     let variant: CardVariant
     @Environment(\.openedFrom) private var opened
+    @Environment(\.openedOver) private var over
 
     func body(content: Content) -> some View {
         let place = ArenaPlace.page(tournament, variant)
         var card = ArenaPlace.of(tournament, variant, opened)
         card.y += card.over
         return content
-            .environment(\.pageArena, ArenaScene(place: place, card: card, full: tournament.status == .live, dark: tournament.status == .finished))
+            .environment(\.pageArena, ArenaScene(place: place, card: card, full: tournament.status == .live, dark: over ?? (tournament.status == .finished)))
             // The title is just under it.
             .environment(\.headerTop, max(34, (place.y + place.reach.height) * 1.087 - 106))
     }
@@ -260,15 +263,19 @@ struct ArenaHeader: View {
             let width = page.size.width, fall = width * tan(14 * .pi / 180), grow = width / (width - 2 * Space.card)
             ZStack(alignment: .topLeading) {
                 theme.wall(scheme).clipShape(Ground(wall: wall + 36, fall: fall))
-                theme.court(scheme).clipShape(Ground(wall: wall, fall: fall))
+                (CardVariant.current?.isClean == true ? theme.ground(scheme) : theme.court(scheme)).clipShape(Ground(wall: wall, fall: fall))
                 ArenaView(place: scene.place, from: landed || reduceMotion ? nil : scene.card, full: scene.full, lively: scene.full)
                     .frame(width: width - 2 * Space.card, height: 300)
                     .scaleEffect(grow, anchor: .topLeading)
             }
             .colorMultiply(Color(white: scene.dark ? 0.58 : 1))
-            .onAppear { withAnimation(.spring(duration: 0.7, bounce: 0.12)) { landed = true } }
+            .onAppear { land() }
+            // On the way back it goes to its card first: there is only one of it while the page fades.
+            .background { Leaving(leaves: { withAnimation(.easeOut(duration: 0.04)) { landed = false } }, stays: land) }
         }
     }
+
+    private func land() { withAnimation(.spring(duration: 0.7, bounce: 0.12)) { landed = true } }
 
     private nonisolated struct Ground: Shape {
         let wall, fall: Double
@@ -278,6 +285,34 @@ struct ArenaHeader: View {
                 path.addLines([CGPoint(x: 0, y: 0), CGPoint(x: rect.maxX, y: 0), CGPoint(x: rect.maxX, y: wall), CGPoint(x: 0, y: wall + fall)])
                 path.closeSubpath()
             }
+        }
+    }
+}
+
+/// Tells when the page starts to close, by its button or under the finger, and when it stays after all.
+private struct Leaving: UIViewControllerRepresentable {
+    let leaves: () -> Void
+    let stays: () -> Void
+
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) { (controller.leaves, controller.stays) = (leaves, stays) }
+
+    final class Controller: UIViewController {
+        var leaves = {}, stays = {}
+        private var left = false
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            // Another tab or a page over this one is not leaving.
+            let page = sequence(first: self as UIViewController, next: \.parent).first { $0.parent is UINavigationController }
+            guard !left, let page, (page.parent as? UINavigationController)?.viewControllers.contains(page) == false else { return }
+            left = true
+            leaves()
+        }
+
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            if left { (left, _) = (false, stays()) }
         }
     }
 }
