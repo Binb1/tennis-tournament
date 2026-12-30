@@ -65,7 +65,7 @@ export function Calendar({ all, today, nowId, onOpen }: { all: SeasonTournament[
             <span className="type-label block">{month.name.slice(0, 3)}</span>
             <span className="type-text block">{month.list.length}</span>
           </p>
-          <div ref={i ? undefined : wall} className="grid min-w-0 flex-1 gap-1.5 lg:gap-2">
+          <div ref={i ? undefined : wall} className="grid min-w-0 flex-1 grid-cols-1 gap-1.5 lg:gap-2">
             {linesOf(month.list, room).map((line) => (
               <div key={line[0].id} className="flex gap-1.5 lg:gap-2">
                 {line.map((t) => (
@@ -97,18 +97,19 @@ function Tile({ t, now, label, onOpen }: { t: SeasonTournament; now: boolean; la
       aria-label={label}
       onClick={() => onOpen(t.id)}
       className={cn(
-        "tile press flex min-h-[58px] items-center justify-between gap-2 rounded-[13px] px-2.5 text-left whitespace-nowrap lg:min-h-[66px] lg:px-3.5",
+        "tile press flex min-w-0 min-h-[58px] items-center justify-between gap-2 rounded-[13px] px-2.5 text-left whitespace-nowrap lg:min-h-[66px] lg:px-3.5",
         !mine && "tile-clear",
         now && "tile-now",
       )}
       style={{ ...slab(t.court), flex: `${GROW[t.category]} 1 auto` }}
     >
-      <span>
-        <span className="type-label block">{t.name}</span>
+      {/* Cut only without the site's narrow font: a line never leaves the screen. */}
+      <span className="min-w-0">
+        <span className="type-label block truncate">{t.name}</span>
         <Badge category={t.category} short className="mt-1 py-0.5" />
       </span>
-      {now && <Ball className="size-5" />}
-      {isSlam(t) && <Arena t={t} big width={84} className="-my-3 -mr-1" />}
+      {now && <Ball className="size-5 shrink-0" />}
+      {isSlam(t) && <Arena t={t} big width={84} className="-my-3 -mr-1 shrink-0" />}
     </button>
   )
 }

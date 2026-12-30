@@ -121,9 +121,12 @@ export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin,
   )
 }
 
-/** When the button I used is gone, the focus stays in its place: on its card, or on its sheet. */
+/** When the button I used is gone, or in the sheet that goes away, the focus stays in its place: on its card, or on its sheet. */
 function keepFocus(place?: Element | null) {
-  requestAnimationFrame(() => document.activeElement === document.body && place?.querySelector("button")?.focus({ preventScroll: true }))
+  requestAnimationFrame(() => {
+    const now = document.activeElement
+    if (now === document.body || now?.closest("dialog:not([open])")) place?.querySelector("button")?.focus({ preventScroll: true })
+  })
 }
 
 /** The year, as a list or as a calendar. The switch stays at the top while the year goes under it. */
