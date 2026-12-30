@@ -128,7 +128,7 @@ function MatchBox({ s, playerById, pick }: { s: Slot; playerById: Map<string, Pl
           "flex h-6 items-center gap-1.5 px-1.5 text-[12px]",
           won && "font-bold",
           lost && "text-chalk/45",
-          pid && (pid === pick || pid === s.ahead) && "bg-ink/75 text-ball",
+          pid && (pid === pick || pid === s.ahead) && cn("bg-ink/75", !lost && "text-ball"),
           lost && pid === s.ahead && "line-through",
         )}
       >
