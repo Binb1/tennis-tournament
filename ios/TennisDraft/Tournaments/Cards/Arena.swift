@@ -1,9 +1,8 @@
-#if DEBUG
 import SwiftUI
 
 /// The stadium of a tournament, seen from above: its colours, the shape of its floor, its stands and its roof. Every
 /// tournament has its own: those we know are in `known`, the others follow a rule that always gives them the same.
-/// (The shapes are ours, not surveys. `surface` is not in the database yet: it comes from the table.)
+/// (The shapes are ours, not surveys. The database does not say the surface: it comes from the table.)
 nonisolated struct Arena: Hashable {
     enum Roof { case none, ring, sides }
 
@@ -14,9 +13,8 @@ nonisolated struct Arena: Hashable {
 
     /// The same for every stadium: with more rows, it is a bigger one.
     static let scale = 0.86
-    /// The size of the court, 1 when it fills its bowl. Smaller, it has real ground around it, more behind its baselines than
-    /// at its sides.
-    static let courtSize = UserDefaults.standard.string(forKey: "court") == "c1" ? 0.82 : 0.7
+    /// The size of the court, 1 when it fills its bowl: there is real ground around it.
+    static let courtSize = 0.7
 
     /// From its centre to its outer edge, upright, in the points of `Bowl`.
     var half: CGSize {
@@ -131,7 +129,6 @@ extension Arena {
 }
 
 extension Tournament {
-    /// The theme its card and its page wear.
-    var arenaCourt: Theme { Theme[Arena(self).court] }
+    /// The court its card and its page wear.
+    var court: Theme { Theme[Arena(self).court] }
 }
-#endif

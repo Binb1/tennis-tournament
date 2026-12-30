@@ -205,12 +205,10 @@ private struct Countdown: View {
     let left: TimeInterval
 
     var body: some View {
-        // In French the unit is apart, "17 h 25 min": here by a hair.
-        let text = formatLeft(left, seconds: left < 3600).replacing("\u{a0}", with: "\u{200a}")
-        let parts = text.matches(of: /[\d<]+\s?[^\d\s]+/).map { String($0.output) }
+        let time = leftInTwo(left, seconds: left < 3600)
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(parts.first ?? text).font(.display(48, relativeTo: .largeTitle)).rolling(parts.first, down: true)
-            if parts.count > 1 { Text(parts[1]).font(.display(24, relativeTo: .title2)).rolling(parts[1], down: true) }
+            Text(time.big).font(.display(48, relativeTo: .largeTitle)).rolling(time.big, down: true)
+            Text(time.small).font(.display(24, relativeTo: .title2)).rolling(time.small, down: true)
         }
         .lineLimit(1).minimumScaleFactor(0.5)
         .padding(.vertical, -6) // the font's own air

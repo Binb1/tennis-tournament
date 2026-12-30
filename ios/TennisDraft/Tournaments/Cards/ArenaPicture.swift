@@ -1,4 +1,3 @@
-#if DEBUG
 import SwiftUI
 import UIKit
 
@@ -15,9 +14,9 @@ nonisolated struct ArenaPicture: Hashable {
     let part: CGRect
 }
 
-/// The finished pictures. The system empties it when memory is short.
+/// The finished pictures, 96 MB at most. The system empties it when memory is short.
 @MainActor enum ArenaPictures {
-    private static let cache = { let cache = NSCache<NSString, UIImage>(); cache.totalCostLimit = 140 << 20; return cache }()
+    private static let cache = { let cache = NSCache<NSString, UIImage>(); cache.totalCostLimit = 96 << 20; return cache }()
     private static let press = ArenaPress()
 
     static func ready(_ picture: ArenaPicture) -> UIImage? { cache.object(forKey: key(picture)) }
@@ -64,11 +63,13 @@ nonisolated struct ArenaPaint: Sendable {
 }
 
 private actor ArenaPress {
-    private var bowls: [Arena: Bowl] = [:]
+    /// The bowl of the last picture: the crowd of a stadium is drawn just after it.
+    private var last: (arena: Arena, bowl: Bowl)?
 
     func draw(_ picture: ArenaPicture, _ paint: ArenaPaint) -> UIImage {
-        let bowl = bowls[picture.arena] ?? Bowl(pit: picture.arena.pit, tiers: picture.arena.tiers, scale: Arena.scale)
-        bowls[picture.arena] = bowl
+        let known = last?.arena == picture.arena ? last?.bowl : nil
+        let bowl = known ?? Bowl(pit: picture.arena.pit, tiers: picture.arena.tiers, scale: Arena.scale)
+        last = (picture.arena, bowl)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 3
         format.opaque = false
@@ -262,4 +263,3 @@ private nonisolated struct ArenaDrawing {
     /// How far a side roof goes, from the net, in heights of the pit.
     private static let sideRoof = 0.36
 }
-#endif

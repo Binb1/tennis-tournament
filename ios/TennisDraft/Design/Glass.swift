@@ -25,59 +25,16 @@ extension Shape where Self == RoundedRectangle {
 extension View {
     /// A slab of glass behind this, in the court's colour, deep enough for white words, with a bright upper edge and a shadow.
     /// Not `raised`, it is a plain colour: for a ranking, which is as high as a thousand rows.
-    func pane(_ shape: some InsettableShape = .card, raised: Bool = true) -> some View { modifier(PaneModifier(shape: shape, raised: raised)) }
+    func pane(_ shape: some InsettableShape = .card, raised: Bool = true) -> some View {
+        clipShape(shape) // the wash of a pressed row
+            .background { CardSurface(shape: shape, raised: raised) }
+    }
 
     /// The hairline of light around a print or a flag.
     func glassEdge(_ shape: some Shape = .card) -> some View { modifier(GlassEdge(shape: shape)) }
 
     /// A status in a small dark capsule. `tint` fills it: the accent, for what is to do.
     func chip(tint: Color? = nil) -> some View { modifier(ChipModifier(tint: tint)) }
-}
-
-private struct PaneModifier<S: InsettableShape>: ViewModifier {
-    let shape: S
-    let raised: Bool
-    @Environment(\.theme) private var theme
-    @Environment(\.cardScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var opaque
-
-    func body(content: Content) -> some View {
-        content
-            .clipShape(shape) // the wash of a pressed row
-            .background {
-                ZStack {
-                    if raised && !opaque {
-                        // The page under it takes the court's colour before the colour itself goes over it: never grey.
-                        Color.clear.glassEffect(.clear, in: shape)
-                        shape.fill(theme.court(scheme)).blendMode(.color)
-                        shape.fill(theme.ground(scheme)).opacity(0.74)
-                    } else {
-                        shape.fill(theme.ground(scheme))
-                    }
-                    BrightEdge(shape: shape)
-                }
-                .compositingGroup()
-                .shadow(color: .black.opacity(raised ? 0.35 : 0), radius: raised ? 9 : 0, y: raised ? 5 : 0)
-            }
-    }
-}
-
-/// The light comes from above: the edge shines at the top, and fades down the sides.
-private struct BrightEdge<S: InsettableShape>: View {
-    let shape: S
-    @Environment(\.colorSchemeContrast) private var contrast
-
-    var body: some View {
-        shape.strokeBorder(.white.opacity(0.9), lineWidth: 1.5)
-            .mask {
-                let faint = contrast == .increased ? 0.8 : 0.35
-                VStack(spacing: 0) {
-                    LinearGradient(colors: [.black, .black.opacity(faint)], startPoint: .top, endPoint: .bottom).frame(height: 40)
-                    Color.black.opacity(faint)
-                }
-            }
-            .allowsHitTesting(false)
-    }
 }
 
 private struct GlassEdge<S: Shape>: ViewModifier {
@@ -97,20 +54,16 @@ private struct ChipModifier: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     func body(content: Content) -> some View {
+        // On several lines, the ends of a capsule would cut the words.
+        let shape = RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 18 : 40, style: .continuous)
         content
             .font(.subheadline.weight(.semibold))
             .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
             .foregroundStyle(tint == nil ? .white : .ballInk)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .background {
-                if let tint {
-                    Capsule().fill(tint)
-                } else {
-                    Capsule().fill(.black.opacity(contrast == .increased ? 0.6 : 0.3)) // what is under it, deeper: never grey
-                }
-            }
-            .overlay { Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 0.75) }
+            .background { shape.fill(tint ?? .black.opacity(contrast == .increased ? 0.6 : 0.3)) } // what is under it, deeper: 4.5:1 on every court
+            .overlay { shape.strokeBorder(.white.opacity(0.18), lineWidth: 0.75) }
     }
 }
 
@@ -257,15 +210,6 @@ extension View {
 
     /// Breathes softly between full and faint: something live, or still on its way. Still under Reduce Motion.
     func breathing(to faint: Double = 0.45, _ duration: Double = 0.9) -> some View { modifier(Breathing(faint: faint, duration: duration)) }
-
-    /// A card that is live: its edge lights up and fades, slowly.
-    @ViewBuilder func livePulse(_ live: Bool) -> some View {
-        if live {
-            overlay { RoundedRectangle.card.strokeBorder(.ball, lineWidth: 1.5).breathing(to: 0.15, 2.4).allowsHitTesting(false).accessibilityHidden(true) }
-        } else {
-            self
-        }
-    }
 }
 
 private struct Rolling<Value: Equatable>: ViewModifier {
