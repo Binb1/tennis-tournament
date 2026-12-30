@@ -147,7 +147,7 @@ function Tile({ t, width, now, when, label, onOpen }: { t: SeasonTournament; wid
         "tile press flex min-h-[58px] flex-wrap items-center justify-between gap-x-2 rounded-[13px] px-2.5 py-1.5 text-left lg:min-h-[66px] lg:px-3",
         !mine && "glass-off",
         !mine && when === "now" && "[--rim-share:55%] [--rim-top:55%] [--slab-share:18%]",
-        mine && when === "past" && "shadow-none [--rim-share:20%] [--rim-top:30%] [--slab-share:50%]",
+        mine && when === "past" && "shadow-none [--rim-share:30%] [--rim-top:45%] [--slab-share:72%]",
         now && "tile-now",
       )}
       style={{ ...(mine && slab(t.court)), width }}
