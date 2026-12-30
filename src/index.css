@@ -538,9 +538,10 @@
 
 /* The court with the grain of the app instead of its own: one plain colour, printed. The tile is laid with one of its points
    on each point of the screen, so it is crisp on every screen. Its strength is in the file, and its mean is the middle grey,
-   which changes no colour. */
+   which changes no colour. The court is a touch darker, as it was under its own grain: small chalk text keeps 4.5:1. */
 @layer utilities {
   .page-surface.page-grain {
+    background-color: color-mix(in srgb, var(--color-clay) 97%, black);
     background-image: var(--surface-light), url("./assets/grain.png");
     background-size: auto, 384px;
     background-blend-mode: normal, overlay;
