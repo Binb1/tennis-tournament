@@ -21,14 +21,14 @@ export function ThisWeek({ all, today, onOpen }: { all: SeasonTournament[]; toda
               style={{ "--rim": color, "--slab": `color-mix(in srgb, ${color} 14%, var(--color-ink))` } as CSSProperties}
             >
               <Badge category={id} />
-              <div className="mt-auto pt-3">
+              <div className="mt-auto pt-2">
                 {list.map((t) => (
-                  <button key={t.id} className="type-name -my-1.5 block py-1.5 text-left underline-offset-4 hover:underline" onClick={() => onOpen(t.id)}>
+                  <button key={t.id} className="type-name flex min-h-11 min-w-11 items-center text-left underline-offset-4 hover:underline" onClick={() => onOpen(t.id)}>
                     {t.name}
                   </button>
                 ))}
-                {!list.length && <p className="type-name opacity-70">{TEXT.none}</p>}
-                <p className="type-text mt-1.5">{TEXT.worth(mult)}</p>
+                {!list.length && <p className="type-name flex min-h-11 items-center opacity-70">{TEXT.none}</p>}
+                <p className="type-text -mt-1.5">{TEXT.worth(mult)}</p>
               </div>
             </li>
           )

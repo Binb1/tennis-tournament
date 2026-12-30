@@ -24,7 +24,7 @@ export function CourtGround() {
   }, [theme])
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute -top-5 -bottom-16 left-1/2 w-screen -translate-x-1/2 overflow-hidden md:-top-8">
+    <div aria-hidden="true" className="pointer-events-none absolute -top-5 -bottom-16 left-1/2 w-screen bg-ink/3 -translate-x-1/2 overflow-hidden md:-top-8">
       {/* Grass has its own mown stripes. */}
       {theme !== "wimbledon" && <div className="court-lanes absolute inset-0" />}
       <svg width={WIDTH} height={HEIGHT} className="absolute top-0 right-0 fill-ink opacity-20 [mask:radial-gradient(circle_at_100%_0,#000_300px,transparent_560px)]">

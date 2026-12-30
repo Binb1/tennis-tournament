@@ -35,14 +35,20 @@ type Props = {
 /** The Tournaments page: what to do now, this week, my season, then the whole year as a list or as a calendar. */
 export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin, mainButton = "btn-ball" }: Props) {
   // What the sheet shows ("players", or a tournament) stays while it goes away.
-  const [sheet, setSheet] = useState({ open: false, shows: "players" })
+  const [sheet, setSheet] = useState({ open: false, shows: "" })
   const [left, setLeft] = useState<SeasonTournament | null>(null)
   const open = (shows: string) => setSheet({ open: true, shows })
   const close = useCallback(() => setSheet((s) => ({ ...s, open: false })), [])
 
+  const card = useRef<HTMLDivElement>(null)
   const playing = run && all.find((t) => t.id === run.id)
   const shown = all.find((t) => t.id === sheet.shows)
   const nowId = run && run.moment !== "out" ? run.id : undefined
+
+  // After a pick, the button that opened the sheet is gone.
+  useEffect(() => {
+    if (!sheet.open && sheet.shows) keepFocus(card.current)
+  }, [sheet])
 
   useEffect(() => {
     if (!left) return
@@ -53,9 +59,7 @@ export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin,
   function join(t: SeasonTournament, joined: boolean) {
     onJoin(t.id, joined)
     setLeft(joined ? null : t)
-    // The button is gone: the focus stays on its card, or on its sheet.
-    const place = document.activeElement?.closest("dialog, li")
-    requestAnimationFrame(() => document.activeElement === document.body && place?.querySelector("button")?.focus())
+    keepFocus(document.activeElement?.closest("dialog, li"))
   }
 
   const message = left && (
@@ -71,7 +75,9 @@ export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin,
         <CourtGround />
         <div className="relative">
           <PageTitle>{TEXT.title}</PageTitle>
-          {run && playing && <NextPick t={playing} run={run} mainButton={mainButton} onPick={() => open("players")} onOpen={() => open(playing.id)} />}
+          <div ref={card}>
+            {run && playing && <NextPick t={playing} run={run} mainButton={mainButton} onPick={() => open("players")} onOpen={() => open(playing.id)} />}
+          </div>
           <ThisWeek all={all} today={today} onOpen={open} />
           <PointsBar all={all} me={me} />
           <Year>
@@ -113,6 +119,11 @@ export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin,
       {!sheet.open && message}
     </AppShell>
   )
+}
+
+/** When the button I used is gone, the focus stays in its place: on its card, or on its sheet. */
+function keepFocus(place?: Element | null) {
+  requestAnimationFrame(() => document.activeElement === document.body && place?.querySelector("button")?.focus({ preventScroll: true }))
 }
 
 /** The year, as a list or as a calendar. The switch stays at the top while the year goes under it. */
