@@ -10,6 +10,7 @@ struct CardFacts {
     let last: LastPick?
     let now: Date
     let mood: ArenaMood
+    let joined, isLive: Bool
 
     init(_ tournament: Tournament, list: TournamentList, now: Date, toPick: Round? = nil) {
         let me = list.mine[tournament.id]
@@ -20,6 +21,8 @@ struct CardFacts {
         self.now = now
         self.last = last
         mood = list.mood(of: tournament)
+        joined = me != nil
+        isLive = list.isLive(tournament)
         moment = if let toPick { .toPick(toPick) }
             else if let me {
                 if !me.alive { .out }
@@ -36,11 +39,13 @@ struct CardFacts {
     var name: String { tournament.shortName }
     var category: String { tournament.test ? String(localized: .tournamentsTest) : tournament.category.label }
 
+    /// How far its first day is: "in 4 days". nil without a date, or once it is past.
+    var when: String? { tournament.startsAt.flatMap { whenWords($0, now: now) } }
+
     /// Where I stand, in a word or two; nil when only the date matters.
     var status: String? {
         switch moment {
-        case .ahead: nil
-        case .join: String(localized: .tournamentJoin)
+        case .ahead, .join: nil
         case .toPick: String(localized: .pickPlayer)
         case .picked(let round): String(localized: .tournamentRunLocksIn(left: left(round)))
         case .inPlay, .live: String(localized: .commonStatusLive)
@@ -65,7 +70,7 @@ struct CardFacts {
     /// For VoiceOver: whole words, and no flag.
     var spoken: String {
         let day = tournament.startsAt?.formatted(.dateTime.day().month(.wide))
-        var parts = [name, category, day, status]
+        var parts = [name, category, day, when, joined ? String(localized: .tournamentsStateJoined) : nil, status]
         if case .toPick(let round) = moment { parts += [roundName(round.name), String(localized: .tournamentRunLocksIn(left: left(round)))] }
         else { parts += [player, player == nil ? nil : last.map { roundName($0.roundName) }] }
         return parts.compactMap { $0 }.joined(separator: ", ")
@@ -75,37 +80,32 @@ struct CardFacts {
 // MARK: - Its words on the card
 
 extension CardFacts {
-    var isToDo: Bool { switch moment { case .toPick, .join: true; default: false } }
-
-    /// The time left to pick, the round where I am, or the day it starts.
+    /// The round where I am, or the day it starts.
     var figure: (big: String, small: String?) {
         let day = tournament.startsAt?.formatted(.dateTime.day(.defaultDigits)) ?? "–"
         let month = tournament.startsAt?.formatted(.dateTime.month(.abbreviated)).replacing(".", with: "")
         switch moment {
-        case .toPick(let round):
-            let left = leftInTwo(round.locksAt.timeIntervalSince(now)).big, number = left.prefix { $0.isNumber }
-            return (String(number), left.dropFirst(number.count).trimmingCharacters(in: .whitespaces))
-        case .ahead, .join, .finished: return (day, month)
+        case .toPick, .ahead, .join, .finished: return (day, month)
+        case .picked where !isLive: return (day, month)
         default: return last.map { (roundShort($0.roundName), nil) } ?? (day, month)
         }
     }
 
-    /// Under the name.
-    var line: String {
-        if case .toPick(let round) = moment { return "\(status ?? "") · \(roundName(round.name))" }
-        return [player, status].compactMap { $0 }.joined(separator: " · ")
-    }
-
-    /// The same with only the first letter of his first name.
-    var shortestLine: String {
-        guard let player, let space = player.firstIndex(of: " ") else { return shortLine }
-        return shortLine.replacing(player, with: "\(player.prefix(1)).\(player[space...])")
-    }
-
-    /// My player and the time left before the lock, without the words.
-    var shortLine: String {
-        if case .picked(let round) = moment, let player { return "\(player) · \(left(round))" }
-        return player ?? line
+    /// Under the name, the longest first: the first one that fits is shown. My player and where he is, else when it starts;
+    /// a tick says "Joined" where the word has no room.
+    var lines: [Text] {
+        if let player {
+            var short = player, state = status
+            if let space = player.firstIndex(of: " "), last != nil { short = "\(player.prefix(1)).\(player[space...])" }
+            if case .picked = moment, !isLive { state = when }
+            return [[player, state], [short, state], [player], [short]].map { Text($0.compactMap { $0 }.joined(separator: " · ")) }
+        }
+        let tick = Text(Image(systemName: "checkmark.circle.fill")), word = String(localized: .tournamentsStateJoined)
+        if isLive { return joined ? [Text(word), tick] : [] }
+        if let status { return [Text(status)] }
+        guard let when else { return [Text(joined ? word : String(localized: .commonDateTbd))] }
+        let short = Text(when.firstCapitalized)
+        return joined ? [Text("\(word) · \(when)"), Text("\(tick) \(short)")] : [Text(.tournamentsStarts(when: when)), short]
     }
 }
 

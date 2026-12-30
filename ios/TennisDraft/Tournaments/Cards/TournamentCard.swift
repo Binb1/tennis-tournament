@@ -4,7 +4,7 @@ import SwiftUI
 /// the name and one line, always at the same place; the stadium is on the right, or over the words when it is large.
 struct TournamentCard: View {
     private let facts: CardFacts
-    /// The next pick: a large card, with its countdown.
+    /// A large card: what there is to do, or what comes next, with the time left in big figures.
     private let hero: Bool
     @State private var mood: ArenaMood
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -61,7 +61,7 @@ struct TournamentCard: View {
             }
         } else {
             words(place)
-                .padding(.vertical, 8)
+                .padding(.vertical, 6)
                 .padding(.leading, 14)
                 .padding(.trailing, typeSize.isAccessibilitySize ? 14 : ArenaPlace.wordsRight)
         }
@@ -70,65 +70,116 @@ struct TournamentCard: View {
     // MARK: The words
 
     @ViewBuilder private func words(_ place: ArenaPlace) -> some View {
-        if hero, case .toPick(let round) = facts.moment {
-            VStack(alignment: .leading, spacing: 0) {
-                CardTitle(name: facts.name, size: 40)
-                line("\(facts.category) · \(roundName(round.name))", flag: true).padding(.top, 1)
-                countdown(round).padding(.top, 6).padding(.bottom, 8)
-                Text(.pickPlayer)
-                    .font(.headline).foregroundStyle(.ballInk)
-                    .padding(.horizontal, 18).padding(.vertical, 10)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(.ball, in: .rect(cornerRadius: 25, style: .continuous))
-            }
+        if hero {
+            big
         } else {
             AdaptiveStack(spacing: 12) {
                 CardFigure(facts: facts)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 2) {
                     CardTitle(name: facts.name, size: place.fromMiddle ? 34 : 25)
-                    if facts.status == nil { line(facts.category, flag: true) } else { state }
+                    line
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
 
-    private func line(_ words: String, flag: Bool) -> some View {
-        Text([flag ? facts.tournament.flag : nil, words].compactMap { $0 }.joined(separator: "  "))
-            .font(.subheadline.weight(.semibold)).lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
-    }
-
-    /// My player and where he is; or what to do, in yellow.
-    private var state: some View {
-        HStack(spacing: 7) {
-            if case .inPlay = facts.moment { LiveDot() } else if case .live = facts.moment { LiveDot() }
+    /// One line: "On now" or the category, then my player, or when it starts.
+    private var line: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+        return layout {
+            if facts.isLive, facts.mood.full, !facts.mood.dark { OnNow() }
+            if facts.player == nil { CategoryChip(tournament: facts.tournament) }
             if typeSize.isAccessibilitySize {
-                Text(facts.line).fixedSize(horizontal: false, vertical: true)
+                if let line = facts.lines.first { line.fixedSize(horizontal: false, vertical: true) }
             } else {
                 ViewThatFits(in: .horizontal) {
-                    Text(facts.line)
-                    Text(facts.shortLine)
-                    Text(facts.shortestLine).minimumScaleFactor(0.75)
+                    ForEach(Array(facts.lines.enumerated()), id: \.offset) { $1 }
+                    if let last = facts.lines.last { last.minimumScaleFactor(0.75) }
                 }
                 .lineLimit(1)
             }
         }
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(facts.isToDo ? .ball : .white)
     }
 
-    private func countdown(_ round: Round) -> some View {
-        let left = leftInTwo(round.locksAt.timeIntervalSince(facts.now))
-        return HStack(alignment: .firstTextBaseline, spacing: 9) {
-            Text(left.big).font(.display(88, relativeTo: .largeTitle)).rolling(left.big, down: true)
-            Text(left.small).font(.display(38, relativeTo: .title)).rolling(left.small, down: true)
+    // MARK: Large
+
+    @ViewBuilder private var big: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            CardTitle(name: facts.name, size: 40)
+            AdaptiveStack(spacing: 8) {
+                CategoryChip(tournament: facts.tournament)
+                Text(beside).font(.subheadline.weight(.semibold)).lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
+            }
+            .padding(.top, 5)
+            if case .toPick(let round) = facts.moment {
+                let left = timeToPick(round.locksAt.timeIntervalSince(facts.now))
+                figure(left.big, left.small).padding(.top, 8)
+                button(.pickPlayer, picks: true)
+                Text(.tournamentsNoPick).font(.footnote).frame(maxWidth: .infinity).multilineTextAlignment(.center).padding(.top, 8)
+            } else {
+                if let start = facts.when.map(startWords) {
+                    Text(start.lead).font(.headline).padding(.top, 12)
+                    figure(start.big, start.small)
+                }
+                if !facts.joined { button(.tournamentsJoin, picks: false) }
+            }
         }
+    }
+
+    /// The round to pick for; else the day it starts, and whether I am in.
+    private var beside: String {
+        if case .toPick(let round) = facts.moment { return roundName(round.name) }
+        let day = facts.tournament.startsAt?.formatted(.dateTime.weekday(.wide).day().month(.wide)).firstCapitalized
+        return [facts.joined ? String(localized: .tournamentsStateJoined) : nil, day].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    private func figure(_ big: String, _ small: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 9) {
+            Text(big).font(.display(88, relativeTo: .largeTitle)).rolling(big, down: true).layoutPriority(1).flush(big, 88)
+            Text(small).font(.display(38, relativeTo: .title)).rolling(small, down: true)
+        }
+        .textCase(.uppercase)
         .lineLimit(1).minimumScaleFactor(0.5)
         .padding(.vertical, -9) // the font's own air
     }
+
+    /// Straight to the players, or to the page where I join.
+    private func button(_ title: LocalizedStringResource, picks: Bool) -> some View {
+        NavigationLink(value: OpenedTournament(tournament: facts.tournament, card: .hero, mood: facts.mood, picks: picks)) { Text(title) }
+            .buttonStyle(.primary)
+            .padding(.top, 14)
+    }
+
+    /// "Starts in 4 days" in three parts: "Starts in", "4", "days"; "Starts tomorrow" in two.
+    private func startWords(_ when: String) -> (lead: String, big: String, small: String) {
+        let whole = String(localized: .tournamentsStarts(when: when))
+        guard let number = whole.firstMatch(of: /\d+/) else {
+            return (whole.replacing(when, with: "").trimmingCharacters(in: .whitespaces), when, "")
+        }
+        return (whole[..<number.range.lowerBound].trimmingCharacters(in: .whitespaces), String(number.output), whole[number.range.upperBound...].trimmingCharacters(in: .whitespaces))
+    }
 }
 
-/// The one figure of a card: the day it starts, the round where I am, or the time left to pick. Always plain.
+/// The card of a tournament, which opens its page.
+struct TournamentLink: View {
+    let tournament: Tournament
+    let list: TournamentList
+    let now: Date
+    var toPick: Round?
+    var hero = false
+    let zoom: Namespace.ID
+
+    var body: some View {
+        CardLink(opened: OpenedTournament(tournament: tournament, card: hero ? .hero : .regular, mood: list.mood(of: tournament)), zoom: zoom) {
+            TournamentCard(tournament: tournament, list: list, now: now, toPick: toPick, hero: hero)
+        }
+        .onCourtRow()
+    }
+}
+
+/// The one figure of a card: the day it starts, or the round where I am. Always plain.
 private struct CardFigure: View {
     let facts: CardFacts
     @Environment(\.dynamicTypeSize) private var typeSize

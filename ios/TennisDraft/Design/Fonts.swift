@@ -23,6 +23,17 @@ extension Font {
     static let caption2 = text(11, relativeTo: .caption2)
 }
 
+extension View {
+    /// Big letters start on the same line as the words above them: a big letter brings a big gap before it, "1" the biggest.
+    func flush(_ text: String, _ size: CGFloat) -> some View {
+        let font = CTFontCreateWithName("BigShoulders-ExtraBold" as CFString, UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: size), nil)
+        var letters = Array(text.uppercased().utf16.prefix(1)), glyphs = [CGGlyph](repeating: 0, count: letters.count)
+        CTFontGetGlyphsForCharacters(font, &letters, &glyphs, letters.count)
+        let gap = CTFontGetBoundingRectsForGlyphs(font, .horizontal, glyphs, nil, glyphs.count).minX
+        return padding(.leading, letters.isEmpty ? 0 : 1.4 - gap) // 1.4: the gap before the small words
+    }
+}
+
 /// The text the system draws itself: the tab bar and the search fields. (The titles of the bars are `pageTitle`; SwiftUI
 /// leaves the system's font to its alerts and menus.)
 @MainActor enum SystemText {

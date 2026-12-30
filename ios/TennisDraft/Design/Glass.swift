@@ -42,7 +42,7 @@ private struct GlassEdge<S: Shape>: ViewModifier {
 
     func body(content: Content) -> some View {
         content.overlay {
-            shape.stroke(.white.opacity(contrast == .increased ? 0.7 : 0.27), lineWidth: 4 / 3).clipShape(shape).allowsHitTesting(false)
+            shape.stroke(.white.opacity(contrast == .increased ? 0.7 : 0.22), lineWidth: 1.25).clipShape(shape).allowsHitTesting(false)
         }
     }
 }
@@ -236,9 +236,10 @@ private struct Breathing: ViewModifier {
 
 /// The breathing dot of what is being played.
 struct LiveDot: View {
+    var color = Color.white
     @ScaledMetric(relativeTo: .subheadline) private var size = 7
 
     var body: some View {
-        Circle().fill(.white).frame(width: size, height: size).breathing().accessibilityHidden(true)
+        Circle().fill(color).frame(width: size, height: size).breathing().accessibilityHidden(true)
     }
 }

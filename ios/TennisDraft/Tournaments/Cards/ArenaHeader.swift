@@ -7,6 +7,8 @@ struct OpenedTournament: Hashable {
     var card: ArenaPlace.Size?
     /// nil: not known here.
     var mood: ArenaMood?
+    /// From its yellow button: the players to pick from open at once.
+    var picks = false
 }
 
 /// A card that opens its tournament's page by growing into it.

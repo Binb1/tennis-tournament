@@ -1,15 +1,17 @@
 import SwiftUI
 
-/// A card that is my half of a court, seen from above: the net is its upper edge, then the two service boxes and the back of
-/// the court. The lines of the court are the grid of the card. Under the baseline, in the shade, what is beside the court.
+/// A card that is my half of a court, seen from above: the net, then the two service boxes and the back of the court. The lines
+/// of the court are the grid of the card, with the same strip of shade all around. Under the baseline, what is beside the court.
 struct HalfCourt<Left: View, Right: View, Back: View, Beside: View>: View {
     @ViewBuilder let left: Left
     @ViewBuilder let right: Right
     @ViewBuilder let back: Back
     @ViewBuilder let beside: Beside
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.cardScheme) private var scheme
 
     var body: some View {
+        let court = RoundedRectangle(cornerRadius: Space.corner - Space.row, style: .continuous) // around the same centres as the card's
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 boxes
@@ -17,14 +19,14 @@ struct HalfCourt<Left: View, Right: View, Back: View, Beside: View>: View {
                 back
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Space.card).padding(.vertical, Space.row)
-                Chalk().overlay(alignment: .bottom) { Chalk(upright: true).frame(height: 10) } // the baseline and its mark
             }
-            .overlay { HStack { Chalk(upright: true); Spacer(); Chalk(upright: true) } }
-            .padding(.horizontal, Space.row)
-            .background { HStack { Color.shade.frame(width: Space.row); Spacer(); Color.shade.frame(width: Space.row) } }
+            .overlay(alignment: .bottom) { Chalk(upright: true).frame(height: 12) } // the mark of the baseline
+            .overlay { court.strokeBorder(Chalk.color(scheme), lineWidth: Chalk.width) }
+            .padding(Space.row)
+            .background { Around(court: court, width: Space.row).fill(.shade, style: FillStyle(eoFill: true)) }
             beside
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Space.row + Space.card).padding(.vertical, Space.header)
+                .padding(.horizontal, Space.row + Space.card).padding(.bottom, Space.row)
                 .background(.shade)
         }
         .foregroundStyle(.white)
@@ -51,14 +53,29 @@ struct HalfCourt<Left: View, Right: View, Back: View, Beside: View>: View {
     }
 }
 
+/// The strip around a court.
+private nonisolated struct Around: Shape {
+    let court: RoundedRectangle
+    let width: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect)
+        path.addPath(court.path(in: rect.insetBy(dx: width, dy: width)))
+        return path
+    }
+}
+
 /// A line of the court.
 struct Chalk: View {
     var upright = false
     @Environment(\.cardScheme) private var scheme
 
+    static let width: CGFloat = 5 / 3
+    static func color(_ scheme: ColorScheme) -> Color { .white.opacity(scheme == .dark ? 0.65 : 0.8) }
+
     var body: some View {
-        Rectangle().fill(.white.opacity(scheme == .dark ? 0.7 : 0.85))
-            .frame(width: upright ? 2 : nil, height: upright ? nil : 2)
+        Rectangle().fill(Self.color(scheme))
+            .frame(width: upright ? Self.width : nil, height: upright ? nil : Self.width)
             .accessibilityHidden(true)
     }
 }
@@ -127,6 +144,7 @@ struct PickCourt: View {
                 Text(.tournamentChange).chip().fixedSize()
             }
             Text(player.familyName).font(.display(66)).textCase(.uppercase).lineLimit(1).minimumScaleFactor(0.3)
+                .flush(player.familyName, 66)
                 .padding(.bottom, -6) // the font's own air
         }
     }
@@ -156,6 +174,7 @@ struct Statement: View {
                 Text(title).font(.display(34)).lineSpacing(-5)
             }
             .textCase(.uppercase)
+            .flush(title, 34)
             Text(text).font(.subheadline)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -283,6 +302,7 @@ struct RankCourt: View {
     let status: String
     /// A tap opens his page.
     var opens = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HalfCourt {
@@ -294,13 +314,12 @@ struct RankCourt: View {
                 if opens { Text(title).font(.headline).chevron() } else { Text(title).font(.headline) }
                 AdaptiveStack(alignment: .firstTextBaseline, spacing: Space.item) {
                     Text(verbatim: rankOrdinal(row.rank)).font(.display(92)).textCase(.uppercase).rolling(row.rank).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1)
+                        .flush(rankOrdinal(row.rank), 92)
                     Text(verbatim: String(localized: .profileOutOf(count: String(count))) + (row.tied ? String(localized: .tournamentTied) : "")).font(.headline)
                 }
-                .padding(.bottom, -8) // the font's own air
+                .padding(.bottom, typeSize.isAccessibilitySize ? 0 : -8) // the font's own air
             }
-        } beside: {
-            Color.clear.frame(height: 0)
-        }
+        } beside: {}
         .accessibilityElement(children: .combine)
     }
 }

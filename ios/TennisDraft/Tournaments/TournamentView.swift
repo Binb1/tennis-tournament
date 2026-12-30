@@ -7,7 +7,7 @@ struct TournamentView: View {
     let userID: UUID
 
     var body: some View {
-        TournamentPage(tournament: opened.tournament, userID: userID)
+        TournamentPage(opened: opened, userID: userID)
             .environment(\.pageArena, ArenaScene(opened))
             .environment(\.theme, opened.tournament.court)
     }
@@ -30,8 +30,12 @@ private struct TournamentPage: View {
     @Environment(SeasonStore.self) private var seasons
     @Environment(\.scenePhase) private var scenePhase
 
-    init(tournament: Tournament, userID: UUID) {
-        _store = State(initialValue: TournamentStore(tournament: tournament, userID: userID))
+    /// Opened to pick a player.
+    private let picks: Bool
+
+    init(opened: OpenedTournament, userID: UUID) {
+        picks = opened.picks
+        _store = State(initialValue: TournamentStore(tournament: opened.tournament, userID: userID))
     }
 
     private var tournament: Tournament { store.tournament }
@@ -76,6 +80,7 @@ private struct TournamentPage: View {
             guard store.detail == nil else { return }
             Analytics.screen("tournament")
             await store.reload()
+            if picks, let toPick { sheet = .round(toPick) }
             // Nothing of mine in it, and too late to join: the ranking is what there is to see, or the draw if nobody played.
             guard let detail = store.detail, detail.me == nil, !canJoin(detail), tab == .pick else { return }
             tab = .board
@@ -119,10 +124,17 @@ private struct TournamentPage: View {
         PageHeader(title: tournament.shortName) {
             HStack(spacing: 7) {
                 if isLive { LiveDot() }
-                Text("\(isLive ? String(localized: .commonStatusLive) : tournament.statusLabel) · \(formatDate(tournament.startsAt))")
+                Text("\(state) · \(formatDate(tournament.startsAt))").minimumScaleFactor(0.8)
             }
             .chip()
         }
+    }
+
+    /// "On now", or how far its first day is.
+    private var state: String {
+        if isLive { return String(localized: .tournamentsOnNow) }
+        guard tournament.status == .registration, let when = tournament.startsAt.flatMap({ whenWords($0, now: store.now) }) else { return tournament.statusLabel }
+        return String(localized: .tournamentsStarts(when: when))
     }
 
     /// The server sets a tournament live a little after its first round locks.
@@ -138,10 +150,16 @@ private struct TournamentPage: View {
         if let detail = store.detail {
             if canJoin(detail) {
                 PrimaryButton(title: joining ? .tournamentJoining : .tournamentJoin, busy: joining, style: .floating) { Task { await join() } }
-            } else if tab == .pick, !pickInView, !detail.players.isEmpty, let round = store.openRounds.first, detail.pick(in: round) == nil {
-                PrimaryButton(title: .pickPlayer, style: .floating) { sheet = .round(round) }.transition(.arrive)
+            } else if tab == .pick, !pickInView, let toPick {
+                PrimaryButton(title: .pickPlayer, style: .floating) { sheet = .round(toPick) }.transition(.arrive)
             }
         }
+    }
+
+    /// The round that locks next, when I have nobody for it.
+    private var toPick: Round? {
+        guard let detail = store.detail, !detail.players.isEmpty, let round = store.openRounds.first, detail.pick(in: round) == nil else { return nil }
+        return round
     }
 
     private func canJoin(_ detail: TournamentDetail) -> Bool { detail.me == nil && tournament.canJoin(rounds: detail.rounds, now: store.now) }
