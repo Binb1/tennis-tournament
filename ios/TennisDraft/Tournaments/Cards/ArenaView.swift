@@ -51,8 +51,10 @@ extension ArenaPlace {
         return ArenaPlace(arena: arena, points: points, degrees: 108, x: reach.width + 5, y: reach.height - 14)
     }
 
-    /// As wide as the card, whatever the tournament.
-    static func live(_ tournament: Tournament) -> ArenaPlace { middle(Arena(tournament), length: 344) }
+    /// As wide as the card, whatever the tournament and the phone.
+    static func live(_ tournament: Tournament) -> ArenaPlace {
+        middle(Arena(tournament), length: 0.93 * (UIScreen.main.bounds.width - 2 * Space.card))
+    }
 
     /// At the top of the page, in the units of a card: whole, under the status bar.
     static func page(_ tournament: Tournament) -> ArenaPlace {
