@@ -1,4 +1,4 @@
-import { Badge, Ball } from "@/components/season/Parts"
+import { Badge, Ball, Name } from "@/components/season/Parts"
 import { datesOf, isPast, ladder, roundsOf, type Run, type SeasonTournament } from "@/components/season/season"
 import { resultOf, TEXT } from "@/components/season/texts"
 import { bonusPoints } from "@/lib/scoring"
@@ -26,7 +26,7 @@ export function TournamentDetails({ t, run, today, left, mainButton, onPick, onJ
   return (
     <>
       <div className="pt-[148px] text-center">
-        <h2 id="sheet-title" tabIndex={-1} className="type-title outline-none">{t.name}</h2>
+        <h2 id="sheet-title" tabIndex={-1} className="outline-none"><Name className="type-title">{t.name}</Name></h2>
         <p className="type-text mt-2 flex flex-wrap items-center justify-center gap-2">
           <Badge category={t.category} />
           {datesOf(t)}

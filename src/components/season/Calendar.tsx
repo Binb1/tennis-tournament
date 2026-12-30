@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 const GROW: Record<Category, number> = { atp250: 3, atp500: 4, masters1000: 6, grand_slam: 8 }
 
 /** The least width of a tile, in px at the normal text size: its name is on one line, beside its stadium or the ball. */
-const leastOf = (t: SeasonTournament, now: boolean) => Math.max(isSlam(t) ? 114 : 66, t.name.length * 9.4 + 26) + (isSlam(t) ? 78 : 0) + (now ? 28 : 0)
+const leastOf = (t: SeasonTournament, now: boolean) => Math.max(isSlam(t) ? 130 : 66, t.place.length * 9.4 + 26) + (isSlam(t) ? 98 : 0) + (now ? 28 : 0)
 type Least = (t: SeasonTournament) => number
 
 /** Between two tiles. */
@@ -154,11 +154,11 @@ function Tile({ t, width, now, when, label, onOpen }: { t: SeasonTournament; wid
     >
       {/* On more lines only with very large text, or without the site's narrow font. */}
       <span className="min-w-0 wrap-anywhere">
-        <span className="type-label block">{t.name}</span>
+        <span className="type-label block">{t.place}</span>
         <Badge category={t.category} short quiet={when === "past"} className="mt-1 py-0.5" />
       </span>
       {now && <Ball className="size-5 shrink-0" />}
-      {isSlam(t) && <Arena t={t} big width={84} className={cn("-my-3 -mr-1 shrink-0", when === "past" && "opacity-60")} />}
+      {isSlam(t) && <Arena t={t} length={92} className={cn("-my-3 -mr-1 max-[340px]:-ml-7 max-[340px]:origin-right max-[340px]:scale-75", when === "past" && "opacity-60")} />}
     </button>
   )
 }

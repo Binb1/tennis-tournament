@@ -7,7 +7,7 @@ import { NextPick } from "@/components/season/NextPick"
 import { Arena } from "@/components/season/Parts"
 import { PlayerPicker } from "@/components/season/PlayerPicker"
 import { PointsBar } from "@/components/season/PointsBar"
-import { roundsOf, slab, type Choice, type Run, type SeasonTournament, type Standing } from "@/components/season/season"
+import { crowdOf, roundsOf, slab, type Choice, type Run, type SeasonTournament, type Standing } from "@/components/season/season"
 import { Sheet } from "@/components/season/Sheet"
 import { TEXT } from "@/components/season/texts"
 import { ThisWeek } from "@/components/season/ThisWeek"
@@ -111,7 +111,7 @@ export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin,
         onClose={close}
         className={shown ? "[--slab-share:90%]" : "[--slab-share:62%]"}
         style={shown && slab(shown.court)}
-        object={shown && <Arena t={shown} state={run?.id === shown.id ? (run.moment === "out" ? "out" : "full") : "day"} big width={250} className="absolute -top-[40px] left-1/2 -translate-x-1/2" />}
+        object={shown && <Arena t={shown} crowd={crowdOf(shown, today, run)} length={250} className="absolute -top-[40px] left-1/2 -translate-x-1/2" />}
       >
         {shown ? (
           <TournamentDetails t={shown} run={run?.id === shown.id ? run : undefined} today={today} left={left?.id === shown.id} mainButton={mainButton} onPick={() => open("players")} onJoin={(joined) => join(shown, joined)} />

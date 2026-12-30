@@ -2,8 +2,8 @@ import { ChevronDown } from "lucide-react"
 import type { MouseEvent, ReactNode } from "react"
 import { flushSync } from "react-dom"
 
-import { Arena, Badge, Ball, LevelCount } from "@/components/season/Parts"
-import { slab, countCategories, dayOf, isSlam, monthsOf, shortMonth, sumPoints, type Month, type Run, type SeasonTournament } from "@/components/season/season"
+import { Arena, Badge, Ball, LevelCount, Name } from "@/components/season/Parts"
+import { crowdOf, slab, countCategories, dayOf, isSlam, monthsOf, shortMonth, sumPoints, type Month, type Run, type SeasonTournament } from "@/components/season/season"
 import { stateOf, TEXT } from "@/components/season/texts"
 import { cn } from "@/lib/utils"
 
@@ -114,7 +114,7 @@ function Fold({ open, onToggle, className, inside, children }: { open: boolean; 
 /** The tournaments of a month, one per line. */
 function Lines({ list, ...props }: { list: SeasonTournament[] } & Pick<Props, "today" | "run" | "onOpen" | "onJoin">) {
   return (
-    <ul className="divide-y divide-chalk/15 border-t border-chalk/15">
+    <ul className="@container divide-y divide-chalk/15 border-t border-chalk/15">
       {list.map((t) => (
         <Line key={t.id} t={t} {...props} />
       ))}
@@ -122,37 +122,49 @@ function Lines({ list, ...props }: { list: SeasonTournament[] } & Pick<Props, "t
   )
 }
 
-/** The day, the name and its level; at the right, always at the same place, the one thing to know. A Grand Slam has its stadium. */
+/**
+ * The day, the official name, its level and where I stand in it. At the right its stadium, on the same axis for all; before
+ * it, the button to join (with very large text there is no room for the stadium, as in the app). A Grand Slam has a bigger one, on a phone above its name.
+ */
 function Line({ t, today, run, onOpen, onJoin }: { t: SeasonTournament } & Pick<Props, "today" | "run" | "onOpen" | "onJoin">) {
   const slam = isSlam(t)
   const state = stateOf(t, today, run)
   const points = t.points !== undefined && t.id !== run?.id && TEXT.points(t.points)
+  const crowd = crowdOf(t, today, run)
+  const join = (className: string) =>
+    state === TEXT.notJoined && (
+      <button className={cn("btn-glass relative shrink-0", className)} onClick={() => onJoin(t.id)} aria-label={TEXT.joinName(t.name)}>
+        {TEXT.join}
+      </button>
+    )
   return (
-    <li className={cn("press relative flex flex-wrap items-center gap-x-2.5 gap-y-2 py-3 min-[375px]:gap-x-3 lg:gap-x-4", slam && "pt-[188px] lg:min-h-[148px] lg:pt-3")}>
+    <li className={cn("press relative flex min-h-[96px] items-center gap-x-2.5 py-2 lg:min-h-[104px] lg:gap-x-4", slam && "max-lg:pt-[178px] max-lg:pb-3 lg:min-h-[140px]")}>
       <button className="cover -mx-2 rounded-xl" onClick={() => onOpen(t.id)} aria-label={[t.name, state, points].filter(Boolean).join(", ")} />
-      {slam && <Arena t={t} big width={250} className="absolute top-3 left-1/2 -translate-x-1/2 lg:hidden" />}
-      {/* Over the shadow of the stadium. */}
-      <p className="pointer-events-none relative w-10 shrink-0 text-center">
+      {slam && <Arena t={t} crowd={crowd} length={210} className="absolute top-3 left-1/2 -translate-x-1/2 lg:hidden" />}
+      <p className="pointer-events-none relative w-9 shrink-0 text-center lg:w-10">
         <span className="type-name block">{dayOf(t.start)}</span>
         <span className="type-label block">{shortMonth(t.start)}</span>
       </p>
-      <div className={cn("pointer-events-none relative flex-1 basis-24", !slam && "lg:flex lg:items-center")}>
-        <p className={cn("type-name", !slam && "lg:w-52")}>{t.name}</p>
-        <Badge category={t.category} className={cn("mt-1.5", !slam && "lg:mt-0")} />
+      <div className="pointer-events-none relative min-w-0 flex-1">
+        <Name className={cn("type-name", !slam && "max-lg:[--size:1.375rem]")}>{t.name}</Name>
+        <p className="type-text mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-2.5">
+          {/* The longest one is short on a small phone, to leave room for the state. */}
+          <Badge category={t.category} className={cn(t.category === "masters1000" && "max-[385px]:hidden")} />
+          {t.category === "masters1000" && <Badge category={t.category} short className="min-[386px]:hidden" />}
+          {state !== TEXT.notJoined && (
+            <span className="flex items-center gap-1 lg:gap-1.5">
+              {state === TEXT.onNow && <Ball className="max-lg:size-3.5" />}
+              {points || state}
+            </span>
+          )}
+          {/* As low as the badge, as easy to tap as the others. */}
+          {join("pointer-events-auto -my-1 min-h-7 px-3.5 py-0 after:absolute after:-inset-2 lg:hidden")}
+        </p>
       </div>
-      {slam && <Arena t={t} big width={210} className="-my-6 hidden lg:block" />}
-      <div className="type-text ml-auto flex w-[4.75rem] shrink-0 items-center justify-end gap-1.5 text-right lg:w-24">
-        {state === TEXT.notJoined ? (
-          <button className="btn-glass relative" onClick={() => onJoin(t.id)} aria-label={TEXT.joinName(t.name)}>
-            {TEXT.join}
-          </button>
-        ) : (
-          <>
-            {state === TEXT.onNow && <Ball />}
-            {points || state}
-          </>
-        )}
-      </div>
+      {join("mr-4 max-lg:hidden")}
+      <span className={cn("relative h-16 w-16 shrink-0 min-[350px]:w-20 @max-[14rem]:hidden lg:w-[116px]", slam && "max-lg:hidden")}>
+        <Arena t={t} crowd={crowd} length={slam ? 144 : 100} leans className={cn("absolute top-1/2 left-1/2 -translate-1/2", !slam && "max-lg:scale-76 max-[349px]:scale-62")} />
+      </span>
     </li>
   )
 }

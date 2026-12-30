@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 
-import { Badge, Block } from "@/components/season/Parts"
+import { Badge, Block, Name } from "@/components/season/Parts"
 import { isThisWeek, type SeasonTournament } from "@/components/season/season"
 import { TEXT } from "@/components/season/texts"
 import { CATEGORIES, roundPoints } from "@/lib/scoring"
@@ -24,16 +24,16 @@ export function ThisWeek({ all, today, onOpen }: { all: SeasonTournament[]; toda
               {list.length === 1 && <button className="cover" onClick={() => onOpen(list[0].id)} aria-label={list[0].name} />}
               {list.map((t, _, { length }) =>
                 length === 1 ? (
-                  <p key={t.id} className="type-name">{t.name}</p>
+                  <p key={t.id} className="w-full"><Name className="type-name [--size:1.5rem]">{t.name}</Name></p>
                 ) : (
-                  <button key={t.id} className="type-name min-h-11 min-w-11 text-left underline-offset-4 hover:underline" onClick={() => onOpen(t.id)}>
-                    {t.name}
+                  <button key={t.id} className="min-h-11 w-full text-left underline-offset-4 hover:underline" onClick={() => onOpen(t.id)}>
+                    <Name className="type-name [--size:1.5rem]">{t.name}</Name>
                   </button>
                 ),
               )}
               {!list.length && <p className="type-name opacity-70">{TEXT.none}</p>}
               {/* The final gives the most. */}
-              <p className="type-text mt-1 text-balance [font-stretch:88%]">{TEXT.upTo(roundPoints(id, 1, 1))}</p>
+              <p className="type-text mt-auto pt-1 text-balance [font-stretch:88%]">{TEXT.upTo(roundPoints(id, 1, 1))}</p>
             </li>
           )
         })}

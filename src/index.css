@@ -879,16 +879,16 @@
 
 /* Six sizes for the whole page: four in the face of the logo, two in Archivo. Heights in whole pixels at the normal text
    size, so that the rims of the cards stay sharp. The vw: with very large text, a
-   long name still fits on a phone. */
+   long name still fits on a phone; --fit: the size that fits, when the text knows it (Name). */
 @utility type-count {
   font: 800 min(5.75rem, 25vw)/4.75rem var(--font-display);
 }
 @utility type-title {
-  font: 800 min(2.5rem, 13vw)/1 var(--font-display);
+  font: 800 min(var(--size, 2.5rem), var(--fit, 13vw))/1 var(--font-display);
   text-transform: uppercase;
 }
 @utility type-name {
-  font: 800 min(1.625rem, 10vw)/1 var(--font-display);
+  font: 800 min(var(--size, 1.625rem), var(--fit, 10vw))/1 var(--font-display);
   text-transform: uppercase;
 }
 @utility type-label {

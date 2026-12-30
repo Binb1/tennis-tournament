@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 
+import type { Crowd } from "@/components/season/arena"
 import { CATEGORIES, multiplier, roundPoints, type Category } from "@/lib/scoring"
 import type { ThemeId } from "@/lib/theme"
 
@@ -9,8 +10,11 @@ export type Court = (typeof COURTS)[number]
 
 export type SeasonTournament = {
   id: string
+  /** The official one, without the year: "Internazionali BNL d'Italia". It also finds its stadium (arenas.ts). */
   name: string
-  /** Its own stadium, for the Grand Slams and the Masters 1000. */
+  /** Where it is, short enough for a tile of the calendar: "Rome". */
+  place: string
+  /** Its own colours, for the Grand Slams and the Masters 1000. */
   theme?: ThemeId
   category: Category
   court: Court
@@ -73,6 +77,13 @@ const ROUNDS: Record<Category, number> = { atp250: 5, atp500: 5, masters1000: 7,
 export const roundsOf = (t: SeasonTournament) => t.rounds ?? ROUNDS[t.category]
 /** Points of each round, from the first one. */
 export const ladder = (t: SeasonTournament) => Array.from({ length: roundsOf(t) }, (_, i) => roundPoints(t.category, i + 1, roundsOf(t)))
+
+/** The mood of its stadium, as in the app: everyone is there while I am in it or when I won it; the lights go down when I am out or when it is over. */
+export function crowdOf(t: SeasonTournament, today: string, run?: Run): Crowd {
+  if (t.id === run?.id) return run.moment === "out" ? "out" : "full"
+  if (!isPast(t, today)) return "day"
+  return t.points !== undefined && !t.outIn ? "full" : "out"
+}
 
 /* ---------- months ---------- */
 

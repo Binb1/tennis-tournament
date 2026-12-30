@@ -1,43 +1,54 @@
 import type { CSSProperties, ReactNode } from "react"
 
 import { arena, type Crowd } from "@/components/season/arena"
-import type { Court, SeasonTournament } from "@/components/season/season"
+import type { SeasonTournament } from "@/components/season/season"
 import { CategoryBadge } from "@/components/court/PointsStake"
 import { categoryOf, type Category } from "@/lib/scoring"
 import { cn } from "@/lib/utils"
 
-const SMALL_COURTS: Record<Court, string> = {
-  australia: "#2f87c6",
-  sunshine: "#5b7bd3",
-  clay: "#c4552d",
-  grass: "#4b8a3a",
-  summer: "#3a68ad",
-  asia: "#7d5cc6",
-  indoor: "#5a6a93",
-}
-
 /** Drawn once for each size and crowd. */
-const drawings = new Map<string, string>()
-function drawing(t: SeasonTournament, state: Crowd, width: number) {
-  const key = `${t.id} ${state} ${width}`
-  let url = drawings.get(key)
-  if (!url) drawings.set(key, (url = `data:image/svg+xml,${encodeURIComponent(arena(t.theme ?? t.id, { state, width, court: SMALL_COURTS[t.court] }))}`))
-  return url
+const drawings = new Map<string, ReturnType<typeof arena> & { src: string }>()
+function drawing(t: SeasonTournament, crowd: Crowd, length: number, turn: number) {
+  const key = [t.name, crowd, length, turn].join()
+  let picture = drawings.get(key)
+  if (!picture) {
+    const drawn = arena(t, { crowd, length, turn })
+    drawings.set(key, (picture = { ...drawn, src: `data:image/svg+xml,${drawn.svg.replace(/[%#<>"]/g, encodeURIComponent)}` }))
+  }
+  return picture
 }
 
 /**
- * The stadium of a tournament, lying on its card like an object: turned a little, with its shadow. The big ones lean
- * left, the small ones on the right of a card lean right, as in the app.
+ * The stadium of a tournament, lying on its card like an object. `length`: in px, from end to end. As in the app, the big
+ * ones lean a little to the left; the ones of a list (`leans`) lean to the right, all the same way. Its box is the stadium
+ * alone: the shadow goes over it.
  */
-export function Arena({ t, state = "day", width, big = false, className }: { t: SeasonTournament; state?: Crowd; width: number; big?: boolean; className?: string }) {
+export function Arena({ t, crowd = "day", length, leans = false, className }: { t: SeasonTournament; crowd?: Crowd; length: number; leans?: boolean; className?: string }) {
+  const { src, width, height, pad } = drawing(t, crowd, length, leans ? 108 : 82)
   return (
-    <img
-      src={drawing(t, state, width)}
-      width={width}
-      alt=""
-      draggable={false}
-      className={cn("pointer-events-none max-w-none select-none", big ? "-rotate-8 drop-shadow-[0_12px_12px_rgb(10_6_20/0.45)]" : "rotate-16 drop-shadow-[0_5px_5px_rgb(10_6_20/0.45)]", className)}
-    />
+    <span className={cn("pointer-events-none block shrink-0", className)} style={{ width, height }}>
+      <img src={src} width={width + 2 * pad} height={height + 2 * pad} alt="" draggable={false} className="max-w-none select-none" style={{ margin: -pad }} />
+    </span>
+  )
+}
+
+/**
+ * The official name of a tournament. It can be long: then it takes two lines, and gets smaller rather than a third one or a
+ * cut word. Give it a size with type-name or type-title.
+ */
+export function Name({ children: name, className }: { children: string; className: string }) {
+  // One hyphen joins two words that are read as one: "Monte-Carlo" never breaks there.
+  const whole = name.split("-").length === 2
+  // The best place to cut it in two decides how big it can be. A capital is at most 0.54 em wide, one with another. Its lines are
+  // whole pixels high, for the sharp rims of the cards under it.
+  const parts = name.split(whole ? /(?<= )/ : /(?<=[ -])/)
+  const longest = Math.min(...parts.map((_, i) => Math.max(parts.slice(0, i).join("").trimEnd().length, parts.slice(i).join("").length)))
+  return (
+    <span className="@container block w-full">
+      <span className={cn("block text-balance", className)} style={{ "--fit": `max(13px, ${(100 / longest / 0.54).toFixed(1)}cqi)`, lineHeight: "round(1em, 1px)" } as CSSProperties}>
+        {whole ? name.split(/( )/).map((word, i) => (word.includes("-") ? <span key={i} className="whitespace-nowrap">{word}</span> : word)) : name}
+      </span>
+    </span>
   )
 }
 
