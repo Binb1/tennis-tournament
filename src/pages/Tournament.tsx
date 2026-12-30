@@ -25,6 +25,7 @@ import {
   formatDate,
   statusLabel,
   supabase,
+  withdrawnOf,
   type ChampionPick,
   type EntryStatus,
   type Match,
@@ -269,12 +270,8 @@ function derive(data: Data, uid: string | undefined, now: number) {
     const idx = idxOf.get(r.round_id)
     if (r.result === "lost" && idx && idx < (lostRound.get(r.player_id) ?? Infinity)) lostRound.set(r.player_id, idx)
   }
-  // Withdrawn: once the draw is out, a player in no match of it (replaced by a lucky loser) is out before round 1,
-  // lost at 0, as in entry_status (migration 0018).
-  if (data.matches.length > 0) {
-    const inDraw = new Set(data.matches.flatMap((m) => [m.player1_id, m.player2_id]))
-    for (const p of data.players) if (!inDraw.has(p.id) && !lostRound.has(p.id)) lostRound.set(p.id, 0)
-  }
+  // Withdrawn: lost at 0, as in entry_status.
+  for (const id of withdrawnOf(data.players.map((p) => p.id), data.matches)) if (!lostRound.has(id)) lostRound.set(id, 0)
 
   const picksByEntry = new Map<string, Map<string, string>>()
   for (const p of data.picks) {

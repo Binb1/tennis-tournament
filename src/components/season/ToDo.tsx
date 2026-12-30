@@ -14,8 +14,19 @@ import { Once } from "@/lib/seen"
 import { formatLeft } from "@/lib/time"
 import { cn } from "@/lib/utils"
 
-/** What to do now. The first pick to make is the big card; everything else is a low card, and only the first one has its button. */
+/** What to do now; under their own title, the tournaments to join. */
 export function ToDo({ plays, joining }: { plays: Play[]; joining: Joining }) {
+  const toJoin = plays.filter((p) => p.moment === "join")
+  return (
+    <>
+      <Plays plays={plays.filter((p) => p.moment !== "join")} joining={joining} />
+      <Plays plays={toJoin} joining={joining} />
+    </>
+  )
+}
+
+/** The first pick to make is the big card; everything else is a low card, and only the first one has its button. */
+function Plays({ plays, joining }: { plays: Play[]; joining: Joining }) {
   if (!plays.length) return null
   const [{ moment }] = plays
   const title =

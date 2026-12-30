@@ -53,13 +53,15 @@ function playOf(facts: Facts & { drawn: boolean }, now: number): Play | undefine
 }
 
 /**
- * What to do now: the picks to make, soonest lock first. With none, the tournaments I play, the ones I am out of last. With
- * none, the ones I can join.
+ * What to do now: the picks to make, soonest lock first. With none, the tournaments I play, then the ones I am out of. When I
+ * am in none any more, also the ones I can join.
  */
 export function playsOf(all: (Facts & { drawn: boolean })[], now: number): Play[] {
   const plays = all.flatMap((facts) => playOf(facts, now) ?? [])
   const picks = plays.filter((p) => p.moment === "pick").sort((a, b) => a.left - b.left)
   if (picks.length) return picks
-  const mine = plays.filter((p) => p.moment !== "join")
-  return mine.length ? [...mine.filter((p) => p.moment !== "out"), ...mine.filter((p) => p.moment === "out")] : plays
+  const of = (test: (p: Play) => boolean) => plays.filter(test)
+  const out = of((p) => p.moment === "out")
+  const playing = of((p) => p.moment !== "out" && p.moment !== "join")
+  return playing.length ? [...playing, ...out] : [...out, ...of((p) => p.moment === "join")]
 }
