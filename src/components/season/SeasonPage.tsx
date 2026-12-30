@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEv
 
 import { AppShell, PageTitle } from "@/components/court/AppShell"
 import { Calendar } from "@/components/season/Calendar"
-import { CourtGround } from "@/components/season/CourtGround"
 import { MonthList } from "@/components/season/MonthList"
 import { NextPick } from "@/components/season/NextPick"
 import { Arena } from "@/components/season/Parts"
@@ -37,7 +36,9 @@ export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin,
   // What the sheet shows ("players", or a tournament) stays while it goes away.
   const [sheet, setSheet] = useState({ open: false, shows: "" })
   const [left, setLeft] = useState<SeasonTournament | null>(null)
-  const [month, setMonth] = useState<string | null>(today.slice(0, 7))
+  // What I unfolded in the year stays so when I change view: a month of the list, the past of the calendar.
+  const [month, setMonth] = useState<string | null>(null)
+  const [past, setPast] = useState(false)
   const open = (shows: string) => setSheet({ open: true, shows })
   const close = useCallback(() => setSheet((s) => ({ ...s, open: false })), [])
 
@@ -85,28 +86,25 @@ export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin,
 
   return (
     <AppShell wide>
-      <div className="relative mx-auto max-w-[960px]" onClickCapture={remember}>
-        <CourtGround />
-        <div className="relative">
-          {/* Its height ends on a whole pixel, and all the cards under it too: sharp rims. */}
-          <div className="pb-[0.2px] md:pb-[0.6px]">
-            <PageTitle>{TEXT.title}</PageTitle>
-          </div>
-          <div ref={card}>
-            {run && playing && <NextPick t={playing} run={run} mainButton={mainButton} onPick={() => open("players")} onOpen={() => open(playing.id)} />}
-          </div>
-          <ThisWeek all={all} today={today} onOpen={open} />
-          <PointsBar all={all} me={me} />
-          <Year>
-            {(view) =>
-              view === "list" ? (
-                <MonthList all={all} today={today} run={run} month={month} onMonth={setMonth} onOpen={open} onJoin={(id) => join(all.find((t) => t.id === id)!, true)} />
-              ) : (
-                <Calendar all={all} today={today} run={run} onOpen={open} />
-              )
-            }
-          </Year>
+      <div className="mx-auto max-w-[720px]" onClickCapture={remember}>
+        {/* Its height ends on a whole pixel, and all the cards under it too: sharp rims. */}
+        <div className="pb-[0.2px] md:pb-[0.6px]">
+          <PageTitle>{TEXT.title}</PageTitle>
         </div>
+        <div ref={card}>
+          {run && playing && <NextPick t={playing} run={run} mainButton={mainButton} onPick={() => open("players")} onOpen={() => open(playing.id)} />}
+        </div>
+        <ThisWeek all={all} today={today} onOpen={open} />
+        <PointsBar all={all} me={me} />
+        <Year>
+          {(view) =>
+            view === "list" ? (
+              <MonthList all={all} today={today} run={run} month={month} onMonth={setMonth} onOpen={open} onJoin={(id) => join(all.find((t) => t.id === id)!, true)} />
+            ) : (
+              <Calendar all={all} today={today} run={run} pastOpen={past} onPast={setPast} onOpen={open} />
+            )
+          }
+        </Year>
       </div>
       <Sheet
         open={sheet.open}

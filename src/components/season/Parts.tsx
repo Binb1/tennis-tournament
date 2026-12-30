@@ -41,18 +41,27 @@ export function Arena({ t, state = "day", width, big = false, className }: { t: 
   )
 }
 
-/** The site's category badge, at the size of this page. */
-export function Badge({ category, short = false, className }: { category: Category; short?: boolean; className?: string }) {
-  return <CategoryBadge category={category} short={short && category !== "grand_slam"} className={cn("rounded-[7px] py-[3px] font-sans text-[min(0.8125rem,5vw)] leading-none font-semibold tracking-[0.06em]", className)} />
+/** The site's category badge, at the size of this page. `quiet`: at half strength. */
+export function Badge({ category, short = false, quiet = false, className }: { category: Category; short?: boolean; quiet?: boolean; className?: string }) {
+  return (
+    <CategoryBadge
+      category={category}
+      short={short && category !== "grand_slam"}
+      className={cn(
+        "rounded-[7px] py-[3px] font-sans text-[min(0.8125rem,5vw)] leading-none font-semibold tracking-[0.06em]",
+        quiet && "text-chalk shadow-[inset_0_0_0_2em_color-mix(in_srgb,var(--color-ink)_58%,transparent)]",
+        className,
+      )}
+    />
+  )
 }
 
-/** A category and how many tournaments it has: "250" in its colour, then the number. */
-export function BadgeCount({ category, count }: { category: Category; count: number }) {
-  const { label } = categoryOf(category)
+/** How many tournaments of a category, in words: "6 ATP 250", "1 Grand Slam". */
+export function LevelCount({ category, count }: { category: Category; count: number }) {
+  const { label, color } = categoryOf(category)
   return (
-    <span className="inline-flex rounded-[7px] bg-ink/45" aria-label={`${count} ${label}`} role="img">
-      <Badge category={category} short />
-      <span className="min-w-6 px-1.5 text-center text-[min(0.8125rem,5vw)] leading-[1.1875rem] font-medium tabular-nums">{count}</span>
+    <span className="type-text rounded-[7px] px-2 text-ink [font-stretch:88%]" style={{ backgroundColor: color }}>
+      {count} {label}
     </span>
   )
 }

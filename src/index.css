@@ -845,7 +845,7 @@
     @apply rim;
   }
 }
-/* A tournament I do not play: clear glass, no colour, no shadow, a thin quiet rim. */
+/* What steps back, as a tournament I do not play: clear glass, no colour, no shadow, a thin quiet rim. */
 @utility glass-off {
   --slab: var(--color-ink);
   --slab-share: 10%;
@@ -856,12 +856,6 @@
 }
 @utility tile-now {
   box-shadow: inset 0 0 0 2px var(--color-chalk), 0 6px 16px -4px rgb(10 8 24 / 0.5);
-}
-
-/* The ground of the page: wide lanes around one far point, barely darker than the court (cream text on it must keep its
-   contrast). */
-@utility court-lanes {
-  background-image: repeating-radial-gradient(circle at -300px 1500px, transparent 0 130px, rgb(14 12 40 / 0.09) 130.5px 260px, transparent 260.5px);
 }
 
 /* A card springs down a little under the finger. */

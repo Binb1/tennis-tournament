@@ -11,16 +11,16 @@ export function ThisWeek({ all, today, onOpen }: { all: SeasonTournament[]; toda
   const week = all.filter((t) => isThisWeek(t, today))
   return (
     <Block title={TEXT.thisWeek}>
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(8.5rem,40%)),1fr))] gap-3 lg:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(8.5rem,40%)),1fr))] gap-3 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
         {CATEGORIES.map(({ id, color }) => {
           const list = week.filter((t) => t.category === id)
           return (
             <li
               key={id}
-              className={cn("glass flex min-h-[104px] flex-col items-start p-3 [--rim-share:55%] [--slab-share:72%] lg:px-6", !list.length && "shadow-none [--rim-share:24%] [--rim-top:40%] [--slab-share:18%]")}
-              style={{ "--rim": color, "--slab": list.length ? `oklch(from ${color} 0.37 calc(c * 0.75) h)` : undefined } as CSSProperties}
+              className={cn("flex min-h-[104px] flex-col items-start p-3", list.length ? "glass [--rim-share:55%] [--slab-share:72%]" : "tile glass-off rounded-[22px]")}
+              style={list.length ? ({ "--rim": color, "--slab": `oklch(from ${color} 0.37 calc(c * 0.75) h)` } as CSSProperties) : undefined}
             >
-              <Badge category={id} className={cn("mb-3", !list.length && "bg-[color-mix(in_srgb,var(--rim)_45%,var(--color-ink))]! text-chalk")} />
+              <Badge category={id} quiet={!list.length} className="mb-3" />
               {list.length === 1 && <button className="cover" onClick={() => onOpen(list[0].id)} aria-label={list[0].name} />}
               {list.map((t, _, { length }) =>
                 length === 1 ? (
@@ -33,7 +33,7 @@ export function ThisWeek({ all, today, onOpen }: { all: SeasonTournament[]; toda
               )}
               {!list.length && <p className="type-name opacity-70">{TEXT.none}</p>}
               {/* The final gives the most. */}
-              <p className="type-text mt-1 text-balance max-lg:[font-stretch:88%]">{TEXT.upTo(roundPoints(id, 1, 1))}</p>
+              <p className="type-text mt-1 text-balance [font-stretch:88%]">{TEXT.upTo(roundPoints(id, 1, 1))}</p>
             </li>
           )
         })}

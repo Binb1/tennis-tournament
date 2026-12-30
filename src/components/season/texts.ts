@@ -39,6 +39,8 @@ export const TEXT = {
   ahead: "Number 1",
 
   tournaments: (n: number) => count(n, "tournament", "tournaments"),
+  alreadyPlayed: "Already played",
+  fromTo: (first: string, last: string) => (first === last ? first : `${first} to ${last}`),
   joinedCount: (n: number) => `${n} joined`,
   now: "Now",
   onNow: "On now",

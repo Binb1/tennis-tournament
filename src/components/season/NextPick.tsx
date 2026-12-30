@@ -26,11 +26,11 @@ type CardProps = { t: SeasonTournament; run: Run; onPick: () => void; onOpen: ()
 function ToPick({ t, run, mainButton, onPick, onOpen }: CardProps & { mainButton: string }) {
   const [big, small] = run.left ?? ["", ""]
   return (
-    <div className="glass p-4 pt-[126px] short:pt-[98px] lg:min-h-[340px] lg:p-6" style={slab(t.court)}>
+    <div className="glass p-4 pt-[126px] short:pt-[98px] lg:min-h-[300px] lg:p-6" style={slab(t.court)}>
       <button className="cover" onClick={onOpen} aria-label={t.name} />
       <Arena t={t} state="full" big width={300} className="absolute -top-[40px] left-1/2 w-[240px] -translate-x-1/2 short:w-[190px] lg:hidden" />
-      <Arena t={t} state="full" big width={500} className="absolute top-1/2 right-6 hidden -translate-y-[52%] lg:block" />
-      <div className="pointer-events-none relative lg:w-[360px]">
+      <Arena t={t} state="full" big width={370} className="absolute top-1/2 -right-3 hidden -translate-y-[52%] lg:block" />
+      <div className="pointer-events-none relative lg:w-[330px]">
         {run.moment === "won" && run.player && (
           <p className="type-text mb-3 flex items-center gap-2">
             <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" />
