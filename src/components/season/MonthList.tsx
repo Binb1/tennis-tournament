@@ -1,30 +1,30 @@
 import { ChevronDown } from "lucide-react"
 import type { MouseEvent, ReactNode } from "react"
 import { flushSync } from "react-dom"
+import { Link } from "react-router-dom"
 
+import { ErrorBox } from "@/components/court/AppShell"
 import { SMALL } from "@/components/season/arena"
-import { Arena, Badge, LevelCount, Name, OnNow } from "@/components/season/Parts"
-import { crowdOf, slab, countCategories, dayOf, isOn, isSlam, monthsOf, shortMonth, sumPoints, type Month, type Run, type SeasonTournament } from "@/components/season/season"
-import { stateOf, TEXT } from "@/components/season/texts"
+import { JoinButton, type Joining } from "@/components/season/Join"
+import { Arena, Badge, LevelCount, Mark, Name, OnNow } from "@/components/season/Parts"
+import { countCategories, countOf, crowdOf, isOn, isSlam, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, slab, spoken, type Month, type SeasonTournament } from "@/components/season/season"
+import { t as text } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 type Props = {
   all: SeasonTournament[]
-  today: string
-  /** The tournament being played. */
-  run?: Run
+  now: number
   /** The month I opened beside the current one, "2027-06". */
   month: string | null
   onMonth: (month: string | null) => void
-  onOpen: (id: string) => void
-  onJoin: (id: string) => void
+  joining: Joining
 }
 
 /** The year from where we are: this month, open; then the months to come; then the past ones, quiet. */
-export function MonthList({ all, today, month: opened, onMonth, ...line }: Props) {
-  const months = monthsOf(all, today)
-  // With nothing this month, the next one that has tournaments.
-  const current = months.find((m) => m.key >= today.slice(0, 7))
+export function MonthList({ all, now, month: opened, onMonth, joining }: Props) {
+  const months = monthsOf(all, now)
+  // With nothing this month, the next one that has tournaments. None once the season is over.
+  const current = months.find((m) => m.key >= monthKey(now))
   const ahead = months.filter((m) => current && m.key > current.key)
   const past = months.filter((m) => !current || m.key < current.key)
 
@@ -36,7 +36,13 @@ export function MonthList({ all, today, month: opened, onMonth, ...line }: Props
     scrollBy({ top: row.getBoundingClientRect().top - before, behavior: "instant" })
   }
   const fold = (month: Month) => ({ open: opened === month.key, onToggle: (e: MouseEvent) => toggle(e, month.key) })
-  const lines = (month: Month) => <Lines list={month.list} today={today} {...line} />
+  const lines = (month: Month) => (
+    <ul className="@container divide-y divide-chalk/15 border-t border-chalk/15 has-[>[data-on]:first-child]:border-transparent">
+      {month.list.map((t) => (
+        <Line key={t.id} t={t} joining={joining} />
+      ))}
+    </ul>
+  )
 
   return (
     <div className="[overflow-anchor:none]">
@@ -49,7 +55,7 @@ export function MonthList({ all, today, month: opened, onMonth, ...line }: Props
           {lines(current)}
         </section>
       )}
-      <ol className="mt-4 space-y-3">
+      <ol className="mt-4 space-y-3 empty:hidden">
         {ahead.map((month) => (
           <li key={month.key} className={cn("glass corner-22", !fold(month).open && "press")} style={slab(month.court)}>
             <Fold {...fold(month)} className="px-4 pt-3 pb-3.5 lg:px-6 [&>svg]:top-4" inside={<div className="px-3 pb-1.5 min-[375px]:px-4 lg:px-6">{lines(month)}</div>}>
@@ -68,14 +74,14 @@ export function MonthList({ all, today, month: opened, onMonth, ...line }: Props
       </ol>
       {past.length > 0 && (
         <>
-          <h3 className="type-text mt-8 mb-2.5">{TEXT.alreadyPlayed}</h3>
+          <h3 className={cn("type-text mb-2.5", current && "mt-8")}>{text("tournaments.alreadyPlayed")}</h3>
           <ol className="tile glass-off corner-22 divide-y divide-chalk/15">
             {past.map((month) => (
               <li key={month.key}>
                 <Fold {...fold(month)} className="px-4 py-3 lg:px-6" inside={<div className="px-3 pb-1.5 min-[375px]:px-4 lg:px-6">{lines(month)}</div>}>
                   <span className="type-text flex flex-wrap justify-between gap-x-3 pr-7">
-                    {month.name}
-                    <span>{TEXT.points(sumPoints(month.list))}</span>
+                    <span className="block first-letter:uppercase">{month.name}</span>
+                    <span>{mineIn(month.list)}</span>
                   </span>
                 </Fold>
               </li>
@@ -87,17 +93,13 @@ export function MonthList({ all, today, month: opened, onMonth, ...line }: Props
   )
 }
 
-/** "7 tournaments", then what I have in it: my points, or how many I joined. */
-function MonthFacts({ month: { list } }: { month: Month }) {
-  const joined = list.filter((t) => t.joined).length
-  const played = list.some((t) => t.points !== undefined)
-  return (
-    <>
-      <span className="type-text">{TEXT.tournaments(list.length)}</span>
-      <span className="type-text ml-auto">{played ? TEXT.points(sumPoints(list)) : joined > 0 && TEXT.joinedCount(joined)}</span>
-    </>
-  )
-}
+/** "7 tournaments", then what I have in it. */
+const MonthFacts = ({ month: { list } }: { month: Month }) => (
+  <>
+    <span className="type-text">{text("season.tournaments", { count: countOf(list) })}</span>
+    <span className="type-text ml-auto">{mineIn(list)}</span>
+  </>
+)
 
 /** A row that opens: what it says, a chevron, and what is `inside`. */
 function Fold({ open, onToggle, className, inside, children }: { open: boolean; onToggle: (e: MouseEvent) => void; className: string; inside: ReactNode; children: ReactNode }) {
@@ -112,59 +114,49 @@ function Fold({ open, onToggle, className, inside, children }: { open: boolean; 
   )
 }
 
-/** The tournaments of a month, one per line. */
-function Lines({ list, ...props }: { list: SeasonTournament[] } & Pick<Props, "today" | "run" | "onOpen" | "onJoin">) {
-  return (
-    <ul className="@container divide-y divide-chalk/15 border-t border-chalk/15 has-[>[data-on]:first-child]:border-transparent">
-      {list.map((t) => (
-        <Line key={t.id} t={t} {...props} />
-      ))}
-    </ul>
-  )
-}
-
 /**
  * The day, the official name (over it, "On now"), its level and where I stand in it. At the right its stadium, before it the
  * button to join (with very large text there is no room for the stadium, as in the app). Every line has the same height; only
  * a Grand Slam has more, for a bigger stadium, on a phone above its name.
  */
-function Line({ t, today, run, onOpen, onJoin }: { t: SeasonTournament } & Pick<Props, "today" | "run" | "onOpen" | "onJoin">) {
+function Line({ t, joining }: { t: SeasonTournament; joining: Joining }) {
   const slam = isSlam(t)
-  const state = stateOf(t, today, run)
-  const on = isOn(t, today)
-  const points = t.points !== undefined && t.id !== run?.id && TEXT.points(t.points)
-  const crowd = crowdOf(t, today, run)
-  const join = (className: string) =>
-    state === TEXT.notJoined && (
-      <button className={cn("btn-glass relative shrink-0", className)} onClick={() => onJoin(t.id)} aria-label={TEXT.joinName(t.name)}>
-        {TEXT.join}
-      </button>
-    )
+  const masters = t.category === "masters1000"
+  const on = isOn(t)
+  const crowd = crowdOf(t)
+  const scored = t.status === "finished" && t.points !== undefined
+  const join = (className: string) => t.joinable && <JoinButton t={t} joining={joining} className={cn("relative", className)} />
   return (
-    <li data-on={on || undefined} className={cn("press relative flex min-h-[116px] items-center gap-x-2.5 py-2 lg:gap-x-4 has-[+[data-on]]:border-transparent", on && "border-transparent", slam && "max-lg:pt-[178px] max-lg:pb-3.5 lg:min-h-[140px]")}>
-      {/* What is on now is lit: a lighter ground, and an even rim of ball yellow. */}
-      <button className={cn("cover corner-16 -mx-2", on && "rim-ball inset-y-[3px] bg-chalk/9 before:rim lg:-mx-3.5")} onClick={() => onOpen(t.id)} aria-label={[t.name, on && TEXT.onNow, state, points].filter(Boolean).join(", ")} />
-      {slam && <Arena t={t} crowd={crowd} size={210} className="absolute top-3 left-1/2 -translate-x-1/2 lg:hidden" />}
-      <p className="pointer-events-none relative w-9 shrink-0 text-center lg:w-10">
-        <span className="type-name block [--size:2rem]">{dayOf(t.start)}</span>
-        <span className="block font-sans text-[0.8125rem] leading-4 font-semibold uppercase">{shortMonth(t.start)}</span>
-      </p>
-      <div className="pointer-events-none relative min-w-0 flex-1">
-        {on && <OnNow className="mb-1" />}
-        <Name className={cn("type-name", !slam && "max-lg:[--size:1.375rem]")}>{t.name}</Name>
-        <p className="type-text mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-2.5">
-          {/* The longest one is short on a small phone, to leave room for the state. */}
-          <Badge category={t.category} className={cn(t.category === "masters1000" && "max-[385px]:hidden")} />
-          {t.category === "masters1000" && <Badge category={t.category} short className="min-[386px]:hidden" />}
-          {state !== TEXT.notJoined && <span>{points || state}</span>}
-          {/* As low as the badge, as easy to tap as the others. */}
-          {join("pointer-events-auto -my-1 min-h-7 px-3.5 py-0 after:absolute after:-inset-2 lg:hidden")}
+    <li data-on={on || undefined} className={cn("has-[+[data-on]]:border-transparent", on && "border-transparent")}>
+      <div className={cn("press relative flex min-h-[116px] items-center gap-x-2.5 py-2 lg:gap-x-4", slam && "max-lg:pt-[178px] max-lg:pb-3.5 lg:min-h-[140px]")}>
+        {/* What is on now is lit: a lighter ground, and an even rim of ball yellow. */}
+        <Link className={cn("cover corner-16 -mx-2", on && "rim-ball inset-y-[3px] bg-chalk/9 before:rim lg:-mx-3.5")} to={pathOf(t)} aria-label={spoken(t)} />
+        {slam && <Arena t={t} crowd={crowd} size={210} className="absolute top-3 left-1/2 -translate-x-1/2 lg:hidden" />}
+        <p className="pointer-events-none relative w-9 shrink-0 text-center lg:w-10">
+          <span className="type-name block [--size:2rem]">{t.start?.getDate() ?? "–"}</span>
+          <span className="block font-sans text-[0.8125rem] leading-4 font-semibold uppercase [font-stretch:88%]">{t.start && shortMonth(t.start)}</span>
         </p>
+        <div className="pointer-events-none relative min-w-0 flex-1">
+          {on && <OnNow className="mb-1" />}
+          <Name className={cn("type-name", !slam && "max-lg:[--size:1.375rem]")}>{t.name}</Name>
+          <p className="type-text mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-2.5">
+            {/* Short on a phone, the long one sooner than the others: to leave room for what follows. */}
+            <Badge category={t.category} className={masters ? "max-[479px]:hidden" : "max-[359px]:hidden"} />
+            <Badge category={t.category} short className={masters ? "min-[480px]:hidden" : "min-[360px]:hidden"} />
+            <Mark t={t} />
+            {/* A phone has room for one word, or for the points once it is over. */}
+            {(!t.joinable || on) && <span className="max-lg:hidden">{[t.state, scored && pointsText(t.points!)].filter(Boolean).join(" · ")}</span>}
+            {!t.joinable && <span className="lg:hidden">{scored ? pointsText(t.points!) : t.out ? text("tournaments.stateOut") : t.state}</span>}
+            {/* As low as the badge, as easy to tap as the others. */}
+            {join("pointer-events-auto -my-1 min-h-7 px-3 py-0 after:absolute after:-inset-2 lg:hidden")}
+          </p>
+        </div>
+        {join("mr-4 max-lg:hidden")}
+        <span className={cn("relative h-20 w-[78px] shrink-0 min-[360px]:w-[104px] @max-[14rem]:hidden", slam && "max-lg:hidden lg:w-[142px]")}>
+          <Arena t={t} crowd={crowd} size={slam ? { w: 142, h: 112 } : SMALL} leans className="absolute top-1/2 right-0 origin-right -translate-y-1/2 max-[359px]:scale-75" />
+        </span>
       </div>
-      {join("mr-4 max-lg:hidden")}
-      <span className={cn("relative h-20 w-[78px] shrink-0 min-[360px]:w-[104px] @max-[14rem]:hidden", slam && "max-lg:hidden lg:w-[142px]")}>
-        <Arena t={t} crowd={crowd} size={slam ? { w: 142, h: 112 } : SMALL} leans className="absolute top-1/2 right-0 origin-right -translate-y-1/2 max-[359px]:scale-75" />
-      </span>
+      {joining.failed?.id === t.id && <div className="pb-3"><ErrorBox message={joining.failed.message} /></div>}
     </li>
   )
 }

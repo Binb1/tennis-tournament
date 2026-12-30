@@ -152,8 +152,8 @@ export type LastPick = {
   /** The player's 3-letter country code (his flag). */
   country: string | null
   result: "won" | "lost" | null
-  /** Every round with a pick, queued ones included. */
-  picked: string[]
+  /** The player of every round with a pick (by round id), queued ones included. */
+  picked: Record<string, string>
 }
 
 /**
@@ -175,10 +175,10 @@ export async function fetchLastPicks(entries: EntryStatus[]): Promise<Record<str
   const idx = (x: Row) => x.rounds?.idx ?? 0
   const better = (a: Row, b: Row) => (locked(a) !== locked(b) ? locked(a) : locked(a) ? idx(a) > idx(b) : idx(a) < idx(b))
   const last: Record<string, Row> = {}
-  const picked: Record<string, string[]> = {}
+  const picked: Record<string, Record<string, string>> = {}
   for (const row of p.data as unknown as Row[]) {
     if (idx(row) > outAt.get(row.entry_id)!) continue
-    ;(picked[row.entry_id] ??= []).push(row.round_id)
+    ;(picked[row.entry_id] ??= {})[row.round_id] = row.players?.name ?? "?"
     const cur = last[row.entry_id]
     if (!cur || better(row, cur)) last[row.entry_id] = row
   }
@@ -249,25 +249,6 @@ export function groupTournaments<T extends WithDraw>(rows: T[], drafts = false):
       return { key: g.key, title: g.title, list: g.latestFirst ? list : list.reverse() }
     })
     .filter((g) => g.list.length > 0)
-}
-
-/**
- * The players' list by month of start, the season in calendar order (soonest first within a month). `current`: the
- * month we're in. No start date goes last.
- */
-export function groupByMonth<T extends Tournament>(rows: T[], now = new Date()): { key: string; title: string; current: boolean; list: T[] }[] {
-  const monthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
-  const sorted = [...rows].sort((a, b) => (a.starts_at ?? "9999").localeCompare(b.starts_at ?? "9999"))
-  const groups = new Map<string, T[]>()
-  for (const x of sorted) {
-    const key = x.starts_at ? monthKey(new Date(x.starts_at)) : "tbd"
-    groups.set(key, [...(groups.get(key) ?? []), x])
-  }
-  return [...groups].map(([key, list]) => {
-    const month = new Date(list[0].starts_at ?? 0).toLocaleString(locale(), { month: "long", year: "numeric" })
-    const title = key === "tbd" ? t("common.dateTbd") : month.charAt(0).toUpperCase() + month.slice(1)
-    return { key, title, current: key === monthKey(now), list }
-  })
 }
 
 /** Registration without an imported draw is shown as "upcoming", not "open". */

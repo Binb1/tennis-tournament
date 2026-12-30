@@ -137,7 +137,7 @@ export function SurfaceMenu() {
 }
 
 /** A landscape doubles court, drawn to scale (36 × 18 m, with a 3 m run-off). */
-export function MiniCourt({ id, small = false, className }: { id: ThemeId; small?: boolean; className?: string }) {
+function MiniCourt({ id, small = false, className }: { id: ThemeId; small?: boolean; className?: string }) {
   const { court, outer, line, stripe } = THEMES.find((x) => x.id === id)!
   return (
     <svg viewBox="0 0 42 24" aria-hidden="true" className={cn("block", small ? "h-[20px] w-[35px]" : "h-[30px] w-[52px]", className)}>

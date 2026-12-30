@@ -24,21 +24,6 @@ export function CategoryBadge({ category, short = false, className }: { category
   )
 }
 
-/** List card: category and the most a player can score. Inside a link, so the explanation is a plain tooltip. */
-export function StakeTag({ category, rounds }: { category: Category; rounds: number }) {
-  const c = categoryOf(category)
-  const max = maxPoints(category, rounds)
-  return (
-    <span
-      title={t("stake.tagTitle", { label: c.label, mult: c.mult, max })}
-      className="inline-flex items-center gap-1.5"
-    >
-      <CategoryBadge category={category} />
-      <span className="text-xs font-bold tabular-nums">{max} pts</span>
-    </span>
-  )
-}
-
 /** Tournament page: what's at stake, with the breakdown per round and the bonuses on tap. */
 /** `scored`: my season points here so far, shown once I play (undefined: not shown). */
 export function StakeCard({ category, rounds, scored }: { category: Category; rounds: Round[]; scored?: number }) {

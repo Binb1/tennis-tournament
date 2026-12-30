@@ -3,7 +3,6 @@ import { ns } from "@/locales/ns"
 /** What's at stake on a tournament (components/court/PointsStake). */
 export default ns(
   {
-    tagTitle: "{label} : points ×{mult}. Jusqu'à {max} pts avec un parcours parfait, la victoire et le bon pronostic.",
     roundWon: "{round} gagné",
     lastStanding: "Tournoi gagné",
     goodChampion: "Bon pronostic du vainqueur",
@@ -17,7 +16,6 @@ export default ns(
     scaleLink: "Le barème en images",
   },
   {
-    tagTitle: "{label}: points ×{mult}. Up to {max} pts with a perfect run, the win and the right champion prediction.",
     roundWon: "{round} won",
     lastStanding: "Tournament won",
     goodChampion: "Right champion prediction",
@@ -31,7 +29,6 @@ export default ns(
     scaleLink: "The points table, illustrated",
   },
   {
-    tagTitle: "{label}: puntos ×{mult}. Hasta {max} pts con un recorrido perfecto, la victoria y el pronóstico acertado.",
     roundWon: "Victoria · {round}",
     lastStanding: "Torneo ganado",
     goodChampion: "Pronóstico del campeón acertado",
@@ -45,7 +42,6 @@ export default ns(
     scaleLink: "La tabla de puntos en imágenes",
   },
   {
-    tagTitle: "{label}: punti ×{mult}. Fino a {max} pt con un percorso perfetto, la vittoria e il pronostico giusto.",
     roundWon: "Vittoria · {round}",
     lastStanding: "Torneo vinto",
     goodChampion: "Pronostico del vincitore giusto",
@@ -59,7 +55,6 @@ export default ns(
     scaleLink: "I punti spiegati con le immagini",
   },
   {
-    tagTitle: "{label}：积分 ×{mult}。全程选对、赢得赛事并猜中冠军，最高可得 {max} 分。",
     roundWon: "{round}获胜",
     lastStanding: "赢得赛事",
     goodChampion: "猜中冠军",

@@ -791,20 +791,6 @@
   animation: rise 0.9s var(--ease-serve) both;
 }
 
-/* Season line (Tournaments): the ball rolls from the start of the season to today. */
-@keyframes season-played {
-  from { width: 0; }
-}
-
-@utility season-played {
-  transition: width 0.9s var(--ease-serve);
-  animation: season-played 0.9s var(--ease-serve);
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-    animation: none;
-  }
-}
-
 /* ------------------------------------------------------------------
    Season (Tournaments): the glass of the app, on the site's court.
    ------------------------------------------------------------------ */
@@ -907,7 +893,7 @@
     scale: none;
   }
 }
-/* The button that makes a whole card tappable, under its other buttons. */
+/* The link that makes a whole card tappable, under its buttons. */
 @utility cover {
   position: absolute;
   inset: 0;
@@ -1004,54 +990,6 @@
   animation: arrive 0.3s var(--ease-serve) backwards;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
-  }
-}
-
-/* A sheet: from the bottom of a phone, in the middle of a computer, over the blurred page. */
-@utility sheet {
-  margin: auto auto 0;
-  width: 100%;
-  max-width: none;
-  max-height: none;
-  overflow: visible;
-  color: var(--color-chalk);
-  translate: 0 calc(100% + 60px);
-  transition: translate 0.35s var(--ease-serve), opacity 0.25s, display 0.35s allow-discrete, overlay 0.35s allow-discrete;
-  &[open] {
-    translate: none;
-    @starting-style {
-      translate: 0 calc(100% + 60px);
-    }
-  }
-  &::backdrop {
-    background-color: color-mix(in srgb, var(--color-ink) 45%, transparent);
-    backdrop-filter: blur(10px);
-    opacity: 0;
-    transition: opacity 0.3s, display 0.35s allow-discrete, overlay 0.35s allow-discrete;
-  }
-  &[open]::backdrop {
-    opacity: 1;
-    @starting-style {
-      opacity: 0;
-    }
-  }
-  @media (width >= 48rem) {
-    margin: auto;
-    width: 480px;
-    opacity: 0;
-    translate: 0 24px;
-    &[open] {
-      opacity: 1;
-      @starting-style {
-        opacity: 0;
-        translate: 0 24px;
-      }
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    &, &::backdrop {
-      transition: none;
-    }
   }
 }
 

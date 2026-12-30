@@ -21,7 +21,7 @@ const GAP = 11
 const SIDE_ROOF = 0.36
 
 /** The shape for the bowl: the court keeps its size, its corners are as round as on the wide stadium of the site. */
-export function standOf({ pit, tiers }: Look) {
+function standOf({ pit, tiers }: Look) {
   const w = COURT.w + 2 * GAP
   const corner = Math.min(80, (0.73 * pit.corner * w) / pit.height)
   // Enough room at both ends for the corners of the court.

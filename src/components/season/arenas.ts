@@ -21,7 +21,7 @@ export type Look = {
 }
 
 /** Those with a theme have their own colours; the others share seven, by surface. */
-export type Ground = ThemeId | "clayOpen" | "grassOpen" | "hardTeal" | "hardGreen" | "hardNavy" | "hardViolet" | "hardSlate"
+type Ground = ThemeId | "clayOpen" | "grassOpen" | "hardTeal" | "hardGreen" | "hardNavy" | "hardViolet" | "hardSlate"
 
 export const GROUNDS: Record<Ground, { court: string; surround: string; wall: string }> = {
   clay: { court: "#bf4a22", surround: "#a43c19", wall: "#0f4a38" },
@@ -66,7 +66,7 @@ const horseshoe: Side[] = ["bl", "l", "tl", "t", "tr", "r", "br"]
 const cup: Side[] = ["tl", "l", "bl", "b", "br", "r", "tr"]
 
 /** The Grand Slams and the Masters 1000, by theme. */
-export const THEMED: Record<ThemeId, Look> = {
+const THEMED: Record<ThemeId, Look> = {
   clay: { court: "clay", pit: { height: 380, corner: 84, facets: "round" }, tiers: [{ rows: 4, aisle: 92, corner: 3 }, { rows: 5, aisle: 92, corner: 3 }], roof: "sides" },
   usopen: { court: "usopen", pit: { height: 390, corner: 120, facets: 1 }, tiers: [{ rows: 3, aisle: 70 }, { rows: 3, aisle: 84 }, { rows: 4, aisle: 100 }] },
   ao: { court: "ao", pit: oval, tiers: [{ rows: 5, aisle: 76 }, { rows: 4, aisle: 100 }], roof: "ring" },
@@ -83,7 +83,7 @@ export const THEMED: Record<ThemeId, Look> = {
 }
 
 /** The ATP 500 and the ATP 250, by a word of their name. The first one found counts. */
-export const KNOWN: Record<string, Look> = {
+const KNOWN: Record<string, Look> = {
   // Hard courts, in the open.
   "brisbane": { court: "hardTeal", pit: octagon, tiers: [{ rows: 4, aisle: 70 }], roof: "ring" },
   "hong kong": { court: "hardGreen", pit: round, tiers: [{ rows: 3, aisle: 60 }, { rows: 2, aisle: 80, sides: long }] },

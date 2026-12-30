@@ -1,0 +1,138 @@
+import { Check } from "lucide-react"
+import type { ReactNode } from "react"
+import { Link } from "react-router-dom"
+
+import { SMALL } from "@/components/season/arena"
+import { JoinButton, type Joining } from "@/components/season/Join"
+import { Arena, Badge, Block, Dot, Mark, Name } from "@/components/season/Parts"
+import type { Play } from "@/components/season/plays"
+import { crowdOf, pathOf, pointsText, shortDate, slab } from "@/components/season/season"
+import { BallConfetti } from "@/components/pixel/Animations"
+import { ErrorBox } from "@/components/court/AppShell"
+import { roundName, roundShort, t as text } from "@/lib/i18n"
+import { Once } from "@/lib/seen"
+import { formatLeft } from "@/lib/time"
+import { cn } from "@/lib/utils"
+
+/** What to do now. The first pick to make is the big card; everything else is a low card, and only the first one has its button. */
+export function ToDo({ plays, joining }: { plays: Play[]; joining: Joining }) {
+  if (!plays.length) return null
+  const [{ moment }] = plays
+  const title =
+    moment === "pick" ? text("tournaments.toDo") : moment === "join" ? text("tournaments.joinOpen") : text("tournaments.yourPicks", { count: plays.length })
+  return (
+    <Block title={title} over={moment === "pick"}>
+      <ul className="animate-arrive space-y-3">
+        {plays.map((play, i) => (
+          <li key={play.t.id}>{moment === "pick" && i === 0 ? <ToPick {...play} /> : <LowCard play={play} first={i === 0} joining={joining} />}</li>
+        ))}
+      </ul>
+    </Block>
+  )
+}
+
+/** The time left, its first part to write big: ["4 h", "59 min"], ["42", "min"]. */
+function leftParts(ms: number) {
+  const left = ms < 60_000 ? text("time.minutes", { m: "<1" }) : formatLeft(ms, false)
+  const [, big, small] = /^(<?\d+(?:\s?\D+(?=\d))?)\s?(.*)$/.exec(left)!
+  return [big, text("tournaments.leftToPick", { left: small })]
+}
+
+/** The big card: the stadium, the time left, the main action. */
+function ToPick({ t, round, left, win }: Play) {
+  const [big, small] = leftParts(left)
+  return (
+    <div className="glass corner-22 p-4 pt-[105px] short:pt-[80px] lg:min-h-[300px] lg:p-6" style={slab(t.court)}>
+      <Link className="cover" to={pathOf(t)} aria-label={t.name} />
+      <Arena t={t} crowd="full" size={224} className="absolute -top-[58px] left-1/2 origin-top -translate-x-1/2 short:scale-80 lg:hidden" />
+      <Arena t={t} crowd="full" size={350} className="absolute top-1/2 -right-4 hidden -translate-y-1/2 lg:block" />
+      <div className="pointer-events-none relative lg:w-[330px]">
+        <Win win={win} className="mb-3" />
+        <h3>
+          <Name className="type-title max-lg:[--size:2.125rem] short:[--size:1.75rem]">{t.name}</Name>
+        </h3>
+        <p className="type-text mt-1.5 flex flex-wrap items-center gap-2">
+          <Badge category={t.category} />
+          <Mark t={t} />
+          {round && roundName(round.name)}
+        </p>
+        <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 pb-0.5 whitespace-nowrap tabular-nums lg:mt-6 lg:pb-1.5">
+          <span className="type-count -ml-0.5 max-[380px]:text-[min(4.5rem,25vw)]">{big}</span>
+          {/* Long in some languages: smaller, so that it stays beside the time. */}
+          <span className={cn("normal-case", small.length > 12 ? "type-name" : "type-title")}>{small}</span>
+        </p>
+        <Link className="btn-ball pointer-events-auto mt-2.5 w-full lg:mt-5" to={pathOf(t)}>
+          {text("tournaments.pickPlayer")}
+        </Link>
+        <p className="type-text mt-1 -mb-1.5 text-center lg:mt-2.5 lg:-mb-1 lg:text-left">{text("tournaments.noPick")}</p>
+      </div>
+    </div>
+  )
+}
+
+/** One line for each thing to say: the round at the left, the stadium at the right. */
+function LowCard({ play, first, joining }: { play: Play; first: boolean; joining: Joining }) {
+  const { t, moment, round, player, left, stake, win } = play
+  const time = formatLeft(left, false)
+  const lines: Record<Play["moment"], ReactNode[]> = {
+    join: [t.start && text("tournaments.from", { date: shortDate(t.start) })],
+    pick: [text("tournaments.pickPlayer"), text("tournaments.leftToPick", { left: time })],
+    live: [<><Dot className="mr-3 inline-block align-[-4px]" />{player}</>, text("tournaments.ifWins", { count: stake })],
+    picked: [player, text("tournaments.leftToChange", { left: time })],
+    won: [t.state],
+    waiting: [t.state],
+    out: [player && text("tournaments.playerLost", { player }), [t.state, t.points !== undefined && pointsText(t.points)].filter(Boolean).join(" · ")],
+  }
+  const button = moment === "join" ? <JoinButton t={t} joining={joining} className="relative" /> : first && moment === "picked" && (
+    <Link className="btn-glass relative" to={pathOf(t)}>
+      {text("tournaments.changePlayer")}
+    </Link>
+  )
+  return (
+    <>
+      <div className="glass corner-22 press p-4 lg:flex lg:items-center lg:gap-8 lg:px-6" style={slab(t.court)}>
+        <Link className="cover" to={pathOf(t)} aria-label={t.name} />
+        <div className="pointer-events-none relative flex min-h-20 flex-1 items-center gap-4 lg:gap-6">
+          {round && (
+            <p className="type-name w-11 shrink-0 text-center lg:text-4xl">
+              <span aria-hidden="true">{roundShort(round.name)}</span>
+              <span className="sr-only">{roundName(round.name)}</span>
+            </p>
+          )}
+          <div className="min-w-0 flex-1">
+            {/* The text goes round the stadium. */}
+            <span className="float-right ml-2 h-[74px] w-[78px] min-[360px]:w-[104px] lg:hidden">
+              <Arena t={t} crowd={crowdOf(t)} size={SMALL} leans className="-mt-0.5 origin-top-left max-[359px]:scale-75" />
+            </span>
+            <h3>
+              <Name className="type-name">{t.name}</Name>
+            </h3>
+            <p className="mt-1.5 flex flex-wrap items-center gap-2">
+              <Badge category={t.category} />
+              <Mark t={t} />
+            </p>
+            <Win win={win} className="mt-1.5" />
+            {lines[moment].map((line, i) => line && <p key={i} className={cn("type-text", !i && "mt-1.5")}>{line}</p>)}
+          </div>
+        </div>
+        {button && <div className="mt-4 grid lg:mt-0 lg:ml-auto lg:block">{button}</div>}
+        <Arena t={t} crowd={crowdOf(t)} size={{ w: 130, h: 100 }} leans className="hidden lg:-my-1 lg:block" />
+      </div>
+      {joining.failed?.id === t.id && <div className="mt-2"><ErrorBox message={joining.failed.message} /></div>}
+    </>
+  )
+}
+
+/** My player went through. The first time this device shows it: confetti. */
+function Win({ win, className }: { win: Play["win"]; className: string }) {
+  if (!win) return null
+  return (
+    <p className={cn("type-text relative", className)}>
+      <Check className="mr-2 inline size-4 align-[-2px]" strokeWidth={3} aria-hidden="true" />
+      {text("tournaments.playerWon", { player: win.player, points: win.points })}
+      <Once id={win.id}>
+        <BallConfetti className="absolute -top-16 left-0 w-24" />
+      </Once>
+    </p>
+  )
+}

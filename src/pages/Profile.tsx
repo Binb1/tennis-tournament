@@ -16,7 +16,6 @@ import {
   type LastPick,
   type Tournament,
 } from "@/lib/supabase"
-import { MyState } from "@/pages/Tournaments"
 import { fetchSeasons, isPreSeason, rankOrdinal, rankSeason, seasonsOf, type EntryPoints, type Ranked } from "@/lib/season"
 import { HandleField, SocialLinks, parseSocials } from "@/components/court/Socials"
 
@@ -314,4 +313,12 @@ function MySeasons({ mine, players }: { mine: Ranked[]; players: Record<number, 
       )}
     </section>
   )
+}
+
+/** `winner`: see fetchWinners (alive after the final). */
+function MyState({ status, me, winner }: { status: Tournament["status"]; me: EntryStatus; winner: boolean }) {
+  if (status === "registration") return <Tag tone="alive">{t("tournaments.stateJoined")}</Tag>
+  if (status === "finished" && winner) return <Tag tone="win">{t("tournaments.stateWinner")}</Tag>
+  if (!me.alive) return <Tag tone="out">{t("tournaments.stateOut")}</Tag>
+  return <Tag tone="alive">{t("tournaments.stateAlive")}</Tag>
 }

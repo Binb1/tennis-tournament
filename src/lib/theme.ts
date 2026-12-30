@@ -74,7 +74,7 @@ export const THEMES: {
   { id: "paris", label: "Paris", group: "masters", court: "#414e67", outer: "#1a1f2b", line: "#fbf6ea", color: "#07090f" },
 ]
 
-export const isThemeId = (t: unknown): t is ThemeId => THEMES.some((x) => x.id === t)
+const isThemeId = (t: unknown): t is ThemeId => THEMES.some((x) => x.id === t)
 
 /** Style suggested from a tournament name (admin forms). Order matters: "Rolex Paris" before any generic word. */
 const SUGGEST: [RegExp, ThemeId][] = [

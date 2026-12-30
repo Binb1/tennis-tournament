@@ -2,8 +2,8 @@ import type { CSSProperties, ReactNode } from "react"
 
 import { arena, type Crowd, type Size } from "@/components/season/arena"
 import type { SeasonTournament } from "@/components/season/season"
-import { TEXT } from "@/components/season/texts"
 import { CategoryBadge } from "@/components/court/PointsStake"
+import { t as text } from "@/lib/i18n"
 import { categoryOf, type Category } from "@/lib/scoring"
 import { cn } from "@/lib/utils"
 
@@ -45,7 +45,7 @@ export function Name({ children: name, className }: { children: string; classNam
   const parts = name.split(whole ? /(?<= )/ : /(?<=[ -])/)
   const longest = Math.min(...parts.map((_, i) => Math.max(parts.slice(0, i).join("").trimEnd().length, parts.slice(i).join("").length)))
   return (
-    <span className="@container block w-full">
+    <span className="@container block">
       <span className={cn("block text-balance", className)} style={{ "--fit": `max(13px, ${(100 / longest / 0.54).toFixed(1)}cqi)`, lineHeight: "round(1em, 1px)" } as CSSProperties}>
         {whole ? name.split(/( )/).map((word, i) => (word.includes("-") ? <span key={i} className="whitespace-nowrap">{word}</span> : word)) : name}
       </span>
@@ -70,6 +70,10 @@ export function Badge({ category, short = false, quiet = false, className }: { c
   )
 }
 
+/** A tournament that only the admins see: "Test". */
+export const Mark = ({ t, className }: { t: SeasonTournament; className?: string }) =>
+  t.mark && <span className={cn("type-text rounded-[7px] px-2 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.4)] [font-stretch:88%]", className)}>{t.mark}</span>
+
 /** How many tournaments of a category, in words: "6 ATP 250", "1 Grand Slam". */
 export function LevelCount({ category, count }: { category: Category; count: number }) {
   const { label, color } = categoryOf(category)
@@ -90,7 +94,7 @@ export function OnNow({ className }: { className?: string }) {
   return (
     <span className={cn("flex h-[1.375rem] w-fit shrink-0 items-center gap-1.5 rounded-full bg-ball pr-2.5 pl-2 font-sans text-[0.8125rem] leading-none font-semibold whitespace-nowrap text-ink", className)}>
       <span aria-hidden="true" className="animate-breathe size-[7px] rounded-full bg-ink" />
-      {TEXT.onNow}
+      {text("tournaments.onNow")}
     </span>
   )
 }
@@ -100,11 +104,14 @@ export function Ball({ className }: { className?: string }) {
   return <span aria-hidden="true" className={cn("block size-4 shrink-0 rounded-full border-2 border-ink bg-ball", className)} />
 }
 
-/** A block of the page, with its heading. `over`: a stadium stands over the edge of its card, which needs room. */
-export function Block({ title, over = false, children }: { title: string; over?: boolean; children: ReactNode }) {
+/** A block of the page, with its heading. `aside`: at the right of it. `over`: a stadium stands over the edge of its card, which needs room. */
+export function Block({ title, aside, over = false, children }: { title: string; aside?: ReactNode; over?: boolean; children: ReactNode }) {
   return (
     <section className="mb-5 lg:mb-9">
-      <h2 className={cn("type-head", over ? "mb-10 lg:mb-6" : "mb-2.5")}>{title}</h2>
+      <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2", over ? "mb-10 lg:mb-6" : "mb-2.5")}>
+        <h2 className="type-head">{title}</h2>
+        {aside}
+      </div>
       {children}
     </section>
   )
