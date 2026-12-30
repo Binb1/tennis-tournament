@@ -10,19 +10,26 @@ struct CardSurface<S: InsettableShape>: View {
     var raised = true
     @Environment(\.theme) private var theme
     @Environment(\.cardScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         let slab = shape.fill(theme.ground(scheme)).colorMultiply(light)
         if raised {
-            slab.shadow(color: .black.opacity(0.35), radius: 9, y: 5).overlay { BrightEdge(shape: shape) }
+            slab.shadow(color: .black.opacity(0.35), radius: 9, y: 5).overlay { art }.overlay { BrightEdge(shape: shape) }
         } else {
             slab
+                .overlay { art }
                 .overlay { shape.strokeBorder(.white.opacity(0.32), lineWidth: 1.5) }
                 .overlay(alignment: .top) {
                     BrightEdge(shape: shape).frame(height: 90)
                         .mask(alignment: .top) { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 40) }
                 }
         }
+    }
+
+    /// The plain slab is deeper: it stays alone with Increase Contrast.
+    @ViewBuilder private var art: some View {
+        if contrast != .increased { Image(uiImage: CourtArt.card(theme, scheme)).resizable().clipShape(shape).colorMultiply(light) }
     }
 }
 
@@ -101,7 +108,7 @@ struct CardName: View {
             .textCase(.uppercase)
             .lineSpacing(-size / 7)
             .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.55)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

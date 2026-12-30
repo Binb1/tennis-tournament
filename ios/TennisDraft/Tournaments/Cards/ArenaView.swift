@@ -35,8 +35,11 @@ extension ArenaPlace {
         case live
     }
 
-    /// How far the arena goes over the top edge of the card.
-    var over: CGFloat { fromMiddle ? 34 : 14 }
+    /// The height of every small card, with a name on one line or on two. It grows with the text.
+    static var cardHeight: CGFloat { UIFontMetrics(forTextStyle: .title1).scaledValue(for: 92) }
+
+    /// How far the arena goes over the top edge of a large card. In a small one, it is inside.
+    var over: CGFloat { fromMiddle ? 34 : 0 }
     /// Where the words start when the arena is above them.
     var wordsBelow: CGFloat { y + reach.height + 4 }
 
@@ -45,11 +48,27 @@ extension ArenaPlace {
         let slam = tournament.category == .grandSlam
         // Over the words, in the middle: a Grand Slam, and the next pick.
         if slam || size == .hero { return middle(Arena(tournament), length: slam ? 236 : 224) }
-        // Beside them: its length says how big the tournament is. They all lie the same way, as seen from the same plane.
-        let arena = Arena(tournament), length = tournament.category == .masters1000 ? 122.0 : tournament.category == .atp500 ? 110 : 99
-        let points = length / 2 / arena.half.height, reach = reach(arena, points, 108)
-        return ArenaPlace(arena: arena, points: points, degrees: 108, x: reach.width + 5, y: reach.height - 14)
+        // Beside them, halfway up the card, and as large on every card. They all lie the same way, as seen from the same plane.
+        let arena = Arena(tournament), seen = seen(arena), points = min(width / seen.width, height / seen.height)
+        return ArenaPlace(arena: arena, points: points, degrees: turn, x: air + seen.maxX * points, y: cardHeight / 2 - seen.midY * points)
     }
+
+    /// In a small card: how large the arena is, its turn, and the air on its right.
+    private static let width = 104.0, height = 80.0, turn = 108.0, air = 8.0
+    /// What the words leave to it.
+    static let wordsRight: CGFloat = air + width + 8
+
+    /// What the eye sees of an arena turned like this, from the centre of its court, when `points` is 1. Stands that are open on
+    /// one side are not in the middle.
+    private static func seen(_ arena: Arena) -> CGRect {
+        if let known = known[arena] { return known }
+        let bowl = Bowl(pit: arena.pit, tiers: arena.tiers, scale: Arena.scale)
+        let turned = CGAffineTransform(rotationAngle: turn * .pi / 180).scaledBy(x: bowl.scale, y: bowl.scale)
+        let box = bowl.edge.reduce(CGRect.null) { $0.union(CGRect(origin: $1.applying(turned), size: .zero)) }
+        known[arena] = box
+        return box
+    }
+    private static var known: [Arena: CGRect] = [:]
 
     /// As wide as the card, whatever the tournament and the phone.
     static func live(_ tournament: Tournament) -> ArenaPlace {

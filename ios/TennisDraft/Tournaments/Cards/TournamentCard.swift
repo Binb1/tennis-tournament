@@ -22,7 +22,7 @@ struct TournamentCard: View {
         // With very large text, a stadium beside the words has no room; one above them stays.
         let big = typeSize.isAccessibilitySize, shown = !big || place.fromMiddle
         content(place)
-            .frame(maxWidth: .infinity, minHeight: shown && !place.fromMiddle ? max(84, place.y + place.reach.height + 9) : 0, alignment: place.fromMiddle ? .topLeading : .leading)
+            .frame(maxWidth: .infinity, minHeight: place.fromMiddle ? 0 : ArenaPlace.cardHeight, alignment: place.fromMiddle ? .topLeading : .leading)
             .background {
                 CardSurface(shape: .card, light: light)
                     .overlay(alignment: .top) {
@@ -33,7 +33,7 @@ struct TournamentCard: View {
                         }
                     }
             }
-            .padding(.top, shown ? place.over : 0)
+            .padding(.top, place.over)
             .foregroundStyle(.white)
             .multilineTextAlignment(.leading)
             .contentShape(.card)
@@ -61,9 +61,9 @@ struct TournamentCard: View {
             }
         } else {
             words(place)
-                .padding(.vertical, 13)
+                .padding(.vertical, 8)
                 .padding(.leading, 14)
-                .padding(.trailing, typeSize.isAccessibilitySize ? 14 : place.x + place.reach.width + 8)
+                .padding(.trailing, typeSize.isAccessibilitySize ? 14 : ArenaPlace.wordsRight)
         }
     }
 

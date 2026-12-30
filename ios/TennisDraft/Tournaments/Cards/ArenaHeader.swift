@@ -62,35 +62,27 @@ struct ArenaScene: Equatable {
     var titleTop: CGFloat { max(34, (place.y + place.reach.height) * Self.grow - Self.bars) }
 }
 
-/// The card again, as wide as the screen: its colour down to the wall, and its arena.
+/// The card again, as wide as the screen: its arena, on the page's own colours.
 struct ArenaHeader: View {
     let scene: ArenaScene
     /// The height of the bars.
     let bar: CGFloat
-    /// Where the wall is, at the right edge of the screen.
-    let wall: CGFloat
     /// It starts where it was in the card, and comes to its place while the page opens.
     @State private var landed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.theme) private var theme
-    @Environment(\.cardScheme) private var scheme
 
     var body: some View {
         GeometryReader { page in
-            let width = page.size.width, fall = width * tan(14 * .pi / 180), grow = width / (width - 2 * Space.card)
+            let width = page.size.width, grow = width / (width - 2 * Space.card)
             var place = scene.place
             if bar > 0 { place.y += (bar - ArenaScene.bars) / grow }
-            return ZStack(alignment: .topLeading) {
-                theme.wall(scheme).clipShape(Ground(wall: wall + 36, fall: fall))
-                theme.ground(scheme).clipShape(Ground(wall: wall, fall: fall))
-                ArenaView(place: place, from: landed || reduceMotion ? nil : scene.card, full: scene.mood.full)
-                    .frame(width: width - 2 * Space.card, height: 300)
-                    .scaleEffect(grow, anchor: .topLeading)
-            }
-            .colorMultiply(Color(white: scene.mood.dark ? 0.58 : 1))
-            .onAppear { land() }
-            // On the way back it goes to its card first: there is only one of it while the page fades.
-            .background { Leaving(leaves: leave, stays: land) }
+            return ArenaView(place: place, from: landed || reduceMotion ? nil : scene.card, full: scene.mood.full)
+                .frame(width: width - 2 * Space.card, height: 300)
+                .scaleEffect(grow, anchor: .topLeading)
+                .colorMultiply(Color(white: scene.mood.dark ? 0.58 : 1))
+                .onAppear { land() }
+                // On the way back it goes to its card first: there is only one of it while the page fades.
+                .background { Leaving(leaves: leave, stays: land) }
         }
     }
 
@@ -102,17 +94,6 @@ struct ArenaHeader: View {
     }
 
     private func land() { withAnimation(.spring(duration: 0.7, bounce: 0.12)) { landed = true } }
-
-    private nonisolated struct Ground: Shape {
-        let wall, fall: Double
-
-        func path(in rect: CGRect) -> Path {
-            Path { path in
-                path.addLines([CGPoint(x: 0, y: 0), CGPoint(x: rect.maxX, y: 0), CGPoint(x: rect.maxX, y: wall), CGPoint(x: 0, y: wall + fall)])
-                path.closeSubpath()
-            }
-        }
-    }
 }
 
 /// Tells when the page closes, by its button or once the finger lets it go, and when it stays after all.

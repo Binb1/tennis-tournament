@@ -51,7 +51,7 @@ struct MatchCard: View {
         }
         .font(.caption)
         .lineLimit(1)
-        .background(.white.opacity(0.12))
+        .background(.shade)
         .clipShape(.rect(cornerRadius: 12))
         .glassEdge(.rect(cornerRadius: 12))
         .overlay {

@@ -1,18 +1,18 @@
 import SwiftUI
 
-/// The background of every screen: the floor of the court. A page with a header has the print of its court over it, or the
-/// stadium of its tournament, which leaves with the header.
+/// The background of every screen: the floor of the court. The page of a tournament has its stadium over it, which leaves with
+/// the header.
 struct Court: View {
     fileprivate var scroll: ScrollOffset?
     @Environment(\.pageArena) private var arena
 
     var body: some View {
         Color.clear
-            .overlay(alignment: .top) { CourtFloor(wall: scroll == nil) }
+            .overlay(alignment: .top) { CourtFloor() }
             .overlay(alignment: .top) {
-                if let scroll {
-                    let height = scroll.wall + 160
-                    print(scroll)
+                if let scroll, let arena {
+                    let height = scroll.inset + scroll.header + 164
+                    ArenaHeader(scene: arena, bar: scroll.inset)
                         .frame(height: height)
                         .scaleEffect(1 + max(0, -scroll.y) / height, anchor: .top) // pulled down, it stretches
                         .offset(y: -max(0, scroll.y))
@@ -21,25 +21,15 @@ struct Court: View {
             .ignoresSafeArea()
             .accessibilityHidden(true)
     }
-
-    @ViewBuilder private func print(_ scroll: ScrollOffset) -> some View {
-        if let arena {
-            ArenaHeader(scene: arena, bar: scroll.inset, wall: scroll.wall)
-        } else {
-            CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
-        }
-    }
 }
 
-/// How far a page is scrolled, and where its header ends. Only the print reads it: the page is not drawn again at each step.
+/// How far a page is scrolled, and where its header ends. Only the stadium reads it: the page is not drawn again at each step.
 @Observable
 private final class ScrollOffset {
     var y: CGFloat = 0
     /// The height of the bars.
     var inset: CGFloat = 0
     var header: CGFloat = 0
-    /// The wall passes just under the header, so that its words sit on one colour.
-    var wall: CGFloat { inset + header + 4 }
 }
 
 // MARK: - The page
@@ -58,7 +48,7 @@ struct CourtList<Content: View>: View {
     }
 }
 
-/// A page of cards with the print of its court at the top: a header on the court, then tabs, which stay under the bar once
+/// A page of cards with a header on the court, or under the stadium of its tournament, then tabs, which stay under the bar once
 /// the header has left.
 struct CourtPage<Header: View, Tabs: View, Content: View>: View {
     @ViewBuilder let header: Header
@@ -136,8 +126,9 @@ private struct CourtStyle: ViewModifier {
             .overlay(alignment: .bottom) {
                 // Cards are dimmed as they pass under the tab bar: through its glass the names stay readable.
                 Color.clear.frame(height: 0).background(alignment: .top) {
-                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: theme.canvas(scheme).opacity(0.55), location: 0.3)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 100).opacity(inSheet ? 0 : 1)
+                    // Down to the edge of the screen, also from above a button over the page.
+                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: theme.canvas(scheme).opacity(0.55), location: 0.15)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 200).opacity(inSheet ? 0 : 1)
                 }
                 .allowsHitTesting(false).accessibilityHidden(true)
             }

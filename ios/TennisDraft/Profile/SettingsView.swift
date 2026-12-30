@@ -148,7 +148,7 @@ private struct SurfaceTile: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 8) {
-                CourtPrint(crop: .thumbnail)
+                CourtPrint()
                     .frame(width: width, height: width)
                     .environment(\.theme, Theme[court])
                     .chosenTile(chosen, corner: 20)
