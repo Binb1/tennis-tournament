@@ -16,7 +16,7 @@ struct CourtPrint: View {
             court.translateBy(x: Self.width / 2, y: 0)
             court.fill(Path(CGRect(x: -100, y: -100, width: 200, height: 200)), with: .color(theme.surround(scheme)))
             court.fill(Path(CGRect(x: -Self.width / 2, y: -Self.length, width: Self.width, height: Self.length)), with: .color(theme.court(scheme)))
-            let white = GraphicsContext.Shading.color(.white.opacity(scheme == .dark ? 0.8 : 0.95))
+            let white = GraphicsContext.Shading.color(.white)
             court.stroke(Self.lines, with: white, lineWidth: 1.5 / scale)
             // The net, and its shadow.
             let net = CGRect(x: -Self.width / 2 - 0.9, y: -Self.length / 2, width: Self.width + 1.8, height: 0.13)

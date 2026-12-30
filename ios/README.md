@@ -31,7 +31,7 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
   styles, Big Shoulders with `.display(size)` for titles and numbers; both scale with the player's text size).
 - `TennisDraft/Tournaments/Cards`: the cards of tournaments, in the lists and in the Live tab. `Arena` is the table that gives each
   tournament its stadium (its court, the shape of its floor, its stands, its roof), by its theme or by a word of its name:
-  add a tournament there, else it gets a hard court. `ArenaPicture` draws a stadium once and keeps the picture, with its floor of acrylic, clay or grass (`CourtSurface`, in `Design`; `-court 0` to `3` in Debug builds, from plain to strong), `ArenaView`
+  add a tournament there, else it gets a hard court. `ArenaPicture` draws a stadium once and keeps the picture, with its floor of acrylic, clay or grass (`CourtSurface`, in `Design`), `ArenaView`
   places it and has its crowd, `ArenaHeader` is the same stadium at the top of the tournament's page, `CardFacts` is what a
   card says, `TournamentCard` the card, and `CardParts` its ground (the pane of every other page too), its texts and how it is pressed.
 - `TennisDraft/Tournaments/CourtCard.swift`: what is under the tabs of a tournament. `HalfCourt` is a card drawn as half a court, for my
