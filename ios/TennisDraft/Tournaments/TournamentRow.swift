@@ -12,9 +12,6 @@ extension Tournament {
 }
 
 extension Tournament {
-    /// Its own court; nil is the player's.
-    var court: Theme? { theme.flatMap(Theme.ID.init).map { Theme[$0] } }
-
     /// Without its year, for the big titles: the date is always beside it.
     var shortName: String { name.replacing(/\s+20\d\d$/, with: "") }
 
@@ -46,92 +43,19 @@ extension TournamentList {
     }
 }
 
-/// A tournament of the moment: a card painted with its court, with what to do or where I am on a chip.
-struct TournamentCard: View {
-    let tournament: Tournament
-    let list: TournamentList
-    let now: Date
-    /// The round I still have to pick for.
-    var toPick: Round?
-    @Environment(\.theme) private var playerTheme
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(tournament.shortName)
-                .font(.display(28, relativeTo: .title))
-                .textCase(.uppercase)
-                .lineSpacing(-4)
-                .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 232, alignment: .leading) // beside the lines
-                .fixedSize(horizontal: false, vertical: true)
-            Text([tournament.flag, tournament.dates].compactMap { $0 }.joined(separator: "  ")).font(.subheadline.weight(.medium))
-            if hasChips {
-                Spacer(minLength: 20)
-                AdaptiveStack(spacing: 8) { chips }
-            }
-        }
-        .foregroundStyle(.white)
-        .multilineTextAlignment(.leading)
-        .padding(Space.card)
-        .frame(maxWidth: .infinity, minHeight: hasChips ? 150 : 96, alignment: .topLeading)
-        .background { CourtPrint(crop: .card(piece)) }
-        .clipShape(.card)
-        .glassEdge()
-        .livePulse(tournament.status == .live)
-        .environment(\.theme, tournament.court ?? playerTheme)
-        .contentShape(.card)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// The piece of court on the card, always the same for a tournament.
-    private var piece: Int { tournament.id.uuidString.utf8.reduce(0) { ($0 * 31 + Int($1)) % 9973 } }
-
-    /// Before its draw is out, there is nothing more to say than its date.
-    private var hasChips: Bool { tournament.status == .live || tournament.hasDraw }
-
-    @ViewBuilder private var chips: some View {
-        if let toPick {
-            Text(.pickPlayer).chip(tint: .ball)
-            let left = formatLeft(toPick.locksAt.timeIntervalSince(now))
-            ViewThatFits(in: .horizontal) { // the time left matters more than the round
-                Text("\(roundName(toPick.name)) · \(left)")
-                Text(left)
-            }
-            .rolling(left, down: true)
-            .chip()
-        } else if let line = list.myLine(in: tournament, now: now) {
-            HStack(spacing: 7) {
-                if tournament.status == .live, list.myEnd(in: tournament) == nil { LiveDot() }
-                Text([list.myEnd(in: tournament), line].compactMap { $0 }.joined(separator: " · "))
-            }
-            .chip()
-        } else if tournament.status == .live {
-            HStack(spacing: 7) { LiveDot(); Text(.commonStatusLive) }.chip()
-        } else if tournament.status == .registration, list.mine[tournament.id] == nil {
-            Text(.tournamentJoin).chip(tint: .ball)
-        } else {
-            Text(tournament.statusLabel).chip()
-        }
-    }
-}
-
-/// A tournament in a list: its court, its name, one line (my pick, else when and which category), and how it ended for me.
+/// A tournament in a row of the profile: its stadium, its name, one line (my pick, else when and which category), and how it ended for me.
 struct TournamentRow: View {
     let tournament: Tournament
     let list: TournamentList
     let now: Date
-    /// My points in it, on the profile.
+    /// My points in it.
     var points: Int?
-    @Environment(\.theme) private var playerTheme
 
     var body: some View {
-        NavigationLink(value: tournament) {
+        let mood = list.mood(of: tournament)
+        NavigationLink(value: OpenedTournament(tournament: tournament, mood: mood)) {
             HStack(spacing: Space.item) {
-                CourtPrint(crop: .thumbnail)
-                    .frame(width: 42, height: 42)
-                    .clipShape(.rect(cornerRadius: 11, style: .continuous))
-                    .glassEdge(.rect(cornerRadius: 11, style: .continuous))
-                    .environment(\.theme, tournament.court ?? playerTheme)
+                ArenaEmblem(tournament: tournament, dark: mood.dark)
                 RowLabel(title: tournament.name, subtitle: list.myLine(in: tournament, now: now) ?? tournament.dates, value: value)
             }
         }

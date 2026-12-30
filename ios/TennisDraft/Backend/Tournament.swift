@@ -280,6 +280,15 @@ func formatLeft(_ interval: TimeInterval, seconds: Bool = false) -> String {
     return text.replacingOccurrences(of: " ", with: "\u{00A0}")
 }
 
+/// The same in two parts, "17h" and "26min": the first one is written big.
+func leftInTwo(_ interval: TimeInterval, seconds: Bool = false) -> (big: String, small: String) {
+    let words = formatLeft(interval, seconds: seconds).split(separator: "\u{a0}").map(String.init)
+    guard words.first?.first?.isNumber == true else { return ("0", "min") }
+    // "17h 26min" in English, "17 h 26 min" in French.
+    let second = words.dropFirst().firstIndex { $0.first?.isNumber == true } ?? words.count
+    return (words[..<second].joined(separator: "\u{200a}"), words[second...].joined(separator: "\u{a0}"))
+}
+
 /// "4 January 2027" in the player's time zone, as the website does; "Date TBA" without one.
 func formatDate(_ date: Date?) -> String {
     date?.formatted(.dateTime.day().month(.wide).year()) ?? String(localized: .commonDateTbd)

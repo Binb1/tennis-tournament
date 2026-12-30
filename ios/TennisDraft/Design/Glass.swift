@@ -23,41 +23,17 @@ extension Shape where Self == RoundedRectangle {
 // MARK: - Panes and chips
 
 extension View {
-    /// A pane of frosted glass behind this: a real blur of what is under it, a breath of the court's colour, a hairline edge.
-    func pane(_ shape: some Shape = .card) -> some View { modifier(PaneModifier(shape: shape)) }
+    /// The ground of a card behind this (`CardSurface`). Not `raised`, it has no shadow: for a ranking, as high as a thousand rows.
+    func pane(_ shape: some InsettableShape = .card, raised: Bool = true) -> some View {
+        clipShape(shape) // the wash of a pressed row
+            .background { CardSurface(shape: shape, raised: raised) }
+    }
 
-    /// The hairline of light around a pane or a print.
+    /// The hairline of light around a print or a flag.
     func glassEdge(_ shape: some Shape = .card) -> some View { modifier(GlassEdge(shape: shape)) }
 
-    /// A status in a small frosted capsule. `tint` fills it: the accent, for what is live or to do.
+    /// A status in a small dark capsule. `tint` fills it: the accent, for what is to do.
     func chip(tint: Color? = nil) -> some View { modifier(ChipModifier(tint: tint)) }
-}
-
-private struct PaneModifier<S: Shape>: ViewModifier {
-    let shape: S
-    @Environment(\.theme) private var theme
-    @Environment(\.cardScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var opaque
-    @Environment(\.colorSchemeContrast) private var contrast
-
-    func body(content: Content) -> some View {
-        content
-            .clipShape(shape) // the wash of a pressed row
-            .background {
-                if opaque {
-                    shape.fill(theme.canvas(scheme).mix(with: .white, by: 0.1))
-                } else {
-                    ZStack {
-                        shape.fill(.ultraThinMaterial)
-                        shape.fill(.white.opacity(0.05))
-                        if contrast == .increased { shape.fill(.black.opacity(0.4)) }
-                    }
-                    .environment(\.colorScheme, .dark)
-                    .overlay(shape.fill(theme.court(scheme).opacity(0.35)).blendMode(.color))
-                }
-            }
-            .glassEdge(shape)
-    }
 }
 
 private struct GlassEdge<S: Shape>: ViewModifier {
@@ -77,21 +53,16 @@ private struct ChipModifier: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     func body(content: Content) -> some View {
+        // On several lines, the ends of a capsule would cut the words.
+        let shape = RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 18 : 40, style: .continuous)
         content
             .font(.subheadline.weight(.semibold))
             .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
             .foregroundStyle(tint == nil ? .white : .ballInk)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .background {
-                if let tint {
-                    Capsule().fill(tint)
-                } else {
-                    Capsule().fill(.ultraThinMaterial)
-                    Capsule().fill(contrast == .increased ? .black.opacity(0.5) : .white.opacity(0.12))
-                }
-            }
-            .overlay { Capsule().strokeBorder(.white.opacity(0.22), lineWidth: 0.75) }
+            .background { shape.fill(tint ?? .black.opacity(contrast == .increased ? 0.6 : 0.3)) } // what is under it, deeper: 4.5:1 on every court
+            .overlay { shape.strokeBorder(.white.opacity(0.18), lineWidth: 0.75) }
     }
 }
 
@@ -238,15 +209,6 @@ extension View {
 
     /// Breathes softly between full and faint: something live, or still on its way. Still under Reduce Motion.
     func breathing(to faint: Double = 0.45, _ duration: Double = 0.9) -> some View { modifier(Breathing(faint: faint, duration: duration)) }
-
-    /// A card that is live: its edge lights up and fades, slowly.
-    @ViewBuilder func livePulse(_ live: Bool) -> some View {
-        if live {
-            overlay { RoundedRectangle.card.strokeBorder(.ball, lineWidth: 1.5).breathing(to: 0.15, 2.4).allowsHitTesting(false).accessibilityHidden(true) }
-        } else {
-            self
-        }
-    }
 }
 
 private struct Rolling<Value: Equatable>: ViewModifier {
@@ -264,15 +226,11 @@ private struct Rolling<Value: Equatable>: ViewModifier {
 private struct Breathing: ViewModifier {
     let faint: Double
     let duration: Double
-    @State private var out = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        content
-            // Only the opacity rides the endless animation, never a change of layout.
-            .animation(reduceMotion ? nil : .easeInOut(duration: duration).repeatForever(autoreverses: true)) { $0.opacity(out ? faint : 1) }
-            .onAppear { out = !reduceMotion }
-            .onDisappear { out = false }
+        // One breath after the other: an animation that repeats for ever would go on once the view has gone.
+        content.phaseAnimator(reduceMotion ? [1] : [1, faint]) { $0.opacity($1) } animation: { _ in .easeInOut(duration: duration) }
     }
 }
 
@@ -281,6 +239,6 @@ struct LiveDot: View {
     @ScaledMetric(relativeTo: .subheadline) private var size = 7
 
     var body: some View {
-        Circle().fill(.ball).frame(width: size, height: size).breathing().accessibilityHidden(true)
+        Circle().fill(.white).frame(width: size, height: size).breathing().accessibilityHidden(true)
     }
 }

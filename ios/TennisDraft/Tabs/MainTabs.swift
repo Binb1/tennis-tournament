@@ -22,9 +22,7 @@ struct MainTabs: View {
         TabView(selection: $page) {
             Tab(.shellNavTournaments, systemImage: "trophy", value: .tournaments) {
                 CourtStack {
-                    TournamentsView(userID: profile.id, linked: $linkedTournament)
-                        .navigationDestination(for: Tournament.self) { TournamentView(tournament: $0, userID: profile.id) }
-                        .trackScreen("tournaments")
+                    TournamentsView(userID: profile.id, linked: $linkedTournament).trackScreen("tournaments")
                 }
             }
             Tab(.shellNavLive, systemImage: "dot.radiowaves.left.and.right", value: .live) {
@@ -39,7 +37,7 @@ struct MainTabs: View {
             Tab(.shellNavProfile, systemImage: "person", value: .profile) {
                 CourtStack {
                     ProfileView(profile: profile, seasons: seasonStore)
-                        .navigationDestination(for: Tournament.self) { TournamentView(tournament: $0, userID: profile.id) }
+                        .navigationDestination(for: OpenedTournament.self) { TournamentView(opened: $0, userID: profile.id) }
                         .trackScreen("profile")
                 }
             }

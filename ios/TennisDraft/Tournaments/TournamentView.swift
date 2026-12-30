@@ -3,13 +3,13 @@ import SwiftUI
 
 /// A tournament's page (TournamentView in src/pages/Tournament.tsx), painted in the tournament's own court.
 struct TournamentView: View {
-    let tournament: Tournament
+    let opened: OpenedTournament
     let userID: UUID
-    @Environment(\.theme) private var playerTheme
 
     var body: some View {
-        TournamentPage(tournament: tournament, userID: userID)
-            .environment(\.theme, tournament.court ?? playerTheme)
+        TournamentPage(tournament: opened.tournament, userID: userID)
+            .environment(\.pageArena, ArenaScene(opened))
+            .environment(\.theme, opened.tournament.court)
     }
 }
 
@@ -21,7 +21,7 @@ private struct TournamentPage: View {
     @State private var sheet: TournamentSheet?
     @State private var tab = Tab.pick
     @State private var showBracket = false
-    /// The button of the round to pick for is on screen; the floating one takes over once it is not.
+    /// The round to pick for is on screen; the floating button takes over once it is not.
     @State private var pickInView = true
     /// The changes saved when the last sheet closed: the page then shows them settling in.
     @State private var settled = 0

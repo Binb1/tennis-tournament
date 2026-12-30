@@ -3,17 +3,17 @@ import SwiftUI
 /// One stadium per tournament, seen from above: the shape of its stands and its colours. The values are the website's
 /// (src/components/court/stadiums.ts), in its version for phones: upright, with a third of the rows.
 struct StadiumLook {
-    enum Side: CaseIterable { case top, topRight, right, bottomRight, bottom, bottomLeft, left, topLeft }
+    nonisolated enum Side: CaseIterable { case top, topRight, right, bottomRight, bottom, bottomLeft, left, topLeft }
 
     /// The floor inside the stands, as measured on the wide stadium of the website.
-    struct Pit {
+    nonisolated struct Pit: Hashable {
         let height, corner: Double
         /// How many straight walls cut each corner (0: square, 1: octagon); nil: round.
         var facets: Int?
     }
 
     /// Stands, from the court up.
-    struct Tier {
+    nonisolated struct Tier: Hashable {
         let rows: Int
         /// Wanted width of a block of seats, between two stairs.
         let aisle: Double
@@ -62,7 +62,9 @@ struct StadiumLook {
         seated = standing.map { $0.mix(with: seats, by: 0.5, in: .device) }
     }
 
-    static subscript(id: Theme.ID) -> StadiumLook { all[id]! }
+    static subscript(id: Theme.ID) -> StadiumLook {
+        all[id] ?? all[id.surface == .clay ? .clay : id.surface == .grass ? .wimbledon : .ao]!
+    }
 
     private static let all: [Theme.ID: StadiumLook] = [
         // Court Philippe-Chatrier: two even tiers, round corners.

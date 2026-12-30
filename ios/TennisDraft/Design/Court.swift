@@ -1,17 +1,18 @@
 import SwiftUI
 
-/// The background of every screen: the floor of the court. A page with a header has the print of its court over it, which
-/// leaves with the header.
+/// The background of every screen: the floor of the court. A page with a header has the print of its court over it, or the
+/// stadium of its tournament, which leaves with the header.
 struct Court: View {
     fileprivate var scroll: ScrollOffset?
+    @Environment(\.pageArena) private var arena
 
     var body: some View {
         Color.clear
-            .overlay(alignment: .top) { CourtFloor(stands: scroll == nil) }
+            .overlay(alignment: .top) { CourtFloor(wall: scroll == nil) }
             .overlay(alignment: .top) {
                 if let scroll {
                     let height = scroll.wall + 160
-                    CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
+                    print(scroll)
                         .frame(height: height)
                         .scaleEffect(1 + max(0, -scroll.y) / height, anchor: .top) // pulled down, it stretches
                         .offset(y: -max(0, scroll.y))
@@ -19,6 +20,14 @@ struct Court: View {
             }
             .ignoresSafeArea()
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func print(_ scroll: ScrollOffset) -> some View {
+        if let arena {
+            ArenaHeader(scene: arena, bar: scroll.inset, wall: scroll.wall)
+        } else {
+            CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
+        }
     }
 }
 
@@ -35,7 +44,7 @@ private final class ScrollOffset {
 
 // MARK: - The page
 
-/// A page of cards: each `Section` is a title and one pane of glass with its rows. Buttons and links of a row take the
+/// A page of cards: each `Section` is a title and one pane with its rows. Buttons and links of a row take the
 /// whole row. A row marked `onCourtRow` sits on the court itself.
 struct CourtList<Content: View>: View {
     @ViewBuilder let content: Content
@@ -57,6 +66,7 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
     @ViewBuilder let content: Content
     @State private var scroll = ScrollOffset()
     @State private var pinned = false
+    @Environment(\.accessibilityReduceTransparency) private var opaque
 
     var body: some View {
         ScrollViewReader { page in
@@ -75,6 +85,7 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
             .environment(\.pageScroll, page)
         }
         .modifier(CourtStyle())
+        .scrollEdgeEffectHidden(opaque, for: .top) // a plain band over the stadium: `Veil` does it once the page is scrolled
         .background { Court(scroll: scroll) }
         .underBar { Veil(scroll: scroll, fade: Tabs.self == EmptyView.self ? 14 : 10).opacity(pinned ? 1 : 0) }
         .onScrollGeometryChange(for: CGPoint.self) { CGPoint(x: $0.contentInsets.top, y: $0.contentOffset.y + $0.contentInsets.top) } action: { _, new in
@@ -141,9 +152,14 @@ private struct CourtStyle: ViewModifier {
 
 private struct CourtSections<Content: View>: View {
     @ViewBuilder let content: Content
+    @Environment(\.longPage) private var long
+
+    @ViewBuilder private func layout(@ViewBuilder _ sections: () -> some View) -> some View {
+        if long { LazyVStack(alignment: .leading, spacing: 24, content: sections) } else { VStack(alignment: .leading, spacing: 24, content: sections) }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        layout {
             Group(sections: content) { sections in
                 ForEach(sections) { section in
                     if !section.content.isEmpty { CardSection(section: section).transition(.arrive) }
@@ -162,14 +178,22 @@ private struct CardSection: View {
         VStack(alignment: .leading, spacing: Space.header) {
             if !section.header.isEmpty { section.header.padding(.horizontal, 4) }
             if section.content.allSatisfy(\.containerValues.onCourt) {
-                VStack(alignment: .leading, spacing: Space.item) { section.content }.frame(maxWidth: .infinity, alignment: .leading)
+                // So are the cards of a long season.
+                Group {
+                    if section.content.count > 15 { LazyVStack(alignment: .leading, spacing: Space.item) { section.content } } else { VStack(alignment: .leading, spacing: Space.item) { section.content } }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 // A ranking has more than a thousand rows: only those on screen are made.
                 let layout = section.content.count > 40
-                Group { if layout { LazyVStack(spacing: 0) { rows } } else { VStack(spacing: 0) { rows } } }.pane()
+                Group { if layout { LazyVStack(spacing: 0) { rows } } else { VStack(spacing: 0) { rows } } }.pane(raised: !layout)
             }
             if !section.footer.isEmpty { section.footer.font(.footnote).foregroundStyle(.quiet).padding(.horizontal, 4) }
         }
+    }
+
+    @ViewBuilder private func line(over row: Subview) -> some View {
+        if row.containerValues.ground == nil { RowDivider().padding(.leading, Space.card) } else { Chalk() }
     }
 
     private var rows: some View {
@@ -178,11 +202,15 @@ private struct CardSection: View {
                 .frame(maxWidth: .infinity, minHeight: 26, alignment: .leading)
                 .padding(.horizontal, Space.card)
                 .padding(.vertical, Space.row)
-                .background { if row.containerValues.mine { Color.white.opacity(0.12) } }
-                .overlay(alignment: .top) { if row.id != section.content.first?.id { RowDivider().padding(.leading, Space.card) } }
+                .background { if row.containerValues.ground == .shade || row.containerValues.ground == .mine { Color.shade } }
+                .overlay(alignment: .top) { if row.id != section.content.first?.id { line(over: row) } }
+                .overlay(alignment: .bottom) { if row.containerValues.ground == .mine { Chalk() } }
         }
     }
 }
+
+/// What a row of a card stands on: the court, the shade beside it, or for my row in a ranking, the shade between two lines.
+enum RowGround { case court, shade, mine }
 
 struct RowDivider: View {
     var body: some View { Rectangle().fill(.white.opacity(0.14)).frame(height: 0.5) }
@@ -190,15 +218,18 @@ struct RowDivider: View {
 
 extension ContainerValues {
     @Entry fileprivate var onCourt = false
-    @Entry fileprivate var mine = false
+    @Entry fileprivate var ground: RowGround?
 }
 
 extension View {
     /// Content of a `CourtList` that sits on the court itself, without a pane: a button, a note, a card of its own.
     func onCourtRow() -> some View { containerValue(\.onCourt, true) }
 
-    /// My row in a ranking: a little lighter.
-    func myRow(_ mine: Bool) -> some View { containerValue(\.mine, mine) }
+    /// The rows of a run are parted by the lines of the court; those of every other card by a hairline.
+    func rowGround(_ ground: RowGround?) -> some View { containerValue(\.ground, ground) }
+
+    /// My row in a ranking.
+    func myRow(_ mine: Bool) -> some View { rowGround(mine ? .mine : nil) }
 
     /// Small text on the court.
     func courtNote() -> some View { font(.footnote).foregroundStyle(.quiet).padding(.horizontal, 4).onCourtRow() }
@@ -333,6 +364,9 @@ extension EnvironmentValues {
     /// and dark glass.
     @Entry var cardScheme = ColorScheme.light
 
+    /// A `CourtList` of many cards: only the sections on screen are made.
+    @Entry var longPage = false
+
     /// Scrolls the page to one of its rows.
     @Entry fileprivate(set) var pageScroll: ScrollViewProxy?
 
@@ -341,6 +375,7 @@ extension EnvironmentValues {
 }
 
 private struct OnCourt: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var opaque
     /// The large title has left the page for the bar.
     @State private var scrolled = false
     @Environment(\.inSheet) private var inSheet
@@ -351,6 +386,7 @@ private struct OnCourt: ViewModifier {
             .background { if !inSheet { Court() } }
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 40 } action: { _, new in scrolled = new }
             .scrollEdgeEffectStyle(.soft, for: .top)
+            .scrollEdgeEffectHidden(opaque, for: .top) // a plain band over the court
             // Through the glass alone, the cards would mix with the bar's title: they sink into the court under it.
             .underBar {
                 Veil().opacity(scrolled ? 1 : 0).animation(.smooth(duration: 0.2), value: scrolled)

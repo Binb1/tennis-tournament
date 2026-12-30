@@ -4,14 +4,13 @@ import SwiftUI
 struct TournamentsView: View {
     /// The way to the past tournaments. (A link that holds its view would close the tournament opened from there.)
     private enum Past { case all }
-    /// A tournament opened from its card, which grows into the page.
-    private struct Zoomed: Hashable { let tournament: Tournament }
 
     let userID: UUID
     /// The tournament of a link of the website, to open once the list is there.
     @Binding var linked: UUID?
     @State private var opened: Tournament?
     @State private var list: TournamentList?
+    @State private var openMonths: Set<Date> = []
     @State private var error: String?
     @State private var offlineSince: Date?
     @Namespace private var zoom
@@ -26,19 +25,17 @@ struct TournamentsView: View {
                     content(list, now: context.date)
                 } else if error == nil {
                     ForEach(0..<4, id: \.self) { _ in
-                        RoundedRectangle.card.fill(.white.opacity(0.1)).frame(height: 156).skeleton().onCourtRow()
+                        RoundedRectangle.card.fill(.white.opacity(0.1)).frame(height: 110).skeleton().onCourtRow()
                     }
                 }
             }
             .animation(.arrive, value: list == nil)
         }
+        .environment(\.longPage, true)
         .pageTitle(.tournamentsTitle, large: true)
-        .navigationDestination(for: Past.self) { _ in if let list { PastTournamentsView(list: list) } }
-        .navigationDestination(for: Zoomed.self) { opened in
-            TournamentView(tournament: opened.tournament, userID: userID)
-                .navigationTransition(.zoom(sourceID: opened.tournament.id, in: zoom))
-        }
-        .navigationDestination(item: $opened) { TournamentView(tournament: $0, userID: userID) }
+        .navigationDestination(for: Past.self) { _ in if let list { PastTournamentsView(list: list, zoom: zoom) } }
+        .opensTournaments(userID: userID, zoom: zoom)
+        .navigationDestination(item: $opened) { TournamentView(opened: OpenedTournament(tournament: $0, mood: list?.mood(of: $0)), userID: userID) }
         .refreshable { await load() }
         // On opening, and on coming back to the app: a round may have locked and the next one opened.
         .task(id: scenePhase) { if scenePhase == .active { await load() } }
@@ -61,27 +58,45 @@ struct TournamentsView: View {
         let others = list.tournaments.filter { !shown.contains($0.id) && $0.status != .finished }
         cards(.commonStatusLive, others.filter { $0.status == .live }, list, now: now)
 
-        // This month and the next one as cards, the later ones folded.
+        // This month and the next one as cards. The later ones are rows, which open into their cards.
         let months = groupByMonth(others.filter { $0.status != .live })
         let nextMonth = Calendar.current.date(byAdding: .month, value: 1, to: now) ?? now
         ForEach(months.filter { $0.start <= nextMonth }, id: \.start) { month in
-            Section {
-                ForEach(month.list) { card($0, list, now: now) }
-            } header: {
-                CourtHeader(month.title)
-            }
+            Section { monthCards(month, list, now: now) } header: { CourtHeader(month.title) }
         }
-        Section {
-            ForEach(months.filter { $0.start > nextMonth }, id: \.start) { month in
-                DisclosureGroup {
-                    ForEach(month.list) { TournamentRow(tournament: $0, list: list, now: now) }
-                } label: {
-                    LabeledContent { Text(month.list.count, format: .number).foregroundStyle(.quiet) } label: { Text(month.title) }
-                }
+        ForEach(folded(months.filter { $0.start > nextMonth }), id: \.first?.start) { group in
+            if let month = group.first, openMonths.contains(month.start) {
+                Section { monthCards(month, list, now: now) } header: { fold(month).font(.title3.bold()).padding(.bottom, -Space.row) }
+            } else {
+                Section { ForEach(group, id: \.start) { fold($0) } }
             }
         }
         if list.tournaments.contains(where: { $0.status == .finished }) {
             Section { NavigationLink(value: Past.all) { Text(.tournamentsPast).chevron() } }
+        }
+    }
+
+    private func monthCards(_ month: Month, _ list: TournamentList, now: Date) -> some View {
+        ForEach(month.list) { card($0, list, now: now).onCourtRow() }
+    }
+
+    /// The name of a later month, which opens and closes it.
+    private func fold(_ month: Month) -> some View {
+        DisclosureGroup(isExpanded: Binding { openMonths.contains(month.start) } set: { open in
+            if open { openMonths.insert(month.start) } else { openMonths.remove(month.start) }
+        }) {} label: {
+            LabeledContent { Text(month.list.count, format: .number).foregroundStyle(.quiet) } label: { Text(month.title) }
+        }
+    }
+
+    /// An open month alone, the closed ones between two of them together: they share a card.
+    private func folded(_ months: [Month]) -> [[Month]] {
+        months.reduce(into: []) { groups, month in
+            if !openMonths.contains(month.start), let last = groups.last?.last, !openMonths.contains(last.start) {
+                groups[groups.count - 1].append(month)
+            } else {
+                groups.append([month])
+            }
         }
     }
 
@@ -91,7 +106,9 @@ struct TournamentsView: View {
         if !tournaments.isEmpty {
             Section {
                 ForEach(tournaments) { tournament in
-                    card(tournament, list, now: now, toPick: toPick.first { $0.tournamentID == tournament.id })
+                    let next = !toPick.isEmpty && tournament.id == tournaments.first?.id
+                    card(tournament, list, now: now, toPick: toPick.first { $0.tournamentID == tournament.id }, hero: next)
+                        .onCourtRow()
                 }
             } header: {
                 CourtHeader(title)
@@ -99,13 +116,10 @@ struct TournamentsView: View {
         }
     }
 
-    private func card(_ tournament: Tournament, _ list: TournamentList, now: Date, toPick: Round? = nil) -> some View {
-        NavigationLink(value: Zoomed(tournament: tournament)) {
-            TournamentCard(tournament: tournament, list: list, now: now, toPick: toPick)
+    private func card(_ tournament: Tournament, _ list: TournamentList, now: Date, toPick: Round? = nil, hero: Bool = false) -> some View {
+        CardLink(opened: OpenedTournament(tournament: tournament, card: hero ? .hero : .regular, mood: list.mood(of: tournament)), zoom: zoom) {
+            TournamentCard(tournament: tournament, list: list, now: now, toPick: toPick, hero: hero)
         }
-        .buttonStyle(.pressable)
-        .matchedTransitionSource(id: tournament.id, in: zoom) { $0.clipShape(.card) }
-        .onCourtRow()
     }
 
     /// Rounds I still have to pick for, soonest lock first. Before the draw is out there is nobody to pick yet.
@@ -136,6 +150,7 @@ struct TournamentsView: View {
 /// Finished tournaments, latest first, one section per season.
 private struct PastTournamentsView: View {
     let list: TournamentList
+    let zoom: Namespace.ID
 
     var body: some View {
         let finished = list.tournaments.filter { $0.status == .finished }
@@ -143,18 +158,26 @@ private struct PastTournamentsView: View {
         CourtList {
             ForEach(seasons.keys.sorted(by: >), id: \.self) { year in
                 Section {
-                    ForEach(seasons[year]!) { TournamentRow(tournament: $0, list: list, now: .now) }
+                    ForEach(seasons[year]!) { tournament in
+                        CardLink(opened: OpenedTournament(tournament: tournament, card: .regular, mood: list.mood(of: tournament)), zoom: zoom) {
+                            TournamentCard(tournament: tournament, list: list, now: .now)
+                        }
+                        .onCourtRow()
+                    }
                 } header: {
                     CourtHeader(year == 0 ? String(localized: .commonDateTbd) : String(year))
                 }
             }
         }
+        .environment(\.longPage, true)
         .pageTitle(.tournamentsPast)
     }
 }
 
+private typealias Month = (start: Date, title: String, list: [Tournament])
+
 /// Tournaments by month of start, soonest first; no start date goes last.
-private func groupByMonth(_ rows: [Tournament]) -> [(start: Date, title: String, list: [Tournament])] {
+private func groupByMonth(_ rows: [Tournament]) -> [Month] {
     let groups = Dictionary(grouping: rows) {
         $0.startsAt.flatMap { Calendar.current.dateInterval(of: .month, for: $0)?.start } ?? .distantFuture
     }

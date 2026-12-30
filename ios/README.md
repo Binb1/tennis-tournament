@@ -22,14 +22,20 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
 - `TennisDraft/Backend`: Supabase client and public keys, `Session` (who is signed in), analytics, the models and
   reads (`Tournament`, `TournamentDetail`), the pick rules (`PickRules`, which only explain: the database decides), the
   draw as a bracket (`Bracket`), what a tournament's page shows and saves (`TournamentStore`), scoring, flags, and `Offline` (reads fall back on their last answer when the network fails; writes never do).
-- `TennisDraft/Design`: `Theme` (the 13 courts: a surface and an accent; read with `@Environment(\.theme)`), `CourtFloor`
-  (the one background of every screen, the corner of the court's stadium: change it there), `Court` (what puts it behind a page; `CourtStack`, a navigation stack on it; `CourtList`, a list of glass cards; `CourtPage`, a page
-  with a header on the court and, if needed, tabs that stay under the bar), `CourtPrint` (the court's lines, on pages and
-  cards), `Glass` (cards, buttons, chips, tabs and motion), `Space` (the few sizes every screen shares), `ThemeStore` (which court to paint), shared components.
+- `TennisDraft/Design`: `Theme` (the courts: the 13 of the biggest tournaments and seven for all the others; read with `@Environment(\.theme)`), `CourtFloor`
+  (the one background of every screen, the floor of the court's stadium and the curve of its wall: change it there), `Court` (what puts it behind a page; `CourtStack`, a navigation stack on it; `CourtList`, a list of glass cards; `CourtPage`, a page
+  with a header on the court and, if needed, tabs that stay under the bar), `CourtPrint` (the court's lines, on the pages without a stadium), `Glass` (cards, buttons, chips, tabs and motion), `Space` (the few sizes every screen shares), `ThemeStore` (which court to paint), shared components.
 - `TennisDraft/Design`, the brand: `Stadium` (seen from above; `StadiumLook` has each
   tournament's shape and colours, the values of the website's `stadiums.ts`, and `Bowl` turns a shape into paths and seats), `Opening` (the stadium fills up on a
   cold start, then becomes the welcome screen's), `Brand` (the logo), `Fonts` (Archivo behind `.headline`, `.body` and the other
   styles, Big Shoulders with `.display(size)` for titles and numbers; both scale with the player's text size).
+- `TennisDraft/Tournaments/Cards`: the cards of tournaments, in the lists and in the Live tab. `Arena` is the table that gives each
+  tournament its stadium (its court, the shape of its floor, its stands, its roof), by its theme or by a word of its name:
+  add a tournament there, else it gets a hard court. `ArenaPicture` draws a stadium once and keeps the picture, `ArenaView`
+  places it and has its crowd, `ArenaHeader` is the same stadium at the top of the tournament's page, `CardFacts` is what a
+  card says, `TournamentCard` the card, and `CardParts` its ground (the pane of every other page too), its texts and how it is pressed.
+- `TennisDraft/Tournaments/CourtCard.swift`: what is under the tabs of a tournament. `HalfCourt` is a card drawn as half a court, for my
+  pick (`PickCourt`) and for a place in the ranking (`RankCourt`); `StepRow` is a round of a run, `LockLine` the time left.
 - `TennisDraft/AppIcon*.icon`: the app icon and its three alternates, which open in Icon Composer. The player chooses in
   Settings, where the small pictures are the `AppIconPreview-*` images.
 - `TennisDraft/Auth`, `TennisDraft/Tabs`, `TennisDraft/Tournaments`: the screens. A tournament's page

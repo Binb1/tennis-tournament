@@ -101,12 +101,13 @@ struct MenuRow<Value: Hashable, Options: View>: View {
     }
 }
 
-/// The place in a ranking, before the name. Two figures fit, and the names line up.
+/// The place in a ranking, before the name. `digits`: the figures of the last place, so that the names line up.
 struct Rank: View {
     let text: String
+    var digits = 2
 
     var body: some View {
-        Text(verbatim: text).font(.headline).monospacedDigit().foregroundStyle(.quiet).frame(minWidth: 28, alignment: .leading)
+        Text(verbatim: text).font(.display(26, relativeTo: .headline)).monospacedDigit().lineLimit(1).frame(minWidth: 14 * CGFloat(max(2, digits)), alignment: .leading)
     }
 }
 
