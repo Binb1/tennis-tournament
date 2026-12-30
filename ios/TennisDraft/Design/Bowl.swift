@@ -36,6 +36,8 @@ nonisolated struct Bowl {
     /// Points of the screen in one unit.
     let scale: Double
     private(set) var bounds = CGRect.zero
+    /// The points of its outer edge.
+    private(set) var edge: [CGPoint] = []
     private(set) var tiers: [Tier] = []
     private(set) var seats: [Seat] = []
     private(set) var boards = Path()
@@ -96,6 +98,7 @@ nonisolated struct Bowl {
         }
         for run in self.runs(of: level.tier, grow: Self.rim / 2) { tier.ribs.addPath(run.area(level.walkway - Self.rim / 2, end + Self.rim / 2)) }
         for run in self.runs(of: level.tier, grow: Self.rim) {
+            edge += run.line(end + Self.rim)
             for point in run.line(end + Self.rim) { bounds = bounds.union(CGRect(origin: point, size: .zero)) }
         }
 
