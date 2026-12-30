@@ -112,7 +112,6 @@ extension Arena {
         ("bmw", Arena(court: .clayOpen, pit: soft, tiers: [Tier(rows: 3, aisle: 60), Tier(rows: 3, aisle: 90)], roof: .sides)),
         ("geneva", Arena(court: .clayOpen, pit: octagon, tiers: [Tier(rows: 3, aisle: 70, sides: cup, ends: 6)])),
         ("hamburg", Arena(court: .clayOpen, pit: round, tiers: [Tier(rows: 3, aisle: 70), Tier(rows: 4, aisle: 90)], roof: .ring)),
-        ("strasbourg", Arena(court: .clayOpen, pit: cut, tiers: [Tier(rows: 3, aisle: 80), Tier(rows: 3, aisle: 80, sides: long)])),
         ("nordea", Arena(court: .clayOpen, pit: oval, tiers: [Tier(rows: 4, aisle: 60, sides: horseshoe, ends: 0)])),
         ("umag", Arena(court: .clayOpen, pit: twelve, tiers: [Tier(rows: 5, aisle: 84)])),
         ("gstaad", Arena(court: .clayOpen, pit: square, tiers: [Tier(rows: 5, aisle: 80, apart: true, ends: 4)])),

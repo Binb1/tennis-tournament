@@ -131,15 +131,17 @@ struct TournamentCard: View {
 /// The one figure of a card: the day it starts, the round where I am, or the time left to pick. Always plain.
 private struct CardFigure: View {
     let facts: CardFacts
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let (big, small) = facts.figure
-        VStack(spacing: -3) {
+        let (big, small) = facts.figure, large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8)) : AnyLayout(VStackLayout(spacing: -3))
+        layout {
             Text(big).font(.display(small == nil ? 27 : 32, relativeTo: .title)).lineLimit(1).minimumScaleFactor(0.6)
             if let small { Text(small).font(.text(13, relativeTo: .footnote).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7) }
         }
         .rolling(big, down: true)
         .textCase(.uppercase)
-        .frame(minWidth: 46, minHeight: 54)
+        .frame(minWidth: large ? 0 : 46, minHeight: large ? 0 : 54)
     }
 }
