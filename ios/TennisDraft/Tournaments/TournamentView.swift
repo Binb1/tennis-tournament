@@ -3,22 +3,15 @@ import SwiftUI
 
 /// A tournament's page (TournamentView in src/pages/Tournament.tsx), painted in the tournament's own court.
 struct TournamentView: View {
-    let tournament: Tournament
+    let opened: OpenedTournament
     let userID: UUID
-    @Environment(\.theme) private var playerTheme
 
     var body: some View {
-        TournamentPage(tournament: tournament, userID: userID)
-            .arenaPage(tournament)
-            .environment(\.theme, tournament.court ?? playerTheme)
+        TournamentPage(tournament: opened.tournament, userID: userID)
+            .environment(\.pageArena, ArenaScene(opened))
+            .environment(\.theme, opened.tournament.court)
     }
 }
-
-#if !DEBUG
-private extension View {
-    func arenaPage(_ tournament: Tournament) -> some View { self }
-}
-#endif
 
 private struct TournamentPage: View {
     enum Tab { case pick, board, draw }

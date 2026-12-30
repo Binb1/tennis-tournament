@@ -1,16 +1,14 @@
 import SwiftUI
 
-/// The background of every screen: the floor of the court. A page with a header has the print of its court over it, which
-/// leaves with the header.
+/// The background of every screen: the floor of the court. A page with a header has the print of its court over it, or the
+/// stadium of its tournament, which leaves with the header.
 struct Court: View {
     fileprivate var scroll: ScrollOffset?
-    #if DEBUG
     @Environment(\.pageArena) private var arena
-    #endif
 
     var body: some View {
         Color.clear
-            .overlay(alignment: .top) { CourtFloor(stands: scroll == nil) }
+            .overlay(alignment: .top) { CourtFloor(wall: scroll == nil) }
             .overlay(alignment: .top) {
                 if let scroll {
                     let height = scroll.wall + 160
@@ -25,11 +23,11 @@ struct Court: View {
     }
 
     @ViewBuilder private func print(_ scroll: ScrollOffset) -> some View {
-        #if DEBUG
-        if let arena { ArenaHeader(scene: arena, wall: scroll.wall) } else { CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall)) }
-        #else
-        CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
-        #endif
+        if let arena {
+            ArenaHeader(scene: arena, bar: scroll.inset, wall: scroll.wall)
+        } else {
+            CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
+        }
     }
 }
 
@@ -152,13 +150,8 @@ private struct CourtStyle: ViewModifier {
 
 private struct CourtSections<Content: View>: View {
     @ViewBuilder let content: Content
-    #if DEBUG
     @Environment(\.longPage) private var long
-    #else
-    private let long = false
-    #endif
 
-    /// EXPERIMENT: with the whole year in cards, only the months on screen are made.
     @ViewBuilder private func layout(@ViewBuilder _ sections: () -> some View) -> some View {
         if long { LazyVStack(alignment: .leading, spacing: 24, content: sections) } else { VStack(alignment: .leading, spacing: 24, content: sections) }
     }
@@ -183,7 +176,11 @@ private struct CardSection: View {
         VStack(alignment: .leading, spacing: Space.header) {
             if !section.header.isEmpty { section.header.padding(.horizontal, 4) }
             if section.content.allSatisfy(\.containerValues.onCourt) {
-                VStack(alignment: .leading, spacing: Space.item) { section.content }.frame(maxWidth: .infinity, alignment: .leading)
+                // So are the cards of a long season.
+                Group {
+                    if section.content.count > 15 { LazyVStack(alignment: .leading, spacing: Space.item) { section.content } } else { VStack(alignment: .leading, spacing: Space.item) { section.content } }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 // A ranking has more than a thousand rows: only those on screen are made.
                 let layout = section.content.count > 40
@@ -353,6 +350,9 @@ extension EnvironmentValues {
     /// The player's light or dark mode: the court by day or by night. The rest of the tree is always dark, for white text
     /// and dark glass.
     @Entry var cardScheme = ColorScheme.light
+
+    /// A `CourtList` of many cards: only the sections on screen are made.
+    @Entry var longPage = false
 
     /// Scrolls the page to one of its rows.
     @Entry fileprivate(set) var pageScroll: ScrollViewProxy?

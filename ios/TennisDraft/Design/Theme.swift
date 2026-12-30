@@ -7,7 +7,7 @@ struct Theme: Identifiable {
     enum ID: String, CaseIterable {
         case clay, usopen, ao, wimbledon
         case indianwells, miami, montecarlo, madrid, rome, canada, cincinnati, shanghai, paris
-        /// EXPERIMENT: the tournaments without a court of their own, by their surface. Not values of `tournaments.theme`.
+        /// The tournaments without a court of their own, by their surface: `Arena` chooses. Not values of `tournaments.theme`.
         case clayOpen, grassOpen, hardTeal, hardGreen, hardNavy, hardViolet, hardSlate
 
         enum Surface { case clay, grass, hard }

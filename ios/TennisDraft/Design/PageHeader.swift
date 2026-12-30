@@ -7,15 +7,11 @@ extension CourtPage where Tabs == EmptyView {
     }
 }
 
-/// The header of a `CourtPage`, over the lines of the court: big letters or figures in the middle, then what goes with them.
+/// The header of a `CourtPage`, over the lines of the court or under the tournament's stadium: big letters or figures in the middle, then what goes with them.
 struct PageHeader<Content: View>: View {
     var title: String?
     @ViewBuilder let content: Content
-    #if DEBUG
-    @Environment(\.headerTop) private var top
-    #else
-    private let top: CGFloat = 34
-    #endif
+    @Environment(\.pageArena) private var arena
 
     var body: some View {
         VStack(spacing: 8) {
@@ -32,7 +28,7 @@ struct PageHeader<Content: View>: View {
             content
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, top) // the court
+        .padding(.top, arena?.titleTop ?? 34) // the court
         .padding(.bottom, 2)
     }
 }

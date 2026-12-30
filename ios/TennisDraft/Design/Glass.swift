@@ -238,15 +238,6 @@ extension View {
 
     /// Breathes softly between full and faint: something live, or still on its way. Still under Reduce Motion.
     func breathing(to faint: Double = 0.45, _ duration: Double = 0.9) -> some View { modifier(Breathing(faint: faint, duration: duration)) }
-
-    /// A card that is live: its edge lights up and fades, slowly.
-    @ViewBuilder func livePulse(_ live: Bool) -> some View {
-        if live {
-            overlay { RoundedRectangle.card.strokeBorder(.ball, lineWidth: 1.5).breathing(to: 0.15, 2.4).allowsHitTesting(false).accessibilityHidden(true) }
-        } else {
-            self
-        }
-    }
 }
 
 private struct Rolling<Value: Equatable>: ViewModifier {

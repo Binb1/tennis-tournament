@@ -1,5 +1,6 @@
-#if DEBUG
 import SwiftUI
+
+// MARK: - Its place
 
 /// Where the arena is in its card, for the card and for the top of the page it opens.
 struct ArenaPlace: Equatable {
@@ -23,15 +24,58 @@ struct ArenaPlace: Equatable {
     }
 }
 
+/// The place of each tournament's arena, on each kind of card and at the top of its page.
+extension ArenaPlace {
+    enum Size {
+        /// In the list.
+        case regular
+        /// The next pick, with its countdown.
+        case hero
+        /// The big one of the Live tab.
+        case live
+    }
+
+    /// How far the arena goes over the top edge of the card.
+    var over: CGFloat { fromMiddle ? 34 : 14 }
+    /// Where the words start when the arena is above them.
+    var wordsBelow: CGFloat { y + reach.height + 4 }
+
+    static func of(_ tournament: Tournament, _ size: Size) -> ArenaPlace {
+        if size == .live { return live(tournament) }
+        let slam = tournament.category == .grandSlam
+        // Over the words, in the middle: a Grand Slam, and the next pick.
+        if slam || size == .hero { return middle(Arena(tournament), length: slam ? 236 : 224) }
+        // Beside them: its length says how big the tournament is. They all lie the same way, as seen from the same plane.
+        let arena = Arena(tournament), length = tournament.category == .masters1000 ? 122.0 : tournament.category == .atp500 ? 110 : 99
+        let points = length / 2 / arena.half.height, reach = reach(arena, points, 108)
+        return ArenaPlace(arena: arena, points: points, degrees: 108, x: reach.width + 5, y: reach.height - 14)
+    }
+
+    /// As wide as the card, whatever the tournament.
+    static func live(_ tournament: Tournament) -> ArenaPlace { middle(Arena(tournament), length: 344) }
+
+    /// At the top of the page, in the units of a card: whole, under the status bar.
+    static func page(_ tournament: Tournament) -> ArenaPlace {
+        var place = middle(Arena(tournament), length: 216)
+        place.y = 56 + place.reach.height
+        return place
+    }
+
+    private static func middle(_ arena: Arena, length: Double) -> ArenaPlace {
+        let points = length / 2 / arena.half.height
+        return ArenaPlace(arena: arena, points: points, degrees: 82, x: 0, y: reach(arena, points, 82).height - 34, fromMiddle: true)
+    }
+}
+
+// MARK: - The arena
+
 /// An arena in its place, with its crowd: quiet, and bright when it is being played. Put it in a layer as wide as the card.
 struct ArenaView: View {
     let place: ArenaPlace
     /// Moved to another place for now: the same picture, never drawn again.
     var from: ArenaPlace?
-    /// It is being played: everyone is there, in the light.
+    /// It is being played: everyone is there, in the light, and now and then a wave goes round.
     var full = false
-    /// The crowd does a wave now and then.
-    var lively = false
     @Environment(\.cardScheme) private var scheme
 
     var body: some View {
@@ -40,7 +84,7 @@ struct ArenaView: View {
             let court = UnitPoint(x: -part.minX / part.width, y: -part.minY / part.height)
             ZStack {
                 ArenaLayer(picture: picture(.stadium, part))
-                Crowd(picture: { picture($0, part) }, full: full, lively: lively)
+                Crowd(picture: { picture($0, part) }, full: full)
             }
             .frame(width: part.width, height: part.height)
             .scaleEffect((from?.points ?? place.points) / place.points, anchor: court)
@@ -89,9 +133,10 @@ private struct ArenaLayer: View {
 private struct Crowd: View {
     let picture: (ArenaPicture.Layer) -> ArenaPicture
     let full: Bool
-    let lively: Bool
-    @State private var wave = 0.0
-    @State private var waving = false
+    /// How far the wave is; nil between two.
+    @State private var wave: Double?
+    @State private var onScreen = false
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -100,19 +145,23 @@ private struct Crowd: View {
             if full {
                 ArenaLayer(picture: picture(.crowd)).transition(reduceMotion ? .opacity : AnyTransition(ComingIn()))
             }
-            if waving {
+            if let wave {
                 ArenaLayer(picture: picture(.standing)).mask { Crest().rotationEffect(.degrees(360 * wave)) }
             }
         }
-        .task(id: full && lively && !reduceMotion) {
-            guard full, lively, !reduceMotion else { waving = false; return }
+        // Out of sight, nobody stands up.
+        .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > 0 && $0.frame(in: .global).minY < UIScreen.main.bounds.height } action: { onScreen = $0 }
+        .task(id: full && onScreen && scenePhase == .active && !reduceMotion) {
+            wave = nil
+            guard full, onScreen, scenePhase == .active, !reduceMotion else { return }
             try? await Task.sleep(for: .seconds(2.5))
             while !Task.isCancelled {
                 _ = await ArenaPictures.image(picture(.standing))
                 wave = 0
-                waving = true
-                withAnimation(.linear(duration: 4)) { wave = 1 } completion: { waving = false }
-                try? await Task.sleep(for: .seconds(.random(in: 11...16)))
+                withAnimation(.linear(duration: 4)) { wave = 1 }
+                try? await Task.sleep(for: .seconds(4))
+                wave = nil
+                try? await Task.sleep(for: .seconds(.random(in: 7...12)))
             }
         }
     }
@@ -152,168 +201,15 @@ private nonisolated struct Slice: Shape {
     }
 }
 
-// MARK: - Under the finger
-
-extension EnvironmentValues {
-    @Entry var cardPressed = false
-}
-
-/// The card goes down under the finger, and its stadium comes up.
-struct ArenaPressStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed && !reduceMotion
-        configuration.label
-            .environment(\.cardPressed, pressed)
-            .scaleEffect(pressed ? 0.97 : 1)
-            .brightness(configuration.isPressed && reduceMotion ? -0.06 : 0)
-            .animation(.snappy(duration: 0.24, extraBounce: 0.12), value: configuration.isPressed)
-    }
-}
-
-// MARK: - What changed since the last look
-
-/// Whether the crowd is bright and the lights are on, as last seen on this phone: a card that comes on screen starts from
-/// there, and moves to how it is now.
-struct ArenaMood: Equatable {
-    var full: Bool
-    var dark: Bool
-
-    private static let key = "cards.moods"
-
-    static func seen(_ id: UUID) -> ArenaMood? {
-        (UserDefaults.standard.dictionary(forKey: key)?[id.uuidString] as? Int).map { ArenaMood(full: $0 & 1 > 0, dark: $0 & 2 > 0) }
-    }
-
-    func remember(_ id: UUID) {
-        var all = UserDefaults.standard.dictionary(forKey: Self.key) ?? [:]
-        let value = (full ? 1 : 0) + (dark ? 2 : 0)
-        if all[id.uuidString] as? Int == value { return }
-        all[id.uuidString] = value
-        UserDefaults.standard.set(all, forKey: Self.key)
-    }
-}
-
-// MARK: - The top of a tournament's page
-
-extension EnvironmentValues {
-    /// The arena of the card this page was opened from: it is at the top of the page, at the same place.
-    @Entry var pageArena: ArenaScene?
-    /// How far down a page's title starts, under the bars.
-    @Entry var headerTop: CGFloat = 34
-    @Entry var openedFrom = ArenaPlace.Size.regular
-    /// The lights are down there; nil when no card says it.
-    @Entry var openedOver: Bool?
-    /// The list of the whole year.
-    @Entry var longPage = false
-}
-
-extension View {
-    /// The page opened from a card has the card's arena at its top.
-    @ViewBuilder func arenaPage(_ tournament: Tournament) -> some View {
-        if CardVariant.current != nil { modifier(ArenaPage(tournament: tournament)) } else { self }
-    }
-}
-
-private struct ArenaPage: ViewModifier {
+/// The arena as the small picture of a row.
+struct ArenaEmblem: View {
     let tournament: Tournament
-    @Environment(\.openedFrom) private var opened
-    @Environment(\.openedOver) private var over
-
-    func body(content: Content) -> some View {
-        let place = ArenaPlace.page(tournament)
-        var card = ArenaPlace.of(tournament, opened)
-        card.y += card.over
-        return content
-            .environment(\.pageArena, ArenaScene(place: place, card: card, full: tournament.status == .live, dark: over ?? (tournament.status == .finished)))
-            // The title is just under it.
-            .environment(\.headerTop, max(34, (place.y + place.reach.height) * 1.087 - 106))
-    }
-}
-
-struct ArenaScene: Equatable {
-    let place: ArenaPlace
-    /// Where it was in the card.
-    let card: ArenaPlace
-    let full: Bool
-    let dark: Bool
-}
-
-/// The card again, as wide as the screen: its colour down to the wall, and its arena.
-struct ArenaHeader: View {
-    let scene: ArenaScene
-    /// Where the wall is, at the right edge of the screen.
-    let wall: CGFloat
-    /// It starts where it was in the card, and comes to its place while the page opens.
-    @State private var landed = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.theme) private var theme
-    @Environment(\.cardScheme) private var scheme
+    var dark = false
 
     var body: some View {
-        GeometryReader { page in
-            let width = page.size.width, fall = width * tan(14 * .pi / 180), grow = width / (width - 2 * Space.card)
-            ZStack(alignment: .topLeading) {
-                theme.wall(scheme).clipShape(Ground(wall: wall + 36, fall: fall))
-                theme.ground(scheme).clipShape(Ground(wall: wall, fall: fall))
-                ArenaView(place: scene.place, from: landed || reduceMotion ? nil : scene.card, full: scene.full, lively: scene.full)
-                    .frame(width: width - 2 * Space.card, height: 300)
-                    .scaleEffect(grow, anchor: .topLeading)
-            }
-            .colorMultiply(Color(white: scene.dark ? 0.58 : 1))
-            .onAppear { land() }
-            // On the way back it goes to its card first: there is only one of it while the page fades.
-            .background { Leaving(leaves: leave, stays: land) }
-        }
-    }
-
-    /// At once: the card is already coming in over it.
-    private func leave() {
-        var now = Transaction(animation: nil)
-        now.disablesAnimations = true
-        UIView.performWithoutAnimation { withTransaction(now) { landed = false } }
-    }
-
-    private func land() { withAnimation(.spring(duration: 0.7, bounce: 0.12)) { landed = true } }
-
-    private nonisolated struct Ground: Shape {
-        let wall, fall: Double
-
-        func path(in rect: CGRect) -> Path {
-            Path { path in
-                path.addLines([CGPoint(x: 0, y: 0), CGPoint(x: rect.maxX, y: 0), CGPoint(x: rect.maxX, y: wall), CGPoint(x: 0, y: wall + fall)])
-                path.closeSubpath()
-            }
-        }
+        let arena = Arena(tournament), degrees = 72.0, reach = ArenaPlace.reach(arena, 1, degrees)
+        ArenaView(place: ArenaPlace(arena: arena, points: 0.098, degrees: degrees, x: 0, y: reach.height * 0.098, fromMiddle: true))
+            .colorMultiply(Color(white: dark ? 0.62 : 1))
+            .frame(width: 62, height: 2 * reach.height * 0.098)
     }
 }
-
-/// Tells when the page starts to close, by its button or under the finger, and when it stays after all.
-private struct Leaving: UIViewControllerRepresentable {
-    let leaves: () -> Void
-    let stays: () -> Void
-
-    func makeUIViewController(context: Context) -> Controller { Controller() }
-    func updateUIViewController(_ controller: Controller, context: Context) { (controller.leaves, controller.stays) = (leaves, stays) }
-
-    final class Controller: UIViewController {
-        var leaves = {}, stays = {}
-        private var left = false
-
-        override func viewWillDisappear(_ animated: Bool) {
-            super.viewWillDisappear(animated)
-            // Another tab or a page over this one is not leaving.
-            let page = sequence(first: self as UIViewController, next: \.parent).first { $0.parent is UINavigationController }
-            guard !left, let page, (page.parent as? UINavigationController)?.viewControllers.contains(page) == false else { return }
-            left = true
-            leaves()
-        }
-
-        override func viewWillAppear(_ animated: Bool) {
-            super.viewWillAppear(animated)
-            if left { (left, _) = (false, stays()) }
-        }
-    }
-}
-#endif

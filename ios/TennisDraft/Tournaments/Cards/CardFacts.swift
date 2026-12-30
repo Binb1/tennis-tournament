@@ -1,17 +1,4 @@
-#if DEBUG
 import SwiftUI
-
-/// EXPERIMENT: the tournament card in glass, with its whole stadium on it, seen from above. Launch with `-cards x2`; without
-/// it, the card of today. `-court c1` or `c2` sets the size of the court in its bowl, `-bg g1` to `g5` the background of the
-/// app (`g0` is today's). `-cardStates 1` to `4` shows a page of samples instead of the real list, `5` samples that change
-/// after a few seconds, `7` the longest names. `-cardYear 1` shows the whole year with the card of today too, to compare.
-enum CardVariant: String {
-    case x2
-
-    static let current = UserDefaults.standard.string(forKey: "cards").flatMap(CardVariant.init)
-    static let samplesPage = UserDefaults.standard.integer(forKey: "cardStates")
-    static let wholeYear = current != nil || UserDefaults.standard.bool(forKey: "cardYear")
-}
 
 /// What a card has to say, worked out once.
 struct CardFacts {
@@ -22,14 +9,14 @@ struct CardFacts {
     /// My latest pick.
     let last: LastPick?
     let now: Date
-    let isLive: Bool
+    let mood: ArenaMood
 
     init(_ tournament: Tournament, list: TournamentList, now: Date, toPick: Round? = nil) {
         let me = list.mine[tournament.id], last = me.flatMap { list.lastPicks[$0.entryID] }
         self.tournament = tournament
         self.now = now
         self.last = last
-        isLive = list.isLive(tournament)
+        mood = list.mood(of: tournament)
         moment = if let toPick { .toPick(toPick) }
             else if let me {
                 if !me.alive { .out }
@@ -41,14 +28,6 @@ struct CardFacts {
             }
             else if tournament.status == .registration { tournament.hasDraw ? .join : .ahead }
             else { tournament.status == .finished ? .finished : .live }
-    }
-
-    var isSlam: Bool { tournament.category == .grandSlam }
-    /// Nothing more to expect from it: the lights go down.
-    var isOver: Bool { switch moment { case .out, .finished: true; default: false } }
-    var mood: ArenaMood {
-        if case .won = moment { return ArenaMood(full: true, dark: false) }
-        return ArenaMood(full: isLive, dark: isOver)
     }
 
     var name: String { tournament.shortName }
@@ -99,40 +78,70 @@ struct CardFacts {
     }
 }
 
-/// A tournament's name, on one or two lines, smaller rather than cut.
-struct CardName: View {
-    let name: String
-    let size: CGFloat
-    @Environment(\.dynamicTypeSize) private var typeSize
+// MARK: - Its words on the card
 
-    init(_ name: String, _ size: CGFloat) { (self.name, self.size) = (name, size) }
+extension CardFacts {
+    var isToDo: Bool { switch moment { case .toPick, .join: true; default: false } }
 
-    var body: some View {
-        Text(name)
-            .font(.display(size, relativeTo: .title))
-            .textCase(.uppercase)
-            .lineSpacing(-size / 7)
-            .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
-            .minimumScaleFactor(0.7)
-            .fixedSize(horizontal: false, vertical: true)
+    /// The time left to pick, the round where I am, or the day it starts.
+    var figure: (big: String, small: String?) {
+        let day = tournament.startsAt?.formatted(.dateTime.day(.defaultDigits)) ?? "–"
+        let month = tournament.startsAt?.formatted(.dateTime.month(.abbreviated)).replacing(".", with: "")
+        switch moment {
+        case .toPick(let round):
+            let left = leftInTwo(round).big, number = left.prefix { $0.isNumber }
+            return (String(number), left.dropFirst(number.count).trimmingCharacters(in: .whitespaces))
+        case .ahead, .join, .finished: return (day, month)
+        default: return last.map { (roundShort($0.roundName), nil) } ?? (day, month)
+        }
+    }
+
+    /// Under the name.
+    var line: String {
+        if case .toPick(let round) = moment { return "\(status ?? "") · \(roundName(round.name))" }
+        return [player, status].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// The same with only the first letter of his first name.
+    var shortestLine: String {
+        guard let player, let space = player.firstIndex(of: " ") else { return shortLine }
+        return shortLine.replacing(player, with: "\(player.prefix(1)).\(player[space...])")
+    }
+
+    /// My player and the time left before the lock, without the words.
+    var shortLine: String {
+        if case .picked(let round) = moment, let player { return "\(player) · \(left(round))" }
+        return player ?? line
     }
 }
 
-/// A word on a card: yellow for what I must do, else a darker shade of the card, for 4.5:1 on every court.
-struct CardChip: ViewModifier {
-    var asked = false
-    @Environment(\.dynamicTypeSize) private var typeSize
+// MARK: - The mood of its stadium
 
-    func body(content: Content) -> some View {
-        // On several lines, the ends of a capsule would cut the words.
-        let shape = RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 18 : 40, style: .continuous)
-        content
-            .font(.subheadline.weight(.semibold))
-            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-            .foregroundStyle(asked ? .ballInk : .white)
-            .padding(.horizontal, 12).padding(.vertical, 7)
-            .background { shape.fill(asked ? AnyShapeStyle(.ball) : AnyShapeStyle(.black.opacity(0.3))) }
-            .overlay { shape.strokeBorder(.white.opacity(0.18), lineWidth: 0.75) }
+struct ArenaMood: Hashable {
+    /// The crowd is there, in the light: it is being played, or I won it.
+    var full: Bool
+    /// The lights are down: I am out, or it is finished.
+    var dark: Bool
+
+    private static let key = "cards.moods"
+
+    /// As last seen on this phone: a card that comes on screen starts from there, and moves to how it is now.
+    static func seen(_ id: UUID) -> ArenaMood? {
+        (UserDefaults.standard.dictionary(forKey: key)?[id.uuidString] as? Int).map { ArenaMood(full: $0 & 1 > 0, dark: $0 & 2 > 0) }
+    }
+
+    func remember(_ id: UUID) {
+        var all = UserDefaults.standard.dictionary(forKey: Self.key) ?? [:]
+        let value = (full ? 1 : 0) + (dark ? 2 : 0)
+        if all[id.uuidString] as? Int == value { return }
+        all[id.uuidString] = value
+        UserDefaults.standard.set(all, forKey: Self.key)
     }
 }
-#endif
+
+extension TournamentList {
+    func mood(of tournament: Tournament) -> ArenaMood {
+        let me = mine[tournament.id], finished = tournament.status == .finished
+        return ArenaMood(full: isLive(tournament) || finished && me?.alive == true, dark: me.map { !$0.alive } ?? finished)
+    }
+}

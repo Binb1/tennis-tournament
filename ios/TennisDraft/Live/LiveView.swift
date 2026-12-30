@@ -3,9 +3,6 @@ import SwiftUI
 /// The Live tab: each tournament being played as a big card of its court, over its matches of the day. With nothing live,
 /// the time until the next tournament.
 struct LiveView: View {
-    /// A tournament opened from its card, which grows into the page.
-    private struct Zoomed: Hashable { let tournament: Tournament }
-
     @State private var store: LiveStore
     @State private var bracket: Bracket?
     @Namespace private var zoom
@@ -26,12 +23,8 @@ struct LiveView: View {
                 live(now: context.date)
             }
         }
-        .navigationDestination(for: Zoomed.self) { opened in
-            TournamentView(tournament: opened.tournament, userID: store.userID)
-                .openedFrom(live: store.pages.contains { $0.tournament.id == opened.tournament.id }, over: store.list?.isOver(opened.tournament) == true)
-                .navigationTransition(.zoom(sourceID: opened.tournament.id, in: zoom))
-        }
-        .fullScreenCover(item: $bracket) { BracketView(store: $0.store).environment(\.theme, $0.store.tournament.court ?? Theme[.clay]) }
+        .opensTournaments(userID: store.userID, zoom: zoom)
+        .fullScreenCover(item: $bracket) { BracketView(store: $0.store).environment(\.theme, $0.store.tournament.court) }
         .refreshable { await store.load() }
         // On opening, and on coming back to the app: results and locks may have moved.
         .task(id: scenePhase) { if scenePhase == .active { await store.loadIfOld() } }
@@ -60,7 +53,7 @@ struct LiveView: View {
             }
             ForEach(store.pages, id: \.tournament.id) { page in
                 Section {
-                    link(page.tournament) { LiveCard(store: page, now: now) }
+                    link(page.tournament, .live) { LiveCard(store: page, now: now) }
                 }
                 if let error = page.error { ErrorRow(message: error) { await page.reload() } }
                 if let detail = page.detail { matches(detail, page: page, now: now) }
@@ -86,11 +79,8 @@ struct LiveView: View {
         }
     }
 
-    private func link(_ tournament: Tournament, @ViewBuilder card: () -> some View) -> some View {
-        NavigationLink(value: Zoomed(tournament: tournament), label: card)
-            .cardPress()
-            .zoomSource(tournament.id, in: zoom)
-            .onCourtRow()
+    private func link(_ tournament: Tournament, _ size: ArenaPlace.Size, @ViewBuilder card: () -> some View) -> some View {
+        CardLink(opened: OpenedTournament(tournament: tournament, card: size, mood: store.list?.mood(of: tournament)), zoom: zoom, card: card).onCourtRow()
     }
 
     // MARK: Nothing live
@@ -115,7 +105,7 @@ struct LiveView: View {
             if let error = store.error { ErrorRow(message: error, retry: store.load) }
             if !next.isEmpty {
                 Section {
-                    ForEach(next) { tournament in link(tournament) { TournamentCard(tournament: tournament, list: list, now: now) } }
+                    ForEach(next) { tournament in link(tournament, .regular) { TournamentCard(tournament: tournament, list: list, now: now) } }
                 } header: {
                     CourtHeader(.liveNext)
                 }
@@ -125,28 +115,18 @@ struct LiveView: View {
     }
 }
 
-/// A tournament being played, big: its court and its name, where I stand in it, and the next lock.
+/// A tournament being played, big: its whole stadium, as wide as the card, over its name, where I stand in it, and the next lock.
 private struct LiveCard: View {
     let store: TournamentStore
     let now: Date
-    @Environment(\.theme) private var playerTheme
 
     private var tournament: Tournament { store.tournament }
 
     var body: some View {
-        #if DEBUG
-        if CardVariant.current != nil { arena } else { card }
-        #else
-        card
-        #endif
-    }
-
-    #if DEBUG
-    /// EXPERIMENT: its whole stadium, full, over where I stand.
-    private var arena: some View {
         let playing = store.detail?.matches.contains { $0.status == .live } == true
-        let over = store.detail.map { $0.me != nil && !$0.alive } == true
-        return ArenaLiveCard(tournament: tournament, over: over) {
+        let isOut = store.detail.map { $0.me != nil && !$0.alive } == true
+        let place = ArenaPlace.live(tournament), light = Color(white: isOut ? 0.56 : 1)
+        VStack(alignment: .leading, spacing: 3) {
             if let round = store.detail?.roundInPlay {
                 HStack(spacing: 7) {
                     if playing { LiveDot() }
@@ -154,49 +134,26 @@ private struct LiveCard: View {
                 }
             }
             CardName(tournament.shortName, 40)
-        } standing: {
+            Spacer(minLength: 14)
             if let detail = store.detail {
                 standing(detail)
             } else {
                 RoundedRectangle.card.fill(.white.opacity(0.1)).frame(height: 66).skeleton()
             }
         }
-        .environment(\.theme, tournament.court ?? playerTheme)
-        .accessibilityElement(children: .combine)
-    }
-    #endif
-
-    private var card: some View {
-        let playing = store.detail?.matches.contains { $0.status == .live } == true
-        return VStack(alignment: .leading, spacing: 3) {
-            if let round = store.detail?.roundInPlay {
-                HStack(spacing: 7) {
-                    if playing { LiveDot() }
-                    Text(roundName(round.name)).font(.subheadline.weight(.semibold))
-                }
-            }
-            Text(tournament.shortName)
-                .font(.display(40))
-                .textCase(.uppercase)
-                .lineSpacing(-6)
-                .minimumScaleFactor(0.7)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 44)
-            if let detail = store.detail {
-                standing(detail)
-            } else {
-                RoundedRectangle.card.fill(.white.opacity(0.1)).frame(height: 66).skeleton()
+        .padding(.top, place.wordsBelow - Space.card + 3) // the stadium
+        .padding(Space.card)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background {
+            ZStack {
+                CardSurface(light: light)
+                ArenaView(place: place, full: true).colorMultiply(light)
             }
         }
+        .padding(.top, place.over)
         .foregroundStyle(.white)
         .multilineTextAlignment(.leading)
-        .padding(Space.card)
-        .frame(maxWidth: .infinity, minHeight: 250, alignment: .topLeading)
-        .background { CourtPrint(crop: .card(0)) }
-        .clipShape(.card)
-        .glassEdge()
-        .livePulse(playing)
-        .environment(\.theme, tournament.court ?? playerTheme)
+        .environment(\.theme, tournament.court)
         .contentShape(.card)
         .accessibilityElement(children: .combine)
     }
@@ -206,7 +163,7 @@ private struct LiveCard: View {
     @ViewBuilder private func standing(_ detail: TournamentDetail) -> some View {
         VStack(alignment: .leading, spacing: Space.item) {
             if detail.me != nil, let step = step(detail) {
-                StepRow(step: step).padding(.horizontal, Space.item).padding(.vertical, Space.header).liveCardPane()
+                StepRow(step: step).padding(.horizontal, Space.item).padding(.vertical, Space.header).background(.black.opacity(0.24), in: .rect(cornerRadius: 18, style: .continuous))
             }
             // One under the other when they are too long for a line.
             ViewThatFits(in: .horizontal) {
@@ -220,18 +177,18 @@ private struct LiveCard: View {
         let open = store.openRounds.first
         if detail.me == nil {
             if tournament.canJoin(rounds: detail.rounds, now: store.now) {
-                Text(.tournamentJoin).liveCardChip(asked: true)
+                Text(.tournamentJoin).modifier(CardChip(asked: true))
             } else {
-                Text(.tournamentNotJoined).liveCardChip()
+                Text(.tournamentNotJoined).modifier(CardChip())
             }
         } else if !detail.alive {
-            Text(.tournamentsStateOut).liveCardChip()
+            Text(.tournamentsStateOut).modifier(CardChip())
         } else if let open, detail.pick(in: open) == nil {
-            Text(.pickPlayer).liveCardChip(asked: true)
+            Text(.pickPlayer).modifier(CardChip(asked: true))
         }
         if let open {
             let left = formatLeft(open.locksAt.timeIntervalSince(now))
-            Text("\(roundName(open.name)) · \(left)").rolling(left, down: true).liveCardChip()
+            Text("\(roundName(open.name)) · \(left)").rolling(left, down: true).modifier(CardChip())
         }
     }
 
@@ -239,24 +196,5 @@ private struct LiveCard: View {
     private func step(_ detail: TournamentDetail) -> TournamentDetail.Step? {
         let steps = detail.run(now: store.now)
         return steps.last { $0.state == .inPlay } ?? steps.first { $0.state == .open && $0.player != nil } ?? steps.last { $0.state != .open }
-    }
-}
-
-private extension View {
-    @ViewBuilder func liveCardChip(asked: Bool = false) -> some View {
-        #if DEBUG
-        if CardVariant.current != nil { modifier(CardChip(asked: asked)) } else { chip(tint: asked ? .ball : nil) }
-        #else
-        chip(tint: asked ? .ball : nil)
-        #endif
-    }
-
-    @ViewBuilder func liveCardPane() -> some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        #if DEBUG
-        if CardVariant.current != nil { background(.black.opacity(0.24), in: shape) } else { pane(shape) }
-        #else
-        pane(shape)
-        #endif
     }
 }
