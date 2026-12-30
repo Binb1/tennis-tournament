@@ -260,8 +260,8 @@ private struct Breathing: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // Only the opacity rides the endless animation, never a change of layout.
-            .animation(reduceMotion ? nil : .easeInOut(duration: duration).repeatForever(autoreverses: true)) { $0.opacity(out ? faint : 1) }
+            // Only the opacity rides the endless animation, never a change of layout; and it ends once the view has gone.
+            .animation(out ? .easeInOut(duration: duration).repeatForever(autoreverses: true) : nil) { $0.opacity(out ? faint : 1) }
             .onAppear { out = !reduceMotion }
             .onDisappear { out = false }
     }
