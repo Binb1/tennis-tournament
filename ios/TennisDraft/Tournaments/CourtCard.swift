@@ -104,9 +104,10 @@ struct PickCourt: View {
             Statement(title: String(text[..<end]), text: text[end...].dropFirst().trimmingCharacters(in: .whitespaces))
             Button(.pickPlayer) { sheet = .round(round) }
                 .buttonStyle(.primary)
-                .onScrollVisibilityChange(threshold: 0.3) { pickInView = $0 }
-                .onDisappear { pickInView = true }
         }
+        // With its title: the floating button never covers the words it answers.
+        .onScrollVisibilityChange(threshold: 0.2) { pickInView = $0 }
+        .onDisappear { pickInView = true }
         .padding(.bottom, 4)
     }
 

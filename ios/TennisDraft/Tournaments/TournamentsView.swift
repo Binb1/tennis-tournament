@@ -10,6 +10,7 @@ struct TournamentsView: View {
     @Binding var linked: UUID?
     @State private var opened: Tournament?
     @State private var list: TournamentList?
+    @State private var openMonths: Set<Date> = []
     @State private var error: String?
     @State private var offlineSince: Date?
     @Namespace private var zoom
@@ -57,15 +58,45 @@ struct TournamentsView: View {
         let others = list.tournaments.filter { !shown.contains($0.id) && $0.status != .finished }
         cards(.commonStatusLive, others.filter { $0.status == .live }, list, now: now)
 
-        ForEach(groupByMonth(others.filter { $0.status != .live }), id: \.start) { month in
-            Section {
-                ForEach(month.list) { card($0, list, now: now).onCourtRow() }
-            } header: {
-                CourtHeader(month.title)
+        // This month and the next one as cards. The later ones are rows, which open into their cards.
+        let months = groupByMonth(others.filter { $0.status != .live })
+        let nextMonth = Calendar.current.date(byAdding: .month, value: 1, to: now) ?? now
+        ForEach(months.filter { $0.start <= nextMonth }, id: \.start) { month in
+            Section { monthCards(month, list, now: now) } header: { CourtHeader(month.title) }
+        }
+        ForEach(folded(months.filter { $0.start > nextMonth }), id: \.first?.start) { group in
+            if let month = group.first, openMonths.contains(month.start) {
+                Section { monthCards(month, list, now: now) } header: { fold(month).font(.title3.bold()).padding(.bottom, -Space.row) }
+            } else {
+                Section { ForEach(group, id: \.start) { fold($0) } }
             }
         }
         if list.tournaments.contains(where: { $0.status == .finished }) {
             Section { NavigationLink(value: Past.all) { Text(.tournamentsPast).chevron() } }
+        }
+    }
+
+    private func monthCards(_ month: Month, _ list: TournamentList, now: Date) -> some View {
+        ForEach(month.list) { card($0, list, now: now).onCourtRow() }
+    }
+
+    /// The name of a later month, which opens and closes it.
+    private func fold(_ month: Month) -> some View {
+        DisclosureGroup(isExpanded: Binding { openMonths.contains(month.start) } set: { open in
+            if open { openMonths.insert(month.start) } else { openMonths.remove(month.start) }
+        }) {} label: {
+            LabeledContent { Text(month.list.count, format: .number).foregroundStyle(.quiet) } label: { Text(month.title) }
+        }
+    }
+
+    /// An open month alone, the closed ones between two of them together: they share a card.
+    private func folded(_ months: [Month]) -> [[Month]] {
+        months.reduce(into: []) { groups, month in
+            if !openMonths.contains(month.start), let last = groups.last?.last, !openMonths.contains(last.start) {
+                groups[groups.count - 1].append(month)
+            } else {
+                groups.append([month])
+            }
         }
     }
 
@@ -143,8 +174,10 @@ private struct PastTournamentsView: View {
     }
 }
 
+private typealias Month = (start: Date, title: String, list: [Tournament])
+
 /// Tournaments by month of start, soonest first; no start date goes last.
-private func groupByMonth(_ rows: [Tournament]) -> [(start: Date, title: String, list: [Tournament])] {
+private func groupByMonth(_ rows: [Tournament]) -> [Month] {
     let groups = Dictionary(grouping: rows) {
         $0.startsAt.flatMap { Calendar.current.dateInterval(of: .month, for: $0)?.start } ?? .distantFuture
     }

@@ -115,7 +115,7 @@ struct ArenaHeader: View {
     }
 }
 
-/// Tells when the page starts to close, by its button or under the finger, and when it stays after all.
+/// Tells when the page closes, by its button or once the finger lets it go, and when it stays after all.
 private struct Leaving: UIViewControllerRepresentable {
     let leaves: () -> Void
     let stays: () -> Void
@@ -132,6 +132,15 @@ private struct Leaving: UIViewControllerRepresentable {
             // Another tab or a page over this one is not leaving.
             let page = sequence(first: self as UIViewController, next: \.parent).first { $0.parent is UINavigationController }
             guard !left, let page, (page.parent as? UINavigationController)?.viewControllers.contains(page) == false else { return }
+            // Under the finger, the page stays whole until it is let go.
+            if let swipe = page.transitionCoordinator, swipe.isInteractive {
+                swipe.notifyWhenInteractionChanges { [weak self] in if !$0.isCancelled { self?.leave() } }
+            } else {
+                leave()
+            }
+        }
+
+        private func leave() {
             left = true
             leaves()
         }

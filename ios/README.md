@@ -33,7 +33,7 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
   tournament its stadium (its court, the shape of its floor, its stands, its roof), by its theme or by a word of its name:
   add a tournament there, else it gets a hard court. `ArenaPicture` draws a stadium once and keeps the picture, `ArenaView`
   places it and has its crowd, `ArenaHeader` is the same stadium at the top of the tournament's page, `CardFacts` is what a
-  card says, `TournamentCard` the card, and `CardParts` its glass (the pane of every other page too), its texts and how it is pressed.
+  card says, `TournamentCard` the card, and `CardParts` its ground (the pane of every other page too), its texts and how it is pressed.
 - `TennisDraft/Tournaments/CourtCard.swift`: what is under the tabs of a tournament. `HalfCourt` is a card drawn as half a court, for my
   pick (`PickCourt`) and for a place in the ranking (`RankCourt`); `StepRow` is a round of a run, `LockLine` the time left.
 - `TennisDraft/AppIcon*.icon`: the app icon and its three alternates, which open in Icon Composer. The player chooses in

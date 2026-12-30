@@ -192,9 +192,11 @@ private struct LiveCard: View {
         }
     }
 
-    /// The round of mine to follow: the one being played, else my pick for the next one, else my last result.
+    /// The round of mine to follow: the one being played, else my pick for the next one, else my last result. Once I am out,
+    /// the round where my run ended.
     private func step(_ detail: TournamentDetail) -> TournamentDetail.Step? {
         let steps = detail.run(now: store.now)
+        if !detail.alive { return steps.last { $0.state != .open } }
         return steps.last { $0.state == .inPlay } ?? steps.first { $0.state == .open && $0.player != nil } ?? steps.last { $0.state != .open }
     }
 }

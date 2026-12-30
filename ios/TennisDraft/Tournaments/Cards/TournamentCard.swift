@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A tournament as a card of glass, with its whole stadium lying on it. On the left one figure, then
+/// A tournament as a card of its court's colour, with its whole stadium lying on it. On the left one figure, then
 /// the name and one line, always at the same place; the stadium is on the right, or over the words when it is large.
 struct TournamentCard: View {
     private let facts: CardFacts
@@ -103,7 +103,7 @@ struct TournamentCard: View {
         HStack(spacing: 7) {
             if case .inPlay = facts.moment { LiveDot() } else if case .live = facts.moment { LiveDot() }
             if typeSize.isAccessibilitySize {
-                Text(facts.line)
+                Text(facts.line).fixedSize(horizontal: false, vertical: true)
             } else {
                 ViewThatFits(in: .horizontal) {
                     Text(facts.line)
@@ -131,15 +131,17 @@ struct TournamentCard: View {
 /// The one figure of a card: the day it starts, the round where I am, or the time left to pick. Always plain.
 private struct CardFigure: View {
     let facts: CardFacts
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let (big, small) = facts.figure
-        VStack(spacing: -3) {
+        let (big, small) = facts.figure, large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8)) : AnyLayout(VStackLayout(spacing: -3))
+        layout {
             Text(big).font(.display(small == nil ? 27 : 32, relativeTo: .title)).lineLimit(1).minimumScaleFactor(0.6)
             if let small { Text(small).font(.text(13, relativeTo: .footnote).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7) }
         }
         .rolling(big, down: true)
         .textCase(.uppercase)
-        .frame(minWidth: 46, minHeight: 54)
+        .frame(minWidth: large ? 0 : 46, minHeight: large ? 0 : 54)
     }
 }

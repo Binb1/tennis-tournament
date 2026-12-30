@@ -23,8 +23,7 @@ extension Shape where Self == RoundedRectangle {
 // MARK: - Panes and chips
 
 extension View {
-    /// A slab of glass behind this, in the court's colour, deep enough for white words, with a bright upper edge and a shadow.
-    /// Not `raised`, it is a plain colour: for a ranking, which is as high as a thousand rows.
+    /// The ground of a card behind this (`CardSurface`). Not `raised`, it has no shadow: for a ranking, as high as a thousand rows.
     func pane(_ shape: some InsettableShape = .card, raised: Bool = true) -> some View {
         clipShape(shape) // the wash of a pressed row
             .background { CardSurface(shape: shape, raised: raised) }
@@ -227,15 +226,11 @@ private struct Rolling<Value: Equatable>: ViewModifier {
 private struct Breathing: ViewModifier {
     let faint: Double
     let duration: Double
-    @State private var out = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        content
-            // Only the opacity rides the endless animation, never a change of layout.
-            .animation(reduceMotion ? nil : .easeInOut(duration: duration).repeatForever(autoreverses: true)) { $0.opacity(out ? faint : 1) }
-            .onAppear { out = !reduceMotion }
-            .onDisappear { out = false }
+        // One breath after the other: an animation that repeats for ever would go on once the view has gone.
+        content.phaseAnimator(reduceMotion ? [1] : [1, faint]) { $0.opacity($1) } animation: { _ in .easeInOut(duration: duration) }
     }
 }
 

@@ -44,7 +44,7 @@ private final class ScrollOffset {
 
 // MARK: - The page
 
-/// A page of cards: each `Section` is a title and one pane of glass with its rows. Buttons and links of a row take the
+/// A page of cards: each `Section` is a title and one pane with its rows. Buttons and links of a row take the
 /// whole row. A row marked `onCourtRow` sits on the court itself.
 struct CourtList<Content: View>: View {
     @ViewBuilder let content: Content
@@ -66,6 +66,7 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
     @ViewBuilder let content: Content
     @State private var scroll = ScrollOffset()
     @State private var pinned = false
+    @Environment(\.accessibilityReduceTransparency) private var opaque
 
     var body: some View {
         ScrollViewReader { page in
@@ -84,6 +85,7 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
             .environment(\.pageScroll, page)
         }
         .modifier(CourtStyle())
+        .scrollEdgeEffectHidden(opaque, for: .top) // a plain band over the stadium: `Veil` does it once the page is scrolled
         .background { Court(scroll: scroll) }
         .underBar { Veil(scroll: scroll, fade: Tabs.self == EmptyView.self ? 14 : 10).opacity(pinned ? 1 : 0) }
         .onScrollGeometryChange(for: CGPoint.self) { CGPoint(x: $0.contentInsets.top, y: $0.contentOffset.y + $0.contentInsets.top) } action: { _, new in
@@ -373,6 +375,7 @@ extension EnvironmentValues {
 }
 
 private struct OnCourt: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var opaque
     /// The large title has left the page for the bar.
     @State private var scrolled = false
     @Environment(\.inSheet) private var inSheet
@@ -383,6 +386,7 @@ private struct OnCourt: ViewModifier {
             .background { if !inSheet { Court() } }
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 40 } action: { _, new in scrolled = new }
             .scrollEdgeEffectStyle(.soft, for: .top)
+            .scrollEdgeEffectHidden(opaque, for: .top) // a plain band over the court
             // Through the glass alone, the cards would mix with the bar's title: they sink into the court under it.
             .underBar {
                 Veil().opacity(scrolled ? 1 : 0).animation(.smooth(duration: 0.2), value: scrolled)

@@ -12,7 +12,10 @@ struct CardFacts {
     let mood: ArenaMood
 
     init(_ tournament: Tournament, list: TournamentList, now: Date, toPick: Round? = nil) {
-        let me = list.mine[tournament.id], last = me.flatMap { list.lastPicks[$0.entryID] }
+        let me = list.mine[tournament.id]
+        var last = me.flatMap { list.lastPicks[$0.entryID] }
+        // Out in a round where I picked nobody: an earlier player of mine has nothing to do with it.
+        if let me, !me.alive, list.picksKnown, last?.roundIdx != me.eliminatedRound { last = nil }
         self.tournament = tournament
         self.now = now
         self.last = last

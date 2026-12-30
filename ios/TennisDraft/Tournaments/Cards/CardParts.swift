@@ -1,46 +1,28 @@
 import SwiftUI
 
-/// The ground of a card: a slab of glass in the court's colour, deep enough for white words, with a bright edge where the
-/// light falls on it, and its shadow on the page.
+/// The ground of a card and of every pane: a slab in the court's colour, deep enough for white words, with a bright edge where
+/// the light falls on it, and its shadow on the page. (Real glass under it looks the same on this calm background, and makes
+/// scrolling twice as heavy.)
 struct CardSurface<S: InsettableShape>: View {
     let shape: S
     var light = Color.white
-    /// Not raised, it is a plain colour, without glass or shadow: for a ranking, as high as a thousand rows.
+    /// Not raised, it has no shadow, and only its upper edge is lit: for a ranking, as high as a thousand rows.
     var raised = true
     @Environment(\.theme) private var theme
     @Environment(\.cardScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var opaque
 
     var body: some View {
+        let slab = shape.fill(theme.ground(scheme)).colorMultiply(light)
         if raised {
-            slab
+            slab.shadow(color: .black.opacity(0.35), radius: 9, y: 5).overlay { BrightEdge(shape: shape) }
         } else {
-            shape.fill(theme.ground(scheme))
+            slab
                 .overlay { shape.strokeBorder(.white.opacity(0.32), lineWidth: 1.5) }
-                // The light on its upper edge, drawn no higher than it shows.
                 .overlay(alignment: .top) {
                     BrightEdge(shape: shape).frame(height: 90)
                         .mask(alignment: .top) { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 40) }
                 }
         }
-    }
-
-    private var slab: some View {
-        ZStack {
-            if opaque {
-                shape.fill(theme.ground(scheme))
-            } else {
-                // The page under it, bent and lit by the glass, takes the court's colour before the colour itself goes over
-                // it: a blue floor under a red card gives a deeper red, never brown or grey.
-                Color.clear.glassEffect(.clear, in: shape)
-                shape.fill(theme.court(scheme)).blendMode(.color)
-                shape.fill(theme.ground(scheme)).opacity(0.74)
-            }
-            shape.fill(light).blendMode(.multiply)
-            BrightEdge(shape: shape)
-        }
-        .compositingGroup()
-        .shadow(color: .black.opacity(0.35), radius: 9, y: 5)
     }
 }
 

@@ -21,7 +21,7 @@ private struct TournamentPage: View {
     @State private var sheet: TournamentSheet?
     @State private var tab = Tab.pick
     @State private var showBracket = false
-    /// The button of the round to pick for is on screen; the floating one takes over once it is not.
+    /// The round to pick for is on screen; the floating button takes over once it is not.
     @State private var pickInView = true
     /// The changes saved when the last sheet closed: the page then shows them settling in.
     @State private var settled = 0
