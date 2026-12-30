@@ -294,6 +294,31 @@ func formatDate(_ date: Date?) -> String {
     date?.formatted(.dateTime.day().month(.wide).year()) ?? String(localized: .commonDateTbd)
 }
 
+/// How far a day is, counted on the calendar in the player's time zone, as its date is shown: "today", "tomorrow", "in 4 days",
+/// "in 3 weeks", "in 2 months". nil once it is past. The system has the words, in every language.
+func whenWords(_ date: Date, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String? {
+    let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
+    guard days >= 0 else { return nil }
+    let words = RelativeDateTimeFormatter()
+    words.dateTimeStyle = .named
+    words.locale = locale
+    let far = if days < 21 { DateComponents(day: days) }
+        else if days < 60 { DateComponents(weekOfMonth: Int((Double(days) / 7).rounded())) }
+        else { DateComponents(month: Int((Double(days) / 30.4).rounded())) }
+    return words.localizedString(from: far)
+}
+
+/// The time left to pick, its first part to write big: ("2", "days left"), ("5h", "12min left"), ("42", "min left").
+func timeToPick(_ interval: TimeInterval) -> (big: String, small: String) {
+    var (big, small) = leftInTwo(interval)
+    if interval >= 2 * 86400, let days = DateComponentsFormatter.localizedString(from: DateComponents(day: Int(interval / 86400)), unitsStyle: .full) { (big, small) = (days, "") }
+    if small.isEmpty {
+        let number = big.prefix(while: \.isNumber)
+        (big, small) = (String(number), big.dropFirst(number.count).trimmingCharacters(in: .whitespaces))
+    }
+    return (big, String(localized: .tournamentsLeftToPick(left: small)))
+}
+
 /// "Tuesday 29 December at 16:00", in the player's time zone.
 func formatDateTime(_ date: Date) -> String {
     date.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute())

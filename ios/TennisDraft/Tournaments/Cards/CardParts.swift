@@ -19,7 +19,7 @@ struct CardSurface<S: InsettableShape>: View {
         } else {
             slab
                 .overlay { art }
-                .overlay { shape.strokeBorder(.white.opacity(0.32), lineWidth: 1.5) }
+                .overlay { shape.strokeBorder(.white.opacity(Edge.top * Edge.low), lineWidth: Edge.width) }
                 .overlay(alignment: .top) {
                     BrightEdge(shape: shape).frame(height: 90)
                         .mask(alignment: .top) { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 40) }
@@ -33,15 +33,18 @@ struct CardSurface<S: InsettableShape>: View {
     }
 }
 
+/// The light on the edge of every card: how white it is at the top, what is left of it lower down, and how wide it is.
+private enum Edge { static let top = 0.7, low = 0.35, width: CGFloat = 1.25 }
+
 /// The light comes from above: the edge shines at the top, and fades down the sides.
 private struct BrightEdge<S: InsettableShape>: View {
     let shape: S
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
-        shape.strokeBorder(.white.opacity(0.9), lineWidth: 1.5)
+        let more = contrast == .increased, faint = more ? 0.8 : Edge.low
+        shape.strokeBorder(.white.opacity(more ? 0.9 : Edge.top), lineWidth: Edge.width)
             .mask {
-                let faint = contrast == .increased ? 0.8 : 0.35
                 VStack(spacing: 0) {
                     LinearGradient(colors: [.black, .black.opacity(faint)], startPoint: .top, endPoint: .bottom).frame(height: 40)
                     Color.black.opacity(faint)
@@ -110,6 +113,49 @@ struct CardName: View {
             .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
             .minimumScaleFactor(0.55)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+// MARK: - Its marks
+
+/// The category in its colour, the same on every court; a test tournament has none.
+struct CategoryChip: View {
+    let tournament: Tournament
+
+    var body: some View {
+        let test = tournament.test
+        Text(test ? String(localized: .tournamentsTest) : tournament.category.label)
+            .font(.text(12, relativeTo: .footnote).weight(.bold)).textCase(.uppercase).lineLimit(1)
+            .foregroundStyle(test ? .white : .ballInk)
+            .padding(.horizontal, 7).padding(.vertical, 3)
+            .background(test ? .black.opacity(0.3) : tournament.category.color, in: .rect(cornerRadius: 7, style: .continuous))
+            .fixedSize()
+    }
+}
+
+/// "On now", with its breathing dot. Too low and too small to be taken for a button.
+struct OnNow: View {
+    var body: some View {
+        HStack(spacing: 5) {
+            LiveDot(color: .ballInk)
+            Text(.tournamentsOnNow).font(.text(13, relativeTo: .footnote).weight(.semibold)).lineLimit(1)
+        }
+        .foregroundStyle(.ballInk)
+        .padding(.leading, 7).padding(.trailing, 9).padding(.vertical, 3)
+        .background(.ball, in: .capsule)
+        .fixedSize()
+    }
+}
+
+extension Category {
+    /// The website's (`CATEGORIES` in src/lib/scoring.ts): light, with dark ink on it.
+    var color: Color {
+        switch self {
+        case .atp250: Color(hex: 0xa3e4c5)
+        case .atp500: Color(hex: 0x9fd0f5)
+        case .masters1000: Color(hex: 0xd2b8ff)
+        case .grandSlam: Color(hex: 0xf6c945)
+        }
     }
 }
 

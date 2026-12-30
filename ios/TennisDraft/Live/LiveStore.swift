@@ -58,11 +58,12 @@ extension TournamentList {
         tournament.status == .live || tournament.status == .registration && tournament.hasDraw && openRound[tournament.id].map { $0.idx > 1 } == true
     }
 
-    /// Nothing is live: the next tournaments to start, those of the same day together.
+    /// What comes next: my next tournament, else the next one, then the others that start on the same day.
     func next(after now: Date) -> [Tournament] {
-        let coming = tournaments.filter { !$0.test && $0.status != .finished && $0.startsAt ?? .distantPast > now }
-        guard let first = coming.compactMap(\.startsAt).min() else { return [] }
-        return coming.filter { Calendar.current.isDate($0.startsAt!, inSameDayAs: first) }
+        let coming = tournaments.filter { !$0.test && $0.status == .registration && !isLive($0) && $0.startsAt.flatMap { whenWords($0, now: now) } != nil }
+            .sorted { ($0.startsAt!, $0.name) < ($1.startsAt!, $1.name) }
+        guard let first = coming.first(where: { mine[$0.id] != nil }) ?? coming.first else { return [] }
+        return [first] + coming.filter { $0.id != first.id && Calendar.current.isDate($0.startsAt!, inSameDayAs: first.startsAt!) }
     }
 }
 

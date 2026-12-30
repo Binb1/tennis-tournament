@@ -8349,25 +8349,48 @@
         }
       }
     },
-    "tournaments.joinOpen": {
+    "tournaments.join": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inscriptions ouvertes"
+            "value": "Rejoindre"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign-ups open"
+            "value": "Join"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inscripciones abiertas"
+            "value": "Unirme"
+          }
+        }
+      }
+    },
+    "tournaments.leftToPick": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(left)@ pour choisir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(left)@ left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(left)@ para elegir"
           }
         }
       }
@@ -8391,6 +8414,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "%(name)@ · cierre en %(left)@"
+          }
+        }
+      }
+    },
+    "tournaments.noPick": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans choix, tu es éliminé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pick means you are out"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin elección, quedas eliminado"
           }
         }
       }
@@ -8441,6 +8487,29 @@
         }
       }
     },
+    "tournaments.onNow": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cours"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En curso"
+          }
+        }
+      }
+    },
     "tournaments.past": {
       "extractionState": "manual",
       "localizations": {
@@ -8483,6 +8552,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elige a tu jugador · %(round)@"
+          }
+        }
+      }
+    },
+    "tournaments.starts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commence %(when)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts %(when)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza %(when)@"
+          }
+        }
+      }
+    },
+    "tournaments.stateJoined": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inscrit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joined"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inscrito"
           }
         }
       }
@@ -8552,6 +8667,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prueba"
+          }
+        }
+      }
+    },
+    "tournaments.thisWeek": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette semaine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana"
           }
         }
       }

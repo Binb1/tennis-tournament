@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The Live tab: each tournament being played as a big card of its court, over its matches of the day. With nothing live,
-/// the time until the next tournament.
+/// the next tournament, and in how many days.
 struct LiveView: View {
     @State private var store: LiveStore
     @State private var bracket: Bracket?
@@ -88,24 +88,15 @@ struct LiveView: View {
     private func quiet(_ list: TournamentList, now: Date) -> some View {
         let next = list.next(after: now)
         return CourtPage {
-            PageHeader(title: next.isEmpty ? String(localized: .shellNavLive) : nil) {
-                if let start = next.first?.startsAt {
-                    let left = formatLeft(start.timeIntervalSince(now))
-                    VStack(spacing: 0) {
-                        Text(left).font(.display(80)).textCase(.uppercase).rolling(left, down: true).lineLimit(1).minimumScaleFactor(0.5)
-                        Text(.liveNone).font(.subheadline).foregroundStyle(.quiet).multilineTextAlignment(.center)
-                    }
-                    .accessibilityElement(children: .combine)
-                } else {
-                    Text(.liveNone).font(.subheadline).foregroundStyle(.quiet).multilineTextAlignment(.center)
-                }
+            PageHeader(title: String(localized: .shellNavLive)) {
+                Text(.liveNone).font(.subheadline).foregroundStyle(.quiet).multilineTextAlignment(.center)
             }
         } content: {
             OfflineNote(since: store.offlineSince)
             if let error = store.error { ErrorRow(message: error, retry: store.load) }
             if !next.isEmpty {
                 Section {
-                    ForEach(next) { tournament in link(tournament, .regular) { TournamentCard(tournament: tournament, list: list, now: now) } }
+                    ForEach(next) { TournamentLink(tournament: $0, list: list, now: now, hero: $0.id == next.first?.id, zoom: zoom) }
                 } header: {
                     CourtHeader(.liveNext)
                 }

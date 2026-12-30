@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Tournaments tab: the picks to make, what is being played, then the season to come. Past tournaments are one tap away.
+/// The Tournaments tab: the picks to make, else what comes next; what is on this week; then the season to come. Past tournaments are one tap away.
 struct TournamentsView: View {
     /// The way to the past tournaments. (A link that holds its view would close the tournament opened from there.)
     private enum Past { case all }
@@ -50,23 +50,37 @@ struct TournamentsView: View {
 
     @ViewBuilder private func content(_ list: TournamentList, now: Date) -> some View {
         if list.tournaments.isEmpty { Section { Text(.tournamentsEmpty) } }
+        // First what there is to do, else what comes next: big.
         let toPick = roundsToPick(list, now: now)
-        cards(.tournamentsToDo, toPick.map(\.tournament), list, now: now, toPick: toPick.map(\.round))
-        let joinable = list.tournaments.filter { $0.status == .registration && $0.hasDraw && list.mine[$0.id] == nil }
-        cards(.tournamentsJoinOpen, joinable, list, now: now)
-        let shown = Set(toPick.map(\.tournament.id) + joinable.map(\.id))
-        let others = list.tournaments.filter { !shown.contains($0.id) && $0.status != .finished }
-        cards(.commonStatusLive, others.filter { $0.status == .live }, list, now: now)
+        let joinable = byStart(list.tournaments.filter { $0.status == .registration && $0.hasDraw && list.mine[$0.id] == nil && !list.isLive($0) })
+        let next = toPick.isEmpty && joinable.isEmpty ? list.next(after: now).first : nil
+        if !toPick.isEmpty || !joinable.isEmpty {
+            Section {
+                ForEach(toPick, id: \.round.id) { TournamentLink(tournament: $0.tournament, list: list, now: now, toPick: $0.round, hero: true, zoom: zoom) }
+                ForEach(joinable) { TournamentLink(tournament: $0, list: list, now: now, hero: true, zoom: zoom) }
+            } header: { CourtHeader(.tournamentsToDo) }
+        } else if let next {
+            Section { TournamentLink(tournament: next, list: list, now: now, hero: true, zoom: zoom) } header: { CourtHeader(.liveNext) }
+        }
+
+        // Then what is on now, and what starts within seven days.
+        let big = Set(toPick.map(\.tournament.id) + joinable.map(\.id) + [next?.id].compactMap { $0 })
+        let others = byStart(list.tournaments.filter { !big.contains($0.id) && $0.status != .finished })
+        let inAWeek = Calendar.current.date(byAdding: .day, value: 8, to: Calendar.current.startOfDay(for: now)) ?? now
+        let week = others.filter(list.isLive) + others.filter { !list.isLive($0) && $0.startsAt.map { $0 < inAWeek } == true }
+        if !week.isEmpty {
+            Section { cards(week, list, now: now) } header: { CourtHeader(.tournamentsThisWeek) }
+        }
 
         // This month and the next one as cards. The later ones are rows, which open into their cards.
-        let months = groupByMonth(others.filter { $0.status != .live })
+        let months = groupByMonth(others.filter { other in !week.contains { $0.id == other.id } })
         let nextMonth = Calendar.current.date(byAdding: .month, value: 1, to: now) ?? now
         ForEach(months.filter { $0.start <= nextMonth }, id: \.start) { month in
-            Section { monthCards(month, list, now: now) } header: { CourtHeader(month.title) }
+            Section { cards(month.list, list, now: now) } header: { CourtHeader(month.title) }
         }
         ForEach(folded(months.filter { $0.start > nextMonth }), id: \.first?.start) { group in
             if let month = group.first, openMonths.contains(month.start) {
-                Section { monthCards(month, list, now: now) } header: { fold(month).font(.title3.bold()).padding(.bottom, -Space.row) }
+                Section { cards(month.list, list, now: now) } header: { fold(month).font(.title3.bold()).padding(.bottom, -Space.row) }
             } else {
                 Section { ForEach(group, id: \.start) { fold($0) } }
             }
@@ -76,8 +90,12 @@ struct TournamentsView: View {
         }
     }
 
-    private func monthCards(_ month: Month, _ list: TournamentList, now: Date) -> some View {
-        ForEach(month.list) { card($0, list, now: now).onCourtRow() }
+    private func cards(_ tournaments: [Tournament], _ list: TournamentList, now: Date) -> some View {
+        ForEach(tournaments) { TournamentLink(tournament: $0, list: list, now: now, zoom: zoom) }
+    }
+
+    private func byStart(_ tournaments: [Tournament]) -> [Tournament] {
+        tournaments.sorted { ($0.startsAt ?? .distantFuture) < ($1.startsAt ?? .distantFuture) }
     }
 
     /// The name of a later month, which opens and closes it.
@@ -97,28 +115,6 @@ struct TournamentsView: View {
             } else {
                 groups.append([month])
             }
-        }
-    }
-
-    @ViewBuilder private func cards(
-        _ title: LocalizedStringResource, _ tournaments: [Tournament], _ list: TournamentList, now: Date, toPick: [Round] = []
-    ) -> some View {
-        if !tournaments.isEmpty {
-            Section {
-                ForEach(tournaments) { tournament in
-                    let next = !toPick.isEmpty && tournament.id == tournaments.first?.id
-                    card(tournament, list, now: now, toPick: toPick.first { $0.tournamentID == tournament.id }, hero: next)
-                        .onCourtRow()
-                }
-            } header: {
-                CourtHeader(title)
-            }
-        }
-    }
-
-    private func card(_ tournament: Tournament, _ list: TournamentList, now: Date, toPick: Round? = nil, hero: Bool = false) -> some View {
-        CardLink(opened: OpenedTournament(tournament: tournament, card: hero ? .hero : .regular, mood: list.mood(of: tournament)), zoom: zoom) {
-            TournamentCard(tournament: tournament, list: list, now: now, toPick: toPick, hero: hero)
         }
     }
 
@@ -158,12 +154,7 @@ private struct PastTournamentsView: View {
         CourtList {
             ForEach(seasons.keys.sorted(by: >), id: \.self) { year in
                 Section {
-                    ForEach(seasons[year]!) { tournament in
-                        CardLink(opened: OpenedTournament(tournament: tournament, card: .regular, mood: list.mood(of: tournament)), zoom: zoom) {
-                            TournamentCard(tournament: tournament, list: list, now: .now)
-                        }
-                        .onCourtRow()
-                    }
+                    ForEach(seasons[year]!) { TournamentLink(tournament: $0, list: list, now: .now, zoom: zoom) }
                 } header: {
                     CourtHeader(year == 0 ? String(localized: .commonDateTbd) : String(year))
                 }
