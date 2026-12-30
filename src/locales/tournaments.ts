@@ -4,7 +4,8 @@ import { ns } from "@/locales/ns"
 export default ns(
   {
     season: "Saison",
-    seasonPlayed: { zero: "{total} tournois à jouer", one: "{count} joué sur {total}", other: "{count} joués sur {total}" },
+    seasonPlayed: { one: "{count} joué sur {total}", other: "{count} joués sur {total}" },
+    toPlay: { one: "{count} tournoi à jouer", other: "{count} tournois à jouer" },
     title: "Tournois",
     empty: "Aucun tournoi pour l'instant.",
     thisWeek: "Cette semaine",
@@ -49,7 +50,8 @@ export default ns(
   },
   {
     season: "Season",
-    seasonPlayed: { zero: "{total} tournaments to play", one: "{count} of {total} played", other: "{count} of {total} played" },
+    seasonPlayed: { one: "{count} of {total} played", other: "{count} of {total} played" },
+    toPlay: { one: "{count} tournament to play", other: "{count} tournaments to play" },
     title: "Tournaments",
     empty: "No tournaments yet.",
     thisWeek: "This week",
@@ -94,7 +96,8 @@ export default ns(
   },
   {
     season: "Temporada",
-    seasonPlayed: { zero: "{total} torneos por jugar", one: "{count} de {total} jugado", other: "{count} de {total} jugados" },
+    seasonPlayed: { one: "{count} de {total} jugado", other: "{count} de {total} jugados" },
+    toPlay: { one: "{count} torneo por jugar", other: "{count} torneos por jugar" },
     title: "Torneos",
     empty: "Todavía no hay torneos.",
     thisWeek: "Esta semana",
@@ -139,7 +142,8 @@ export default ns(
   },
   {
     season: "Stagione",
-    seasonPlayed: { zero: "{total} tornei da giocare", one: "{count} giocato su {total}", other: "{count} giocati su {total}" },
+    seasonPlayed: { one: "{count} giocato su {total}", other: "{count} giocati su {total}" },
+    toPlay: { one: "{count} torneo da giocare", other: "{count} tornei da giocare" },
     title: "Tornei",
     empty: "Ancora nessun torneo.",
     thisWeek: "Questa settimana",
@@ -166,7 +170,7 @@ export default ns(
     playerWon: "{player} ha vinto, +{points}\u00a0pt",
     playerLost: "{player} ha perso",
     onNow: "In corso",
-    from: "Dal {date}",
+    from: "Inizio: {date}",
     upTo: "Fino a {count} punti a vittoria",
     yourSeason: "La tua stagione",
     points: { one: "{count} punto", other: "{count} punti" },
@@ -184,7 +188,8 @@ export default ns(
   },
   {
     season: "赛季",
-    seasonPlayed: { zero: "{total} 项赛事待开赛", one: "已完成 {count}/{total} 项", other: "已完成 {count}/{total} 项" },
+    seasonPlayed: { one: "已完成 {count}/{total} 项", other: "已完成 {count}/{total} 项" },
+    toPlay: { one: "{count} 项赛事待开赛", other: "{count} 项赛事待开赛" },
     title: "赛事",
     empty: "暂无赛事。",
     thisWeek: "本周",

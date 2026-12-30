@@ -17,8 +17,8 @@ const LEAST = 5
 export function MySeason({ all, year, now, me, years }: { all: SeasonTournament[]; year: number; now: number; me?: Standing; years: ReactNode }) {
   const list = all.filter((t) => t.start && !t.mark)
   const played = list.filter((t) => t.status === "finished").length
-  if (!me && !years && list.length < LEAST) return null
-  const progress = text("tournaments.seasonPlayed", { count: played, total: list.length })
+  if (!years && list.length < (me ? 1 : LEAST)) return null
+  const progress = played ? text("tournaments.seasonPlayed", { count: played, total: list.length }) : list.length ? text("tournaments.toPlay", { count: list.length }) : ""
   return (
     <Block title={text("tournaments.yourSeason")} aside={years}>
       <div className="glass glass-clear corner-22 @container p-4 lg:px-6">

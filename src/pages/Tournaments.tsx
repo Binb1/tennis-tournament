@@ -34,7 +34,6 @@ async function fetchMine(uid: string) {
   if (error) throw new Error(error.message)
   return data as EntryStatus[]
 }
-const byTournament = (mine: EntryStatus[]) => Object.fromEntries(mine.map((s) => [s.tournament_id, s]))
 
 async function load(uid: string): Promise<Data> {
   const mine = fetchMine(uid)
@@ -50,7 +49,7 @@ async function load(uid: string): Promise<Data> {
   if (error) throw new Error(error.message)
   return {
     rows: rows.data as WithDraw[],
-    mine: byTournament(entries),
+    mine: Object.fromEntries(entries.map((s) => [s.tournament_id, s])),
     rounds: rounds.data as Round[],
     lastPicks,
     points: Object.fromEntries(((points.data ?? []) as EntryPoints[]).map((x) => [x.entry_id, x.points])),
@@ -84,9 +83,12 @@ export default function Tournaments() {
   const [past, setPast] = useState(false)
 
   const refresh = useCallback(() => load(uid).then(setData, (err: Error) => setError(err.message)), [uid])
+  useEffect(() => void refresh(), [refresh])
   // Again when a round locks: it changes where I stand.
-  const locked = !!data?.rounds.some((r) => Date.parse(r.locks_at) <= now)
-  useEffect(() => void refresh(), [refresh, locked])
+  const locked = data?.rounds.find((r) => Date.parse(r.locks_at) <= now)?.id
+  useEffect(() => {
+    if (locked) void refresh()
+  }, [refresh, locked])
 
   async function join(tour: SeasonTournament) {
     // The button goes away with the news: the focus goes to its card, or to the first one.
@@ -95,8 +97,9 @@ export default function Tournaments() {
     try {
       const failed = await joinTournament(data!.rows.find((x) => x.id === tour.id)!)
       if (failed) return setJoining({ failed: { id: tour.id, message: failed } })
-      const mine = byTournament(await fetchMine(uid))
-      setData((d) => d && { ...d, mine })
+      // Who just joined is in, with no pick: nothing to ask the site.
+      const me: EntryStatus = { entry_id: "", tournament_id: tour.id, user_id: uid, alive: true, eliminated_round: null, rounds_survived: 0 }
+      setData((d) => d && { ...d, mine: { ...d.mine, [tour.id]: me } })
       setJoining({})
       requestAnimationFrame(() => (card?.isConnected ? card : document.querySelector("main"))?.querySelector<HTMLElement>("li a, a")?.focus({ preventScroll: true }))
     } catch (err) {
@@ -135,10 +138,10 @@ export default function Tournaments() {
     const all = facts.map((f) => seasonTournament(f, now))
 
     // The calendar holds several seasons: one at a time, by default the one still being played (its earliest
-    // tournament not finished yet), so the new season shows up once the last one is over.
+    // tournament not finished yet), so the new season shows up once the last one is over. Nothing to come: the last one.
     const years = [...new Set(all.flatMap((x) => x.start?.getFullYear() ?? []))].sort((a, b) => a - b)
     const upcoming = all.flatMap((x) => (x.start && x.status !== "finished" ? x.start.getFullYear() : []))
-    const defaultYear = upcoming.length ? Math.min(...upcoming) : new Date().getFullYear()
+    const defaultYear = upcoming.length ? Math.min(...upcoming) : (years[years.length - 1] ?? new Date().getFullYear())
     const year = chosenYear ?? defaultYear
     // Undated tournaments stay with the default season.
     const shown = all.filter((x) => (x.start ? x.start.getFullYear() === year : year === defaultYear))

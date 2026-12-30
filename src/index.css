@@ -845,16 +845,6 @@
   --slab-share: 36%;
   --under: var(--color-clay);
 }
-/* What lies over the page while it moves: real glass, the page blurred behind it. */
-@utility glass-see {
-  @apply glass;
-  background-color: color-mix(in srgb, var(--slab, var(--color-ink)) var(--slab-share, 80%), transparent);
-  backdrop-filter: blur(14px);
-  @media (prefers-reduced-transparency: reduce) {
-    background-color: var(--slab, color-mix(in srgb, var(--color-ink) 45%, var(--color-clay)));
-    backdrop-filter: none;
-  }
-}
 
 /* A tile of the calendar: the same slab, smaller. */
 @utility tile {

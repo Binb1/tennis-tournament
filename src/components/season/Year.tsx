@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 
+import { Segmented } from "@/components/court/AppShell"
 import { t as text } from "@/lib/i18n"
-import { cn } from "@/lib/utils"
 
 type View = "list" | "calendar"
 
@@ -36,19 +36,18 @@ export function Year({ children }: { children: (view: View) => ReactNode }) {
 
   return (
     <section ref={top} className="relative">
-      <h2 className="type-head mb-3 lg:absolute lg:top-[15px] lg:left-0">{text("tournaments.year")}</h2>
-      <div role="group" aria-label={text("tournaments.year")} className="glass-see glass-clear max-lg:sticky! max-lg:top-3 z-10 mb-5 grid grid-cols-2 rounded-full p-1 [--slab-share:58%] lg:ml-auto lg:w-80">
-        {(["list", "calendar"] as const).map((v) => (
-          <button
-            key={v}
-            aria-pressed={view === v}
-            onClick={() => show(v)}
-            className={cn("type-text min-h-11 rounded-full font-semibold transition-colors", view === v ? "bg-chalk text-ink" : "hover:bg-chalk/10")}
-          >
-            {text(`tournaments.${v}`)}
-          </button>
-        ))}
-      </div>
+      <h2 className="type-head mb-3 lg:absolute lg:top-3 lg:left-0">{text("tournaments.year")}</h2>
+      {/* Solid: on a phone the year goes under it. */}
+      <Segmented
+        label={text("tournaments.year")}
+        value={view}
+        onChange={show}
+        options={[
+          ["list", text("tournaments.list")],
+          ["calendar", text("tournaments.calendar")],
+        ]}
+        className="z-10 mb-5 bg-[color-mix(in_srgb,var(--color-clay),var(--color-ink)_32%)] max-lg:sticky max-lg:top-3 lg:ml-auto lg:w-80"
+      />
       <div key={view}>{children(view)}</div>
     </section>
   )

@@ -66,7 +66,7 @@ export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament
   const months = monthsOf(all, now)
   const thisMonth = monthKey(now)
   // Once the season is over, nothing steps back any more.
-  const past = months[months.length - 1].key < thisMonth ? [] : months.filter((m) => m.key < thisMonth)
+  const past = months.some((m) => m.key >= thisMonth) ? months.filter((m) => m.key < thisMonth) : []
   // The room for a line, and how much bigger than normal the reader wants the text.
   const [{ room, zoom }, setSize] = useState({ room: 300, zoom: 1 })
   // What is on now has its pill, or on a phone only its dot.

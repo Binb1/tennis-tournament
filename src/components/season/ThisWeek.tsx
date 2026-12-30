@@ -33,7 +33,7 @@ export function ThisWeek({ all, now }: { all: SeasonTournament[]; now: number })
               {list.length === 1 && <Link className="cover" to={pathOf(list[0])} aria-label={spoken(list[0])} />}
               {list.map((t, _, { length }) =>
                 length === 1 ? (
-                  <div key={t.id} className="w-full">{one(t)}</div>
+                  <div key={t.id} className="pointer-events-none w-full">{one(t)}</div>
                 ) : (
                   <Link key={t.id} className="block min-h-11 w-full underline-offset-4 hover:underline [&+a]:mt-3" to={pathOf(t)}>
                     {one(t)}
