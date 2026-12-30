@@ -17,8 +17,11 @@ struct CourtFloor: View {
     private var image: UIImage {
         let key = "\(theme.id) \(scheme) \(stands)"
         if let image = Self.images[key] { return image }
-        let screen = UIScreen.main, drawing = Drawing(theme: theme, scheme: scheme)
+        let screen = UIScreen.main, drawing = FloorDrawing(theme: theme, scheme: scheme)
         let renderer = ImageRenderer(content: Canvas { context, size in
+            #if DEBUG
+            if let floor = SoftFloor.current { return drawing.soft(floor, in: context, size, top: stands) }
+            #endif
             if stands { drawing.stadium(in: context, size) } else { drawing.sweep(context, size) }
         }.frame(width: screen.bounds.width, height: screen.bounds.height))
         renderer.scale = screen.scale
@@ -30,9 +33,9 @@ struct CourtFloor: View {
     private static var images: [String: UIImage] = [:]
 }
 
-private struct Drawing {
-    private let id: Theme.ID
-    private let canvas, stands, accent: Color
+struct FloorDrawing {
+    let id: Theme.ID
+    let canvas, stands, accent: Color
 
     init(theme: Theme, scheme: ColorScheme) {
         id = theme.id
@@ -44,7 +47,7 @@ private struct Drawing {
     }
 
     /// From the canvas (0) to the colour of the stands (1); below 0, towards black.
-    private func tone(_ by: Double) -> Color { canvas.mix(with: by < 0 ? .black : stands, by: abs(by), in: .device) }
+    func tone(_ by: Double) -> Color { canvas.mix(with: by < 0 ? .black : stands, by: abs(by), in: .device) }
 
     // MARK: The stands
 

@@ -90,8 +90,8 @@ private nonisolated struct ArenaDrawing {
     func draw() {
         switch picture.layer {
         case .stadium: stadium()
-        case .crowd: crowd(up: false)
-        case .standing: crowd(up: true)
+        case .crowd: turned { people(calm: 0.26, size: 1.12) }
+        case .standing: turned { people(calm: 0, size: 1.5, up: 3.4) }
         }
     }
 
@@ -168,6 +168,7 @@ private nonisolated struct ArenaDrawing {
                 if !small { stroke(tier.stairs.cgPath, paint.tone(-0.12), Bowl.stair, dash: [1.4, 3], phase: -3) }
             }
             if !small { for tier in tiers { stroke(tier.doors.cgPath, paint.tone(-0.68), 11) } }
+            people(calm: 0.42, size: 1)
             floor()
             roof(solid)
         }
@@ -177,15 +178,15 @@ private nonisolated struct ArenaDrawing {
         fill(bowl.outline(Bowl.wall + 2).cgPath, ArenaPaint.Ink.white.cg(0.88))
         fill(bowl.outline(Bowl.wall).cgPath, paint.wall.cg())
         let pit = bowl.outline(0).cgPath
-        fill(pit, paint.surround.cg())
-        let u = 1 / bowl.scale, w = Bowl.court.width / 2 * u, h = Bowl.court.height / 2 * u, side = 0.75 * w, service = 0.539 * h
+        fill(pit, paint.surround.mix(.black, 0.12).cg())
+        let u = 1 / bowl.scale, w = Bowl.court.width / 2 * u * Arena.courtSize, h = Bowl.court.height / 2 * u * Arena.courtSize, side = 0.75 * w, service = 0.539 * h
         fill(CGPath(rect: CGRect(x: -w, y: -h, width: 2 * w, height: 2 * h), transform: nil), paint.court.mix(.white, 0.06).cg())
         // The shade of the stands on it.
         var move = moved(9 * points, 17 * points)
         if let sun = pit.copy(using: &move) { fill(pit.subtracting(sun), ArenaPaint.Ink.black.cg(0.26)) }
 
         let lines = CGMutablePath(), white = ArenaPaint.Ink.white.cg(paint.night ? 0.88 : 0.97)
-        let line = (points < 0.2 ? 0.9 : points < 0.4 ? 1.3 : 1.9 * max(1, points / 0.7)) / points * u
+        let line = (points < 0.2 ? 0.7 : points < 0.4 ? 1 : 1.9 * max(1, points / 0.7)) / points * u
         lines.addRect(CGRect(x: -w, y: -h, width: 2 * w, height: 2 * h))
         for x in [-side, side] { lines.addLines(between: [CGPoint(x: x, y: -h), CGPoint(x: x, y: h)]) }
         for y in [-service, service] { lines.addLines(between: [CGPoint(x: -side, y: y), CGPoint(x: side, y: y)]) }
@@ -220,21 +221,29 @@ private nonisolated struct ArenaDrawing {
 
     // MARK: The crowd
 
-    /// Everyone in their seats; or everyone on their feet, for the wave.
-    private func crowd(up: Bool) {
-        turned {
-            // Under the roof, nobody shows.
-            let seats = CGMutablePath()
-            bowl.tiers.forEach { seats.addPath($0.floor.cgPath) }
-            clipped(seats, evenOdd: false) {
-                let people = paint.people.map { _ in CGMutablePath() }
-                let covered = covered()
-                for seat in bowl.seats where seat.luck > 0.04 && !covered(seat) {
-                    let r = seat.radius * (up ? 1.45 : 1.05), x = seat.x + (up ? seat.out.dx * 3.4 : 0), y = seat.y + (up ? seat.out.dy * 3.4 : 0)
-                    people[seat.person].addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
-                }
-                for (path, ink) in zip(people, paint.people) { fill(path, ink.mix(paint.stands, up ? 0.22 : 0.42).cg()) }
+    /// Everyone in their seats, `calm` in the colour of the stands; or on their feet, for the wave. In a small picture there
+    /// are fewer people, as large as they must be to be seen as people.
+    private func people(calm: Double, size: Double, up: Double = 0) {
+        // Under the roof, nobody shows.
+        let seats = CGMutablePath(), covered = covered(), unit = bowl.scale * points
+        bowl.tiers.forEach { seats.addPath($0.floor.cgPath) }
+        clipped(seats) {
+            let people = paint.people.map { _ in CGMutablePath() }
+            let apart = 1.5 / unit, least = 0.55 / unit
+            var taken: [SIMD2<Int32>: [CGPoint]] = [:]
+            /// Whether nobody is near.
+            func free(_ x: Double, _ y: Double) -> Bool {
+                guard apart > 7 else { return true }
+                let cell = SIMD2(Int32((x / apart).rounded(.down)), Int32((y / apart).rounded(.down)))
+                for dx in -1...1 { for dy in -1...1 where taken[cell &+ SIMD2(Int32(dx), Int32(dy))]?.contains(where: { hypot($0.x - x, $0.y - y) < apart }) == true { return false } }
+                taken[cell, default: []].append(CGPoint(x: x, y: y))
+                return true
             }
+            for seat in bowl.seats where !covered(seat) && free(seat.x, seat.y) {
+                let r = max(seat.radius, least) * size, x = seat.x + seat.out.dx * up, y = seat.y + seat.out.dy * up
+                people[seat.person].addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
+            }
+            for (path, ink) in zip(people, paint.people) { fill(path, ink.mix(paint.stands, calm).cg()) }
         }
     }
 
@@ -248,7 +257,7 @@ private nonisolated struct ArenaDrawing {
     /// How far from the pit the roof starts: it covers the last rows.
     private var roofEdge: Double {
         let rows = bowl.tiers.reduce(0) { $0 + $1.rows.count }
-        return (bowl.tiers.last?.rows.last ?? 0) - (rows > 6 ? 3 : rows > 3 ? 1.6 : 1) * 8.8
+        return (bowl.tiers.last?.rows.last ?? 0) - (rows > 6 ? 2.4 : 0.7) * 8.8
     }
     /// How far a side roof goes, from the net, in heights of the pit.
     private static let sideRoof = 0.36

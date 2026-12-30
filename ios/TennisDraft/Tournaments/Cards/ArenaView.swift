@@ -9,8 +9,6 @@ struct ArenaPlace: Equatable {
     let x: Double
     var y: Double
     var fromMiddle = false
-    /// Cut by the edges of the card, or whole and over them.
-    var cut = false
 
     /// What the turned arena takes, on each side of its centre.
     var reach: CGSize { Self.reach(arena, points, degrees) }
@@ -25,12 +23,12 @@ struct ArenaPlace: Equatable {
     }
 }
 
-/// An arena in its place, with its crowd when it is being played. Put it in a layer as wide as the card.
+/// An arena in its place, with its crowd: quiet, and bright when it is being played. Put it in a layer as wide as the card.
 struct ArenaView: View {
     let place: ArenaPlace
     /// Moved to another place for now: the same picture, never drawn again.
     var from: ArenaPlace?
-    /// The seats are taken.
+    /// It is being played: everyone is there, in the light.
     var full = false
     /// The crowd does a wave now and then.
     var lively = false
@@ -38,7 +36,7 @@ struct ArenaView: View {
 
     var body: some View {
         GeometryReader { card in
-            let part = part(card.size.width), centre = centre(place, card.size.width), start = from.map { self.centre($0, card.size.width) } ?? centre
+            let part = part, centre = centre(place, card.size.width), start = from.map { self.centre($0, card.size.width) } ?? centre
             let court = UnitPoint(x: -part.minX / part.width, y: -part.minY / part.height)
             ZStack {
                 ArenaLayer(picture: picture(.stadium, part))
@@ -61,16 +59,11 @@ struct ArenaView: View {
         ArenaPicture(arena: place.arena, night: scheme == .dark, layer: layer, points: place.points, degrees: place.degrees, part: part)
     }
 
-    /// What there is to draw: nothing beyond the edges that cut it.
-    private func part(_ width: Double) -> CGRect {
+    /// What there is to draw.
+    private var part: CGRect {
         let reach = place.reach, half = (place.arena.half.width + place.arena.half.height) * place.points, edge = 10 + 24 * place.points
         var box = CGRect(x: -min(half, reach.width * 1.12) - edge, y: -min(half, reach.height * 1.12) - edge, width: 0, height: 0)
         box.size = CGSize(width: -2 * box.minX, height: -2 * box.minY)
-        if place.cut {
-            let left = place.fromMiddle ? -width / 2 : -.infinity, right = place.fromMiddle ? width / 2 : place.x
-            let minX = max(box.minX, left), minY = max(box.minY, -place.y)
-            box = CGRect(x: minX, y: minY, width: min(box.maxX, right) - minX, height: box.maxY - minY)
-        }
         return box.integral
     }
 }
@@ -91,7 +84,8 @@ private struct ArenaLayer: View {
     }
 }
 
-/// The people. They come in all around the bowl when it goes live; now and then a wave goes round.
+/// The people of a live tournament, over the quiet ones of the picture. They light up all around the bowl when it goes live;
+/// now and then a wave goes round.
 private struct Crowd: View {
     let picture: (ArenaPicture.Layer) -> ArenaPicture
     let full: Bool
@@ -102,7 +96,7 @@ private struct Crowd: View {
 
     var body: some View {
         ZStack {
-            // Coming in, seat after seat; with Reduce Motion, all at once.
+            // One after the other; with Reduce Motion, all at once.
             if full {
                 ArenaLayer(picture: picture(.crowd)).transition(reduceMotion ? .opacity : AnyTransition(ComingIn()))
             }
@@ -180,7 +174,7 @@ struct ArenaPressStyle: ButtonStyle {
 
 // MARK: - What changed since the last look
 
-/// Whether the crowd is in and the lights are on, as last seen on this phone: a card that comes on screen starts from
+/// Whether the crowd is bright and the lights are on, as last seen on this phone: a card that comes on screen starts from
 /// there, and moves to how it is now.
 struct ArenaMood: Equatable {
     var full: Bool
@@ -208,7 +202,7 @@ extension EnvironmentValues {
     @Entry var pageArena: ArenaScene?
     /// How far down a page's title starts, under the bars.
     @Entry var headerTop: CGFloat = 34
-    @Entry var openedFrom = ArenaCard.Size.regular
+    @Entry var openedFrom = ArenaPlace.Size.regular
     /// The lights are down there; nil when no card says it.
     @Entry var openedOver: Bool?
     /// The list of the whole year.
@@ -218,19 +212,18 @@ extension EnvironmentValues {
 extension View {
     /// The page opened from a card has the card's arena at its top.
     @ViewBuilder func arenaPage(_ tournament: Tournament) -> some View {
-        if let variant = CardVariant.current { modifier(ArenaPage(tournament: tournament, variant: variant)) } else { self }
+        if CardVariant.current != nil { modifier(ArenaPage(tournament: tournament)) } else { self }
     }
 }
 
 private struct ArenaPage: ViewModifier {
     let tournament: Tournament
-    let variant: CardVariant
     @Environment(\.openedFrom) private var opened
     @Environment(\.openedOver) private var over
 
     func body(content: Content) -> some View {
-        let place = ArenaPlace.page(tournament, variant)
-        var card = ArenaPlace.of(tournament, variant, opened)
+        let place = ArenaPlace.page(tournament)
+        var card = ArenaPlace.of(tournament, opened)
         card.y += card.over
         return content
             .environment(\.pageArena, ArenaScene(place: place, card: card, full: tournament.status == .live, dark: over ?? (tournament.status == .finished)))
@@ -263,7 +256,7 @@ struct ArenaHeader: View {
             let width = page.size.width, fall = width * tan(14 * .pi / 180), grow = width / (width - 2 * Space.card)
             ZStack(alignment: .topLeading) {
                 theme.wall(scheme).clipShape(Ground(wall: wall + 36, fall: fall))
-                (CardVariant.current?.isClean == true ? theme.ground(scheme) : theme.court(scheme)).clipShape(Ground(wall: wall, fall: fall))
+                theme.ground(scheme).clipShape(Ground(wall: wall, fall: fall))
                 ArenaView(place: scene.place, from: landed || reduceMotion ? nil : scene.card, full: scene.full, lively: scene.full)
                     .frame(width: width - 2 * Space.card, height: 300)
                     .scaleEffect(grow, anchor: .topLeading)
@@ -271,8 +264,15 @@ struct ArenaHeader: View {
             .colorMultiply(Color(white: scene.dark ? 0.58 : 1))
             .onAppear { land() }
             // On the way back it goes to its card first: there is only one of it while the page fades.
-            .background { Leaving(leaves: { withAnimation(.easeOut(duration: 0.04)) { landed = false } }, stays: land) }
+            .background { Leaving(leaves: leave, stays: land) }
         }
+    }
+
+    /// At once: the card is already coming in over it.
+    private func leave() {
+        var now = Transaction(animation: nil)
+        now.disablesAnimations = true
+        UIView.performWithoutAnimation { withTransaction(now) { landed = false } }
     }
 
     private func land() { withAnimation(.spring(duration: 0.7, bounce: 0.12)) { landed = true } }

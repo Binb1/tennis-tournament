@@ -13,9 +13,12 @@ nonisolated struct Arena: Hashable {
     var roof = Roof.none
 
     /// The same for every stadium: with more rows, it is a bigger one.
-    static let scale = 0.74
+    static let scale = 0.86
+    /// The size of the court, 1 when it fills its bowl. Smaller, it has real ground around it, more behind its baselines than
+    /// at its sides.
+    static let courtSize = UserDefaults.standard.string(forKey: "court") == "c1" ? 0.82 : 0.7
 
-    /// From its centre to its outer edge, upright, for a court 212 points wide.
+    /// From its centre to its outer edge, upright, in the points of `Bowl`.
     var half: CGSize {
         let walk = tiers.count > 2 ? 9.0 : 14
         let depth = 13 + tiers.reduce(0) { $0 + Double($1.rows) * 8.8 + 3 } + walk * Double(tiers.count - 1) + Bowl.rim

@@ -60,20 +60,14 @@ struct TournamentCard: View {
     var toPick: Round?
     /// The first card of the list, when there is something to do in it.
     var prominent = false
-    /// Far ahead, or over.
-    var slim = false
     @Environment(\.theme) private var playerTheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         #if DEBUG
-        if let variant = CardVariant.current {
-            let hero = variant.hasHero && prominent && toPick != nil
-            let facts = CardFacts(tournament, list: list, now: now, toPick: toPick)
-            Group {
-                if variant.isClean { StadiumCard(variant: variant, facts: facts, hero: hero) } else { ArenaCard(variant: variant, facts: facts, size: hero ? .hero : slim ? .slim : .regular) }
-            }
-            .environment(\.theme, tournament.court ?? playerTheme)
+        if CardVariant.current != nil {
+            StadiumCard(facts: CardFacts(tournament, list: list, now: now, toPick: toPick), hero: prominent && toPick != nil)
+                .environment(\.theme, tournament.court ?? playerTheme)
         } else {
             card
         }
@@ -187,7 +181,7 @@ extension View {
     @ViewBuilder func zoomSource(_ id: UUID, in space: Namespace.ID) -> some View {
         #if DEBUG
         // Cutting it to the card would cut the stadium that goes over its edge.
-        if let variant = CardVariant.current, variant != .s1 { matchedTransitionSource(id: id, in: space) } else { matchedTransitionSource(id: id, in: space) { $0.clipShape(.card) } }
+        if CardVariant.current != nil { matchedTransitionSource(id: id, in: space) } else { matchedTransitionSource(id: id, in: space) { $0.clipShape(.card) } }
         #else
         matchedTransitionSource(id: id, in: space) { $0.clipShape(.card) }
         #endif
@@ -197,7 +191,7 @@ extension View {
     /// `over`: the lights are down there for me.
     @ViewBuilder func openedFrom(live: Bool = false, hero: Bool = false, over: Bool) -> some View {
         #if DEBUG
-        environment(\.openedFrom, live ? .live : hero && CardVariant.current?.hasHero == true ? .hero : .regular).environment(\.openedOver, over)
+        environment(\.openedFrom, live ? .live : hero && CardVariant.current != nil ? .hero : .regular).environment(\.openedOver, over)
         #else
         self
         #endif

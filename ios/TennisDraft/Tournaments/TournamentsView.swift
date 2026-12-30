@@ -79,7 +79,7 @@ struct TournamentsView: View {
         let nextMonth = Calendar.current.date(byAdding: .month, value: 1, to: now) ?? now
         ForEach(months.filter { wholeYear || $0.start <= nextMonth }, id: \.start) { month in
             Section {
-                ForEach(month.list) { card($0, list, now: now, slim: month.start > nextMonth).onCourtRow() }
+                ForEach(month.list) { card($0, list, now: now).onCourtRow() }
             } header: {
                 CourtHeader(month.title)
             }
@@ -114,9 +114,9 @@ struct TournamentsView: View {
         }
     }
 
-    private func card(_ tournament: Tournament, _ list: TournamentList, now: Date, toPick: Round? = nil, prominent: Bool = false, slim: Bool = false) -> some View {
+    private func card(_ tournament: Tournament, _ list: TournamentList, now: Date, toPick: Round? = nil, prominent: Bool = false) -> some View {
         NavigationLink(value: Zoomed(tournament: tournament)) {
-            TournamentCard(tournament: tournament, list: list, now: now, toPick: toPick, prominent: prominent, slim: slim)
+            TournamentCard(tournament: tournament, list: list, now: now, toPick: toPick, prominent: prominent)
         }
         .cardPress()
         .zoomSource(tournament.id, in: zoom)
@@ -169,7 +169,7 @@ private struct PastTournamentsView: View {
     @ViewBuilder private func row(_ tournament: Tournament) -> some View {
         #if DEBUG
         if CardVariant.current != nil {
-            NavigationLink(value: tournament) { TournamentCard(tournament: tournament, list: list, now: .now, slim: true) }.buttonStyle(.pressable).onCourtRow()
+            NavigationLink(value: tournament) { TournamentCard(tournament: tournament, list: list, now: .now) }.buttonStyle(.pressable).onCourtRow()
         } else {
             TournamentRow(tournament: tournament, list: list, now: .now)
         }

@@ -1,25 +1,12 @@
 #if DEBUG
 import SwiftUI
 
-/// EXPERIMENT: the tournament card as its stadium seen from above. Launch with `-cards s1` to `s3` or `x1` to `x3`; without it, the
-/// card of today. `-cardStates 1` to `4` shows a page of samples instead of the real list, `5` samples that change after a
-/// few seconds, `7` the longest names. `-cardYear 1` shows the whole year as cards with the card of today too, to compare.
+/// EXPERIMENT: the tournament card in glass, with its whole stadium on it, seen from above. Launch with `-cards x2`; without
+/// it, the card of today. `-court c1` or `c2` sets the size of the court in its bowl, `-bg g1` to `g5` the background of the
+/// app (`g0` is today's). `-cardStates 1` to `4` shows a page of samples instead of the real list, `5` samples that change
+/// after a few seconds, `7` the longest names. `-cardYear 1` shows the whole year with the card of today too, to compare.
 enum CardVariant: String {
-    /// The end of the stadium comes in from the side; a Grand Slam's lies across the top of its card.
-    case s1
-    /// The whole stadium, lying on the card and over its edge.
-    case s2
-    /// s2, and the next pick is a large card with its countdown.
-    case s3
-    /// s3 as clean cards: a deep ground with a bright edge, the date in its own column.
-    case x1
-    /// x1 in tinted Liquid Glass.
     case x2
-    /// x1 with the words of the large cards on a plate of glass.
-    case x3
-
-    var isClean: Bool { self == .x1 || self == .x2 || self == .x3 }
-    var hasHero: Bool { self == .s3 || isClean }
 
     static let current = UserDefaults.standard.string(forKey: "cards").flatMap(CardVariant.init)
     static let samplesPage = UserDefaults.standard.integer(forKey: "cardStates")
@@ -66,9 +53,6 @@ struct CardFacts {
 
     var name: String { tournament.shortName }
     var category: String { tournament.test ? String(localized: .tournamentsTest) : tournament.category.label }
-    var date: String { tournament.startsAt?.formatted(.dateTime.day().month(.abbreviated)) ?? String(localized: .commonDateTbd) }
-    /// "🇫🇷  23 May · Grand Slam".
-    var datedPlace: String { [tournament.flag, "\(date) · \(category)"].compactMap { $0 }.joined(separator: "  ") }
 
     /// Where I stand, in a word or two; nil when only the date matters.
     var status: String? {
@@ -150,48 +134,5 @@ struct CardChip: ViewModifier {
             .background { shape.fill(asked ? AnyShapeStyle(.ball) : AnyShapeStyle(.black.opacity(0.3))) }
             .overlay { shape.strokeBorder(.white.opacity(0.18), lineWidth: 0.75) }
     }
-}
-
-/// What to do in yellow, or where I am.
-struct CardChips: View {
-    let facts: CardFacts
-    /// Beside a picture there is no room for the round.
-    var short = false
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        AdaptiveStack(spacing: 8) {
-            if let status = facts.status {
-                switch facts.moment {
-                case .toPick(let round):
-                    let left = facts.left(round)
-                    Text(status).modifier(CardChip(asked: true)).layoutPriority(1)
-                    ViewThatFits(in: .horizontal) {
-                        if !short { Text("\(roundName(round.name)) · \(left)") }
-                        Text(left)
-                    }
-                    .rolling(left, down: true).modifier(CardChip())
-                case .join:
-                    Text(status).modifier(CardChip(asked: true))
-                default:
-                    HStack(spacing: 7) {
-                        if case .inPlay = facts.moment { LiveDot() } else if case .live = facts.moment { LiveDot() }
-                        if typeSize.isAccessibilitySize {
-                            Text(whole)
-                        } else {
-                            ViewThatFits(in: .horizontal) {
-                                Text(whole)
-                                if case .picked(let round) = facts.moment, let player = facts.player { Text("\(player) · \(facts.left(round))") }
-                                Text(facts.player ?? status).minimumScaleFactor(0.75)
-                            }
-                        }
-                    }
-                    .modifier(CardChip())
-                }
-            }
-        }
-    }
-
-    private var whole: String { [facts.player, facts.status].compactMap { $0 }.joined(separator: " · ") }
 }
 #endif

@@ -135,7 +135,7 @@ private struct LiveCard: View {
 
     var body: some View {
         #if DEBUG
-        if let variant = CardVariant.current { arena(variant) } else { card }
+        if CardVariant.current != nil { arena } else { card }
         #else
         card
         #endif
@@ -143,10 +143,10 @@ private struct LiveCard: View {
 
     #if DEBUG
     /// EXPERIMENT: its whole stadium, full, over where I stand.
-    private func arena(_ variant: CardVariant) -> some View {
+    private var arena: some View {
         let playing = store.detail?.matches.contains { $0.status == .live } == true
         let over = store.detail.map { $0.me != nil && !$0.alive } == true
-        return ArenaLiveCard(tournament: tournament, variant: variant, over: over) {
+        return ArenaLiveCard(tournament: tournament, over: over) {
             if let round = store.detail?.roundInPlay {
                 HStack(spacing: 7) {
                     if playing { LiveDot() }
