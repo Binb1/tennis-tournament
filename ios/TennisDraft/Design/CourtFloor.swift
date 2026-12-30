@@ -18,6 +18,10 @@ struct CourtFloor: View {
     private var image: UIImage {
         let key = "\(theme.id) \(scheme) \(wall)" as NSString
         if let image = Self.images.object(forKey: key) { return image }
+        if let image = CourtArt.image(theme, scheme) {
+            Self.images.setObject(image, forKey: key)
+            return image
+        }
         let screen = UIScreen.main
         let renderer = ImageRenderer(content: Canvas { draw(in: $0, $1) }.frame(width: screen.bounds.width, height: screen.bounds.height))
         renderer.scale = screen.scale

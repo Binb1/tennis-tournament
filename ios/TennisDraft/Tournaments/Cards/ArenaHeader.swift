@@ -81,8 +81,10 @@ struct ArenaHeader: View {
             var place = scene.place
             if bar > 0 { place.y += (bar - ArenaScene.bars) / grow }
             return ZStack(alignment: .topLeading) {
-                theme.wall(scheme).clipShape(Ground(wall: wall + 36, fall: fall))
-                theme.ground(scheme).clipShape(Ground(wall: wall, fall: fall))
+                if !CourtArt.isOn {
+                    theme.wall(scheme).clipShape(Ground(wall: wall + 36, fall: fall))
+                    theme.ground(scheme).clipShape(Ground(wall: wall, fall: fall))
+                }
                 ArenaView(place: place, from: landed || reduceMotion ? nil : scene.card, full: scene.mood.full)
                     .frame(width: width - 2 * Space.card, height: 300)
                     .scaleEffect(grow, anchor: .topLeading)

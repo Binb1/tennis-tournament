@@ -25,7 +25,7 @@ struct Court: View {
     @ViewBuilder private func print(_ scroll: ScrollOffset) -> some View {
         if let arena {
             ArenaHeader(scene: arena, bar: scroll.inset, wall: scroll.wall)
-        } else {
+        } else if !CourtArt.isOn {
             CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
         }
     }
