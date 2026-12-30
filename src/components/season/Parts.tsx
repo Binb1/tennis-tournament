@@ -1,0 +1,75 @@
+import type { ReactNode } from "react"
+
+import { arena, type Crowd } from "@/components/season/arena"
+import type { Court, SeasonTournament } from "@/components/season/season"
+import { CategoryBadge } from "@/components/court/PointsStake"
+import { categoryOf, type Category } from "@/lib/scoring"
+import { cn } from "@/lib/utils"
+
+const SMALL_COURTS: Record<Court, string> = {
+  australia: "#2f87c6",
+  sunshine: "#5b7bd3",
+  clay: "#c4552d",
+  grass: "#4b8a3a",
+  summer: "#3a68ad",
+  asia: "#7d5cc6",
+  indoor: "#5a6a93",
+}
+
+/** Drawn once for each size and crowd. */
+const drawings = new Map<string, string>()
+function drawing(t: SeasonTournament, state: Crowd, width: number) {
+  const key = `${t.id} ${state} ${width}`
+  let url = drawings.get(key)
+  if (!url) drawings.set(key, (url = `data:image/svg+xml,${encodeURIComponent(arena(t.theme ?? t.id, { state, width, court: SMALL_COURTS[t.court] }))}`))
+  return url
+}
+
+/**
+ * The stadium of a tournament, lying on its card like an object: turned a little, with its shadow. The big ones lean
+ * left, the small ones on the right of a card lean right, as in the app.
+ */
+export function Arena({ t, state = "day", width, big = false, className }: { t: SeasonTournament; state?: Crowd; width: number; big?: boolean; className?: string }) {
+  return (
+    <img
+      src={drawing(t, state, width)}
+      width={width}
+      alt=""
+      draggable={false}
+      className={cn("pointer-events-none max-w-none select-none", big ? "-rotate-8 drop-shadow-[0_12px_12px_rgb(10_6_20/0.45)]" : "rotate-16 drop-shadow-[0_5px_5px_rgb(10_6_20/0.45)]", className)}
+    />
+  )
+}
+
+/** The site's category badge, at the size of this page. */
+export function Badge({ category, short = false, className }: { category: Category; short?: boolean; className?: string }) {
+  return <CategoryBadge category={category} short={short && category !== "grand_slam"} className={cn("rounded-[7px] py-[3px] font-sans text-[13px] leading-none tracking-[0.06em]", className)} />
+}
+
+/** A category and how many tournaments it has: "250" in its colour, then the number. */
+export function BadgeCount({ category, count }: { category: Category; count: number }) {
+  const { label } = categoryOf(category)
+  return (
+    <span className="inline-flex rounded-[7px] bg-ink/45" aria-label={`${count} ${label}`} role="img">
+      <Badge category={category} short />
+      <span className="min-w-6 px-1.5 text-center text-[13px] leading-[19px] font-bold tabular-nums">{count}</span>
+    </span>
+  )
+}
+
+export function Ball({ className }: { className?: string }) {
+  return <span aria-hidden="true" className={cn("block size-4 shrink-0 rounded-full border-2 border-ink bg-ball", className)} />
+}
+
+/** A block of the page, with its heading. */
+export function Block({ title, aside, className, children }: { title: string; aside?: ReactNode; className?: string; children: ReactNode }) {
+  return (
+    <section className={cn("mb-9", className)}>
+      <div className="mb-3 flex items-center gap-3">
+        <h2 className="type-head">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  )
+}
