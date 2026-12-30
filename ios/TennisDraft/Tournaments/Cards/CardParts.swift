@@ -1,30 +1,18 @@
 import SwiftUI
 
-/// The ground of a card: a slab of glass in the court's colour, deep enough for white words, with a bright edge where the
-/// light falls on it, and its shadow on the page.
+/// The ground of a card: a slab in the court's colour, deep enough for white words, with a bright edge where the light falls
+/// on it, and its shadow on the page. (Real glass under it looks the same on this calm background, and makes scrolling twice
+/// as heavy.)
 struct CardSurface: View {
     var light = Color.white
     @Environment(\.theme) private var theme
     @Environment(\.cardScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var opaque
 
     var body: some View {
-        let ground = theme.ground(scheme)
-        ZStack {
-            if opaque {
-                RoundedRectangle.card.fill(ground)
-            } else {
-                // The page under it, bent and lit by the glass, takes the court's colour before the colour itself goes over
-                // it: a blue floor under a red card gives a deeper red, never brown or grey.
-                Color.clear.glassEffect(.clear, in: .card)
-                RoundedRectangle.card.fill(theme.court(scheme)).blendMode(.color)
-                RoundedRectangle.card.fill(ground).opacity(0.74)
-            }
-            RoundedRectangle.card.fill(light).blendMode(.multiply)
-            BrightEdge(shape: .card, width: 1.5, strength: 0.9)
-        }
-        .compositingGroup()
-        .shadow(color: .black.opacity(0.35), radius: 9, y: 5)
+        RoundedRectangle.card.fill(theme.ground(scheme))
+            .colorMultiply(light)
+            .shadow(color: .black.opacity(0.35), radius: 9, y: 5)
+            .overlay { BrightEdge(shape: .card, width: 1.5, strength: 0.9) }
     }
 }
 

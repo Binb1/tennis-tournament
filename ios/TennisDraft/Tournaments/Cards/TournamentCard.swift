@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A tournament as a card of glass, with its whole stadium lying on it. On the left one figure, then
+/// A tournament as a card of its court's colour, with its whole stadium lying on it. On the left one figure, then
 /// the name and one line, always at the same place; the stadium is on the right, or over the words when it is large.
 struct TournamentCard: View {
     private let facts: CardFacts
