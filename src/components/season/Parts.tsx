@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react"
 
 import { arena, type Crowd } from "@/components/season/arena"
 import type { SeasonTournament } from "@/components/season/season"
+import { TEXT } from "@/components/season/texts"
 import { CategoryBadge } from "@/components/court/PointsStake"
 import { categoryOf, type Category } from "@/lib/scoring"
 import { cn } from "@/lib/utils"
@@ -79,6 +80,22 @@ export function LevelCount({ category, count }: { category: Category; count: num
   )
 }
 
+/** The dot of what is being played: the ring round it breathes. */
+export function Dot({ className }: { className?: string }) {
+  return <span aria-hidden="true" className={cn("before:animate-breathe relative m-1 block size-2.5 shrink-0 rounded-full bg-ball before:absolute before:-inset-1 before:rounded-full before:bg-ball/50", className)} />
+}
+
+/** "On now": the one solid yellow mark of the page, beside the main action. Too low and too small for a button. */
+export function OnNow({ className }: { className?: string }) {
+  return (
+    <span className={cn("flex h-[1.375rem] w-fit shrink-0 items-center gap-1.5 rounded-full bg-ball pr-2.5 pl-2 font-sans text-[0.8125rem] leading-none font-semibold whitespace-nowrap text-ink", className)}>
+      <span aria-hidden="true" className="animate-breathe size-[7px] rounded-full bg-ink" />
+      {TEXT.onNow}
+    </span>
+  )
+}
+
+/** Today, on the line of the season. */
 export function Ball({ className }: { className?: string }) {
   return <span aria-hidden="true" className={cn("block size-4 shrink-0 rounded-full border-2 border-ink bg-ball", className)} />
 }

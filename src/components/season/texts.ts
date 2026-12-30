@@ -35,8 +35,12 @@ export const TEXT = {
   points: (n: number) => count(n, "point", "points"),
   rank: (rank: number) => ordinal(rank),
   ofPlayers: (n: number) => `of ${count(n, "player", "players")}`,
-  behind: (n: number, name: string) => `${n} behind ${name}`,
-  ahead: "Number 1",
+  /** `n`: my points less those of the other. */
+  gap: (n: number, name: string) => (n === 0 ? `Level with ${name}` : `${count(Math.abs(n), "point", "points")} ${n < 0 ? "behind" : "ahead of"} ${name}`),
+  playedOf: (n: number, all: number) => `${n} of ${all}`,
+  playedWhat: "tournaments",
+  played: "played",
+  seasonSpoken: (first: string, last: string, n: number, all: number) => `The season, from ${first} to ${last}: ${n} of ${all} tournaments played`,
 
   tournaments: (n: number) => count(n, "tournament", "tournaments"),
   alreadyPlayed: "Already played",
@@ -44,6 +48,7 @@ export const TEXT = {
   joinedCount: (n: number) => `${n} joined`,
   now: "Now",
   onNow: "On now",
+  from: (day: string) => `From ${day}`,
   outIn: (round: number, rounds: number) => `Out in ${["the final", "the semis", "the quarters"][rounds - round] ?? `round ${round}`}`,
   last: "Last one standing",
   joined: "Joined",
@@ -71,9 +76,9 @@ export const TEXT = {
 /** How a tournament ended for me. */
 export const resultOf = (t: SeasonTournament) => (t.outIn ? TEXT.outIn(t.outIn, roundsOf(t)) : TEXT.last)
 
-/** One line: where I stand in a tournament. `run`: the one being played. */
+/** Where I stand in a tournament. `run`: the one I play. */
 export function stateOf(t: SeasonTournament, today: string, run?: Run) {
-  if (t.id === run?.id) return run.moment === "out" ? TEXT.outIn(run.round, roundsOf(t)) : TEXT.onNow
+  if (t.id === run?.id) return run.moment === "out" ? TEXT.outIn(run.round, roundsOf(t)) : TEXT.joined
   if (t.points !== undefined) return resultOf(t)
   if (t.end < today) return TEXT.skipped
   return t.joined ? TEXT.joined : TEXT.notJoined

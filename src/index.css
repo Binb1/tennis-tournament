@@ -854,8 +854,11 @@
   background-image: none;
   box-shadow: none;
 }
-@utility tile-now {
-  box-shadow: inset 0 0 0 2px var(--color-chalk), 0 6px 16px -4px rgb(10 8 24 / 0.5);
+/* What is on now: its rim is ball yellow, the same all round. */
+@utility rim-ball {
+  --rim: var(--color-ball);
+  --rim-top: 100%;
+  --rim-share: 100%;
 }
 
 /* A card springs down a little under the finger. */
@@ -945,6 +948,17 @@
   }
   &:active {
     background-color: rgb(255 255 255 / 0.2);
+  }
+}
+
+/* The dot of what is on now, as in the app. */
+@keyframes breathe {
+  to { opacity: 0.4; }
+}
+@utility animate-breathe {
+  animation: breathe 0.9s ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 

@@ -6,8 +6,8 @@ import { MonthList } from "@/components/season/MonthList"
 import { NextPick } from "@/components/season/NextPick"
 import { Arena } from "@/components/season/Parts"
 import { PlayerPicker } from "@/components/season/PlayerPicker"
-import { PointsBar } from "@/components/season/PointsBar"
 import { crowdOf, roundsOf, slab, type Choice, type Run, type SeasonTournament, type Standing } from "@/components/season/season"
+import { SeasonLine } from "@/components/season/SeasonLine"
 import { Sheet } from "@/components/season/Sheet"
 import { TEXT } from "@/components/season/texts"
 import { ThisWeek } from "@/components/season/ThisWeek"
@@ -95,7 +95,7 @@ export function SeasonPage({ all, today, run, me, choices, used, onPick, onJoin,
           {run && playing && <NextPick t={playing} run={run} mainButton={mainButton} onPick={() => open("players")} onOpen={() => open(playing.id)} />}
         </div>
         <ThisWeek all={all} today={today} onOpen={open} />
-        <PointsBar all={all} me={me} />
+        <SeasonLine all={all} today={today} me={me} />
         <Year>
           {(view) =>
             view === "list" ? (

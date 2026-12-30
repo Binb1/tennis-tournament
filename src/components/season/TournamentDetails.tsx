@@ -1,5 +1,5 @@
-import { Badge, Ball, Name } from "@/components/season/Parts"
-import { datesOf, isPast, ladder, roundsOf, type Run, type SeasonTournament } from "@/components/season/season"
+import { Badge, Dot, Name, OnNow } from "@/components/season/Parts"
+import { datesOf, isOn, isPast, ladder, roundsOf, type Run, type SeasonTournament } from "@/components/season/season"
 import { resultOf, TEXT } from "@/components/season/texts"
 import { bonusPoints } from "@/lib/scoring"
 import { cn } from "@/lib/utils"
@@ -30,6 +30,7 @@ export function TournamentDetails({ t, run, today, left, mainButton, onPick, onJ
         <p className="type-text mt-2 flex flex-wrap items-center justify-center gap-2">
           <Badge category={t.category} />
           {datesOf(t)}
+          {isOn(t, today) && <OnNow />}
         </p>
       </div>
       {facts && (
@@ -70,7 +71,7 @@ export function YouLeft({ t, className, onUndo }: { t: SeasonTournament; classNa
   )
 }
 
-/** One step per round, as high as its points. Solid: won. The ball: the round I am in. */
+/** One step per round, as high as its points. Solid: won. The dot: the round I am in. */
 function Steps({ t, run }: { t: SeasonTournament; run?: Run }) {
   const rounds = ladder(t)
   const top = Math.max(...rounds)
@@ -83,7 +84,7 @@ function Steps({ t, run }: { t: SeasonTournament; run?: Run }) {
         const here = run && run.moment !== "out" && i + 1 === run.round
         return (
           <li key={i}>
-            {here && <Ball className="mx-auto mb-1" />}
+            {here && <Dot className="mx-auto mb-2" />}
             <span className="type-label block">+{points}</span>
             <span className={cn("my-1.5 block rounded-[5px]", won ? "bg-chalk" : "bg-chalk/25")} style={{ height: 6 + Math.round((points / top) * 58) }} />
             <span className="type-text block" aria-hidden="true">{TEXT.shortRound(i + 1, rounds.length)}</span>

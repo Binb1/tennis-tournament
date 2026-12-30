@@ -46,7 +46,8 @@ export type Run = {
   stake: number
 }
 
-export type Standing = { points: number; rank: number; players: number; first: { name: string; points: number } }
+/** `rank`: none before I have points. `rival`: number 1; or the second one, when I am number 1. */
+export type Standing = { points: number; rank?: number; players: number; rival?: { name: string; points: number } }
 
 export type Choice = { name: string; plays: string }
 
@@ -57,6 +58,8 @@ const format = (iso: string, options: Intl.DateTimeFormatOptions) => date(iso).t
 
 export const dayOf = (iso: string) => String(date(iso).getDate())
 export const monthOf = (iso: string) => format(iso, { month: "long" })
+/** "4 January". */
+export const dayAndMonth = (iso: string) => `${dayOf(iso)} ${monthOf(iso)}`
 export const shortMonth = (iso: string) => format(iso, { month: "short" }).slice(0, 3)
 
 /** "16–22 May", "23 May – 6 Jun": never cut over two lines. */
@@ -70,6 +73,8 @@ export function datesOf({ start, end }: SeasonTournament) {
 
 export const isSlam = (t: SeasonTournament) => t.category === "grand_slam"
 export const isPast = (t: SeasonTournament, today: string) => t.end < today
+/** Being played, by me or not. */
+export const isOn = (t: SeasonTournament, today: string) => t.start <= today && t.end >= today
 /** Now, or in the next 7 days: the rule of the site's "This week". */
 export const isThisWeek = (t: SeasonTournament, today: string) => !isPast(t, today) && date(t.start).getTime() - date(today).getTime() < 7 * 24 * 3600e3
 
@@ -78,9 +83,10 @@ export const roundsOf = (t: SeasonTournament) => t.rounds ?? ROUNDS[t.category]
 /** Points of each round, from the first one. */
 export const ladder = (t: SeasonTournament) => Array.from({ length: roundsOf(t) }, (_, i) => roundPoints(t.category, i + 1, roundsOf(t)))
 
-/** The mood of its stadium, as in the app: everyone is there while I am in it or when I won it; the lights go down when I am out or when it is over. */
+/** The mood of its stadium, as in the app: everyone is there while it is played or when I won it; the lights go down when I am out or when it is over. */
 export function crowdOf(t: SeasonTournament, today: string, run?: Run): Crowd {
-  if (t.id === run?.id) return run.moment === "out" ? "out" : "full"
+  if (t.id === run?.id && run.moment === "out") return "out"
+  if (isOn(t, today)) return "full"
   if (!isPast(t, today)) return "day"
   return t.points !== undefined && !t.outIn ? "full" : "out"
 }
@@ -89,10 +95,12 @@ export function crowdOf(t: SeasonTournament, today: string, run?: Run): Crowd {
 
 export type Month = { key: string; name: string; list: SeasonTournament[]; court: Court }
 
-export function monthsOf(all: SeasonTournament[]): Month[] {
-  const keys = [...new Set(all.map((t) => t.start.slice(0, 7)))].sort()
+/** A tournament is in the month where it starts; while it is played, in this month, even if it started in the one before. */
+export function monthsOf(all: SeasonTournament[], today: string): Month[] {
+  const keyOf = (t: SeasonTournament) => (isOn(t, today) ? today : t.start).slice(0, 7)
+  const keys = [...new Set(all.map(keyOf))].sort()
   return keys.map((key) => {
-    const list = all.filter((t) => t.start.startsWith(key))
+    const list = all.filter((t) => keyOf(t) === key)
     return { key, name: monthOf(`${key}-01`), list, court: mainCourt(list) }
   })
 }
