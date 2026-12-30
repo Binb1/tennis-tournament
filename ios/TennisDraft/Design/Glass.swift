@@ -255,15 +255,11 @@ private struct Rolling<Value: Equatable>: ViewModifier {
 private struct Breathing: ViewModifier {
     let faint: Double
     let duration: Double
-    @State private var out = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        content
-            // Only the opacity rides the endless animation, never a change of layout; and it ends once the view has gone.
-            .animation(out ? .easeInOut(duration: duration).repeatForever(autoreverses: true) : nil) { $0.opacity(out ? faint : 1) }
-            .onAppear { out = !reduceMotion }
-            .onDisappear { out = false }
+        // One breath after the other: an animation that repeats for ever would go on once the view has gone.
+        content.phaseAnimator(reduceMotion ? [1] : [1, faint]) { $0.opacity($1) } animation: { _ in .easeInOut(duration: duration) }
     }
 }
 
