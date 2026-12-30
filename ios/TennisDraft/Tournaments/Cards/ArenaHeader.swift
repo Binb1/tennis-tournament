@@ -81,7 +81,7 @@ struct ArenaHeader: View {
             var place = scene.place
             if bar > 0 { place.y += (bar - ArenaScene.bars) / grow }
             return ZStack(alignment: .topLeading) {
-                if !CourtArt.isOn {
+                if CourtArt.page == nil {
                     theme.wall(scheme).clipShape(Ground(wall: wall + 36, fall: fall))
                     theme.ground(scheme).clipShape(Ground(wall: wall, fall: fall))
                 }

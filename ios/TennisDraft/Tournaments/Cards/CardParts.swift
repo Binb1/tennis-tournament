@@ -12,7 +12,7 @@ struct CardSurface<S: InsettableShape>: View {
     @Environment(\.cardScheme) private var scheme
 
     var body: some View {
-        let slab = shape.fill(theme.ground(scheme)).colorMultiply(light)
+        let slab = ground.colorMultiply(light)
         if raised {
             slab.shadow(color: .black.opacity(0.35), radius: 9, y: 5).overlay { BrightEdge(shape: shape) }
         } else {
@@ -23,6 +23,10 @@ struct CardSurface<S: InsettableShape>: View {
                         .mask(alignment: .top) { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 40) }
                 }
         }
+    }
+
+    @ViewBuilder private var ground: some View {
+        if CourtArt.onCards { CourtArt.card.view(theme, scheme).clipShape(shape) } else { shape.fill(theme.ground(scheme)) }
     }
 }
 

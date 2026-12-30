@@ -25,7 +25,7 @@ struct Court: View {
     @ViewBuilder private func print(_ scroll: ScrollOffset) -> some View {
         if let arena {
             ArenaHeader(scene: arena, bar: scroll.inset, wall: scroll.wall)
-        } else if !CourtArt.isOn {
+        } else if CourtArt.page == nil {
             CourtPrint(crop: .page(bar: scroll.inset, wall: scroll.wall))
         }
     }
@@ -136,8 +136,9 @@ private struct CourtStyle: ViewModifier {
             .overlay(alignment: .bottom) {
                 // Cards are dimmed as they pass under the tab bar: through its glass the names stay readable.
                 Color.clear.frame(height: 0).background(alignment: .top) {
-                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: theme.canvas(scheme).opacity(0.55), location: 0.3)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 100).opacity(inSheet ? 0 : 1)
+                    // Down to the edge of the screen, also from above a button over the page.
+                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: theme.canvas(scheme).opacity(0.55), location: 0.15)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 200).opacity(inSheet ? 0 : 1)
                 }
                 .allowsHitTesting(false).accessibilityHidden(true)
             }

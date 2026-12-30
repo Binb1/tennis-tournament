@@ -18,12 +18,8 @@ struct CourtFloor: View {
     private var image: UIImage {
         let key = "\(theme.id) \(scheme) \(wall)" as NSString
         if let image = Self.images.object(forKey: key) { return image }
-        if let image = CourtArt.image(theme, scheme) {
-            Self.images.setObject(image, forKey: key)
-            return image
-        }
         let screen = UIScreen.main
-        let renderer = ImageRenderer(content: Canvas { draw(in: $0, $1) }.frame(width: screen.bounds.width, height: screen.bounds.height))
+        let renderer = ImageRenderer(content: floor.frame(width: screen.bounds.width, height: screen.bounds.height))
         renderer.scale = screen.scale
         renderer.isOpaque = true
         let image = renderer.uiImage ?? UIImage()
@@ -31,6 +27,10 @@ struct CourtFloor: View {
         return image
     }
     private static let images = { let images = NSCache<NSString, UIImage>(); images.countLimit = 6; return images }()
+
+    @ViewBuilder private var floor: some View {
+        if let art = CourtArt.page { art.view(theme, scheme) } else { Canvas { draw(in: $0, $1) } }
+    }
 
     private func draw(in context: GraphicsContext, _ size: CGSize) {
         // Everywhere the ground around the court has the canvas's hue, but New York's is green on navy: its stands are blue.
