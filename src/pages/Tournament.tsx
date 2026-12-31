@@ -125,9 +125,16 @@ function TournamentView({ id }: { id: string }) {
 
   const joinable = canJoin(tn, data.rounds, now) && !d.myEntry
   const joinButton = (className: string) => (
-    <ChalkButton onClick={join} disabled={joining} className={className}>
-      {joining ? t("tournament.joining") : t("tournament.join")}
-    </ChalkButton>
+    <>
+      <ChalkButton onClick={join} disabled={joining} className={className}>
+        {joining ? t("tournament.joining") : t("tournament.join")}
+      </ChalkButton>
+      {joinError && (
+        <div className="corner-16 bg-(--page) text-left">
+          <ErrorBox message={joinError} />
+        </div>
+      )}
+    </>
   )
   return (
     <AppShell wide>
@@ -143,7 +150,7 @@ function TournamentView({ id }: { id: string }) {
                 <Name className="type-title [--size:2.875rem] lg:[--size:4rem]">{tour.name}</Name>
               </h1>
               <Status tour={tour} drawn={data.players.length > 0} begun={data.rounds.some(d.locked)} now={now} />
-              {joinable && joinButton("hidden px-7 lg:mt-1 lg:inline-flex")}
+              {joinable && <div className="hidden flex-col items-start gap-3 lg:mt-1 lg:flex">{joinButton("px-7")}</div>}
             </div>
           </div>
         </header>
@@ -151,14 +158,13 @@ function TournamentView({ id }: { id: string }) {
         <Tabs value={tab} onChange={setTab} />
         <div className="space-y-4">
           {joinable && tn.status === "live" && d.currentRound && <Note>{t("tournament.lateJoin", { round: roundName(d.currentRound.name) })}</Note>}
-          {joinError && <ErrorBox message={joinError} />}
           {error && <ErrorBox message={error} onRetry={reload} />}
           {tab === "pick" && <MyPick data={data} d={d} onChanged={reload} onPlan={openPlanner} />}
           {tab === "board" && <Board data={data} d={d} uid={uid} now={now} />}
           {tab === "draw" && <Draw data={data} d={d} />}
         </div>
         {/* On a phone it floats over the page, at thumb height. */}
-        {joinable && <div className="sticky bottom-[calc(var(--tabbar)+0.75rem)] z-20 mt-8 flex justify-center lg:hidden">{joinButton("min-h-[52px] px-7 shadow-[0_6px_20px_rgb(0_0_0/0.4)]")}</div>}
+        {joinable && <div className="sticky bottom-[calc(var(--tabbar)+0.75rem)] z-20 mt-8 flex flex-col-reverse items-center gap-3 lg:hidden">{joinButton("min-h-[52px] px-7 shadow-[0_6px_20px_rgb(0_0_0/0.4)]")}</div>}
       </div>
     </AppShell>
   )

@@ -295,6 +295,11 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* The page stays still behind an open window. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
   /* Display face: the wordmark's capitals. Utilities still win. */
   .font-display {
     font-weight: 800;
@@ -522,7 +527,7 @@
   min-height: 44px;
   align-items: center;
   font: 500 1.125rem/1.2 var(--font-sans);
-  color: rgb(255 255 255 / 0.72);
+  color: rgb(255 255 255 / 0.78);
   transition: color 0.15s;
   &:is(:hover, [aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]) {
     color: #fff;

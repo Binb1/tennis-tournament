@@ -49,14 +49,19 @@ function Mine({ p, title, remove, busy, onRemove, children }: { p?: Player; titl
   )
 }
 
+/** The save that is running ("clear", or the id of the player), kept by the page around: it stays as it is until the answer. */
+export type Saving = { saving: string | null; setSaving: (saving: string | null) => void }
+
 /** Search + the draw for one open round. Tap a player to pick him (saved right away). */
 export function PlayerPicker({
   data,
   d,
   round,
+  saving,
+  setSaving,
   onChanged,
   onPicked,
-}: {
+}: Saving & {
   data: Data
   d: Derived
   round: Round
@@ -64,7 +69,6 @@ export function PlayerPicker({
   /** After a successful pick. */
   onPicked?: () => void
 }) {
-  const [saving, setSaving] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [q, setQ] = useState("")
   const [showOut, setShowOut] = useState(false)
@@ -194,9 +198,8 @@ export function PlayerPicker({
 }
 
 /** The player who wins the title: changeable until round 1 locks. */
-export function ChampionPicker({ data, d, onChanged, onPicked }: { data: Data; d: Derived; onChanged: () => Promise<void>; onPicked: () => void }) {
+export function ChampionPicker({ data, d, saving, setSaving, onChanged, onPicked }: Saving & { data: Data; d: Derived; onChanged: () => Promise<void>; onPicked: () => void }) {
   const [q, setQ] = useState("")
-  const [saving, setSaving] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const pid = d.championOf.get(d.myEntry!.id)
 

@@ -121,7 +121,7 @@ function NavItem({ to, children }: { to: string; children: ReactNode }) {
       className={({ isActive }) =>
         cn(
           "inline-flex min-h-11 items-center transition-colors hover:text-white",
-          isActive ? "font-bold" : "font-medium text-white/75",
+          isActive ? "font-bold" : "font-medium text-white/78",
         )
       }
     >

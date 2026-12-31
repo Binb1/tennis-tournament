@@ -137,7 +137,8 @@ function MatchBox({ s, playerById, pick }: { s: Slot; playerById: Map<string, Pl
               {sets.map(([, winner, loser, tie], i) => (
                 <span key={i} className="w-[15px] text-center">
                   {won ? winner : loser}
-                  {!won && tie && <sup className="text-[0.5625rem]">{tie}</sup>}
+                  {/* The tie-break figure goes with the lower number of the set. */}
+                  {tie && Number(won ? winner : loser) < Number(won ? loser : winner) && <sup className="text-[0.5625rem]">{tie}</sup>}
                 </span>
               ))}
             </span>

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react"
 import { ChevronRight } from "lucide-react"
 
 import { Box, ChalkButton, Note, Tag, TextTabs } from "@/components/court/AppShell"
@@ -23,6 +23,8 @@ const familyName = (name: string) => name.trim().split(/\s+/).slice(1).join(" ")
 /** "My picks" tab: the round to pick for on my half of the court, my run, the champion, then what is at stake. */
 export function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived; onChanged: () => Promise<void>; onPlan: () => void }) {
   const [sheet, setSheet] = useState<string | null>(null)
+  const [saving, setSaving] = useState<string | null>(null)
+  const courtButton = useRef<HTMLButtonElement>(null)
   const [view, setView] = useState<"list" | "tree">("list")
   const { t: tn, rounds } = data
   const openRounds = openRoundsOf(data, d)
@@ -66,9 +68,18 @@ export function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived;
   // Nothing left to pick: the court shows the one who is playing.
   const inPlay = alive && !round ? past.findLast((s) => s.state === "pending") : undefined
   // Queued players who lost before their round: that pick is a loss unless changed before the lock.
-  const stale = openRounds.filter((r) => d.lostRound.has(d.myPicks.get(r.id) ?? ""))
+  const stale = alive ? openRounds.filter((r) => d.lostRound.has(d.myPicks.get(r.id) ?? "")) : []
   // The round on the court doesn't come back in the run.
   const later = alive ? openRounds.slice(1) : []
+  const fillAll = (
+    <button onClick={onPlan} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left font-semibold hover:bg-white/8 lg:px-5">
+      <span className="flex-1">{t("tournament.fillAll")}</span>
+      <span className="text-chalk-dim tabular-nums">
+        {openRounds.filter((r) => d.myPicks.has(r.id)).length}/{openRounds.length}
+      </span>
+      <ChevronRight aria-hidden="true" className="size-5 text-white/75" />
+    </button>
+  )
   const run = past.length + later.length > 0 && (
     <Part
       title={t("tournament.myPath")}
@@ -89,13 +100,22 @@ export function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived;
       className="order-2"
     >
       {view === "tree" && alive && round ? (
-        <MyBracket data={data} d={d} round={round} boxClassName="max-h-[70svh]" />
+        <>
+          <MyBracket data={data} d={d} round={round} boxClassName="max-h-[70svh]" />
+          {later.length > 0 && <Box className="mt-4 overflow-clip">{fillAll}</Box>}
+        </>
       ) : (
-        <RunList data={data} d={d} past={past} later={later} onSelect={setSheet} onPlan={onPlan} filled={openRounds.filter((r) => d.myPicks.has(r.id)).length} total={openRounds.length} />
+        <RunList data={data} d={d} past={past} later={later} onSelect={setSheet} fillAll={fillAll} />
       )}
     </Part>
   )
   const toPick = rounds.find((r) => r.id === sheet && !d.locked(r))
+  const close = () => setSheet(null)
+  const picked = () => {
+    close()
+    // The court has a new button now: the focus can't go back to the one that opened the window.
+    if (sheet === round?.id) requestAnimationFrame(() => courtButton.current?.focus())
+  }
 
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
@@ -112,7 +132,7 @@ export function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived;
               <Statement title={t("tournament.winner")}>{t("tournament.wonBody")}</Statement>
             </Box>
           ) : round || inPlay ? (
-            <PickCourt d={d} round={round ?? inPlay!.round} onPick={round && (() => setSheet(round.id))} />
+            <PickCourt d={d} round={round ?? inPlay!.round} onPick={round && (() => setSheet(round.id))} buttonRef={courtButton} />
           ) : (
             <Message>{t("tournament.noOpenRound")}</Message>
           )}
@@ -128,13 +148,13 @@ export function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived;
       {run || stake}
 
       {toPick && (
-        <Sheet title={roundName(toPick.name)} onClose={() => setSheet(null)}>
-          <PlayerPicker data={data} d={d} round={toPick} onChanged={onChanged} onPicked={() => setSheet(null)} />
+        <Sheet title={roundName(toPick.name)} busy={!!saving} onClose={close}>
+          <PlayerPicker data={data} d={d} round={toPick} saving={saving} setSaving={setSaving} onChanged={onChanged} onPicked={picked} />
         </Sheet>
       )}
       {sheet === "champion" && d.championOpen && (
-        <Sheet title={t("tournament.whoWins")} onClose={() => setSheet(null)}>
-          <ChampionPicker data={data} d={d} onChanged={onChanged} onPicked={() => setSheet(null)} />
+        <Sheet title={t("tournament.whoWins")} busy={!!saving} onClose={close}>
+          <ChampionPicker data={data} d={d} saving={saving} setSaving={setSaving} onChanged={onChanged} onPicked={close} />
         </Sheet>
       )}
     </div>
@@ -142,7 +162,7 @@ export function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived;
 }
 
 /** A round on my half of the court: my player with his name as big as it fits, or the button to choose him. Without `onPick`: he is playing. */
-function PickCourt({ d, round, onPick }: { d: Derived; round: Round; onPick?: () => void }) {
+function PickCourt({ d, round, onPick, buttonRef }: { d: Derived; round: Round; onPick?: () => void; buttonRef: RefObject<HTMLButtonElement | null> }) {
   const p = d.playerById.get(d.myPicks.get(round.id) ?? "")
   const m = p && d.matchOf.get(`${round.id}:${p.id}`)
   const opp = m && d.playerById.get((m.player1_id === p.id ? m.player2_id : m.player1_id) ?? "")
@@ -164,7 +184,7 @@ function PickCourt({ d, round, onPick }: { d: Derived; round: Round; onPick?: ()
     return (
       <HalfCourt left={name} right={<p className="type-name [--size:1.5rem] lg:[--size:1.75rem]">{points}</p>} beside={beside}>
         <Statement title={title.replace(/[.。]$/, "")}>{rest.join(" ")}</Statement>
-        <ChalkButton onClick={onPick} className="mt-4 mb-2 min-h-[52px] w-full">
+        <ChalkButton ref={buttonRef} onClick={onPick} className="mt-4 mb-2 min-h-[52px] w-full">
           {t("tournaments.pickPlayer")}
         </ChalkButton>
       </HalfCourt>
@@ -206,7 +226,7 @@ function PickCourt({ d, round, onPick }: { d: Derived; round: Round; onPick?: ()
           </p>
           {/* The whole back of the court opens it. */}
           {onPick && (
-            <button onClick={onPick} className="capsule static min-h-9 px-3.5 text-[0.9375rem] after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-b-[8px] focus-visible:after:outline-2 focus-visible:after:outline-white">
+            <button ref={buttonRef} onClick={onPick} className="capsule static min-h-9 px-3.5 text-[0.9375rem] after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-b-[8px] focus-visible:after:outline-2 focus-visible:after:outline-white">
               {t("tournament.change")}
             </button>
           )}
@@ -227,18 +247,14 @@ function RunList({
   past,
   later,
   onSelect,
-  onPlan,
-  filled,
-  total,
+  fillAll,
 }: {
   data: Data
   d: Derived
   past: TrailStep[]
   later: Round[]
   onSelect: (id: string) => void
-  onPlan: () => void
-  filled: number
-  total: number
+  fillAll: ReactNode
 }) {
   const now = useNow(30_000)
   const rows = [
@@ -305,17 +321,7 @@ function RunList({
           </li>
         )
       })}
-      {later.length > 0 && (
-        <li className="bg-black/30">
-          <button onClick={onPlan} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left font-semibold hover:bg-white/8 lg:px-5">
-            <span className="flex-1">{t("tournament.fillAll")}</span>
-            <span className="text-chalk-dim tabular-nums">
-              {filled}/{total}
-            </span>
-            <ChevronRight aria-hidden="true" className="size-5 text-white/75" />
-          </button>
-        </li>
-      )}
+      {later.length > 0 && <li className="bg-black/30">{fillAll}</li>}
     </ol>
   )
 }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react"
+import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react"
 import { Check, Minus, X } from "lucide-react"
 
 import { Box } from "@/components/court/AppShell"
@@ -128,9 +128,19 @@ export function Bar({ share, dim = false, className }: { share: number; dim?: bo
   )
 }
 
-/** Something to choose, over the page: from the bottom on a phone, in the middle on a computer. */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+/**
+ * Something to choose, over the page: from the bottom on a phone, in the middle on a computer. `busy`: a save is running,
+ * the window waits for its answer.
+ */
+export function Sheet({ title, busy, onClose, children }: { title: string; busy: boolean; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const pressedOutside = useRef(false)
+  const close = () => !busy && onClose()
+  // On the page around the window, not on an empty part of it.
+  const outside = (e: MouseEvent<HTMLDialogElement>) => {
+    const box = e.currentTarget.getBoundingClientRect()
+    return e.target === e.currentTarget && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)
+  }
   // Before it leaves the page, so that the focus goes back to the button that opened it.
   useLayoutEffect(() => {
     const dialog = ref.current!
@@ -143,13 +153,21 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault()
-        onClose()
+        close()
       }}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      // The browser may close it all the same (Escape twice).
+      onClose={() => {
+        if (!ref.current || ref.current.open) return
+        if (busy) ref.current.showModal()
+        else onClose()
+      }}
+      // Both ends of the press: text selected up to the outside keeps the window.
+      onPointerDown={(e) => (pressedOutside.current = outside(e))}
+      onClick={(e) => pressedOutside.current && outside(e) && close()}
       className="m-0 mt-auto h-[calc(100dvh-2.5rem)] max-h-none w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] bg-(--page) bg-linear-115 from-(--page) to-(--page-light) text-chalk backdrop:bg-black/60 open:animate-arrive md:m-auto md:h-[min(48rem,calc(100dvh-4rem))] md:w-[42rem] md:rounded-[28px]"
     >
       <div className="sticky top-0 z-20 flex items-center gap-3 bg-(--page) px-4 py-3 md:px-6">
-        <button onClick={onClose} aria-label={t("tournament.close")} className="btn size-11 min-h-0 shrink-0 p-0">
+        <button onClick={close} disabled={busy} aria-label={t("tournament.close")} className="btn size-11 min-h-0 shrink-0 p-0">
           <X className="size-5" aria-hidden="true" />
         </button>
         <h2 className="type-name min-w-0 flex-1">{title}</h2>
