@@ -8,6 +8,7 @@ struct MyPickView: View {
     let settled: Int
     @Binding var sheet: TournamentSheet?
     @Binding var pickInView: Bool
+    let zoom: Namespace.ID
 
     var body: some View {
         if detail.me == nil {
@@ -23,7 +24,7 @@ struct MyPickView: View {
             standing
             if let latest, !store.openRounds.isEmpty { Section { resultRow(latest) } }
             if let round = store.openRounds.first {
-                Section { PickCourt(store: store, detail: detail, round: round, settled: settled, sheet: $sheet, pickInView: $pickInView).onCourtRow() }
+                Section { PickCourt(store: store, detail: detail, round: round, settled: settled, sheet: $sheet, pickInView: $pickInView, zoom: zoom).onCourtRow() }
             }
             run
             championSection
@@ -72,6 +73,7 @@ struct MyPickView: View {
                                 StepRow(step: step, detail: detail, now: context.date, warning: step.player.flatMap { detail.earlierClash($0, in: step.round) }?.meetsShort)
                             }
                         } action: { sheet = .round(step.round) }
+                        .growsInto(TournamentSheet.round(step.round), zoom)
                         .settling(step.player, settled)
                         .rowGround(.shade)
                     } else {
@@ -95,6 +97,7 @@ struct MyPickView: View {
             }
             .chevron()
         }
+        .growsInto(TournamentSheet.fill, zoom)
     }
 
     /// The result to wait for, once it is in: the last locked round of a tournament being played, as on the website.
@@ -124,6 +127,7 @@ struct MyPickView: View {
                             RowLabel(title: String(localized: .tournamentPickChampion), subtitle: worth).chevron()
                         }
                     }
+                    .growsInto(TournamentSheet.champion, zoom)
                 } else if let champion {
                     let result: LocalizedStringResource = switch detail.championResult {
                     case "won": .shellResultWon

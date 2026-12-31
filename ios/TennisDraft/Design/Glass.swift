@@ -97,7 +97,7 @@ struct PressableStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
-            .animation(.snappy(duration: 0.22, extraBounce: 0.08), value: configuration.isPressed)
+            .animation(.press, value: configuration.isPressed)
     }
 }
 
@@ -111,7 +111,7 @@ struct RowStyle: ButtonStyle {
                     .padding(.horizontal, -Space.card).padding(.vertical, -Space.row)
             }
             .contentShape(Rectangle().inset(by: -Space.row))
-            .animation(configuration.isPressed ? nil : .smooth(duration: 0.25), value: configuration.isPressed)
+            .animation(configuration.isPressed ? nil : .arrive, value: configuration.isPressed)
     }
 }
 
@@ -119,7 +119,7 @@ extension ButtonStyle where Self == GlassButtonStyle {
     static var primary: Self { GlassButtonStyle(tint: .ball, ink: .ballInk) }
     static var secondary: Self { GlassButtonStyle() }
     static var destructive: Self { GlassButtonStyle(tint: Color(hex: 0xb3261e)) }
-    /// The next thing to do, over the page: give it to `safeAreaInset(edge: .bottom)`.
+    /// The next thing to do, over the page: give it to `safeAreaBar(edge: .bottom)`.
     static var floating: Self { GlassButtonStyle(tint: .ball, ink: .ballInk, wide: false) }
 }
 
@@ -147,32 +147,38 @@ struct PrimaryButton: View {
 
 // MARK: - Tabs
 
-/// The tabs of a page as plain text on the court: the selected one is bold, the others step back.
+/// The tabs of a page as plain text on the court. The selected one is on glass, which slides from one to the other.
 struct TextTabs<Tab: Hashable>: View {
     let tabs: [(tab: Tab, title: LocalizedStringResource)]
     @Binding var selection: Tab
+    @Namespace private var glass
+    @Environment(\.pageScroll) private var page
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal) {
-                HStack(spacing: 20) {
+                HStack(spacing: 0) {
                     ForEach(tabs, id: \.tab) { tab, title in
                         let selected = tab == selection
-                        Button { withAnimation(.snappy) { selection = tab } } label: {
+                        Button { withAnimation(.move) { selection = tab } } label: {
                             Text(title)
-                                .font(.text(18, relativeTo: .title3).weight(selected ? .bold : .medium))
+                                .font(.text(17, relativeTo: .title3).weight(.semibold))
                                 .foregroundStyle(selected ? .white : .quiet)
-                                .padding(.vertical, 8)
-                                .contentShape(.rect)
+                                .padding(.horizontal, 14).padding(.vertical, 7)
+                                .background { if selected { Color.clear.glassEffect(.regular, in: .capsule).matchedGeometryEffect(id: "selected", in: glass) } }
+                                .contentShape(.capsule)
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Space.card)
             }
             .scrollIndicators(.hidden)
-            .onChange(of: selection) { withAnimation(.snappy) { proxy.scrollTo(selection, anchor: .center) } }
+            .onChange(of: selection) {
+                withAnimation(.move) { proxy.scrollTo(selection, anchor: .center) }
+                page?.showContent()
+            }
         }
         .padding(.horizontal, -Space.card) // out to the edges of the screen
         .sensoryFeedback(.selection, trigger: selection)
@@ -181,14 +187,25 @@ struct TextTabs<Tab: Hashable>: View {
 
 // MARK: - Motion
 
+extension View {
+    /// The button a sheet grows out of, and goes back into.
+    func growsInto(_ sheet: some Hashable, _ zoom: Namespace.ID) -> some View { matchedTransitionSource(id: sheet, in: zoom) }
+    func grows(from button: some Hashable, _ zoom: Namespace.ID) -> some View { navigationTransition(.zoom(sourceID: button, in: zoom)) }
+}
+
+/// The three movements of the app. (Alone apart: the opening, and the lights and the waves of the stadiums.)
 extension Animation {
-    /// Content that arrives.
+    /// Content that arrives, changes or leaves.
     static let arrive = Animation.smooth(duration: 0.3)
+    /// What a tap sends somewhere: a selection, a disclosure, a scroll.
+    static let move = Animation.snappy
+    /// Under the finger.
+    static let press = Animation.snappy(duration: 0.2)
 }
 
 extension AnyTransition {
-    /// Content fades in and rises a little; what it replaces leaves at once.
-    static var arrive: AnyTransition { .asymmetric(insertion: AnyTransition(Arrive()), removal: .identity) }
+    /// Content fades in and rises a little, over what it replaces, which fades out in its place.
+    static var arrive: AnyTransition { AnyTransition(Arrive()) }
 }
 
 private struct Arrive: Transition {
@@ -219,7 +236,7 @@ private struct Rolling<Value: Equatable>: ViewModifier {
     func body(content: Content) -> some View {
         content.monospacedDigit()
             .contentTransition(reduceMotion ? .opacity : .numericText(countsDown: down))
-            .animation(.snappy, value: value)
+            .animation(.move, value: value)
     }
 }
 
@@ -230,7 +247,10 @@ private struct Breathing: ViewModifier {
 
     func body(content: Content) -> some View {
         // One breath after the other: an animation that repeats for ever would go on once the view has gone.
-        content.phaseAnimator(reduceMotion ? [1] : [1, faint]) { $0.opacity($1) } animation: { _ in .easeInOut(duration: duration) }
+        // Only the light: the size, which may still be settling as the view comes, does not take the animation.
+        content.phaseAnimator(reduceMotion ? [1] : [1, faint]) { view, light in
+            view.transaction { $0.animation = nil }.opacity(light)
+        } animation: { _ in .easeInOut(duration: duration) }
     }
 }
 

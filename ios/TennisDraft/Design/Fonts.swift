@@ -34,8 +34,8 @@ extension View {
     }
 }
 
-/// The text the system draws itself: the tab bar and the search fields. (The titles of the bars are `pageTitle`; SwiftUI
-/// leaves the system's font to its alerts and menus.)
+/// The text the system draws itself: the tab bar, the small titles of the bars and the search fields. (SwiftUI leaves the
+/// system's font to its alerts and menus.)
 @MainActor enum SystemText {
     static func useFonts() {
         let tabs = UITabBarAppearance()
@@ -46,6 +46,7 @@ extension View {
         }
         UITabBar.appearance().standardAppearance = tabs
         UITabBar.appearance().scrollEdgeAppearance = tabs
+        UINavigationBar.appearance().titleTextAttributes = [.font: UIFont(name: "Archivo-SemiBold", size: 17) ?? .boldSystemFont(ofSize: 17)]
         let search = UIFont(name: "ArchivoRoman-Regular", size: 17).map { UIFontMetrics(forTextStyle: .body).scaledFont(for: $0) }
         UITextField.appearance(whenContainedInInstancesOf: [UISearchBar.self]).font = search
         UISearchTextField.appearance().hintColor = UIColor(.hint)

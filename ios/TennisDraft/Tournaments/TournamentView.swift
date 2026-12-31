@@ -26,6 +26,7 @@ private struct TournamentPage: View {
     /// The changes saved when the last sheet closed: the page then shows them settling in.
     @State private var settled = 0
     @State private var joining = false
+    @Namespace private var zoom
     @State private var joinError: String?
     @Environment(SeasonStore.self) private var seasons
     @Environment(\.scenePhase) private var scenePhase
@@ -52,28 +53,32 @@ private struct TournamentPage: View {
             if let detail = store.detail {
                 joinNotes(detail)
                 switch tab {
-                case .pick: MyPickView(store: store, detail: detail, settled: settled, sheet: $sheet, pickInView: $pickInView)
+                case .pick: MyPickView(store: store, detail: detail, settled: settled, sheet: $sheet, pickInView: $pickInView, zoom: zoom)
                 case .board: LeaderboardView(store: store, detail: detail, board: board)
-                case .draw: DrawView(detail: detail, showBracket: $showBracket)
+                case .draw: DrawView(detail: detail, showBracket: $showBracket, zoom: zoom)
                 }
             } else if store.error == nil {
                 LoadingView()
             }
         }
-        .animation(.arrive, value: store.detail == nil)
-        .safeAreaInset(edge: .bottom) { nextAction.padding(.bottom, 12).animation(.snappy, value: store.saved).animation(.snappy, value: pickInView) }
+        .safeAreaBar(edge: .bottom) { nextAction.padding(.bottom, 12).animation(.move, value: store.saved).animation(.move, value: pickInView) }
         .barTitle(tournament.name)
         .sheet(item: $sheet, onDismiss: { settled = store.saved }) { sheet in
-            switch sheet {
-            case .round(let round): PlayerPicker(store: store, round: round)
-            case .fill: FillRounds(store: store)
-            case .champion: ChampionPicker(store: store)
+            Group {
+                switch sheet {
+                case .round(let round): PlayerPicker(store: store, round: round)
+                case .fill: FillRounds(store: store)
+                case .champion: ChampionPicker(store: store)
+                }
             }
+            // From the button in the page, or from the one that floats while that one is out of sight.
+            .grows(from: !pickInView && sheet == toPick.map(TournamentSheet.round) ? AnyHashable("floating") : AnyHashable(sheet), zoom)
         }
-        .fullScreenCover(isPresented: $showBracket) { BracketView(store: store) }
+        .fullScreenCover(isPresented: $showBracket) { BracketView(store: store).grows(from: BracketView.source, zoom) }
         .saveFailure(store, active: sheet == nil)
         .sensoryFeedback(.success, trigger: store.saved)
         .sensoryFeedback(.error, trigger: store.refused)
+        .sensoryFeedback(trigger: joining) { was, _ in was ? joinError == nil ? .success : .error : nil }
         .refreshable { await store.reload() }
         // On opening, not each time a page above this one closes.
         .task {
@@ -151,7 +156,7 @@ private struct TournamentPage: View {
             if canJoin(detail) {
                 PrimaryButton(title: joining ? .tournamentJoining : .tournamentJoin, busy: joining, style: .floating) { Task { await join() } }
             } else if tab == .pick, !pickInView, let toPick {
-                PrimaryButton(title: .pickPlayer, style: .floating) { sheet = .round(toPick) }.transition(.arrive)
+                PrimaryButton(title: .pickPlayer, style: .floating) { sheet = .round(toPick) }.growsInto("floating", zoom).transition(.arrive)
             }
         }
     }

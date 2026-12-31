@@ -84,7 +84,7 @@ struct PointsView: View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 ForEach(Category.allCases.reversed(), id: \.self) { item in
-                    Button { withAnimation(.snappy) { category = item } } label: {
+                    Button { withAnimation(.move) { category = item } } label: {
                         Text(item.label).chip(tint: item == category ? .white : nil).contentShape(.rect.inset(by: -7))
                     }
                     .buttonStyle(.pressable)

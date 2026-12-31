@@ -19,10 +19,10 @@ struct StandingRow: View {
     @Environment(BlockedPlayers.self) private var blocked
 
     var body: some View {
-        Group {
+        // One view whatever is in it: the list then knows its rows without making them all.
+        VStack {
             if mine { row } else { PlayerMenu(id: id, name: name, place: place, remove: remove) { row } }
         }
-        .myRow(mine)
     }
 
     private var row: some View {

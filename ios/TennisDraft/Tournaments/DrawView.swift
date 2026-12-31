@@ -4,6 +4,7 @@ import SwiftUI
 struct DrawView: View {
     let detail: TournamentDetail
     @Binding var showBracket: Bool
+    let zoom: Namespace.ID
     @State private var roundID: UUID?
 
     var body: some View {
@@ -19,7 +20,7 @@ struct DrawView: View {
                     ForEach(detail.rounds) { Text(roundName($0.name)).tag($0.id) }
                 }
             }
-            Section { Button(.drawFull) { showBracket = true }.buttonStyle(.secondary).onCourtRow() }
+            Section { Button(.drawFull) { showBracket = true }.buttonStyle(.secondary).growsInto(BracketView.source, zoom).onCourtRow() }
             // A bye is not a match: the bracket shows them.
             let matches = detail.bracket(withMyPicks: false).joined().filter { $0.round.id == selected.id && $0.isKnown && !$0.isBye }
             Section {

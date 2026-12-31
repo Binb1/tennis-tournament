@@ -7,6 +7,7 @@ struct LeagueView: View {
     @State private var form: LeagueForm?
     @State private var confirm: Confirm?
     @State private var error: String?
+    @Namespace private var zoom
     @Environment(BlockedPlayers.self) private var blocked
     @Environment(\.dismiss) private var dismiss
 
@@ -37,18 +38,19 @@ struct LeagueView: View {
                 Section { Text(.leaguesNotFound) }
             }
         }
-        .animation(.arrive, value: store.season == nil)
+        .sensoryFeedback(.error, trigger: error) { $1 != nil }
         .barTitle(store.league(id)?.name ?? "")
         .toolbar {
             if let league = store.league(id), league.ownerID == store.userID {
-                Button(.leaguesRename) { form = .rename(league) }
+                ToolbarItem(placement: .topBarTrailing) { Button(.leaguesRename) { form = .rename(league) } }.matchedTransitionSource(id: LeagueForm.rename(league).id, in: zoom)
             }
         }
-        .sheet(item: $form) { LeagueFormView(form: $0, store: store) }
+        .sheet(item: $form) { LeagueFormView(form: $0, store: store).grows(from: $0.id, zoom) }
         .sheet(item: $confirm) { confirm in
             ConfirmSheet(title: title(confirm), message: message(confirm), confirm: button(confirm), destructive: true) {
                 Task { await run(confirm) }
             }
+            .grows(from: confirm.id, zoom)
         }
         .refreshable { await store.refresh() }
         .task { await store.loadLeagues() }
@@ -81,8 +83,8 @@ struct LeagueView: View {
             Text(.leaguesInviteBody)
         }
         Section {
-            if owner { Button(.leaguesNewCode) { confirm = .newCode } }
-            Button(role: .destructive) { confirm = .leave } label: { Text(.leaguesLeave).foregroundStyle(.danger) }
+            if owner { Button(.leaguesNewCode) { confirm = .newCode }.growsInto(Confirm.newCode.id, zoom) }
+            Button(role: .destructive) { confirm = .leave } label: { Text(.leaguesLeave).foregroundStyle(.danger) }.growsInto(Confirm.leave.id, zoom)
         }
     }
 
@@ -106,6 +108,7 @@ struct LeagueView: View {
                         points: preSeason ? nil : ranks[member.id]?.row.points ?? 0, mine: mine, place: league.name,
                         remove: owner && !mine ? { confirm = .remove(member) } : nil
                     )
+                    .myRow(mine)
                 }
             } header: {
                 CourtHeader(.leaguesStandingsTitle(year: String(season)))

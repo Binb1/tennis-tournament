@@ -88,6 +88,7 @@ struct SeasonView: View {
                     rank: preSeason ? nil : String(entry.rank), digits: String(ranked.last?.rank ?? 1).count, id: entry.id, name: entry.row.name, detail: detail(entry.row),
                     points: preSeason ? nil : entry.row.points, mine: entry.id == store.userID, place: String(localized: .seasonTitle(year: String(season)))
                 )
+                .myRow(entry.id == store.userID)
             }
         }
     }
@@ -103,7 +104,7 @@ struct SeasonView: View {
         return PageHeader(title: me == nil && starts == nil ? String(localized: .seasonTitle(year: String(season))) : nil) {
             if let me {
                 // Tapping it scrolls to my row.
-                Button { query = ""; withAnimation(.snappy) { proxy.scrollTo(me.id, anchor: .center) } } label: { MyFigures(me: me, count: ranked.count) }
+                Button { query = ""; withAnimation(.move) { proxy.scrollTo(me.id, anchor: .center) } } label: { MyFigures(me: me, count: ranked.count) }
                     .buttonStyle(.pressable)
             } else if let starts {
                 VStack(spacing: 0) {

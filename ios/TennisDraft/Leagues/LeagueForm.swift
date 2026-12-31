@@ -33,7 +33,7 @@ struct LeagueFormView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        CourtStack(layer: .sheet) {
+        CourtStack(inSheet: true) {
             CourtList {
                 if linked, let invite {
                     let members = String(localized: .leaguesMembers(count: invite.members))
@@ -48,18 +48,16 @@ struct LeagueFormView: View {
                 Section {
                     // It lights up once there is something to send.
                     PrimaryButton(title: button, busy: busy, style: valid ? .primary : .secondary, action: submit).disabled(!valid)
-                        .animation(.smooth(duration: 0.25), value: valid)
+                        .animation(.arrive, value: valid)
                         .onCourtRow()
                 }
             }
-            .animation(.arrive, value: error)
-            .animation(.arrive, value: invite?.id)
+            .sensoryFeedback(.error, trigger: error) { $1 != nil }
             .pageTitle(title)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(.leaguesCancel) { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
         .interactiveDismissDisabled(busy)
-        .preferredColorScheme(.dark)
         .task {
             typing = !linked
             switch form {
@@ -183,7 +181,7 @@ private struct CodeCells: View {
                     .overlay { if typing, i == min(letters.count, 5) { shape.strokeBorder(.ball, lineWidth: 2) } }
             }
         }
-        .animation(.snappy(duration: 0.18), value: code)
+        .animation(.press, value: code)
         .accessibilityHidden(true)
     }
 }

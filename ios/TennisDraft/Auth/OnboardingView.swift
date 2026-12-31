@@ -50,7 +50,7 @@ struct OnboardingView: View {
                     .onCourtRow()
             }
         }
-        .animation(.arrive, value: error)
+        .sensoryFeedback(.error, trigger: error) { $1 != nil }
         .scrollDismissesKeyboard(.interactively)
         .barTitle(String(localized: .welcomeTitle))
         .toolbar { Button(.authSignOut) { Task { await session.signOut() } } }
