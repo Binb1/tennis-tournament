@@ -1,4 +1,4 @@
-import { useState } from "react"
+import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { ChevronDown } from "lucide-react"
 
@@ -25,13 +25,11 @@ export function CategoryBadge({ category, short = false, className }: { category
 }
 
 /** Tournament page: what's at stake, with the breakdown per round and the bonuses on tap. */
-/** `scored`: my season points here so far, shown once I play (undefined: not shown). */
-export function StakeCard({ category, rounds, scored }: { category: Category; rounds: Round[]; scored?: number }) {
-  const [open, setOpen] = useState(false)
-  const c = categoryOf(category)
+/** `scored`: my season points here so far, shown once I play (undefined: not shown). `about`: a quiet last line. */
+export function StakeCard({ category, rounds, scored, about }: { category: Category; rounds: Round[]; scored?: number; about?: ReactNode }) {
   const lastIdx = Math.max(0, ...rounds.map((r) => r.idx))
   const bonus = bonusPoints(category)
-  const max = maxPoints(category, rounds.length)
+  const most = t("stake.upTo", { max: maxPoints(category, rounds.length) })
   const lines = [
     ...rounds.map((r) => ({ label: t("stake.roundWon", { round: roundName(r.name) }), pts: roundPoints(category, r.idx, lastIdx) })),
     { label: t("stake.lastStanding"), pts: bonus },
@@ -39,48 +37,36 @@ export function StakeCard({ category, rounds, scored }: { category: Category; ro
   ]
 
   return (
-    <Box className="mb-6">
-      <button
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-chalk/10"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-2">
-            <CategoryBadge category={category} />
-            <span className="micro-label">{t("stake.atStake", { mult: c.mult })}</span>
+    <Box>
+      <details className="group">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-[inherit] px-4 py-3 lg:px-6 [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[1.0625rem] font-semibold">{categoryOf(category).label}</span>
+            <span className="block text-[0.9375rem] text-chalk-dim">
+              {scored != null && `${t("stake.scored")} ${t("stake.pts", { n: scored })} · `}
+              {most}
+            </span>
           </span>
-          <span className="mt-1 block font-display text-2xl leading-tight">{t("stake.upTo", { max })}</span>
-        </span>
-        {scored != null && (
-          <span className="shrink-0 border-l border-white/15 pl-3 text-right">
-            <span className="micro-label">{t("stake.scored")}</span>
-            <span className="mt-1 block font-display text-2xl leading-tight tabular-nums">{t("stake.pts", { n: scored })}</span>
-          </span>
-        )}
-        <span className="flex shrink-0 items-center gap-1 text-xs font-medium">
-          {open ? t("stake.hide") : t("stake.details")}
-          <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
-        </span>
-      </button>
-      {open && (
-        <div className="border-t border-white/15 px-4 py-3">
-          <ul className="space-y-1 text-sm">
+          <ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="border-t border-white/15 px-4 pb-4 lg:px-6">
+          <ul className="hairlines">
             {lines.map((l) => (
-              <li key={l.label} className="flex justify-between gap-3">
-                <span className="text-chalk/90">{l.label}</span>
-                <span className="font-bold tabular-nums">+{l.pts}</span>
+              <li key={l.label} className="flex justify-between gap-3 py-2.5 text-[0.9375rem]">
+                <span>{l.label}</span>
+                <span className="font-semibold tabular-nums">+{l.pts}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-chalk/85">
-            {t("stake.explain")}{" "}
-            <Link to="/points" className="underline underline-offset-4">
-              {t("stake.scaleLink")}
-            </Link>
+          <p className="mt-2 text-[0.8125rem] text-pretty text-chalk-dim">
+            {t("stake.atStake", { mult: categoryOf(category).mult })}. {t("stake.explain")}
           </p>
+          <Link to="/points" className="text-action">
+            {t("stake.scaleLink")}
+          </Link>
+          {about && <p className="text-[0.8125rem] text-chalk-dim">{about}</p>}
         </div>
-      )}
+      </details>
     </Box>
   )
 }

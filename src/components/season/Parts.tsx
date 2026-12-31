@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react"
 
 import { arena, type Crowd, type Size } from "@/components/season/arena"
+import type { Place } from "@/components/season/arenas"
 import type { SeasonTournament } from "@/components/season/season"
 import { CategoryBadge } from "@/components/court/PointsStake"
 import { t as text } from "@/lib/i18n"
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils"
 
 /** Drawn once for each size and crowd. */
 const drawings = new Map<string, ReturnType<typeof arena> & { src: string }>()
-function drawing(t: SeasonTournament, crowd: Crowd, size: Size, turn: number) {
+function drawing(t: Place, crowd: Crowd, size: Size, turn: number) {
   const key = JSON.stringify([t.name, crowd, size, turn])
   let picture = drawings.get(key)
   if (!picture) {
@@ -24,7 +25,7 @@ function drawing(t: SeasonTournament, crowd: Crowd, size: Size, turn: number) {
  * box it fits in. As in the app, the big ones lean a little to the left; the ones of a list (`leans`) lean to the right, all
  * the same way. Its box is what the eye sees of the stadium: the shadow goes over it.
  */
-export function Arena({ t, crowd = "day", size, leans = false, className }: { t: SeasonTournament; crowd?: Crowd; size: Size; leans?: boolean; className?: string }) {
+export function Arena({ t, crowd = "day", size, leans = false, className }: { t: Place; crowd?: Crowd; size: Size; leans?: boolean; className?: string }) {
   const { src, width, height, pad } = drawing(t, crowd, size, leans ? 108 : 82)
   return (
     <span className={cn("pointer-events-none block shrink-0", className)} style={{ width, height }}>
