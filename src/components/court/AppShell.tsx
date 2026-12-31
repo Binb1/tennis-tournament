@@ -8,7 +8,7 @@ import { Logo } from "@/components/court/Logo"
 import { SurfaceMenu } from "@/components/court/SurfacePicker"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
-import { cn } from "@/lib/utils"
+import { cn, smooth } from "@/lib/utils"
 import "@/components/pixel/pixel.css"
 
 /** What every page is made of: the look of the iPhone app. The looks themselves are in index.css. */
@@ -100,7 +100,7 @@ export function SiteHeader({ children, action }: { children?: ReactNode; action?
 export function SiteFooter({ className }: { className?: string }) {
   return (
     <footer className={cn("flex h-16 items-center justify-center gap-3 border-t border-white/15 min-[360px]:gap-4", className)}>
-      <Logo className="h-7 w-auto opacity-60" />
+      <Logo className="h-7 w-auto opacity-60 max-[359px]:h-5" />
       <Link to="/regles" className="text-action text-[13px]">
         {t("shell.rules")}
       </Link>
@@ -242,7 +242,7 @@ export const ME_ROW = "me-row"
 export function FindMe({ onFind }: { onFind: () => void }) {
   function find() {
     onFind()
-    requestAnimationFrame(() => document.getElementById(ME_ROW)?.scrollIntoView({ behavior: "smooth", block: "center" }))
+    requestAnimationFrame(() => document.getElementById(ME_ROW)?.scrollIntoView({ behavior: smooth(), block: "center" }))
   }
   return (
     <TintButton onClick={find} className="shrink-0">

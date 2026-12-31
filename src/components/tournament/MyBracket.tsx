@@ -5,7 +5,7 @@ import { inPlayFrom, type Data, type Derived } from "@/components/tournament/dat
 import { Message } from "@/components/tournament/Parts"
 import { t } from "@/lib/i18n"
 import type { Round } from "@/lib/supabase"
-import { cn } from "@/lib/utils"
+import { cn, smooth } from "@/lib/utils"
 
 /**
  * My path in the draw: every pick drawn as winning its slots up to its round, the opponents it beats struck through.
@@ -26,7 +26,7 @@ export function MyBracket({ data, d, round, boxClassName }: { data: Data; d: Der
     box.scrollTo({
       top: box.scrollTop + e.top - b.top - (b.height - e.height) / 2,
       left: box.scrollLeft + left,
-      behavior: "smooth",
+      behavior: smooth(),
     })
   }, [slotKey, from])
 
