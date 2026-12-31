@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
 import { ChevronRight } from "lucide-react"
 
 import { Box, ChalkButton, Note, Tag, TextTabs } from "@/components/court/AppShell"
@@ -12,10 +12,10 @@ import { ChampionPicker, PlayerPicker } from "@/components/tournament/Picker"
 import { flagEmoji } from "@/lib/flags"
 import { roundName, roundShort, t } from "@/lib/i18n"
 import { bonusPoints } from "@/lib/scoring"
-import { Once } from "@/lib/seen"
+import { readSeen, writeSeen } from "@/lib/seen"
 import type { Round } from "@/lib/supabase"
 import { formatLeft, useNow } from "@/lib/time"
-import { cn } from "@/lib/utils"
+import { cn, lessMotion } from "@/lib/utils"
 
 /** "Davidovich Fokina". */
 const familyName = (name: string) => name.trim().split(/\s+/).slice(1).join(" ") || name
@@ -264,6 +264,7 @@ function RunList({
             : p && opp && (state === "won" || state === "lost")
               ? [t(state === "won" ? "match.beat" : "match.beatenBy", { opp: familyName(opp.name) }), m?.score?.replaceAll("-", "\u2011")].filter(Boolean).join(" · ")
               : p && roundName(round.name)
+        const result = round.id === latest && p ? d.pickResult(p.id, round) : undefined
         const end: ReactNode = isOpen ? (
           <ChevronRight aria-hidden="true" className="size-5 text-white/75" />
         ) : state === "pending" ? (
@@ -287,10 +288,7 @@ function RunList({
                 </span>
               )}
             </span>
-            <span className="relative shrink-0 text-right">
-              {round.id === latest && p && <ResultMoment id={`${d.myEntry!.id}:${round.id}`} result={d.pickResult(p.id, round)} />}
-              {end}
-            </span>
+            <span className="shrink-0 text-right">{result ? <ResultMoment key={result} id={`${result}:pick:${d.myEntry!.id}:${round.id}`} result={result} word={end} /> : end}</span>
           </>
         )
         const row = "flex min-h-[4.25rem] w-full items-center gap-3 px-4 py-2.5 text-left lg:px-5"
@@ -323,17 +321,25 @@ function RunList({
 }
 
 /**
- * My pick's result, played once per device, small at the end of the pick line: the player jumps for a win, the ball
- * clips the net for a loss.
+ * My pick's result, played once per device in the place of its word: the player jumps for a win, the ball clips the net
+ * for a loss. Its room is always kept, so the row does not move.
  */
-function ResultMoment({ id, result }: { id: string; result: "won" | "lost" | undefined }) {
-  if (!result) return null
+function ResultMoment({ id, result, word }: { id: string; result: "won" | "lost"; word: ReactNode }) {
+  const [playing, setPlaying] = useState(() => readSeen(id) == null && !lessMotion())
+  useEffect(() => {
+    writeSeen(id)
+    const end = setTimeout(() => setPlaying(false), 2400)
+    return () => clearTimeout(end)
+  }, [id])
   return (
-    <Once id={`${result}:pick:${id}`}>
-      <span aria-hidden="true" className="absolute right-0 bottom-full">
-        {result === "won" ? <PixelWin className="w-12" /> : <PixelNetFault className="w-14" />}
-      </span>
-    </Once>
+    <span className="relative block min-w-14">
+      <span className={cn("block transition-opacity duration-300", playing && "opacity-0")}>{word}</span>
+      {playing && (
+        <span aria-hidden="true" className="absolute inset-0 flex items-center justify-end">
+          {result === "won" ? <PixelWin className="w-14 shrink-0" /> : <PixelNetFault className="w-14 shrink-0" />}
+        </span>
+      )}
+    </span>
   )
 }
 

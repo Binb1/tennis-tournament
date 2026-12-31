@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils"
 
 const bySeed = (a: Player, b: Player) => (a.seed ?? 999) - (b.seed ?? 999) || a.name.localeCompare(b.name)
 
+/** The list is long: what went wrong comes to the middle of the screen. */
+const show = (el: HTMLElement | null) => el?.scrollIntoView({ block: "center" })
+
 /** A player in a list: flag, name, seed, and what there is to say about him. */
 function PlayerRow({ p, out = false, end, children }: { p: Player; out?: boolean; end?: ReactNode; children?: ReactNode }) {
   return (
@@ -144,7 +147,11 @@ export function PlayerPicker({
           {t(round.idx === 1 ? "tournament.lockFirst" : "tournament.lockRound")}
         </p>
       </Box>
-      {error && <ErrorBox message={error} />}
+      {error && (
+        <div ref={show}>
+          <ErrorBox message={error} />
+        </div>
+      )}
       {pickedId && d.lostRound.has(pickedId) && <Note todo>{t("tournament.playerOutChange")}</Note>}
       <Mine
         p={d.playerById.get(pickedId ?? "")}
@@ -211,7 +218,11 @@ export function ChampionPicker({ data, d, onChanged, onPicked }: { data: Data; d
   return (
     <section className="space-y-4">
       <p className="text-[0.9375rem] text-pretty">{t("tournament.championEditable")}</p>
-      {error && <ErrorBox message={error} />}
+      {error && (
+        <div ref={show}>
+          <ErrorBox message={error} />
+        </div>
+      )}
       <Mine
         p={d.playerById.get(pid ?? "")}
         title={t("tournament.myPick")}

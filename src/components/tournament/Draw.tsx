@@ -5,7 +5,6 @@ import { Bracket, BracketLegend } from "@/components/court/Bracket"
 import { MatchLine, PlayerName } from "@/components/court/PlayerLabel"
 import { inPlayFrom, type Data, type Derived } from "@/components/tournament/data"
 import { Message } from "@/components/tournament/Parts"
-import { Recap } from "@/components/tournament/Recap"
 import { roundName, roundShort, t } from "@/lib/i18n"
 import { formatDate, type Round } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
@@ -64,7 +63,6 @@ export function Draw({ data, d }: { data: Data; d: Derived }) {
 
   return (
     <div className="space-y-4">
-      <Recap data={data} d={d} />
       <div className="flex flex-col gap-3 lg:flex-row-reverse lg:items-center lg:justify-between">
         <TextTabs
           label={t("tournament.drawView")}

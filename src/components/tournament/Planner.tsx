@@ -8,7 +8,7 @@ import { PlayerPicker } from "@/components/tournament/Picker"
 import { flagEmoji } from "@/lib/flags"
 import { roundName, t } from "@/lib/i18n"
 import type { Round } from "@/lib/supabase"
-import { cn } from "@/lib/utils"
+import { cn, smooth } from "@/lib/utils"
 
 /** One button per open round: its pick, or "à choisir". */
 function RoundGrid({ rounds, d, selected, onSelect }: { rounds: Round[]; d: Derived; selected: string; onSelect: (id: string) => void }) {
@@ -47,7 +47,7 @@ export function Planner({ data, d, name, onChanged, onClose }: { data: Data; d: 
 
   const go = (i: number) => {
     setRoundId(openRounds[i].id)
-    window.scrollTo({ top: 0, behavior: "smooth" })
+    window.scrollTo({ top: 0, behavior: smooth() })
   }
 
   return (

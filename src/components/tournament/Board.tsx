@@ -11,7 +11,7 @@ import { Recap } from "@/components/tournament/Recap"
 import { flagEmoji } from "@/lib/flags"
 import { locale, roundName, t } from "@/lib/i18n"
 import { displayName, type Round } from "@/lib/supabase"
-import { cn } from "@/lib/utils"
+import { cn, smooth } from "@/lib/utils"
 
 /** The leaderboard for everyone, or only the entries of one of my leagues (counts, funnel and stats included). */
 export function Board({ data, d, uid, now }: { data: Data; d: Derived; uid?: string; now: number }) {
@@ -76,7 +76,7 @@ function Leaderboard({ data, d, uid, scope }: { data: Data; d: Derived; uid?: st
     setQ("")
     setView("list")
     setOpen(me.e.id)
-    requestAnimationFrame(() => document.getElementById(ME_ROW)?.scrollIntoView({ behavior: "smooth", block: "center" }))
+    requestAnimationFrame(() => document.getElementById(ME_ROW)?.scrollIntoView({ behavior: smooth(), block: "center" }))
   }
   const still = (
     <>
@@ -174,7 +174,7 @@ function Leaderboard({ data, d, uid, scope }: { data: Data; d: Derived; uid?: st
                           </span>
                           {!r.e.profiles?.deleted_at && <SocialIcons p={r.e.profiles} />}
                         </span>
-                        <span className={cn("max-w-[45%] shrink-0 text-right max-[380px]:max-w-[5.5rem] text-[0.9375rem] leading-snug", r.alive ? "font-semibold" : "text-chalk-dim")}>{statusOf(r)}</span>
+                        <span className={cn("max-w-[45%] shrink-0 text-right text-balance max-[380px]:max-w-[5.5rem] text-[0.9375rem] leading-snug", r.alive ? "font-semibold" : "text-chalk-dim")}>{statusOf(r)}</span>
                       </div>
                       {on && r.trail.length > 0 && <Steps steps={r.trail} named className="mt-2 mb-1" />}
                       {on && d.championOf.has(r.e.id) && (
@@ -344,7 +344,7 @@ function Stats({ data, d, rounds }: { data: Data; d: Derived; rounds: Round[] })
                   {list.map(({ p, pid, entries, res }) => (
                     <li key={pid} className="text-[0.9375rem]">
                       <div className="flex items-baseline justify-between gap-3">
-                        <span className={cn("min-w-0 flex-1 truncate font-semibold", res === "lost" && "font-medium text-chalk-dim")}>
+                        <span className={cn("min-w-0 flex-1 font-semibold", res === "lost" && "font-medium text-chalk-dim")}>
                           {flagEmoji(p?.country)} <span className={cn(res === "lost" && "line-through")}>{p?.name ?? "?"}</span>
                           {res === "lost" && <span className="sr-only">{t("tournament.outSr")}</span>}
                         </span>
