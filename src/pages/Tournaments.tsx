@@ -154,7 +154,7 @@ export default function Tournaments() {
     return (
       <>
         <ToDo plays={plays} now={now} joining={{ ...joining, join }} />
-        <ThisWeek all={all.filter((x) => !plays.some((p) => p.t.id === x.id))} tests={tests} now={now} />
+        <ThisWeek all={all.filter((x) => !plays.some((p) => p.t.id === x.id))} now={now} />
         <MySeason all={shown} year={year} now={now} me={ranking && standingOf(ranking, year, uid)} years={chips} />
         {shown.length > 0 && (
           <Year>

@@ -5,10 +5,10 @@ import { isOn, isThisWeek, pathOf, pointsText, shortDate, spoken, type SeasonTou
 import { t as text } from "@/lib/i18n"
 import { roundPoints } from "@/lib/scoring"
 
-/** What else is on this week: first what is being played, then by date; last, the tests that I play. */
-export function ThisWeek({ all, tests, now }: { all: SeasonTournament[]; tests: SeasonTournament[]; now: number }) {
+/** What else is on this week: first what is being played, then by date. */
+export function ThisWeek({ all, now }: { all: SeasonTournament[]; now: number }) {
   const week = all.filter((t) => isThisWeek(t, now)).sort((a, b) => Number(isOn(b)) - Number(isOn(a)))
-  return <Lines title={text("tournaments.thisWeek")} list={[...week, ...tests.filter((t) => isOn(t) && t.joined)]} />
+  return <Lines title={text("tournaments.thisWeek")} list={week} />
 }
 
 /** Tournaments on one short line each: where I stand in it, or what it can give. None: no block. */
