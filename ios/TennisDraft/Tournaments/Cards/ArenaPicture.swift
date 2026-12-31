@@ -1,14 +1,15 @@
+import ImageIO
 import SwiftUI
 import UIKit
 
-/// A picture of an arena, drawn once on another thread, then only moved. Cards ask for what they show and no more.
+/// A picture of an arena, drawn (or made from its photo) once on another thread, then only moved. Cards ask for what they show and no more.
 nonisolated struct ArenaPicture: Hashable {
     enum Layer { case stadium, crowd, standing }
 
     let arena: Arena
     let night: Bool
     var layer = Layer.stadium
-    /// The size, 1 for a court 212 points wide; and the turn, 0 for an upright court.
+    /// The size, 1 for a court 212 points wide, or the width of a photo; and the turn, 0 for an upright court.
     let points, degrees: Double
     /// The part to draw, from the centre of the court.
     let part: CGRect
@@ -17,13 +18,14 @@ nonisolated struct ArenaPicture: Hashable {
 /// The finished pictures, 96 MB at most. The system empties it when memory is short.
 @MainActor enum ArenaPictures {
     private static let cache = { let cache = NSCache<NSString, UIImage>(); cache.totalCostLimit = 96 << 20; return cache }()
-    private static let press = ArenaPress()
+    /// The photos do not wait for the drawings.
+    private static let press = ArenaPress(), photos = ArenaPress()
 
     static func ready(_ picture: ArenaPicture) -> UIImage? { cache.object(forKey: key(picture)) }
 
     static func image(_ picture: ArenaPicture) async -> UIImage {
         if let image = ready(picture) { return image }
-        let image = await press.draw(picture, ArenaPaint(picture.arena.court, night: picture.night))
+        let image = await (picture.arena.photo == nil ? press : photos).draw(picture, ArenaPaint(picture.arena.court, night: picture.night))
         cache.setObject(image, forKey: key(picture), cost: Int(image.size.width * image.size.height * image.scale * image.scale * 4))
         return image
     }
@@ -62,20 +64,44 @@ nonisolated struct ArenaPaint: Sendable {
     func tone(_ by: Double) -> CGColor { stands.mix(by < 0 ? .black : .white, abs(by)).cg() }
 }
 
-private actor ArenaPress {
-    /// The bowl of the last picture: the crowd of a stadium is drawn just after it.
-    private var last: (arena: Arena, bowl: Bowl)?
+/// On the card, of all that is drawn next. The sun is at the top left.
+private nonisolated func shadow(_ points: Double, night: Bool, in c: CGContext) {
+    c.setShadow(offset: CGSize(width: 5 * points + 1, height: 16 * points + 1.5), blur: 20 * points + 2, color: ArenaPaint.Ink.black.cg(night ? 0.7 : 0.5))
+}
 
-    func draw(_ picture: ArenaPicture, _ paint: ArenaPaint) -> UIImage {
-        let known = last?.arena == picture.arena ? last?.bowl : nil
-        let bowl = known ?? Bowl(pit: picture.arena.pit, tiers: picture.arena.tiers, scale: Arena.scale)
-        last = (picture.arena, bowl)
+private actor ArenaPress {
+    private var format: UIGraphicsImageRendererFormat {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 3
         format.opaque = false
         format.preferredRange = .standard
+        return format
+    }
+    /// The bowl of the last picture: the crowd of a stadium is drawn just after it.
+    private var last: (arena: Arena, bowl: Bowl)?
+
+    func draw(_ picture: ArenaPicture, _ paint: ArenaPaint) -> UIImage {
+        if picture.arena.photo != nil { return photo(picture) }
+        let known = last?.arena == picture.arena ? last?.bowl : nil
+        let bowl = known ?? Bowl(pit: picture.arena.pit, tiers: picture.arena.tiers, scale: Arena.scale)
+        last = (picture.arena, bowl)
         return UIGraphicsImageRenderer(size: picture.part.size, format: format).image { context in
             ArenaDrawing(picture: picture, paint: paint, bowl: bowl, c: context.cgContext).draw()
+        }
+    }
+
+    /// Only as large as it is shown, with the shadow of the drawn ones.
+    private func photo(_ picture: ArenaPicture) -> UIImage {
+        let light = switch picture.layer { case .stadium: "day"; case .crowd: "live"; case .standing: "wave" }
+        let wide = picture.points * (1 + 2 * ArenaPhoto.margin)
+        let options = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: wide * 3] as CFDictionary
+        guard let url = Bundle.main.url(forResource: "\(picture.arena.court.rawValue)-\(light)", withExtension: "webp"),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options).map(UIImage.init) else { return UIImage() }
+        return UIGraphicsImageRenderer(size: picture.part.size, format: format).image { context in
+            if picture.layer != .standing { shadow(picture.points / 640, night: false, in: context.cgContext) }
+            let high = wide * image.size.height / image.size.width
+            image.draw(in: CGRect(x: (picture.part.width - wide) / 2, y: (picture.part.height - high) / 2, width: wide, height: high))
         }
     }
 }
@@ -135,7 +161,7 @@ private nonisolated struct ArenaDrawing {
         c.restoreGState()
     }
 
-    // MARK: The stadium. The sun is at the top left.
+    // MARK: The stadium
 
     private func stadium() {
         let tiers = bowl.tiers, small = points < 0.2
@@ -148,7 +174,7 @@ private nonisolated struct ArenaDrawing {
 
         // Its shadow, then its outer wall, from the ground up.
         let height = max(2, 13 * points)
-        c.setShadow(offset: CGSize(width: 5 * points + 1, height: 16 * points + 1.5), blur: 20 * points + 2, color: ArenaPaint.Ink.black.cg(paint.night ? 0.7 : 0.5))
+        shadow(points, night: paint.night, in: c)
         turned(dx: height * 0.35, dy: height) { fill(ground, paint.tone(-0.6)) }
         c.setShadow(offset: .zero, blur: 0, color: nil)
         for step in stride(from: height, to: 0, by: -0.5) { turned(dx: step * 0.35, dy: step) { fill(ground, paint.tone(-0.6)) } }

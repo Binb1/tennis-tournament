@@ -49,7 +49,13 @@ struct TournamentCard: View {
     private var light: Color { Color(white: mood.dark ? 0.56 : 1) }
 
     private func look() {
-        if mood != facts.mood { withAnimation(.easeInOut(duration: 1.6).delay(0.4)) { mood = facts.mood } }
+        if mood != facts.mood {
+            Task {
+                // Time to see how it was, and for a page to finish opening: until then, nothing fades.
+                try? await Task.sleep(for: .seconds(1.2))
+                withAnimation(.easeInOut(duration: 1.6)) { mood = facts.mood }
+            }
+        }
         facts.mood.remember(facts.tournament.id)
     }
 
