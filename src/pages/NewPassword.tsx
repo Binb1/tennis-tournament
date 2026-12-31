@@ -45,35 +45,37 @@ export default function NewPassword() {
   }
 
   return (
-    <AppShell bare>
-      <PageTitle eyebrow={t("login.newPasswordEyebrow")}>{t("login.newPasswordTitle")}</PageTitle>
-      {loading && !ready ? (
-        <Loading />
-      ) : !ready ? (
-        <div className="space-y-4">
-          <ErrorBox message={badLink ? t("login.linkExpired") : t("login.openLink")} />
-          <Link to="/connexion" className="text-action">
-            {t("login.backToLogin")}
-          </Link>
-        </div>
-      ) : (
-        <form onSubmit={submit} className="space-y-5">
-          <PasswordField
-            label={t("login.newPassword")}
-            required
-            minLength={8}
-            autoComplete="new-password"
-            hint={t("login.passwordHint")}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          {error && <ErrorBox message={error} />}
-          <ChalkButton type="submit" disabled={busy} className="w-full">
-            {busy ? t("login.wait") : t("login.save")}
-            <ArrowRight className="size-5" />
-          </ChalkButton>
-        </form>
-      )}
+    <AppShell bare wide="page">
+      <div className="grid gap-x-16 lg:grid-cols-[5fr_6fr] lg:items-start lg:pt-10">
+        <PageTitle eyebrow={t("login.newPasswordEyebrow")}>{t("login.newPasswordTitle")}</PageTitle>
+        {loading && !ready ? (
+          <Loading />
+        ) : !ready ? (
+          <div className="space-y-4">
+            <ErrorBox message={badLink ? t("login.linkExpired") : t("login.openLink")} />
+            <Link to="/connexion" className="text-action">
+              {t("login.backToLogin")}
+            </Link>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="card space-y-5 p-4 py-5 lg:p-8">
+            <PasswordField
+              label={t("login.newPassword")}
+              required
+              minLength={8}
+              autoComplete="new-password"
+              hint={t("login.passwordHint")}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            {error && <ErrorBox message={error} />}
+            <ChalkButton type="submit" disabled={busy} className="w-full">
+              {busy ? t("login.wait") : t("login.save")}
+              <ArrowRight className="size-5" />
+            </ChalkButton>
+          </form>
+        )}
+      </div>
     </AppShell>
   )
 }

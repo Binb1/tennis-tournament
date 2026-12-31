@@ -13,8 +13,8 @@ import "@/components/pixel/pixel.css"
 
 /** What every page is made of: the look of the iPhone app. The looks themselves are in index.css. */
 
-/** A page: the wash of the court under its grain. `wide`: desktop pages that need more than the phone column. */
-export function AppShell({ children, bare = false, wide = false }: { children: ReactNode; bare?: boolean; wide?: boolean }) {
+/** A page: the wash of the court under its grain. On a computer it is a phone column, or `wide="page"` as wide as two columns, or `wide` all the way. */
+export function AppShell({ children, bare = false, wide = false }: { children: ReactNode; bare?: boolean; wide?: boolean | "page" }) {
   const { profile } = useAuth()
   const items: [string, string, LucideIcon][] = [
     ["/tournois", t("shell.navTournaments"), Trophy],
@@ -42,7 +42,7 @@ export function AppShell({ children, bare = false, wide = false }: { children: R
           </nav>
         )}
       </SiteHeader>
-      <main className={cn("mx-auto w-full max-w-[600px] flex-1 px-4 pt-5 pb-16 md:pt-8", wide && "lg:max-w-[1400px]")}>{children}</main>
+      <main className={cn("mx-auto w-full max-w-[600px] flex-1 px-4 pt-5 pb-16 md:pt-8", wide === "page" ? "lg:max-w-[1072px]" : wide && "lg:max-w-[1400px]")}>{children}</main>
       <SiteFooter />
       {!bare && <TabBar items={items} />}
     </div>
@@ -100,7 +100,7 @@ export function SiteHeader({ children, action }: { children?: ReactNode; action?
 export function SiteFooter({ className }: { className?: string }) {
   return (
     <footer className={cn("flex h-16 items-center justify-center gap-3 border-t border-white/15 min-[360px]:gap-4", className)}>
-      <Logo className="h-7 w-auto opacity-60" />
+      <Logo className="h-7 w-auto opacity-60 max-[359px]:hidden" />
       <Link to="/regles" className="text-action text-[13px]">
         {t("shell.rules")}
       </Link>
@@ -141,6 +141,21 @@ export function PageTitle({ eyebrow, children, aside }: { eyebrow?: ReactNode; c
       </div>
     </div>
   )
+}
+
+/** The name of a player or of a league, big in the middle of the page, over `children`: what goes with it. */
+export function CenteredTitle({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="mb-8 text-center lg:mb-10">
+      <h1 className="type-title [overflow-wrap:anywhere] text-balance [--size:3rem] lg:[--size:4.25rem]">{title}</h1>
+      {children && <div className="type-text mt-3 text-chalk/85">{children}</div>}
+    </div>
+  )
+}
+
+/** Nothing here yet: a sentence, and what to do about it. */
+export function Empty({ children }: { children: ReactNode }) {
+  return <div className="card card-off px-5 py-8 text-center text-balance">{children}</div>
 }
 
 /** A card, in the wash of the page's court. Give it the padding. */

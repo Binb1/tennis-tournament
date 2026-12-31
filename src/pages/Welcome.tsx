@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowRight } from "lucide-react"
 
-import { AppShell, ChalkButton, ErrorBox, Field, PageTitle } from "@/components/court/AppShell"
+import { AppShell, Box, ChalkButton, ErrorBox, Field, PageTitle } from "@/components/court/AppShell"
 import { track } from "@/lib/analytics"
 import { useAuth } from "@/lib/auth"
 import { t, getLang } from "@/lib/i18n"
@@ -63,41 +63,45 @@ export default function Welcome() {
   }
 
   return (
-    <AppShell bare>
-      <PageTitle eyebrow={t("welcome.eyebrow")}>{t("welcome.title")}</PageTitle>
-      <form onSubmit={submit} className="space-y-5">
-        <Field
-          label={t("welcome.username")}
-          required
-          minLength={3}
-          maxLength={30}
-          autoComplete="username"
-          value={form.username}
-          onChange={set("username")}
-          hint={t("welcome.usernameHint")}
-        />
-        <div className="grid grid-cols-2 gap-4">
-          <HandleField label="X (Twitter)" placeholder={t("welcome.optional")} value={form.x} onChange={set("x")} />
-          <HandleField label="Instagram" placeholder={t("welcome.optional")} value={form.instagram} onChange={set("instagram")} />
-        </div>
-        <p className="-mt-3 text-xs text-chalk/75">{t("welcome.socialsHint")}</p>
-        <div className="border-t-2 border-chalk/60 pt-5">
-          <p className="mb-4 text-sm text-chalk/85">{t("welcome.privateNote")}</p>
-          <div className="space-y-5">
-            <Field label={t("welcome.ranking")} placeholder={t("welcome.rankingPlaceholder")} value={form.ranking} onChange={set("ranking")} />
-            <div className="grid grid-cols-2 gap-4">
-              <Field label={t("welcome.region")} value={form.region} onChange={set("region")} />
-              <Field label={t("welcome.city")} autoComplete="address-level2" value={form.city} onChange={set("city")} />
+    <AppShell bare wide="page">
+      <div className="grid gap-x-16 lg:grid-cols-[5fr_6fr] lg:items-start lg:pt-10">
+        <PageTitle eyebrow={t("welcome.eyebrow")}>{t("welcome.title")}</PageTitle>
+        <form onSubmit={submit} className="space-y-5">
+          <Box className="space-y-5 p-4 py-5 lg:p-8">
+            <Field
+              label={t("welcome.username")}
+              required
+              minLength={3}
+              maxLength={30}
+              autoComplete="username"
+              value={form.username}
+              onChange={set("username")}
+              hint={t("welcome.usernameHint")}
+            />
+            <div className="grid gap-4 min-[400px]:grid-cols-2">
+              <HandleField label="X (Twitter)" placeholder={t("welcome.optional")} value={form.x} onChange={set("x")} />
+              <HandleField label="Instagram" placeholder={t("welcome.optional")} value={form.instagram} onChange={set("instagram")} />
             </div>
-            <Field label={t("welcome.country")} autoComplete="country-name" value={form.country} onChange={set("country")} />
-          </div>
-        </div>
-        {error && <ErrorBox message={error} />}
-        <ChalkButton type="submit" disabled={saving} className="w-full">
-          {saving ? t("welcome.saving") : t("welcome.submit")}
-          <ArrowRight className="size-5" />
-        </ChalkButton>
-      </form>
+            <p className="type-text -mt-2 text-chalk/75">{t("welcome.socialsHint")}</p>
+          </Box>
+          <Box className="p-4 py-5 lg:p-8">
+            <p className="type-text mb-5 text-chalk/85">{t("welcome.privateNote")}</p>
+            <div className="space-y-5">
+              <Field label={t("welcome.ranking")} placeholder={t("welcome.rankingPlaceholder")} value={form.ranking} onChange={set("ranking")} />
+              <div className="grid grid-cols-2 gap-4">
+                <Field label={t("welcome.region")} value={form.region} onChange={set("region")} />
+                <Field label={t("welcome.city")} autoComplete="address-level2" value={form.city} onChange={set("city")} />
+              </div>
+              <Field label={t("welcome.country")} autoComplete="country-name" value={form.country} onChange={set("country")} />
+            </div>
+          </Box>
+          {error && <ErrorBox message={error} />}
+          <ChalkButton type="submit" disabled={saving} className="w-full">
+            {saving ? t("welcome.saving") : t("welcome.submit")}
+            <ArrowRight className="size-5" />
+          </ChalkButton>
+        </form>
+      </div>
     </AppShell>
   )
 }
