@@ -25,9 +25,19 @@ source, out = Path(sys.argv[1]), Path(__file__).parent.parent / "public/stadiums
 out.mkdir(exist_ok=True)
 
 
+def opened(theme, name):
+    return Image.open(source / f"{STADIUMS.get(theme, theme)}-{name}.webp").convert("RGBA")
+
+
+def around(theme):
+    """What is not empty in its pictures, with a little air: the same cut for all of them, so that they stay in line."""
+    left, top, right, bottom = opened(theme, "live-full").getchannel("A").point(lambda a: 255 * (a > 12)).getbbox()
+    return left - 16, top - 16, right + 16, bottom + 16
+
+
 def made(theme, name, width, how=Image.Resampling.LANCZOS):
-    """All 5 wide for 4 high, the whole stadium in the middle: the page knows the size of all of them."""
-    picture = Image.open(source / f"{STADIUMS.get(theme, theme)}-{name}.webp").convert("RGBA")
+    """All 5 wide for 4 high, the whole stadium in the middle, as large as it can be: the page knows the size of all of them."""
+    picture = opened(theme, name).crop(around(theme))
     height = width * 4 // 5
     scale = min(width / picture.width, height / picture.height)
     picture = picture.resize((round(picture.width * scale), round(picture.height * scale)), how)
