@@ -54,21 +54,9 @@ export function Name({ children: name, className }: { children: string; classNam
   )
 }
 
-/** The site's category badge, at the size of this page. `quiet`: only its outline and its text keep the colour. */
-export function Badge({ category, short = false, quiet = false, className }: { category: Category; short?: boolean; quiet?: boolean; className?: string }) {
-  return (
-    <span className="contents" style={{ "--level": categoryOf(category).color } as CSSProperties}>
-      <CategoryBadge
-        category={category}
-        short={short && category !== "grand_slam"}
-        className={cn(
-          "text-[min(0.8125rem,5vw)] leading-none",
-          quiet && "bg-black/35! text-(--level) shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--level)_55%,transparent)]",
-          className,
-        )}
-      />
-    </span>
-  )
+/** The site's category badge, at the size of this page. */
+export function Badge({ category, short = false, className }: { category: Category; short?: boolean; className?: string }) {
+  return <CategoryBadge category={category} short={short && category !== "grand_slam"} className={cn("text-[min(0.875rem,5vw)]", className)} />
 }
 
 /** A tournament that only the admins see: "Test". */
@@ -77,10 +65,9 @@ export const Mark = ({ t, className }: { t: SeasonTournament; className?: string
 
 /** How many tournaments of a category, in words: "6 ATP 250", "1 Grand Slam". */
 export function LevelCount({ category, count }: { category: Category; count: number }) {
-  const { label, color } = categoryOf(category)
-  return (
-    <span className="type-text rounded-[7px] px-2 text-ink" style={{ backgroundColor: color }}>
-      {count} {label}
+    return (
+    <span className={cn("type-text rounded-[7px] px-2", category === "grand_slam" ? "bg-slam text-ink" : "bg-black/25")}>
+      {count} {categoryOf(category).label}
     </span>
   )
 }
@@ -93,7 +80,7 @@ export function Dot({ className }: { className?: string }) {
 /** "On now": the one solid yellow mark of the page, beside the main action. Too low and too small for a button. */
 export function OnNow({ className }: { className?: string }) {
   return (
-    <span className={cn("flex h-[1.375rem] w-fit shrink-0 items-center gap-1.5 rounded-full bg-ball pr-2.5 pl-2 font-sans text-[0.8125rem] leading-none font-semibold whitespace-nowrap text-ink", className)}>
+    <span className={cn("flex h-[1.375rem] w-fit shrink-0 items-center gap-1.5 rounded-full bg-ball pr-2.5 pl-2 font-sans text-[0.875rem] leading-none font-semibold whitespace-nowrap text-ink", className)}>
       <span aria-hidden="true" className="animate-breathe size-[7px] rounded-full bg-ink" />
       {text("tournaments.onNow")}
     </span>

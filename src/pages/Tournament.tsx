@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import { ChevronLeft } from "lucide-react"
 
 import { AppShell, ChalkButton, ErrorBox, Loading, Note } from "@/components/court/AppShell"
-import { cardOf, lookOf, surfaceKind } from "@/components/season/arenas"
+import { lookOf, surfaceKind } from "@/components/season/arenas"
 import { Arena, Name } from "@/components/season/Parts"
 import { crowdOf, seasonTournament, whenWords, type SeasonTournament } from "@/components/season/season"
 import { Board } from "@/components/tournament/Board"
@@ -138,8 +138,7 @@ function TournamentView({ id }: { id: string }) {
   )
   return (
     <AppShell wide>
-      {/* The cards in the colours of this tournament. */}
-      <div className={cn("mx-auto max-w-[1120px]", tab === "draw" && "max-w-none")} style={cardOf(tn)}>
+      <div className={cn("mx-auto max-w-[1120px]", tab === "draw" && "max-w-none")}>
         <header className="relative">
           <BackLink className="absolute top-0 left-0" />
           <div className="flex flex-col items-center gap-x-12 lg:min-h-[190px] lg:flex-row lg:justify-center lg:px-16">

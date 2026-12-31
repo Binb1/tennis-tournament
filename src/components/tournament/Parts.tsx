@@ -40,20 +40,19 @@ export function Statement({ title, children }: { title: string; children: ReactN
 
 /**
  * A card that is my half of a court, seen from above: the two service boxes, then the back of the court. Its lines are the
- * grid of the card, with the same strip of shade all round. `beside`: under the baseline, what is beside the court.
+ * grid of the card. `beside`: under the baseline, what is beside the court.
  */
 export function HalfCourt({ left, right, beside, children }: { left: ReactNode; right: ReactNode; beside?: ReactNode; children: ReactNode }) {
   return (
-    <div className="card overflow-clip p-3 before:z-1">
-      {/* The shade is the shadow of the court, cut by the card. */}
-      <div className="corner-10 relative border-[1.67px] border-white/80 shadow-[0_0_0_100vmax_rgb(0_0_0/0.3)]">
-        <div className="grid grid-cols-2 border-b-[1.67px] border-white/80">
-          <div className="min-w-0 border-r-[1.67px] border-white/80 py-3 pr-2 pl-3 min-[360px]:pl-4 lg:px-6 lg:py-4">{left}</div>
+    <div className="card overflow-clip p-3">
+      <div className="corner-10 relative border-[1.5px] border-white/50">
+        <div className="grid grid-cols-2 border-b-[1.5px] border-white/50">
+          <div className="min-w-0 border-r-[1.5px] border-white/50 py-3 pr-2 pl-3 min-[360px]:pl-4 lg:px-6 lg:py-4">{left}</div>
           <div className="min-w-0 py-3 pr-2 pl-3 min-[360px]:pl-4 lg:px-6 lg:py-4">{right}</div>
         </div>
         <div className="relative px-3 py-3 min-[360px]:px-4 lg:px-6 lg:py-5">{children}</div>
         {/* The mark of the baseline. */}
-        <span aria-hidden="true" className="absolute bottom-0 left-1/2 h-3 w-[1.67px] -translate-x-1/2 bg-white/80" />
+        <span aria-hidden="true" className="absolute bottom-0 left-1/2 h-3 w-[1.5px] -translate-x-1/2 bg-white/50" />
       </div>
       {beside && <div className="relative px-3 pt-3 min-[360px]:px-4 lg:px-6 lg:pt-4 lg:pb-1">{beside}</div>}
     </div>
@@ -71,10 +70,10 @@ export function BigWord({ children, className }: { children: string; className?:
   )
 }
 
-/** A player's flag on a disc of glass; a "?" until he is known. */
+/** A player's flag on a light disc; a "?" until he is known. */
 export function FlagDisc({ player, className }: { player?: Player; className?: string }) {
   return (
-    <span aria-hidden="true" className={cn("inline-flex size-[38px] shrink-0 items-center justify-center rounded-full bg-white/12 text-[19px] leading-none font-semibold inset-ring inset-ring-white/25", className)}>
+    <span aria-hidden="true" className={cn("inline-flex size-[38px] shrink-0 items-center justify-center rounded-full bg-white/12 text-[19px] leading-none font-semibold", className)}>
       {player ? (flagEmoji(player.country) ?? player.name[0]) : "?"}
     </span>
   )
@@ -103,7 +102,7 @@ export function LockLine({ round, points, planned = false, toDo = false }: { rou
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold">{t(planned ? "tournament.lockPlanned" : "tournament.locksIn")}</p>
-          <p className="text-[0.8125rem] leading-snug text-pretty">
+          <p className="text-[0.875rem] leading-snug text-pretty">
             {day}
             {planned && t("tournament.plannedNote")}
             {points != null && ` · +${t("stake.pts", { n: points })}`}
@@ -164,7 +163,7 @@ export function Sheet({ title, busy, onClose, children }: { title: string; busy:
       // Both ends of the press: text selected up to the outside keeps the window.
       onPointerDown={(e) => (pressedOutside.current = outside(e))}
       onClick={(e) => pressedOutside.current && outside(e) && close()}
-      className="m-0 mt-auto h-[calc(100dvh-2.5rem)] max-h-none w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] bg-(--page) bg-linear-115 from-(--page) to-(--page-light) text-chalk backdrop:bg-black/60 open:animate-arrive md:m-auto md:h-[min(48rem,calc(100dvh-4rem))] md:w-[42rem] md:rounded-[28px]"
+      className="m-0 mt-auto h-[calc(100dvh-2.5rem)] max-h-none w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] bg-(--page) text-chalk backdrop:bg-black/60 open:animate-arrive md:m-auto md:h-[min(48rem,calc(100dvh-4rem))] md:w-[42rem] md:rounded-[28px]"
     >
       <div className="sticky top-0 z-20 flex items-center gap-3 bg-(--page) px-4 py-3 md:px-6">
         <button onClick={close} disabled={busy} aria-label={t("tournament.close")} className="btn size-11 min-h-0 shrink-0 p-0">
@@ -190,7 +189,7 @@ export function Steps({ steps, named = false, label, className }: { steps: { rou
         const Icon = state && STEP_ICON[state]
         const words = [player?.name, state && (state !== "open" || !player) && t(CHIP_LABEL[state])].filter(Boolean).join(" · ") || "–"
         return (
-          <li key={round.id} title={`${roundName(round.name)} · ${words}`} className={cn(named ? "capsule min-h-7 px-2.5 py-1" : "inline-flex items-center gap-1 text-[0.8125rem] font-semibold", state === "lost" || state === "missing" ? "text-chalk-dim" : !state && "font-medium text-chalk-dim")}>
+          <li key={round.id} title={`${roundName(round.name)} · ${words}`} className={cn(named ? "capsule min-h-7 px-2.5 py-1" : "inline-flex items-center gap-1 text-[0.875rem] font-semibold", state === "lost" || state === "missing" ? "text-chalk-dim" : !state && "font-medium text-chalk-dim")}>
             {roundShort(round.name)}
             {named && player && (
               <span className="font-medium">

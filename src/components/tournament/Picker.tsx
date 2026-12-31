@@ -22,11 +22,11 @@ function PlayerRow({ p, out = false, end, children }: { p: Player; out?: boolean
       <span className="min-w-0 flex-1">
         <span className={cn("block font-semibold [overflow-wrap:anywhere]", out && "font-medium text-chalk-dim line-through decoration-1")}>
           {p.name}
-          {p.seed && <span className="ml-1.5 inline-block text-[0.8125rem] font-medium text-chalk-dim">[{p.seed}]</span>}
+          {p.seed && <span className="ml-1.5 inline-block text-[0.875rem] font-medium text-chalk-dim">[{p.seed}]</span>}
         </span>
         {children}
       </span>
-      <span className="shrink-0 text-right text-[0.8125rem] text-chalk-dim tabular-nums">{end || (p.ranking && `#${p.ranking}`)}</span>
+      <span className="shrink-0 text-right text-[0.875rem] text-chalk-dim tabular-nums">{end || (p.ranking && `#${p.ranking}`)}</span>
     </>
   )
 }
@@ -146,7 +146,7 @@ export function PlayerPicker({
     <section className="space-y-4">
       <Box className="p-4">
         <LockLine round={round} points={d.pointsOf(round)} planned={planned} toDo={!planned && !pickedId} />
-        <p className="mt-3 border-t border-white/15 pt-3 text-[0.8125rem] text-pretty">
+        <p className="mt-3 border-t border-white/15 pt-3 text-[0.875rem] text-pretty">
           {!pickedId && `${t(planned ? "tournament.canPrepare" : "tournament.noPickYet")} `}
           {t(round.idx === 1 ? "tournament.lockFirst" : "tournament.lockRound")}
         </p>
@@ -173,7 +173,7 @@ export function PlayerPicker({
             <button disabled={!!why || !!saving} onClick={() => pick(p)} className={cn(ROW, why ? "cursor-not-allowed" : "hover:bg-white/8", saving === p.id && "opacity-60")}>
               <PlayerRow p={p} out={!!why} end={saving === p.id && "…"}>
                 {why ? (
-                  <span className="block text-[0.8125rem]">{why}</span>
+                  <span className="block text-[0.875rem]">{why}</span>
                 ) : (
                   <MatchLine m={d.matchOf.get(`${round.id}:${p.id}`)} pid={p.id} playerById={d.playerById} wrap />
                 )}

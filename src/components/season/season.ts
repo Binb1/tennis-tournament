@@ -1,4 +1,7 @@
+import type { CSSProperties } from "react"
+
 import type { Crowd } from "@/components/season/arena"
+import { lookOf, surfaceKind } from "@/components/season/arenas"
 import { COURTS, courtOf, placeOf, type Court } from "@/components/season/places"
 import { locale, roundName, t as text } from "@/lib/i18n"
 import { CATEGORIES, categoryOf, multiplier, roundNames, roundsOfDraw, type Category } from "@/lib/scoring"
@@ -14,6 +17,8 @@ export type SeasonTournament = {
   theme: string | null
   category: Category
   court: Court
+  /** What it is played on: the same, but for the clay of July. The colour of its card. */
+  ground: Court
   status: Tournament["status"]
   /** None: date to come. */
   start?: Date
@@ -45,13 +50,17 @@ export function seasonTournament({ row, me, last, points, rounds }: Facts, now: 
   const start = row.starts_at ? new Date(row.starts_at) : undefined
   const name = start && row.name.endsWith(` ${start.getFullYear()}`) ? row.name.slice(0, -5) : row.name
   const joinable = !me && canJoin(row, rounds, now)
+  const category = categoryOf(row.category).id
+  const court = courtOf(theme, start)
+  const kind = surfaceKind(lookOf({ name, theme, category }).court)
   return {
     id: row.id,
     name,
     place: placeOf(name, row.test ? null : theme),
     theme,
-    category: categoryOf(row.category).id,
-    court: courtOf(theme, start),
+    category,
+    court,
+    ground: kind !== "hard" ? kind : court === "clay" || court === "grass" ? "summer" : court,
     status: row.status,
     start,
     mark: row.test ? text("tournaments.test") : row.status === "draft" ? STATUS_LABEL.draft : undefined,
@@ -163,7 +172,7 @@ export function monthsOf(all: SeasonTournament[], now: number): Month[] {
 
 /** The court that weighs most in the points of a month. */
 function mainCourt(list: SeasonTournament[]): Court {
-  const weight = (court: Court) => list.reduce((sum, t) => sum + (t.court === court ? multiplier(t.category) : 0), 0)
+  const weight = (court: Court) => list.reduce((sum, t) => sum + (t.ground === court ? multiplier(t.category) : 0), 0)
   return COURTS.reduce((best, court) => (weight(court) > weight(best) ? court : best))
 }
 
@@ -183,6 +192,9 @@ export function mineIn(list: SeasonTournament[]) {
 }
 
 /* ---------- looks ---------- */
+
+/** The flat colour of its court, for its card (index.css). */
+export const cardOf = (t: SeasonTournament) => ({ "--tone": `var(--court-${t.ground})` }) as CSSProperties
 
 /** The colour of a court, bright enough for a thin line. */
 export const bright = (court: Court) => `color-mix(in oklab, var(--court-${court}) 70%, white)`

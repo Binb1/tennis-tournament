@@ -3,8 +3,7 @@ import { useCallback, useState, type CSSProperties, type ReactNode } from "react
 import { Link } from "react-router-dom"
 
 import { Arena, Badge, Dot, Mark, OnNow } from "@/components/season/Parts"
-import { cardOf } from "@/components/season/arenas"
-import { bright, countOf, crowdOf, isOn, isSlam, mineIn, monthKey, monthsOf, pathOf, spoken, widthOf, type SeasonTournament } from "@/components/season/season"
+import { bright, cardOf, countOf, crowdOf, isOn, isSlam, mineIn, monthKey, monthsOf, pathOf, spoken, widthOf, type SeasonTournament } from "@/components/season/season"
 import { t as text } from "@/lib/i18n"
 import type { Category } from "@/lib/scoring"
 import { cn } from "@/lib/utils"
@@ -60,7 +59,7 @@ function widthsOf(line: SeasonTournament[], room: number, least: Least) {
 }
 
 /**
- * The whole year on one wall, one row per month. Full colour: I play. Clear glass: I do not. This month stands out, the
+ * The whole year on one wall, one row per month. In the colour of its court: I play. Only a shade: I do not. This month stands out, the
  * past ones step back; on a phone they are folded in one line.
  */
 export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament[]; now: number; pastOpen: boolean; onPast: (open: boolean) => void }) {
@@ -153,8 +152,8 @@ function Tile({ t, width, on, when }: { t: SeasonTournament; width: number; on: 
       className={cn(
         "tile press flex min-h-[58px] flex-wrap items-center justify-between gap-x-2 corner-13 px-2.5 py-1.5 lg:min-h-[66px] lg:px-3",
         !mine && "card-off",
-        !mine && when === "now" && "[--rim-share:55%] [--rim-top:55%]",
-        mine && when === "past" && "card-out shadow-none",
+        !mine && when === "now" && "[--edge:rgb(255_255_255/0.4)]",
+        mine && when === "past" && "card-out",
         on && "rim-ball",
       )}
       style={{ ...(mine && cardOf(t)), width }}
@@ -162,7 +161,7 @@ function Tile({ t, width, on, when }: { t: SeasonTournament; width: number; on: 
       {/* On more lines only with very large text, or without the site's narrow font. */}
       <span className="min-w-0 wrap-anywhere">
         <span className="type-label block">{t.place}</span>
-        <Badge category={t.category} short quiet={when === "past"} className="mt-1 py-0.5" />
+        <Badge category={t.category} short className="mt-1 py-0.5" />
         <Mark t={t} className="ml-1.5" />
       </span>
       {on}

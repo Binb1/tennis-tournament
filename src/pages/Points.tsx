@@ -67,7 +67,7 @@ export default function Points() {
             </div>
             <div className="mt-2 flex gap-1 lg:gap-1.5">
               {rounds.map((left) => (
-                <span key={left} className="min-w-0 flex-1 truncate text-center text-[11px] font-medium [font-stretch:75%] lg:text-[13px] lg:[font-stretch:100%]">
+                <span key={left} className="min-w-0 flex-1 truncate text-center text-[12px] font-medium [font-stretch:75%] lg:text-[14px] lg:[font-stretch:100%]">
                   {t(FROM_END[left])}
                 </span>
               ))}
@@ -86,7 +86,7 @@ export default function Points() {
                   </PixelSvg>
                 </div>
                 <span className="type-title mt-3 tabular-nums">×{x.mult}</span>
-                <span className="mt-1 text-[13px] leading-tight font-medium text-chalk/85">{x.label}</span>
+                <span className="mt-1 text-[14px] leading-tight font-medium text-chalk/85">{x.label}</span>
               </div>
             ))}
           </Box>
@@ -180,7 +180,7 @@ function Compare({ label, pts, balls, big = false }: { label: string; pts: numbe
       </div>
       <span className={cn("shrink-0 font-num tabular-nums", big ? "text-4xl" : "text-2xl")}>
         {pts}
-        <span className="ml-1 font-sans text-xs">{t("points.pts")}</span>
+        <span className="ml-1 font-sans text-[0.875rem]">{t("points.pts")}</span>
       </span>
     </div>
   )

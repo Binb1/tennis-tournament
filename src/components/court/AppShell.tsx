@@ -49,12 +49,12 @@ export function AppShell({ children, bare = false, wide = false }: { children: R
   )
 }
 
-/** Phone navigation: the same links as the header, in a glass capsule that floats at thumb height. */
+/** Phone navigation: the same links as the header, on the same wall, in a capsule that floats at thumb height. */
 function TabBar({ items }: { items: [string, string, LucideIcon][] }) {
   return (
     <nav
       aria-label={t("shell.navigation")}
-      className="fixed inset-x-3 bottom-[calc(0.625rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-[440px] rounded-[2rem] bg-(--page)/70 p-1 shadow-[0_6px_20px_rgb(0_0_0/0.35)] backdrop-blur-lg before:rim md:hidden"
+      className="fixed inset-x-3 bottom-[calc(0.625rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-[440px] rounded-[2rem] bg-(--wall) p-1 shadow-[0_4px_16px_rgb(0_0_0/0.35)] md:hidden"
       style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}
     >
       {items.map(([to, label, Icon]) => (
@@ -63,8 +63,8 @@ function TabBar({ items }: { items: [string, string, LucideIcon][] }) {
           to={to}
           className={({ isActive }) =>
             cn(
-              "relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-[1.75rem] text-[11px] leading-none font-semibold [font-stretch:94%]",
-              isActive && "bg-black/30 text-ball",
+              "relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-[1.75rem] text-[13px] leading-none [font-stretch:82%] max-[350px]:text-[12px] max-[350px]:[font-stretch:75%]",
+              isActive ? "bg-white/16 font-bold" : "font-medium text-white/85",
             )
           }
         >
@@ -76,17 +76,17 @@ function TabBar({ items }: { items: [string, string, LucideIcon][] }) {
   )
 }
 
-/** The header of every page, on the page itself: `children` go before the language and the court, `action` after them. */
+/** The header of every page: the wall behind the court, and its line. `children` go before the language and the court, `action` after them. */
 export function SiteHeader({ children, action }: { children?: ReactNode; action?: ReactNode }) {
   const { session } = useAuth()
   return (
-    <header className="relative z-20 border-b border-white/15">
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-4 py-1.5 md:py-4">
+    <header className="wall relative z-20">
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-4 py-1.5 md:py-3">
         <Link to={session ? "/tournois" : "/"} className="flex min-h-11 shrink-0 items-center">
           <Logo className="h-[34px] w-auto min-[430px]:h-10 md:h-12" />
         </Link>
         {/* On a phone everything has to hold on one line, "Iniciar sesión" too. */}
-        <div className="flex items-center gap-1.5 min-[430px]:gap-2 max-[430px]:[&_.btn]:px-3">
+        <div className="flex items-center gap-1.5 min-[430px]:gap-2 max-[430px]:[&_.btn]:px-3 [&_.btn]:rounded-xl">
           {children}
           <LangSwitch />
           <SurfaceMenu />
@@ -101,13 +101,13 @@ export function SiteFooter({ className }: { className?: string }) {
   return (
     <footer className={cn("flex h-16 items-center justify-center gap-3 border-t border-white/15 min-[360px]:gap-4", className)}>
       <Logo className="h-7 w-auto opacity-60 max-[359px]:h-5" />
-      <Link to="/regles" className="text-action text-[13px]">
+      <Link to="/regles" className="text-action text-[14px]">
         {t("shell.rules")}
       </Link>
-      <Link to="/points" className="text-action text-[13px]">
+      <Link to="/points" className="text-action text-[14px]">
         {t("shell.points")}
       </Link>
-      <Link to="/sponsoring" className="text-action text-[13px]">
+      <Link to="/sponsoring" className="text-action text-[14px]">
         {t("shell.sponsors")}
       </Link>
     </footer>
@@ -158,7 +158,7 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="card card-off px-5 py-8 text-center text-balance">{children}</div>
 }
 
-/** A card, in the wash of the page's court. Give it the padding. */
+/** A card. Give it the padding. */
 export function Box({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("card", className)} {...props} />
 }
@@ -170,7 +170,7 @@ export function ChalkButton({ className, ...props }: ComponentProps<"button">) {
   return <button className={cn("btn btn-chalk", className)} {...props} />
 }
 
-/** Any other action: a pill of clear glass. */
+/** Any other action: a quiet pill. */
 export function TintButton({ className, ...props }: ComponentProps<"button">) {
   return <button className={cn("btn", className)} {...props} />
 }
@@ -305,8 +305,8 @@ export function Tag({ tone, children }: { tone: "alive" | "out" | "win" | "neutr
         "capsule",
         tone === "alive" && "bg-canvas",
         tone === "out" && "text-chalk-dim",
-        tone === "win" && "bg-ball text-ink",
-        tone === "alert" && "bg-black/55 text-ball",
+        tone === "win" && "bg-white text-ink",
+        tone === "alert" && "bg-ball text-ink",
       )}
     >
       {children}
@@ -322,7 +322,7 @@ export function ResultTag({ result }: { result: "won" | "lost" | null | undefine
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap",
+        "inline-flex shrink-0 items-center gap-1.5 text-[14px] font-semibold whitespace-nowrap",
         result === "lost" && "text-chalk-dim",
       )}
     >
@@ -330,7 +330,7 @@ export function ResultTag({ result }: { result: "won" | "lost" | null | undefine
         aria-hidden="true"
         className={cn(
           "size-2 rounded-full",
-          result === "won" && "bg-ball",
+          result === "won" && "bg-white",
           result === "lost" && "bg-black/60",
           !result && "border border-chalk/80",
         )}

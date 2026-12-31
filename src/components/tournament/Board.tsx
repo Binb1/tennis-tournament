@@ -146,7 +146,7 @@ function Leaderboard({ data, d, uid, scope }: { data: Data; d: Derived; uid?: st
           {view === "grid" ? (
             <Grid d={d} rounds={lockedRounds} rows={shown} uid={uid} />
           ) : (
-            <ul className="card hairlines overflow-clip before:z-1">
+            <ul className="card hairlines overflow-clip">
               {shown.map((r) => {
                 const on = open === r.e.id
                 const mine = r === shown.find((x) => x.e.id === me?.e.id)
@@ -178,7 +178,7 @@ function Leaderboard({ data, d, uid, scope }: { data: Data; d: Derived; uid?: st
                       </div>
                       {on && r.trail.length > 0 && <Steps steps={r.trail} named className="mt-2 mb-1" />}
                       {on && d.championOf.has(r.e.id) && (
-                        <p className="mt-2 mb-1 flex flex-wrap items-center gap-x-2 text-[0.8125rem]">
+                        <p className="mt-2 mb-1 flex flex-wrap items-center gap-x-2 text-[0.875rem]">
                           <span className="text-chalk-dim">{t("tournament.championColon")}</span>
                           <PlayerName p={d.playerById.get(d.championOf.get(r.e.id)!)} className="font-semibold" />
                           {!d.championOpen && <ResultTag result={d.championResult(d.championOf.get(r.e.id)!)} />}
@@ -203,16 +203,16 @@ function Grid({ d, rounds, rows, uid }: { d: Derived; rounds: Round[]; rows: { e
   if (rows.length === 0) return <Message>{t("tournament.noResults")}</Message>
 
   return (
-    <div className="card overflow-clip before:z-20">
+    <div className="card overflow-clip">
       <div className="overflow-x-auto overscroll-x-contain">
         <table className="w-max min-w-full border-collapse text-left text-[0.9375rem]">
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 z-10 bg-(--card-dark) px-4 py-3 text-[0.8125rem] font-semibold">
+              <th scope="col" className="sticky left-0 z-10 bg-(--tone) px-4 py-3 text-[0.875rem] font-semibold">
                 {t("tournament.username")}
               </th>
               {rounds.map((r) => (
-                <th key={r.id} scope="col" className="px-3 py-3 text-[0.8125rem] font-semibold whitespace-nowrap">
+                <th key={r.id} scope="col" className="px-3 py-3 text-[0.875rem] font-semibold whitespace-nowrap">
                   {roundName(r.name)}
                 </th>
               ))}
@@ -224,7 +224,7 @@ function Grid({ d, rounds, rows, uid }: { d: Derived; rounds: Round[]; rows: { e
               const me = !!uid && row.e.user_id === uid
               return (
                 <tr key={row.e.id} className={cn("border-t border-white/16", me && "row-mine")}>
-                  <th scope="row" className={cn("sticky left-0 z-10 max-w-[8.5rem] truncate px-4 py-3 font-semibold lg:max-w-[16rem]", me ? "row-mine" : "bg-(--card-dark)")} title={row.name}>
+                  <th scope="row" className={cn("sticky left-0 z-10 max-w-[8.5rem] truncate px-4 py-3 font-semibold lg:max-w-[16rem]", me ? "row-mine" : "bg-(--tone)")} title={row.name}>
                     {row.name}
                   </th>
                   {rounds.map((r) => {
@@ -309,7 +309,7 @@ function Stats({ data, d, rounds }: { data: Data; d: Derived; rounds: Round[] })
           <h3 className="font-semibold">{t("tournament.stillAlive")}</h3>
           <ol className="mt-3 space-y-2.5">
             {[{ label: t("tournament.funnelEntries"), n: total }, ...rounds.map((r) => ({ label: roundName(r.name), n: inAfter(r.idx) }))].map((f) => (
-              <li key={f.label} className="flex items-center gap-3 text-[0.8125rem] font-medium">
+              <li key={f.label} className="flex items-center gap-3 text-[0.875rem] font-medium">
                 <span className="w-24 shrink-0">{f.label}</span>
                 <Bar share={f.n / total} className="flex-1" />
                 <span className="w-7 shrink-0 text-right font-semibold tabular-nums">{f.n}</span>
@@ -329,7 +329,7 @@ function Stats({ data, d, rounds }: { data: Data; d: Derived; rounds: Round[] })
             <Box key={r.id} className="p-4 lg:p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <h4 className="type-name">{roundName(r.name)}</h4>
-                <span className="text-[0.8125rem] text-chalk-dim">{t("tournament.picksCount", { count: n })}</span>
+                <span className="text-[0.875rem] text-chalk-dim">{t("tournament.picksCount", { count: n })}</span>
               </div>
               <p className="mt-1 text-[0.875rem]">
                 {t("tournament.survival")}{" "}
@@ -348,7 +348,7 @@ function Stats({ data, d, rounds }: { data: Data; d: Derived; rounds: Round[] })
                           {flagEmoji(p?.country)} <span className={cn(res === "lost" && "line-through")}>{p?.name ?? "?"}</span>
                           {res === "lost" && <span className="sr-only">{t("tournament.outSr")}</span>}
                         </span>
-                        <span className="shrink-0 text-[0.8125rem] tabular-nums">
+                        <span className="shrink-0 text-[0.875rem] tabular-nums">
                           {entries.length} · {percent(entries.length, n)}
                         </span>
                       </div>

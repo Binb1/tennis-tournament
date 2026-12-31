@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils"
  *   │       │  CTA   │   2    │       │
  *   └───────┴────────┴────────┴───────┘
  *
- * Phones and upright tablets: a singles court upright, so the words stay readable.
+ * Phones and upright windows: a singles court upright, as wide as the window, so the words stay readable.
  *   Tennis Draft
  *   pitch │ CTA
  *   ══════╧═════ net
@@ -27,11 +27,11 @@ import { cn } from "@/lib/utils"
  *         3
  */
 export default function Landing() {
-  const wide = useMedia("(min-width: 900px) and (min-aspect-ratio: 5/4)")
+  const wide = useMedia("(min-width: 720px) and (min-aspect-ratio: 1/1)")
   return (
     <div className="page-surface flex min-h-svh flex-col overflow-x-clip text-chalk">
       <Header />
-      <main className={cn("flex flex-1 justify-center", wide ? "items-center py-2" : "pt-2 pb-6")}>{wide ? <FullCourt /> : <UprightCourt />}</main>
+      <main className={cn("flex flex-1 justify-center", wide ? "items-center py-2" : "py-2")}>{wide ? <FullCourt /> : <UprightCourt />}</main>
       <SiteFooter />
     </div>
   )
@@ -90,14 +90,14 @@ function FullCourt() {
         <Steps
           className="contents"
           zone={["col-start-3 row-start-1", "col-start-3 row-start-2", "col-start-4 row-span-2 row-start-1"]}
-          size={{ n: "text-[max(13px,calc(10.5*var(--s)))]", title: "text-[calc(20.5*var(--s))]", text: "text-[max(13px,calc(11*var(--s)))]" }}
+          size={{ n: "text-[max(14px,calc(10.5*var(--s)))]", title: "text-[calc(20.5*var(--s))]", text: "text-[max(14px,calc(11*var(--s)))]" }}
         />
       </div>
     </Stadium>
   )
 }
 
-/** Phones and upright tablets: the text has fixed sizes. */
+/** Phones and upright windows: the text grows with the court here too. */
 function UprightCourt() {
   const rows = { gridTemplateRows: `${back} ${box} ${box} ${back}` }
   return (
@@ -107,12 +107,12 @@ function UprightCourt() {
           <Title className="w-[64%]" />
         </Zone>
         <Zone>
-          <Tagline className="text-base" />
+          <Tagline className="text-[max(15px,calc(34*var(--s)))]" />
         </Zone>
         <Zone>
-          <Cta className="w-full max-w-36 px-1 py-3.5 text-base leading-[1.15]" arrow="mx-auto mt-1.5 block size-5" />
+          <Cta className="w-full rounded-[1.5em] max-w-[calc(310*var(--s))] px-1 py-[calc(30*var(--s))] text-[max(15px,calc(34*var(--s)))] leading-[1.15]" arrow="mx-auto mt-[0.35em] block size-[1.25em]" />
         </Zone>
-        <Steps className="contents" zone={["", "", "col-span-2"]} size={{ n: "text-sm", title: "text-2xl", text: "text-sm" }} />
+        <Steps className="contents" zone={["", "", "col-span-2"]} size={{ n: "text-[max(14px,calc(28*var(--s)))]", title: "text-[calc(52*var(--s))]", text: "text-[max(14px,calc(28*var(--s)))]" }} />
       </div>
     </Stadium>
   )

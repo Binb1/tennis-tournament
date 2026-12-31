@@ -17,7 +17,8 @@
   --color-chalk-dim: rgb(255 255 255 / 0.84); /* quieter words */
   --color-ink: #1d1a2b;         /* words on yellow or on a badge */
   --color-canvas: #14563f;      /* "alive", "won" */
-  --color-ball: #e4e65a;        /* what there is to do, and only that */
+  --color-ball: #e4e65a;        /* what there is to do, what is on now, and only that */
+  --color-slam: #f6c945;        /* the Grand Slams */
 
   /* Typography */
   --font-display: "Big Shoulders", "Archivo", ui-sans-serif, system-ui, sans-serif; /* titles, names of tournaments, big numbers */
@@ -136,15 +137,17 @@
 }
 
 /* ------------------------------------------------------------------
-   The courts (src/lib/theme.ts sets html[data-theme]; none is Roland-Garros). The page and its cards are washes of the court's
-   own colour, from their darkest to their lightest: CourtArt.swift gives them by the contrast of white words on them, from 13.5
-   to 6.6 on a page (11.8 on clay), from 9.2 to 6.5 on a card. The cards of the other tournaments: components/season/arenas.ts.
+   The courts (src/lib/theme.ts sets html[data-theme]; none is Roland-Garros). The page is a wash of the court's
+   own colour, from its darkest to its lightest: CourtArt.swift gives them by the contrast of white words on them, from 13.5 to
+   6.6 (11.8 on clay). `--wall`: the wall behind the court, where the header is, and the line painted under it.
    ------------------------------------------------------------------ */
 :root {
   --page: #6f2010;
   --page-light: #904a26;
-  --card-dark: #862d1c;
-  --card-light: #924b1d;
+  --wall: #00503c;
+  --wall-line: #f7f2e8;
+  /* A card: the page, much darker, and calm. */
+  --tone: color-mix(in oklab, var(--page) 56%, #15110f);
   /* The net of the logo. */
   --net: color-mix(in oklab, var(--color-clay) 62%, white);
   /* The grain of the page: how wide its tile is, in points of the screen. */
@@ -158,8 +161,8 @@
   --color-brick: #0a2350;
   --page: #003366;
   --page-light: #435b97;
-  --card-dark: #104c89;
-  --card-light: #485b9a;
+  --wall: #0b1f3a;
+  --wall-line: #6fa35f;
 }
 /* Australian Open */
 :root[data-theme="ao"] {
@@ -168,8 +171,8 @@
   --color-brick: #062c4f;
   --page: #003755;
   --page-light: #355f90;
-  --card-dark: #004f79;
-  --card-light: #3a5f94;
+  --wall: #062a4d;
+  --wall-line: #00b4e6;
 }
 /* Wimbledon */
 :root[data-theme="wimbledon"] {
@@ -178,8 +181,8 @@
   --color-brick: #0c3019;
   --page: #063d0d;
   --page-light: #446632;
-  --card-dark: #1d5622;
-  --card-light: #436731;
+  --wall: #0c3b1f;
+  --wall-line: #8257c9;
 }
 /* Indian Wells */
 :root[data-theme="indianwells"] {
@@ -188,8 +191,8 @@
   --color-brick: #221a4c;
   --page: #053464;
   --page-light: #465c91;
-  --card-dark: #1a4c83;
-  --card-light: #4a5b95;
+  --wall: #1b3a2b;
+  --wall-line: #d9bb8b;
 }
 /* Miami */
 :root[data-theme="miami"] {
@@ -198,8 +201,8 @@
   --color-brick: #06323c;
   --page: #00365b;
   --page-light: #3d5d8f;
-  --card-dark: #034e80;
-  --card-light: #425d93;
+  --wall: #0a3140;
+  --wall-line: #ff7f6e;
 }
 /* Monte-Carlo */
 :root[data-theme="montecarlo"] {
@@ -208,8 +211,8 @@
   --color-brick: #0f284f;
   --page: #6c2312;
   --page-light: #8d4c29;
-  --card-dark: #82311d;
-  --card-light: #8e4d22;
+  --wall: #0a2d5c;
+  --wall-line: #e8394c;
 }
 /* Madrid */
 :root[data-theme="madrid"] {
@@ -218,8 +221,8 @@
   --color-brick: #470f2b;
   --page: #6e2013;
   --page-light: #904928;
-  --card-dark: #862d1e;
-  --card-light: #924a20;
+  --wall: #2a0a1f;
+  --wall-line: #e0197d;
 }
 /* Rome */
 :root[data-theme="rome"] {
@@ -228,8 +231,8 @@
   --color-brick: #12331f;
   --page: #672714;
   --page-light: #884e2d;
-  --card-dark: #7e3520;
-  --card-light: #894f27;
+  --wall: #1a3a2a;
+  --wall-line: #f1e9d8;
 }
 /* Canada */
 :root[data-theme="canada"] {
@@ -238,8 +241,8 @@
   --color-brick: #10224d;
   --page: #033367;
   --page-light: #465b95;
-  --card-dark: #184b87;
-  --card-light: #4b5a98;
+  --wall: #10224d;
+  --wall-line: #e8394c;
 }
 /* Cincinnati */
 :root[data-theme="cincinnati"] {
@@ -248,8 +251,8 @@
   --color-brick: #0d3322;
   --page: #003464;
   --page-light: #435c93;
-  --card-dark: #124c85;
-  --card-light: #485b97;
+  --wall: #13301f;
+  --wall-line: #e8494c;
 }
 /* Shanghai */
 :root[data-theme="shanghai"] {
@@ -258,8 +261,8 @@
   --color-brick: #241250;
   --page: #382571;
   --page-light: #6d4e96;
-  --card-dark: #4f3c92;
-  --card-light: #734d97;
+  --wall: #241250;
+  --wall-line: #d9ad45;
 }
 /* Paris */
 :root[data-theme="paris"] {
@@ -268,8 +271,8 @@
   --color-brick: #0d1426;
   --page: #19345a;
   --page-light: #4e5b86;
-  --card-dark: #2c4c78;
-  --card-light: #525b89;
+  --wall: #0d1426;
+  --wall-line: #8da2c8;
 }
 
 /* The grain of the surface. It is only loaded on its own courts. */
@@ -391,82 +394,60 @@
   }
 }
 
-/* Every card: the wash of a court (--card-dark, --card-light: the page's own, or those of a tournament, cardOf in arenas.ts), a
-   thin edge brighter at the top, a soft shadow. No grain. Rows inside it are told apart by hairlines (`hairlines`). */
+/* One rule: colour means a court. Every card is one flat calm tone (--tone); only a tournament or a month takes the flat colour
+   of its court (cardOf in season.ts). One thin even edge, a light shadow. Rows inside it are told apart by hairlines. */
 @utility card {
   @apply corner-22;
   position: relative;
-  background:
-    linear-gradient(rgb(0 0 0 / var(--dim, 0)) 0 0),
-    radial-gradient(100% 120% at 95% 75%, color-mix(in srgb, var(--card-light) 80%, transparent), color-mix(in srgb, var(--card-light) 70%, transparent) 18%, color-mix(in srgb, var(--card-light) 56%, transparent) 30%, color-mix(in srgb, var(--card-light) 40%, transparent) 42%, color-mix(in srgb, var(--card-light) 24%, transparent) 55%, color-mix(in srgb, var(--card-light) 11%, transparent) 70%, color-mix(in srgb, var(--card-light) 4%, transparent) 85%, transparent),
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--card-light) 25%, transparent)),
-    var(--card-dark);
-  box-shadow: 0 5px 18px rgb(0 0 0 / 0.35);
-  &::before {
-    @apply rim;
-  }
-}
-/* Its edge, as thick all round: the light falls on it from above, and fades down the sides. */
-@utility rim {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1.25px solid var(--rim, #fff);
-  border-radius: inherit;
-  corner-shape: inherit;
-  mask: linear-gradient(rgb(0 0 0 / var(--rim-top, 70%)), rgb(0 0 0 / var(--rim-share, 25%)) 2.5rem);
-  pointer-events: none;
+  background-color: color-mix(in oklab, var(--tone), black var(--dim, 0%));
+  box-shadow: inset 0 0 0 var(--edge-width, 1px) var(--edge, rgb(255 255 255 / 0.1)), var(--lift, 0 2px 8px rgb(0 0 0 / 0.18));
 }
 /* The lights are down on what is over: the card, never its words. */
 @utility card-out {
-  --dim: 0.44;
-  --rim-top: 40%;
-  --rim-share: 16%;
+  --dim: 48%;
 }
-/* What steps back: no colour of its own, no shadow, a thin quiet edge. */
+/* What steps back: only a shade of the page. */
 @utility card-off {
-  --card-dark: rgb(0 0 0 / 0.14);
-  --card-light: transparent;
-  --rim-top: 24%;
-  --rim-share: 24%;
-  box-shadow: none;
+  --tone: rgb(0 0 0 / 0.2);
+  --lift: 0 0 transparent;
 }
-/* What is on now: its edge is ball yellow, the same all round. */
+/* What is on now: its edge is ball yellow. */
 @utility rim-ball {
-  --rim: var(--color-ball);
-  --rim-top: 100%;
-  --rim-share: 100%;
+  --edge: var(--color-ball);
+  --edge-width: 2px;
 }
 /* A small card: a tile of the calendar. */
 @utility tile {
   @apply card;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
-  &::before {
-    border-width: 1px;
-  }
+  --lift: 0 0 transparent;
 }
 @utility hairlines {
   & > * + * {
-    border-top: 1px solid rgb(255 255 255 / 0.16);
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
 }
 
-/* My row in a ranking, the round in play: darker, between two white lines. Opaque, as it can slide over the others. */
+/* My row in a ranking, the round in play: lighter. Opaque, as it can slide over the others. */
 @utility row-mine {
-  background-color: color-mix(in srgb, var(--card-dark) 62%, black);
-  box-shadow: inset 0 1.5px #fff, inset 0 -1.5px #fff;
+  background-color: color-mix(in oklab, var(--tone) 50%, var(--page-light));
+}
+
+/* The wall behind the court, with its line: the header of every page. */
+@utility wall {
+  border-bottom: 4px solid var(--wall-line);
+  background-color: var(--wall);
 }
 
 /* What slides over the rest of the page and must hide it: a sticky cell, a bar of buttons. */
 @utility clay-surface {
-  background-color: var(--card-dark);
+  background-color: var(--tone);
 }
 
 /* ------------------------------------------------------------------
    Buttons, tabs and fields: pills, in Archivo, normal case.
    ------------------------------------------------------------------ */
 
-/* A pill of clear glass: every action but the main one. Smaller: btn-sm. */
+/* A pill, in one quiet fill: every action but the main one. Smaller: btn-sm. */
 @utility btn {
   position: relative;
   display: inline-flex;
@@ -475,29 +456,28 @@
   justify-content: center;
   gap: 8px;
   border-radius: 999px;
-  background-color: var(--btn, rgb(255 255 255 / 0.1));
+  background-color: var(--btn, rgb(255 255 255 / 0.16));
   padding: 6px 22px;
   text-align: center;
   font: 600 1.0625rem/1.2 var(--font-sans);
   color: var(--btn-text, #fff);
-  box-shadow: inset 0 0 0 1px var(--btn-edge, rgb(255 255 255 / 0.3));
   transition: background-color 0.15s, scale 0.24s var(--ease-serve);
   & > svg {
     flex-shrink: 0;
   }
   @media (hover: hover) {
     &:hover {
-      background-color: var(--btn-hover, rgb(255 255 255 / 0.18));
+      background-color: var(--btn-hover, rgb(255 255 255 / 0.24));
     }
   }
   &:active {
-    background-color: var(--btn-press, rgb(255 255 255 / 0.24));
+    background-color: var(--btn-press, rgb(255 255 255 / 0.3));
     @media (prefers-reduced-motion: no-preference) {
       scale: 0.97;
     }
   }
   &:disabled {
-    background-color: var(--btn, rgb(255 255 255 / 0.1));
+    background-color: var(--btn, rgb(255 255 255 / 0.16));
     opacity: 0.5;
   }
 }
@@ -507,7 +487,6 @@
   --btn-hover: #eff17d;
   --btn-press: #d3d54c;
   --btn-text: var(--color-ink);
-  --btn-edge: transparent;
 }
 /* Something that can't be undone. */
 @utility btn-danger {
@@ -555,10 +534,9 @@
   border-radius: 999px;
   background-color: rgb(0 0 0 / 0.3);
   padding: 5px 11px;
-  font: 600 0.8125rem/1.2 var(--font-sans);
+  font: 600 0.875rem/1.2 var(--font-sans);
   white-space: nowrap;
   color: #fff;
-  box-shadow: inset 0 0 0 0.75px rgb(255 255 255 / 0.22);
 }
 
 /* Small action: underlined text, at thumb height. Inside a sentence, a plain underline is enough. */
@@ -646,12 +624,12 @@
    Season (Tournaments)
    ------------------------------------------------------------------ */
 
-/* The seven parts of the season: the courts of the iPhone app, as deep as it makes them for white words. */
+/* The seven parts of the season, flat: white words on them have a contrast of 5 or more. */
 :root {
   --court-australia: #005798;
   --court-sunshine: #3a52a4;
-  --court-clay: #9d3009;
-  --court-grass: #2e631f;
+  --court-clay: #a63f1e;
+  --court-grass: #37742a;
   --court-summer: #1852a8;
   --court-asia: #623caf;
   --court-indoor: #33528f;

@@ -37,7 +37,7 @@ export function useLeagueScope() {
   return { leagues, league, members, choose }
 }
 
-/** "Everyone", or one of my leagues, in a glass pill. Nothing when I'm in no league. */
+/** "Everyone", or one of my leagues, in a quiet pill. Nothing when I'm in no league. */
 export function LeagueScope({ scope, className }: { scope: ReturnType<typeof useLeagueScope>; className?: string }) {
   if (scope.leagues.length === 0) return null
   return (

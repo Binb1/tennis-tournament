@@ -3,11 +3,10 @@ import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 
 import { SMALL } from "@/components/season/arena"
-import { cardOf } from "@/components/season/arenas"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { Arena, Badge, Block, Dot, Mark, Name } from "@/components/season/Parts"
 import type { Play } from "@/components/season/plays"
-import { crowdOf, pathOf, pointsText, shortDate, whenWords, wholeDay } from "@/components/season/season"
+import { cardOf, crowdOf, pathOf, pointsText, shortDate, whenWords, wholeDay } from "@/components/season/season"
 import { BallConfetti } from "@/components/pixel/Animations"
 import { ErrorBox } from "@/components/court/AppShell"
 import { roundName, roundShort, t as text } from "@/lib/i18n"
@@ -105,7 +104,7 @@ function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joi
             {text("tournaments.pickPlayer")}
           </Link>
         )}
-        {!ahead && <p className="mt-2 -mb-1 text-center text-[13px] font-medium lg:mt-3 lg:text-left">{text("tournaments.noPick")}</p>}
+        {!ahead && <p className="mt-2 -mb-1 text-center text-[14px] font-medium lg:mt-3 lg:text-left">{text("tournaments.noPick")}</p>}
       </div>
     </div>
   )

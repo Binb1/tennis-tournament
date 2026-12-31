@@ -5,7 +5,7 @@ import { locale, roundName, t } from "@/lib/i18n"
 import type { Match, Player, Round } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
 
-const SLOT_H = 92 // px per first-round slot
+const SLOT_H = 104 // px per first-round slot
 const nextPow2 = (n: number) => 2 ** Math.ceil(Math.log2(Math.max(1, n)))
 
 /**
@@ -77,7 +77,7 @@ export function Bracket({
     <div className="flex w-max min-w-full">
       {cols.map(({ r }, k) => (
         <div key={r.id} className="max-w-[24rem] shrink-0 grow basis-[max(10.5rem,50cqi)] lg:basis-44">
-          <h3 className="mb-1 pr-6 text-center text-[0.8125rem] font-semibold">{roundName(r.name)}</h3>
+          <h3 className="mb-1 pr-6 text-center text-[0.875rem] font-semibold">{roundName(r.name)}</h3>
           <ol className="flex flex-col" style={{ height: first * SLOT_H }}>
             {slotsByCol[k].map((s, i) => (
               <li key={i} data-slot={`${r.id}:${i + 1}`} className={cn("relative flex flex-1 items-center", k < cols.length - 1 && "pr-6")}>
@@ -124,14 +124,14 @@ function MatchBox({ s, playerById, pick }: { s: Slot; playerById: Map<string, Pl
     const lost = done && !!pid && !won
     const mine = !!pid && (pid === pick || pid === s.ahead)
     return (
-      <div className={cn("flex h-[26px] items-center gap-1 px-2 text-[0.75rem]", won && "font-bold", ((lost && !mine) || !p) && "text-chalk-dim", mine && "bg-white/17")}>
+      <div className={cn("flex h-7 items-center gap-1 px-2 text-[0.875rem] [font-stretch:88%]", won && "font-bold", ((lost && !mine) || !p) && "text-chalk-dim", mine && "bg-white/17")}>
         {p ? (
           <>
             <Flag code={p.country} />
             <span className={cn("min-w-0 truncate", lost && mine && "line-through")} title={p.name}>
               {p.name.split(" ").slice(1).join(" ") || p.name}
             </span>
-            {p.seed && <span className="shrink-0 text-[0.6875rem] font-medium text-chalk-dim tabular-nums">[{p.seed}]</span>}
+            {p.seed && <span className="shrink-0 text-[0.8125rem] font-medium text-chalk-dim tabular-nums">[{p.seed}]</span>}
             {won && <span className="sr-only">{t("bracket.won")}</span>}
             <span className="ml-auto flex shrink-0 tabular-nums">
               {sets.map(([, winner, loser, tie], i) => (
@@ -151,8 +151,8 @@ function MatchBox({ s, playerById, pick }: { s: Slot; playerById: Map<string, Pl
     )
   }
   return (
-    <div className={cn("w-full min-w-0 overflow-clip rounded-xl border bg-black/35", m ? "border-white/20" : "border-dashed border-white/45")}>
-      <p className="truncate bg-white/6 px-2 py-[3px] text-[0.6875rem] font-semibold text-chalk-dim tabular-nums">{head}</p>
+    <div className={cn("w-full min-w-0 overflow-clip rounded-xl bg-(--tone)", !m && "border border-dashed border-white/45")}>
+      <p className="truncate bg-white/6 px-2 py-1 text-[0.875rem] leading-tight [font-stretch:88%] font-semibold text-chalk-dim tabular-nums">{head}</p>
       {(!bye || s.p1) && row(s.p1)}
       {!bye && <div className="mx-2 border-t border-white/15" />}
       {(!bye || !s.p1) && row(s.p2)}
@@ -163,7 +163,7 @@ function MatchBox({ s, playerById, pick }: { s: Slot; playerById: Map<string, Pl
 /** What the marks say: bold is a real result, a lighter row is my pick (with ▸ when it's only my prediction). */
 export function BracketLegend({ predicted = false }: { predicted?: boolean }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem]">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.875rem]">
       <strong className="font-bold">{t("tournament.legendReal")}</strong>
       <span className="rounded-md bg-white/17 px-1.5 py-0.5">{t("tournament.legendMine")}</span>
       {predicted && (

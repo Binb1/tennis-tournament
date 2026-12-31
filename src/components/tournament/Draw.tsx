@@ -117,14 +117,14 @@ export function Draw({ data, d }: { data: Data; d: Derived }) {
                 <Message>{t("tournament.noPlayerInFilter")}</Message>
               ) : (
                 // The lines between the rows are the gaps of the grid.
-                <ul className="card grid grid-cols-1 overflow-clip before:z-1 md:grid-cols-2 xl:grid-cols-3">
+                <ul className="card grid grid-cols-1 overflow-clip md:grid-cols-2 xl:grid-cols-3">
                   {shown.map(({ p, res }) => (
                     <li key={p.id} className="border-white/16 shadow-[0_-1px_0_rgb(255_255_255/0.16)] md:border-r">
                       <div className="flex min-h-14 items-center gap-3 px-4 py-2">
                         <span className="min-w-0 flex-1">
                           <span className="flex items-baseline gap-2">
                             <PlayerName p={p} className={cn("[&>span]:whitespace-normal", res === "lost" ? "font-medium text-chalk-dim line-through" : "font-semibold")} />
-                            {p.seed && <span className="shrink-0 text-[0.8125rem] text-chalk-dim tabular-nums">[{p.seed}]</span>}
+                            {p.seed && <span className="shrink-0 text-[0.875rem] text-chalk-dim tabular-nums">[{p.seed}]</span>}
                           </span>
                           <MatchLine m={d.matchOf.get(`${round.id}:${p.id}`)} pid={p.id} playerById={d.playerById} wrap />
                         </span>

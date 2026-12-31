@@ -224,9 +224,9 @@ export function PixelPodium({
 }) {
   const metal = (rank: number) => METAL[Math.min(3, rank) as 1 | 2 | 3]
   const places = [
-    { rank: ranks[1], i: 2, h: 18, name: names[1] },
-    { rank: ranks[0], i: 1, h: 26, name: names[0] },
-    { rank: ranks[2], i: 3, h: 12, name: names[2] },
+    { rank: ranks[1], i: 2, h: 20, name: names[1] },
+    { rank: ranks[0], i: 1, h: 28, name: names[0] },
+    { rank: ranks[2], i: 3, h: 14, name: names[2] },
   ]
   return (
     <div className={cn("grid grid-cols-3 items-end gap-2", className)}>
@@ -239,9 +239,9 @@ export function PixelPodium({
               style={{ "--px-metal": metal(p.rank), "--delay": `${p.i * 0.25}s` } as CSSProperties}
             />
           </PixelSvg>
-          <span className="mb-1 w-full truncate text-center text-sm font-medium">{p.name}</span>
+          <span className="type-text mb-1.5 w-full truncate text-center">{p.name}</span>
           <div
-            className="flex w-full items-start justify-center border-2 border-chalk/90 bg-brick/40 pt-1 font-display text-xl"
+            className="type-name flex w-full items-start justify-center rounded-t-xl bg-(--tone) pt-2.5 tabular-nums"
             style={{ height: p.h * 3 }}
           >
             {p.rank}

@@ -79,7 +79,7 @@ function SeasonLine({ list, now, label }: { list: SeasonTournament[]; now: numbe
         <span className="absolute inset-x-0 top-[10px] h-1 opacity-85" style={{ background: line((court) => `oklch(from var(--court-${court}) 0.8 calc(c * 0.72) h)`), clipPath: `inset(0 0 0 ${today}% round 2px)` }} />
         <span className="absolute inset-x-0 top-[7px] h-2.5" style={{ background: line(bright), clipPath: `inset(0 ${100 - today}% 0 0 round 5px)` }} />
         {list.filter(isSlam).map((t) => (
-          <span key={t.id} className="absolute top-[3px] h-[18px] w-1 -translate-x-1/2 rounded-full bg-[#f6c945] shadow-[0_0_0_1.5px_rgb(20_24_48/0.65)]" style={{ left: `${at(t.start!.getTime())}%` }} />
+          <span key={t.id} className="absolute top-[3px] h-[18px] w-1 -translate-x-1/2 rounded-full bg-slam shadow-[0_0_0_1.5px_var(--tone)]" style={{ left: `${at(t.start!.getTime())}%` }} />
         ))}
         <span className="absolute top-0 -translate-x-1/2" style={{ left: `${today}%` }}>
           <Ball className="size-6" />

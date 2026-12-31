@@ -1,51 +1,33 @@
 import { Link } from "react-router-dom"
 
-import { cardOf } from "@/components/season/arenas"
 import { Badge, Block, Name, OnNow } from "@/components/season/Parts"
 import { isOn, isThisWeek, pathOf, shortDate, spoken, type SeasonTournament } from "@/components/season/season"
 import { t as text } from "@/lib/i18n"
-import { CATEGORIES, roundPoints } from "@/lib/scoring"
-import { cn } from "@/lib/utils"
+import { roundPoints } from "@/lib/scoring"
 
-/** The four categories, always the four: what is on this week, and what each one is worth. With very large text, one under the other. Nothing this week: no block. */
+/** What is on this week, one short line each: first what is being played, then by date. Nothing this week: no block. */
 export function ThisWeek({ all, now }: { all: SeasonTournament[]; now: number }) {
-  const week = all.filter((t) => isThisWeek(t, now))
+  const week = all.filter((t) => isThisWeek(t, now)).sort((a, b) => Number(isOn(b)) - Number(isOn(a)))
   if (!week.length) return null
-  const one = (t: SeasonTournament) => (
-    <>
-      <Name className="type-name [--size:1.5rem]">{t.name}</Name>
-      {isOn(t) ? <OnNow className="mt-1 lg:mt-1.5" /> : t.start && <span className="type-text mt-1 block lg:mt-1.5">{text("tournaments.from", { date: shortDate(t.start) })}</span>}
-    </>
-  )
   return (
     <Block title={text("tournaments.thisWeek")}>
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(8.5rem,40%)),1fr))] gap-3 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
-        {CATEGORIES.map(({ id }) => {
-          const list = week.filter((t) => t.category === id)
-          const on = list.some(isOn)
-          return (
-            <li
-              key={id}
-              className={cn("card flex min-h-[104px] flex-col items-start p-3.5", !list.length && "card-off max-lg:self-start", on && "rim-ball")}
-              style={list.length ? cardOf(list[0]) : undefined}
+      <ul className="card hairlines overflow-clip">
+        {week.map((t) => (
+          <li key={t.id}>
+            <Link
+              to={pathOf(t)}
+              aria-label={spoken(t)}
+              className="grid min-h-12 grid-cols-[minmax(3.25rem,auto)_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-1.5 hover:bg-white/5 lg:min-h-12 lg:grid-cols-[7.75rem_minmax(0,1fr)_auto_11.5rem] lg:gap-x-5 lg:px-6"
             >
-              <Badge category={id} quiet={!list.length} className="mb-2 lg:mb-3" />
-              {list.length === 1 && <Link className="cover" to={pathOf(list[0])} aria-label={spoken(list[0])} />}
-              {list.map((t, _, { length }) =>
-                length === 1 ? (
-                  <div key={t.id} className="pointer-events-none w-full">{one(t)}</div>
-                ) : (
-                  <Link key={t.id} className="block min-h-11 w-full underline-offset-4 hover:underline [&+a]:mt-3" to={pathOf(t)}>
-                    {one(t)}
-                  </Link>
-                ),
-              )}
-              {!list.length && <p className="type-name opacity-70">{text("tournaments.weekNone")}</p>}
+              <Badge category={t.category} short className="row-span-2 w-fit lg:hidden" />
+              <Badge category={t.category} className="w-fit max-lg:hidden" />
+              <Name className="type-name [--size:1.25rem] lg:[--size:1.375rem]">{t.name}</Name>
+              {isOn(t) ? <OnNow /> : <span className="type-text">{t.start && shortDate(t.start)}</span>}
               {/* The final gives the most. */}
-              <p className="type-text mt-auto lg:pt-1 text-balance">{text("tournaments.upTo", { count: roundPoints(id, 1, 1) })}</p>
-            </li>
-          )
-        })}
+              <span className="type-text text-chalk/85 max-lg:col-span-2 max-lg:col-start-2 lg:text-right">{text("tournaments.upTo", { count: roundPoints(t.category, 1, 1) })}</span>
+            </Link>
+          </li>
+        ))}
       </ul>
     </Block>
   )

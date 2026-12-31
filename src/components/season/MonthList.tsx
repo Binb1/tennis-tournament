@@ -5,10 +5,9 @@ import { Link } from "react-router-dom"
 
 import { ErrorBox } from "@/components/court/AppShell"
 import { SMALL } from "@/components/season/arena"
-import { cardOf } from "@/components/season/arenas"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { Arena, Badge, LevelCount, Mark, Name, OnNow } from "@/components/season/Parts"
-import { countCategories, countOf, crowdOf, isOn, isSlam, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, spoken, whenWords, type Month, type SeasonTournament } from "@/components/season/season"
+import { cardOf, countCategories, countOf, crowdOf, isOn, isSlam, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, spoken, whenWords, type Month, type SeasonTournament } from "@/components/season/season"
 import { t as text } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -43,14 +42,20 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
       ))}
     </ul>
   )
-  /** Months closed, in one card. */
-  const folded = (list: Month[], className?: string) => (
-    <ol className={cn("card hairlines", className)}>
+  /** Months closed, one flat band each, in the colour of the court most of it is played on. `quiet`: only a hint of it. */
+  const folded = (list: Month[], quiet = false) => (
+    <ol className="corner-22 grid gap-0.5 overflow-clip">
       {list.map((month) => {
         const open = opened === month.key
+        const court = `var(--court-${month.court})`
         return (
-          <li key={month.key}>
-            <button className="corner-22 flex min-h-14 w-full items-center gap-x-3 px-4 py-3.5 text-left lg:px-6" aria-expanded={open} onClick={(e) => toggle(e, month.key)}>
+          <li key={month.key} className="bg-(--tone)">
+            <button
+              className="flex min-h-14 w-full items-center gap-x-3 px-4 py-3 text-left lg:px-6"
+              style={{ backgroundColor: quiet ? `color-mix(in oklab, ${court} 38%, var(--tone))` : court }}
+              aria-expanded={open}
+              onClick={(e) => toggle(e, month.key)}
+            >
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
                 <span className="type-head first-letter:uppercase lg:w-36">{month.name}</span>
                 <span className="flex flex-wrap gap-1.5 max-lg:order-1 max-lg:w-full">
@@ -62,7 +67,7 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
               </span>
               <ChevronDown className={cn("size-5 shrink-0 transition-transform", open && "rotate-180")} aria-hidden="true" />
             </button>
-            {open && <div className="animate-arrive px-3 pt-1 pb-4 lg:px-6 lg:pb-6">{cards(month)}</div>}
+            {open && <div className="animate-arrive p-3 lg:p-6">{cards(month)}</div>}
           </li>
         )
       })}
@@ -85,7 +90,7 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
       {past.length > 0 && (
         <section>
           <h3 className="type-head mb-2.5">{text("tournaments.alreadyPlayed")}</h3>
-          {folded(past, "card-off")}
+          {folded(past, true)}
         </section>
       )}
     </div>
@@ -93,7 +98,7 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
 }
 
 /**
- * A tournament, on the wash of its court: the day, the official name (over it, "On now"), its level and where I stand in it; at
+ * A tournament, on the colour of its court: the day, the official name (over it, "On now"), its level and where I stand in it; at
  * the right its stadium (with very large text there is no room for it, as in the app). A Grand Slam has a big stadium, over the
  * edge of its card. What is over, or where I am out, has its lights down.
  */
@@ -114,7 +119,7 @@ function Card({ t, now, joining }: { t: SeasonTournament; now: number; joining: 
         {slam && <Arena t={t} crowd={crowd} size={236} className="absolute -top-9 left-1/2 -translate-x-1/2 lg:hidden" />}
         <p className="pointer-events-none relative w-11 shrink-0 text-center">
           <span className="type-name block [--size:2rem]">{t.start?.getDate() ?? "–"}</span>
-          <span className="block text-[0.8125rem] leading-4 font-semibold uppercase">{t.start && shortMonth(t.start)}</span>
+          <span className="block text-[0.875rem] leading-4 font-semibold uppercase">{t.start && shortMonth(t.start)}</span>
         </p>
         <div className="pointer-events-none relative min-w-0 flex-1">
           {on && <OnNow className="mb-1.5" />}

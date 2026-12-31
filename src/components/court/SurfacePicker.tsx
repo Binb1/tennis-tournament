@@ -31,7 +31,7 @@ export function SurfacePicker({ className, onPick }: { className?: string; onPic
           <span className={cn("block text-sm", current === "dynamic" ? "font-bold" : "font-medium")}>
             {t("theme.dynamic")} · {themeLabel(dynamic)}
           </span>
-          <span className="block text-[13px] leading-snug text-chalk-dim">{t("theme.dynamicHint")}</span>
+          <span className="block text-[14px] leading-snug text-chalk-dim">{t("theme.dynamicHint")}</span>
         </span>
       </button>
       <div role="group" aria-label={t("theme.groupSlam")}>
@@ -50,7 +50,7 @@ export function SurfacePicker({ className, onPick }: { className?: string; onPic
                 className="group flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-2 text-center hover:bg-white/10"
               >
                 <Swatch id={id} on={on} />
-                <span className={cn("text-[13px] leading-tight", on ? "font-bold" : "font-medium")}>
+                <span className={cn("text-[14px] leading-tight", on ? "font-bold" : "font-medium")}>
                   {themeLabel(id)}
                 </span>
               </button>

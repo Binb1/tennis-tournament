@@ -266,7 +266,7 @@ function RunList({
   // The last locked round: the result to wait for, animated once it is in.
   const latest = data.t.status === "live" ? data.rounds.findLast(d.locked)?.id : undefined
   return (
-    <ol className="card hairlines overflow-clip before:z-1">
+    <ol className="card hairlines overflow-clip">
       {rows.map(({ round, state, pid }) => {
         const p = d.playerById.get(pid ?? "")
         const isOpen = state === "open"
@@ -297,7 +297,7 @@ function RunList({
             {p && <FlagDisc player={p} />}
             <span className="min-w-0 flex-1">
               <span className={cn("block font-semibold text-balance", (state === "lost" || (isOpen && p && d.lostRound.has(p.id))) && "line-through decoration-1")}>{p?.name ?? roundName(round.name)}</span>
-              {line && <span className="block text-[0.8125rem] text-chalk-dim">{line}</span>}
+              {line && <span className="block text-[0.875rem] text-chalk-dim">{line}</span>}
               {clash && (
                 <span className="capsule mt-1 max-w-full px-2 py-1 whitespace-normal">
                   {t("tournament.clashAt", { player: shortName(d.playerById.get(clash.pid)?.name ?? ""), round: roundName(clash.round.name) })}
@@ -362,7 +362,7 @@ function Champion({ data, d, onOpen }: { data: Data; d: Derived; onOpen: () => v
       {p && <FlagDisc player={p} />}
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{p?.name ?? t("tournament.pickChampion")}</span>
-        <span className="block text-[0.8125rem] text-pretty text-chalk-dim">
+        <span className="block text-[0.875rem] text-pretty text-chalk-dim">
           +{t("stake.pts", { n: bonusPoints(data.t.category) })} · {t("tournament.championCounts")}
         </span>
       </span>

@@ -258,7 +258,7 @@ function MySeasons({ mine, players }: { mine: Ranked[]; players: Record<number, 
         <div className="px-4 pt-6 pb-5">
           <MyFigures me={cur} players={players[cur.season]} pointsNote={bonus > 0 ? t("profile.bonus", { n: bonus }) : undefined} />
         </div>
-        <div className="grid grid-cols-2 gap-x-1 gap-y-4 px-2 py-5 min-[375px]:grid-cols-4 lg:px-3 text-[0.8125rem] leading-[1.125rem] font-medium">
+        <div className="grid grid-cols-2 gap-x-1 gap-y-4 px-2 py-5 min-[375px]:grid-cols-4 lg:px-3 text-[0.875rem] leading-[1.125rem] font-medium">
           {figures.map(([label, value, points]) => (
             <Figure
               key={label}

@@ -25,7 +25,7 @@ function RoundGrid({ rounds, d, selected, busy, onSelect }: { rounds: Round[]; d
             className="corner-16 min-w-0 bg-black/25 px-3 py-2 text-left hover:bg-black/35 aria-pressed:bg-black/45 aria-pressed:inset-ring-[1.5px] aria-pressed:inset-ring-white"
           >
             <span className="block text-[0.9375rem] leading-tight font-semibold">{roundName(r.name)}</span>
-            <span className={cn("block truncate text-[0.8125rem] text-chalk-dim", p && d.lostRound.has(p.id) && "line-through")}>
+            <span className={cn("block truncate text-[0.875rem] text-chalk-dim", p && d.lostRound.has(p.id) && "line-through")}>
               {p ? `${flagEmoji(p.country) ?? ""} ${shortName(p.name)}` : t("tournament.chipOpen")}
             </span>
           </button>

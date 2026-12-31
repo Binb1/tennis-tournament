@@ -8,14 +8,14 @@ import { bonusPoints, categoryOf, maxPoints, roundPoints, type Category } from "
 import type { Round } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
 
-/** The category in its code colour (lib/scoring.ts): "ATP 500", or the short form ("500") when `short`. */
+/** The level of a tournament: "ATP 500", or the short form ("500") when `short`. All in one quiet style but the Grand Slams, in gold. */
 export function CategoryBadge({ category, short = false, className }: { category: Category; short?: boolean; className?: string }) {
   const c = categoryOf(category)
   return (
     <span
-      style={{ backgroundColor: c.color }}
       className={cn(
-        "inline-flex items-center rounded-[7px] px-2 py-1 text-xs leading-none font-bold tracking-[0.02em] whitespace-nowrap text-ink uppercase",
+        "inline-flex items-center rounded-[7px] px-2 py-1 text-[0.875rem] leading-none font-bold tracking-[0.02em] whitespace-nowrap uppercase",
+        category === "grand_slam" ? "bg-slam text-ink" : "bg-black/30 text-white",
         className,
       )}
     >
@@ -58,13 +58,13 @@ export function StakeCard({ category, rounds, scored, about }: { category: Categ
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[0.8125rem] text-pretty text-chalk-dim">
+          <p className="mt-2 text-[0.875rem] text-pretty text-chalk-dim">
             {t("stake.atStake", { mult: categoryOf(category).mult })}. {t("stake.explain")}
           </p>
           <Link to="/points" className="text-action">
             {t("stake.scaleLink")}
           </Link>
-          {about && <p className="text-[0.8125rem] text-chalk-dim">{about}</p>}
+          {about && <p className="text-[0.875rem] text-chalk-dim">{about}</p>}
         </div>
       </details>
     </Box>
