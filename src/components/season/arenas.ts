@@ -87,6 +87,12 @@ const THEMED: Record<ThemeId, Look> = {
   paris: { court: "paris", pit: { height: 390, corner: 150, facets: "round" }, tiers: [{ rows: 3, aisle: 84 }, { rows: 5, aisle: 84, sides: horseshoe }] },
 }
 
+/**
+ * Those that have pictures of their real stadium; the others have its drawing. To add one: its files (tools/stadiums.py), and its
+ * theme here.
+ */
+export const PICTURES = ["ao", "clay", "wimbledon", "usopen"]
+
 /** The ATP 500 and the ATP 250, by a word of their name. The first one found counts. */
 const KNOWN: Record<string, Look> = {
   // Hard courts, in the open.

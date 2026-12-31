@@ -2,11 +2,10 @@ import { Check } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 
-import { SMALL } from "@/components/season/arena"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { Arena, Badge, Block, Dot, Mark, Name } from "@/components/season/Parts"
 import type { Play } from "@/components/season/plays"
-import { cardOf, crowdOf, pathOf, pointsText, shortDate, whenWords, wholeDay } from "@/components/season/season"
+import { cardOf, crowdOf, isOn, pathOf, pointsText, shortDate, whenWords, wholeDay } from "@/components/season/season"
 import { BallConfetti } from "@/components/pixel/Animations"
 import { ErrorBox } from "@/components/court/AppShell"
 import { roundName, roundShort, t as text } from "@/lib/i18n"
@@ -70,10 +69,15 @@ function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joi
   const starts = ahead && t.start && startParts(t.start, now)
   const [big, small] = starts ? [starts.big, starts.small] : leftParts(left)
   return (
-    <div className="card p-4 pt-[144px] short:pt-[112px] lg:min-h-[320px] lg:p-8" style={cardOf(t)}>
+    <div className="card p-4 lg:min-h-[400px] lg:p-8" style={cardOf(t)}>
       <Link className="cover" to={pathOf(t)} aria-label={t.name} />
-      <Arena t={t} crowd="full" size={236} className="absolute -top-9 left-1/2 origin-top -translate-x-1/2 short:scale-80 lg:hidden" />
-      <Arena t={t} crowd="full" size={480} className="absolute -top-12 right-8 hidden lg:block" />
+      <Arena
+        t={t}
+        crowd="full"
+        px={[360, 600]}
+        alive={isOn(t)}
+        className="-mx-3 -mt-20 mb-1 md:mx-auto md:max-w-[520px] short:mx-auto short:-mt-24 short:max-w-[240px] lg:absolute lg:-top-14 lg:right-4 lg:m-0 lg:w-[calc(100%-28rem)] lg:max-w-[600px]"
+      />
       <div className="pointer-events-none relative lg:w-[380px]">
         <h3>
           <Name className="type-title short:[--size:1.875rem] lg:[--size:3rem]">{t.name}</Name>
@@ -141,9 +145,7 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
           )}
           <div className="min-w-0 flex-1">
             {/* The text goes round the stadium. */}
-            <span className="float-right ml-2 h-[74px] w-[78px] min-[360px]:w-[104px] lg:hidden">
-              <Arena t={t} crowd={crowdOf(t)} size={SMALL} leans className="-mt-0.5 origin-top-left max-[359px]:scale-75" />
-            </span>
+            <Arena t={t} crowd={crowdOf(t)} px={[150, 220]} leans className="float-right -mt-7 -mr-3 ml-2 w-[38vw] max-w-[180px] lg:hidden" />
             <h3>
               <Name className="type-name">{t.name}</Name>
             </h3>
@@ -156,7 +158,7 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
           </div>
         </div>
         {button && <div className="mt-4 grid lg:mt-0 lg:ml-auto lg:block">{button}</div>}
-        <Arena t={t} crowd={crowdOf(t)} size={{ w: 130, h: 100 }} leans className="hidden lg:-my-1 lg:block" />
+        <Arena t={t} crowd={crowdOf(t)} px={[150, 220]} leans className="hidden w-[220px] lg:-my-9 lg:block" />
       </div>
   )
 }

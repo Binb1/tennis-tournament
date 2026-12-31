@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react"
-import { useCallback, useState, type CSSProperties, type ReactNode } from "react"
+import { useCallback, useState, type CSSProperties } from "react"
 import { Link } from "react-router-dom"
 
 import { Arena, Badge, Dot, Mark, OnNow } from "@/components/season/Parts"
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 const GROW: Record<Category, number> = { atp250: 3, atp500: 4, masters1000: 6, grand_slam: 8 }
 
 /** The least width of a tile, in px at the normal text size: its name is on one line, beside its stadium and its mark. */
-const leastOf = (t: SeasonTournament, mark: number) => Math.max(isSlam(t) ? 130 : 66, widthOf(t.place) + 26, t.mark ? 116 : 0) + (isSlam(t) ? 86 : 0) + mark
+const leastOf = (t: SeasonTournament, mark: number) => Math.max(isSlam(t) ? 130 : 66, widthOf(t.place) + 26, t.mark ? 116 : 0) + (isSlam(t) ? 128 : 0) + mark
 type Least = (t: SeasonTournament) => number
 
 /** Between two tiles. */
@@ -69,9 +69,8 @@ export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament
   const past = months.some((m) => m.key >= thisMonth) ? months.filter((m) => m.key < thisMonth) : []
   // The room for a line, and how much bigger than normal the reader wants the text.
   const [{ room, zoom }, setSize] = useState({ room: 300, zoom: 1 })
-  // What is on now has its pill, or on a phone only its dot.
+  // What is on now has its pill, or on a phone only its dot, beside its level.
   const pill = room > 440 * zoom
-  const mark = pill ? <OnNow /> : <Dot />
   const least: Least = (t) => Math.min(room, Math.round(leastOf(t, !isOn(t) ? 0 : pill ? 88 : 26) * zoom))
   // On the last month: another season has another one.
   const measure = useCallback((wall: HTMLDivElement) => {
@@ -84,9 +83,9 @@ export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament
       <p className="type-text flex flex-wrap items-center gap-x-5 gap-y-1 pb-1">
         <Key>{text("tournaments.youPlay")}</Key>
         <Key off>{text("tournaments.youDoNot")}</Key>
-        {all.some(isOn) && (pill ? mark : (
+        {all.some(isOn) && (pill ? <OnNow /> : (
           <span className="flex items-center gap-2">
-            {mark}
+            <Dot />
             {text("tournaments.onNow")}
           </span>
         ))}
@@ -122,7 +121,7 @@ export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament
                 return (
                   <div key={line[0].id} className="flex gap-1.5">
                     {line.map((t, i) => (
-                      <Tile key={t.id} t={t} width={widths[i]} on={isOn(t) && mark} when={when} />
+                      <Tile key={t.id} t={t} width={widths[i]} pill={pill} when={when} />
                     ))}
                   </div>
                 )
@@ -142,8 +141,9 @@ const Key = ({ off = false, children }: { off?: boolean; children: string }) => 
   </span>
 )
 
-/** `on`: the mark of what is on now. */
-function Tile({ t, width, on, when }: { t: SeasonTournament; width: number; on: ReactNode; when: "past" | "now" | "ahead" }) {
+/** `pill`: there is room for "On now". */
+function Tile({ t, width, pill, when }: { t: SeasonTournament; width: number; pill: boolean; when: "past" | "now" | "ahead" }) {
+  const on = isOn(t)
   const mine = t.joined
   return (
     <Link
@@ -155,17 +155,19 @@ function Tile({ t, width, on, when }: { t: SeasonTournament; width: number; on: 
         !mine && when === "now" && "[--edge:rgb(255_255_255/0.4)]",
         mine && when === "past" && "card-out",
         on && "rim-ball",
+        isSlam(t) && "flex-nowrap",
       )}
       style={{ ...(mine && cardOf(t)), width }}
     >
-      {/* On more lines only with very large text, or without the site's narrow font. */}
-      <span className="min-w-0 wrap-anywhere">
+      {/* On more lines only with very large text, or without the site's narrow font. A stadium takes the room that is left. */}
+      <span className={cn("max-w-full min-w-0 wrap-anywhere", isSlam(t) && "shrink-0")}>
         <span className="type-label block">{t.place}</span>
         <Badge category={t.category} short className="mt-1 py-0.5" />
         <Mark t={t} className="ml-1.5" />
+        {on && !pill && <Dot className="ml-2 inline-block align-[-3px]" />}
       </span>
-      {on}
-      {isSlam(t) && <Arena t={t} crowd={crowdOf(t) === "full" ? "full" : "day"} size={{ w: 88, h: 50 }} className={cn("-my-1 -mr-0.5", when === "past" && "opacity-60")} />}
+      {on && pill && <OnNow />}
+      {isSlam(t) && <Arena t={t} crowd={crowdOf(t)} px={[130, 150]} className="-my-4 -mr-2 w-[130px] shrink lg:-my-3 lg:w-[150px]" />}
     </Link>
   )
 }

@@ -1,37 +1,92 @@
-import type { CSSProperties, ReactNode } from "react"
+import { useCallback, type CSSProperties, type ReactNode } from "react"
 
-import { arena, type Crowd, type Size } from "@/components/season/arena"
-import type { Place } from "@/components/season/arenas"
+import { arena, type Crowd } from "@/components/season/arena"
+import { PICTURES, type Place } from "@/components/season/arenas"
 import type { SeasonTournament } from "@/components/season/season"
 import { CategoryBadge } from "@/components/court/PointsStake"
 import { t as text } from "@/lib/i18n"
 import { categoryOf, type Category } from "@/lib/scoring"
-import { cn } from "@/lib/utils"
+import { cn, lessMotion } from "@/lib/utils"
 
 /** Drawn once for each size and crowd. */
 const drawings = new Map<string, ReturnType<typeof arena> & { src: string }>()
-function drawing(t: Place, crowd: Crowd, size: Size, turn: number) {
+function drawing(t: Place, crowd: Crowd, size: number, turn: number) {
   const key = JSON.stringify([t.name, crowd, size, turn])
   let picture = drawings.get(key)
   if (!picture) {
-    const drawn = arena(t, { crowd, size, turn })
+    const drawn = arena(t, { crowd, size: { w: size, h: size * 0.8 }, turn })
     drawings.set(key, (picture = { ...drawn, src: `data:image/svg+xml,${drawn.svg.replace(/[%#<>"]/g, encodeURIComponent)}` }))
   }
   return picture
 }
 
-/**
- * The stadium of a tournament, lying on its card like an object. `size`: in px, from end to end, or the
- * box it fits in. As in the app, the big ones lean a little to the left; the ones of a list (`leans`) lean to the right, all
- * the same way. Its box is what the eye sees of the stadium: the shadow goes over it.
- */
-export function Arena({ t, crowd = "day", size, leans = false, className }: { t: Place; crowd?: Crowd; size: Size; leans?: boolean; className?: string }) {
-  const { src, width, height, pad } = drawing(t, crowd, size, leans ? 108 : 82)
+/** The picture for each mood: full at night, full by day, empty. */
+const PICTURE_OF: Record<Crowd, string> = { full: "night", day: "day", out: "empty" }
+
+type ArenaProps = {
+  t: Place
+  crowd?: Crowd
+  /** About how wide it is, in px, on a phone and on a computer: for the right file. */
+  px: [number, number]
+  /** A drawing in a list leans to the right, a big one a little to the left, as in the app. */
+  leans?: boolean
+  /** Its crowd claps now and then. Only for a big one, at night. */
+  alive?: boolean
+  /** Its width. The height follows. */
+  className: string
+}
+
+/** The stadium of a tournament, lying on its card like an object: its picture, or its drawing (then the shadow goes over the box). */
+export function Arena({ t, crowd = "day", px: [phone, computer], leans = false, alive = false, className }: ArenaProps) {
+  const box = cn("pointer-events-none relative block shrink-0 select-none", className)
+  if (t.theme && PICTURES.includes(t.theme)) {
+    const file = (width: number) => `/stadiums/${t.theme}-${PICTURE_OF[crowd]}-${width}.webp`
+    return (
+      <span className={box}>
+        <img
+          loading="lazy"
+          sizes={`(min-width: 1024px) ${computer}px, ${phone}px`}
+          srcSet={`${file(480)} 480w, ${file(1200)} 1200w`}
+          src={file(480)}
+          width={1200}
+          height={960}
+          alt=""
+          draggable={false}
+          className={cn("h-auto w-full", crowd === "out" && "brightness-60")}
+        />
+        {alive && <Applause key={t.theme} theme={t.theme} />}
+      </span>
+    )
+  }
+  const { src, width, height, pad } = drawing(t, crowd, computer, leans ? 108 : 82)
+  // A little air round it, as in the pictures.
   return (
-    <span className={cn("pointer-events-none block shrink-0", className)} style={{ width, height }}>
-      <img src={src} width={width + 2 * pad} height={height + 2 * pad} alt="" draggable={false} className="max-w-none select-none" style={{ margin: -pad }} />
+    <span className={box} style={{ aspectRatio: width / height }}>
+      <img src={src} alt="" draggable={false} className="absolute top-1/2 left-1/2 max-w-none -translate-1/2" style={{ width: `${90 * (1 + (2 * pad) / width)}%` }} />
     </span>
   )
+}
+
+/** The crowd that claps, over the picture. It waits for the rest of the page. */
+function Applause({ theme }: { theme: string }) {
+  const start = useCallback(
+    (canvas: HTMLCanvasElement) => {
+      let stop: (() => void) | undefined
+      let gone = false
+      const timer = setTimeout(async () => {
+        if (lessMotion()) return
+        const { applaud } = await import("@/components/season/stands")
+        if (!gone) stop = applaud(canvas, theme)
+      }, 2000)
+      return () => {
+        gone = true
+        clearTimeout(timer)
+        stop?.()
+      }
+    },
+    [theme],
+  )
+  return <canvas ref={start} aria-hidden="true" className="absolute inset-0 size-full" />
 }
 
 /**
@@ -96,7 +151,7 @@ export function Ball({ className }: { className?: string }) {
 export function Block({ title, aside, over = false, children }: { title: string; aside?: ReactNode; over?: boolean; children: ReactNode }) {
   return (
     <section className="mb-5 lg:mb-9">
-      <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2", over ? "mb-10 lg:mb-6" : "mb-2.5")}>
+      <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2", over ? "mb-14 lg:mb-6" : "mb-2.5")}>
         <h2 className="type-head">{title}</h2>
         {aside}
       </div>

@@ -4,7 +4,6 @@ import { flushSync } from "react-dom"
 import { Link } from "react-router-dom"
 
 import { ErrorBox } from "@/components/court/AppShell"
-import { SMALL } from "@/components/season/arena"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { Arena, Badge, LevelCount, Mark, Name, OnNow } from "@/components/season/Parts"
 import { cardOf, countCategories, countOf, crowdOf, isOn, isSlam, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, spoken, whenWords, type Month, type SeasonTournament } from "@/components/season/season"
@@ -110,13 +109,12 @@ function Card({ t, now, joining }: { t: SeasonTournament; now: number; joining: 
   const state = t.joined || t.status === "finished" ? t.state : undefined
   const facts = t.joinable && on ? "" : [state, t.status === "finished" && t.points !== undefined && pointsText(t.points), when].filter(Boolean).join(" · ") || t.state
   return (
-    <li className={cn("@container", slam && "mt-9 lg:col-span-2 lg:my-4")}>
+    <li className={cn("@container", slam && "mt-14 lg:col-span-2 lg:my-10")}>
       <div
-        className={cn("card press flex min-h-[104px] items-center gap-x-3 px-3 py-3 lg:px-4", slam && "max-lg:pt-[172px] lg:min-h-[148px] lg:px-6", crowd === "out" && "card-out", on && "rim-ball")}
+        className={cn("card press flex min-h-[104px] items-center gap-x-3 px-3 py-3 lg:px-4", slam && "max-lg:flex-wrap lg:min-h-[220px] lg:px-6", crowd === "out" && "card-out", on && "rim-ball")}
         style={cardOf(t)}
       >
         <Link className="cover" to={pathOf(t)} aria-label={spoken(t)} />
-        {slam && <Arena t={t} crowd={crowd} size={236} className="absolute -top-9 left-1/2 -translate-x-1/2 lg:hidden" />}
         <p className="pointer-events-none relative w-11 shrink-0 text-center">
           <span className="type-name block [--size:2rem]">{t.start?.getDate() ?? "–"}</span>
           <span className="block text-[0.875rem] leading-4 font-semibold uppercase">{t.start && shortMonth(t.start)}</span>
@@ -131,9 +129,13 @@ function Card({ t, now, joining }: { t: SeasonTournament; now: number; joining: 
             {t.joinable && <JoinButton t={t} joining={joining} className="capsule pointer-events-auto after:absolute after:-inset-2.5" />}
           </p>
         </div>
-        <span className={cn("pointer-events-none relative h-20 w-[78px] shrink-0 min-[360px]:w-[104px] @max-[14rem]:hidden", slam && "max-lg:hidden lg:w-[260px]")}>
-          <Arena t={t} crowd={crowd} size={slam ? { w: 260, h: 184 } : SMALL} leans className="absolute top-1/2 right-0 origin-right -translate-y-1/2 max-[359px]:scale-75" />
-        </span>
+        {slam ? (
+          <span className="pointer-events-none max-lg:order-first max-lg:w-full">
+            <Arena t={t} crowd={crowd} px={[360, 460]} className="-mx-2 -mt-[4.5rem] -mb-1 md:mx-auto md:max-w-[520px] lg:-my-16 lg:w-[460px]" />
+          </span>
+        ) : (
+          <Arena t={t} crowd={crowd} px={[130, 160]} leans className="-my-4 -mr-1.5 w-[33vw] max-w-[150px] lg:w-[160px] lg:max-w-none @max-[14rem]:hidden" />
+        )}
       </div>
       {joining.failed?.id === t.id && <div className="mt-2"><ErrorBox message={joining.failed.message} /></div>}
     </li>

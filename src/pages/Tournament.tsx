@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react"
 import { AppShell, ChalkButton, ErrorBox, Loading, Note } from "@/components/court/AppShell"
 import { lookOf, surfaceKind } from "@/components/season/arenas"
 import { Arena, Name } from "@/components/season/Parts"
-import { crowdOf, seasonTournament, whenWords, type SeasonTournament } from "@/components/season/season"
+import { crowdOf, isOn, seasonTournament, whenWords, type SeasonTournament } from "@/components/season/season"
 import { Board } from "@/components/tournament/Board"
 import { derive, load, type Data } from "@/components/tournament/data"
 import { Draw } from "@/components/tournament/Draw"
@@ -141,11 +141,10 @@ function TournamentView({ id }: { id: string }) {
       <div className={cn("mx-auto max-w-[1120px]", tab === "draw" && "max-w-none")}>
         <header className="relative">
           <BackLink className="absolute top-0 left-0" />
-          <div className="flex flex-col items-center gap-x-12 lg:min-h-[190px] lg:flex-row lg:justify-center lg:px-16">
-            <Arena t={tn} crowd={crowdOf(tour)} size={248} className="mt-1 max-[340px]:-mx-4 lg:hidden" />
-            <Arena t={tn} crowd={crowdOf(tour)} size={290} className="hidden lg:block" />
+          <div className="flex flex-col items-center gap-x-12 lg:flex-row lg:justify-center">
+            <Arena t={tn} crowd={crowdOf(tour)} px={[370, 480]} alive={isOn(tour) && !tour.out} className="w-full max-w-[480px] lg:w-[480px]" />
             <div className="mt-3 flex w-full min-w-0 flex-col items-center gap-3 text-center lg:mt-0 lg:w-auto lg:max-w-[32rem] lg:items-start lg:text-left">
-              <h1 className="w-full lg:w-[30rem]">
+              <h1 className="w-full lg:w-[min(30rem,40vw)]">
                 <Name className="type-title [--size:2.875rem] lg:[--size:4rem]">{tour.name}</Name>
               </h1>
               <Status tour={tour} drawn={data.players.length > 0} begun={data.rounds.some(d.locked)} now={now} />

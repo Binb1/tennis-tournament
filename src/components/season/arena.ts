@@ -37,8 +37,6 @@ function standOf({ pit, tiers }: Look) {
 const n = (value: number) => String(Math.round(value * 100) / 100)
 
 export type Size = number | { w: number; h: number }
-/** Every small stadium is as large as this box lets it be. */
-export const SMALL = { w: 104, h: 80 }
 
 /**
  * `size`: in px, from one end of the stadium to the other; or the box it fits in once turned, as wide or as high as it can be.
