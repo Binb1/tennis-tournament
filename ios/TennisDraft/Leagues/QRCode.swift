@@ -11,8 +11,8 @@ struct QRCode: View {
                 .interpolation(.none)
                 .resizable()
                 .scaledToFit()
-                .padding(12)
-                .background(.white, in: .rect(cornerRadius: 12))
+                .padding(14)
+                .background(.white, in: .rect(cornerRadius: 18, style: .continuous))
         }
     }
 

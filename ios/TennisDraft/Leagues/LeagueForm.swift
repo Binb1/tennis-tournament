@@ -43,22 +43,18 @@ struct LeagueFormView: View {
                     }
                 }
                 if linked, badLink { Section { Text(.leaguesBadCode) } }
-                Section {
-                    VStack(alignment: .leading, spacing: Space.line) {
-                        Text(label).font(.subheadline).foregroundStyle(.quiet)
-                        field.focused($typing)
-                        if case .join = form { Text(.leaguesCodeHint).font(.subheadline).foregroundStyle(.quiet) }
-                    }
-                    .wholeHeight()
-                }
+                field
                 if let error { Section { Text(error).foregroundStyle(.danger) } }
                 Section {
-                    PrimaryButton(title: button, busy: busy, action: submit).disabled(!valid)
+                    // It lights up once there is something to send.
+                    PrimaryButton(title: button, busy: busy, style: valid ? .primary : .secondary, action: submit).disabled(!valid)
+                        .animation(.smooth(duration: 0.25), value: valid)
                         .onCourtRow()
                 }
             }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .animation(.arrive, value: error)
+            .animation(.arrive, value: invite?.id)
+            .pageTitle(title)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(.leaguesCancel) { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
@@ -89,15 +85,32 @@ struct LeagueFormView: View {
 
     @ViewBuilder private var field: some View {
         if case .join = form {
-            TextField(text: $text, prompt: Text(verbatim: "ABC234").foregroundStyle(.white.opacity(0.75))) { Text(label) }
-                .font(.system(.title2, design: .monospaced).bold())
-                .textInputAutocapitalization(.characters)
-                .onChange(of: text) { text = String(text.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(6)) }
+            Section {
+                TextField(text: $text, prompt: Text(verbatim: "")) { Text(label) }
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .focused($typing)
+                    .foregroundStyle(.clear) // the cells show it
+                    .tint(.clear)
+                    .frame(maxWidth: .infinity, minHeight: 60)
+                    .background { CodeCells(code: text, typing: typing) }
+                    .contentShape(.rect)
+                    .onTapGesture { typing = true }
+                    .onChange(of: text) { text = String(text.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(6)) }
+                    .onCourtRow()
+            } footer: {
+                Text(.leaguesCodeHint)
+            }
         } else {
-            TextField(text: $text, prompt: Text(.leaguesNamePlaceholder).foregroundStyle(.quiet)) { Text(label) }
-                .font(.title3)
-                .textInputAutocapitalization(.sentences)
-                .onChange(of: text) { text = String(text.prefix(40)) }
+            Section {
+                FormField(label) {
+                    TextField(text: $text, prompt: Text(.leaguesNamePlaceholder).foregroundStyle(.hint)) { Text(label) }
+                        .font(.title3.weight(.semibold))
+                        .textInputAutocapitalization(.sentences)
+                        .focused($typing)
+                        .onChange(of: text) { text = String(text.prefix(40)) }
+                }
+            }
         }
     }
 
@@ -149,5 +162,28 @@ struct LeagueFormView: View {
             }
             busy = false
         }
+    }
+}
+
+/// The six characters of an invite code, one pane each; the next one to type is lit.
+private struct CodeCells: View {
+    let code: String
+    let typing: Bool
+
+    var body: some View {
+        let letters = Array(code), shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        HStack(spacing: 8) {
+            ForEach(0..<6, id: \.self) { i in
+                Text(verbatim: i < letters.count ? String(letters[i]) : " ")
+                    .font(.display(40))
+                    .minimumScaleFactor(0.5)
+                    .contentTransition(.opacity)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .pane(shape)
+                    .overlay { if typing, i == min(letters.count, 5) { shape.strokeBorder(.ball, lineWidth: 2) } }
+            }
+        }
+        .animation(.snappy(duration: 0.18), value: code)
+        .accessibilityHidden(true)
     }
 }

@@ -4,7 +4,10 @@ import SwiftUI
 struct MyPickView: View {
     let store: TournamentStore
     let detail: TournamentDetail
+    /// Goes up when a sheet closes on a change that was saved.
+    let settled: Int
     @Binding var sheet: TournamentSheet?
+    @Binding var pickInView: Bool
 
     var body: some View {
         if detail.me == nil {
@@ -13,15 +16,18 @@ struct MyPickView: View {
         } else if detail.players.isEmpty {
             Section {
                 Text(.tournamentDrawNotPublished)
-                if let round = store.openRounds.first { LockRow(round: round, points: detail.points(for: round)) }
+                if let round = store.openRounds.first { LockLine(round: round, points: detail.points(for: round)) }
             }
             stake
         } else {
             standing
-            if let round = store.openRounds.first { current(round) }
-            stake
+            if let latest, !store.openRounds.isEmpty { Section { resultRow(latest) } }
+            if let round = store.openRounds.first {
+                Section { PickCourt(store: store, detail: detail, round: round, settled: settled, sheet: $sheet, pickInView: $pickInView).onCourtRow() }
+            }
             run
             championSection
+            stake
         }
     }
 
@@ -33,11 +39,11 @@ struct MyPickView: View {
 
     @ViewBuilder private var standing: some View {
         if detail.won {
-            Section { RowLabel(title: String(localized: .tournamentWinner), subtitle: String(localized: .pickWonBody)) }
+            Section { Statement(title: String(localized: .tournamentWinner), text: String(localized: .pickWonBody)) }
         } else if !detail.alive {
             let round = roundName(detail.eliminatedRound?.name ?? "")
             Section {
-                RowLabel(title: String(localized: .tournamentEliminated), subtitle: String(localized: .tournamentEliminatedAt(round: round)))
+                Statement(title: String(localized: .tournamentEliminated), text: String(localized: .tournamentEliminatedAt(round: round)))
             }
         } else if store.openRounds.isEmpty {
             Section { Text(.tournamentNoOpenRound) }
@@ -46,44 +52,6 @@ struct MyPickView: View {
         if !stale.isEmpty {
             Section {
                 Text(.tournamentStale(rounds: stale.map { roundName($0.name) }.joined(separator: ", "))).foregroundStyle(.danger)
-            }
-        }
-    }
-
-    // MARK: The current round
-
-    @ViewBuilder private func current(_ round: Round) -> some View {
-        let player = detail.pick(in: round)
-        Section {
-            // The result just in, with its animation, above the next pick: no scrolling to see it.
-            if let latest { resultRow(latest) }
-            if let player {
-                OpenRoundRow(store: store, round: round, player: player) {
-                    PlayerLabel(player: player, subtitle: detail.matchLine(player, in: round), change: true)
-                } action: { sheet = .round(round) }
-            } else {
-                Text(.tournamentNoPickYet)
-            }
-            LockRow(round: round, points: detail.points(for: round))
-        } header: {
-            Text(roundName(round.name)).font(.display(30, relativeTo: .title)).textCase(.uppercase).courtText()
-        }
-        if player == nil {
-            Section {
-                PrimaryButton(title: .pickPlayer) { sheet = .round(round) }
-                    .onCourtRow()
-            }
-        }
-        if store.openRounds.count > 1 {
-            let filled = store.openRounds.count { detail.pick(in: $0) != nil }
-            Section {
-                Button { sheet = .fill } label: {
-                    LabeledContent {
-                        Text(verbatim: "\(filled)/\(store.openRounds.count)").monospacedDigit().foregroundStyle(.quiet)
-                    } label: {
-                        Text(.tournamentFillAll).fontWeight(.semibold)
-                    }
-                }
             }
         }
     }
@@ -101,31 +69,31 @@ struct MyPickView: View {
                     if step.state == .open {
                         OpenRoundRow(store: store, round: step.round, player: step.player) {
                             TimelineView(.periodic(from: .now, by: 30)) { context in
-                                openLabel(step, now: context.date)
+                                StepRow(step: step, detail: detail, now: context.date, warning: step.player.flatMap { detail.earlierClash($0, in: step.round) }?.meetsShort)
                             }
                         } action: { sheet = .round(step.round) }
+                        .settling(step.player, settled)
+                        .rowGround(.shade)
                     } else {
                         resultRow(step)
                     }
                 }
+                if store.openRounds.count > 1 { fillAll.rowGround(.shade) }
             } header: {
                 CourtHeader(.tournamentMyPath)
             }
         }
     }
 
-    @ViewBuilder private func openLabel(_ step: TournamentDetail.Step, now: Date) -> some View {
-        let left = formatLeft(step.round.locksAt.timeIntervalSince(now))
-        if let player = step.player {
-            let when = String(localized: .tournamentsLocksIn(name: roundName(step.round.name), left: left))
-            let clash = detail.earlierClash(player, in: step.round)
-            PlayerLabel(player: player, subtitle: when, warnings: clash.map { [$0.meetsShort] } ?? [], change: true)
-        } else {
-            AdaptiveStack(spacing: Space.item) {
-                RowLabel(title: roundName(step.round.name), subtitle: String(localized: .tournamentRunLocksIn(left: left)))
-                Text(.pickPlayer).font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
+    private var fillAll: some View {
+        let filled = store.openRounds.count { detail.pick(in: $0) != nil }
+        return Button { sheet = .fill } label: {
+            LabeledContent {
+                Text(verbatim: "\(filled)/\(store.openRounds.count)").foregroundStyle(.quiet).rolling(filled)
+            } label: {
+                Text(.tournamentFillAll).font(.headline)
             }
-            .foregroundStyle(Color.primary)
+            .chevron()
         }
     }
 
@@ -135,14 +103,10 @@ struct MyPickView: View {
         return detail.run(now: store.now).first { $0.round.id == last.id && $0.player != nil && ($0.state == .won || $0.state == .lost) }
     }
 
-    /// A played round of my run: who, how it went, and for the latest result the little animation.
+    /// A played round of my run, with the little animation for the latest result.
     private func resultRow(_ step: TournamentDetail.Step) -> some View {
-        let round = roundName(step.round.name)
-        let kind: PixelResult.Kind? = step.round.id == latest?.round.id ? (step.state == .won ? .won : .lost) : nil
-        return AdaptiveStack(spacing: Space.item) {
-            RowLabel(title: step.player?.title ?? round, subtitle: step.player == nil ? nil : round, value: step.word)
-            if let kind { PixelResult(kind: kind, id: "\(detail.me?.entryID.uuidString ?? "")/\(step.round.id)") }
-        }
+        StepRow(step: step, detail: detail, animated: step.round.id == latest?.round.id ? "\(detail.me?.entryID.uuidString ?? "")/\(step.round.id)" : nil)
+            .rowGround(step.state == .won || step.state == .inPlay ? .court : .shade)
     }
 
     // MARK: The champion prediction
@@ -157,7 +121,7 @@ struct MyPickView: View {
                         if let champion {
                             PlayerLabel(player: champion, subtitle: worth, change: true)
                         } else {
-                            RowLabel(title: String(localized: .tournamentPickChampion), subtitle: worth).foregroundStyle(.tint)
+                            RowLabel(title: String(localized: .tournamentPickChampion), subtitle: worth).chevron()
                         }
                     }
                 } else if let champion {
@@ -166,7 +130,11 @@ struct MyPickView: View {
                     case "lost": .shellResultLost
                     default: .shellResultPending
                     }
-                    RowLabel(title: champion.title, subtitle: worth, value: String(localized: result))
+                    AdaptiveStack(spacing: Space.item) {
+                        FlagDisc(player: champion)
+                        RowLabel(title: champion.name, subtitle: worth)
+                        Text(result).chip()
+                    }
                 }
             } header: {
                 CourtHeader(.tournamentChampion)
@@ -175,8 +143,47 @@ struct MyPickView: View {
     }
 }
 
-/// A round still open: tap to pick or change, swipe to remove. Greyed while its pick is being removed.
-private struct OpenRoundRow<Label: View>: View {
+/// A pick just saved drops into its place with a small spring, under a flash of light: once the sheet it was made in
+/// has closed, and only if it changed.
+private struct Settling: ViewModifier {
+    private struct Drop { var scale = 1.0, light = 0.0 }
+    let player: Player?
+    /// Goes up when a sheet closes on a change that was saved.
+    let settled: Int
+    @State private var shown: Player?
+    @State private var drops = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .keyframeAnimator(initialValue: Drop(), trigger: drops) { view, drop in
+                view
+                    .scaleEffect(reduceMotion ? 1 : drop.scale)
+                    .background { Rectangle().fill(.white.opacity(drop.light)).padding(.horizontal, -Space.card).padding(.vertical, -Space.row) }
+            } keyframes: { _ in
+                KeyframeTrack(\.scale) {
+                    CubicKeyframe(1.05, duration: 0.12)
+                    SpringKeyframe(1, duration: 0.6, spring: .bouncy)
+                }
+                KeyframeTrack(\.light) {
+                    CubicKeyframe(0.3, duration: 0.12)
+                    CubicKeyframe(0, duration: 0.8)
+                }
+            }
+            .onAppear { shown = player }
+            .onChange(of: settled) {
+                if player != nil, player != shown { drops += 1 }
+                shown = player
+            }
+    }
+}
+
+extension View {
+    func settling(_ player: Player?, _ settled: Int) -> some View { modifier(Settling(player: player, settled: settled)) }
+}
+
+/// A round still open: tap to pick or change, hold to remove. Greyed while its pick is being removed.
+struct OpenRoundRow<Label: View>: View {
     let store: TournamentStore
     let round: Round
     let player: Player?
@@ -187,34 +194,8 @@ private struct OpenRoundRow<Label: View>: View {
         Button(action: action) { label }
             .disabled(store.saving != nil)
             .opacity(store.saving == round.id ? 0.5 : 1)
-            .swipeActions(allowsFullSwipe: false) {
-                if player != nil {
-                    Button(.tournamentRemove, role: .destructive) { Task { await store.clear(round) } }.tint(Color(hex: 0xa8312b)) // deep red under white text
-                }
+            .contextMenu {
+                if player != nil { Button(.tournamentRemove, role: .destructive) { Task { await store.clear(round) } } }
             }
-    }
-}
-
-/// When a round locks: time left (live seconds in the last hour), the date here, and the points for winning it.
-struct LockRow: View {
-    let round: Round
-    let points: Int
-    /// A later round's lock follows the order of play: only an estimate until then.
-    var planned = false
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let left = round.locksAt.timeIntervalSince(context.date)
-            VStack(spacing: 0) {
-                RowLabel(
-                    title: String(localized: .tournamentRunLocksIn(left: formatLeft(left, seconds: left < 3600))),
-                    subtitle: formatDateTime(round.locksAt) + (planned ? String(localized: .tournamentPlannedNote) : ""),
-                    value: "+\(String(localized: .stakePts(n: String(points))))"
-                )
-                .monospacedDigit()
-                // The last hour of the round to play, as on the website.
-                if !planned, left > 0, left < 3600 { BallBoyRun() }
-            }
-        }
     }
 }

@@ -5,7 +5,7 @@ import SwiftUI
 ///
 /// The pit, the floor inside the stands, is a ring of walls: four sides, and between them round or faceted corners. A place
 /// in the stands is given by its wall, `d` along it (0 in its middle) and `o` outwards from the pit.
-struct Bowl {
+nonisolated struct Bowl {
     struct Seat {
         let x, y, radius: Double
         /// Away from the centre.
@@ -19,6 +19,8 @@ struct Bowl {
 
     struct Tier {
         var floor = Path(), seats = Path(), ribs = Path(), stairs = Path(), doors = Path()
+        /// How far the middle of each row of seats is from the pit.
+        var rows: [Double] = []
     }
 
     /// The screen the stadium is made for: it touches both sides, and the court's size is set in points of that screen.
@@ -28,12 +30,14 @@ struct Bowl {
     private static let row = 8.8, seat = 7.4, dot = 6.3
     /// Between the sidelines and the wall, in points of the screen.
     private static let gap = 11.0
-    /// Share of each kind of people: cream, ink, the three shirts of the tournament, pale grey, yellow.
+    /// Share of each kind of people: cream, ink, the three shirts of the tournament, pale grey, and more cream.
     private static let people = [0.5, 0.13, 0.12, 0.08, 0.06, 0.07, 0.04]
 
     /// Points of the screen in one unit.
     let scale: Double
     private(set) var bounds = CGRect.zero
+    /// The points of its outer edge.
+    private(set) var edge: [CGPoint] = []
     private(set) var tiers: [Tier] = []
     private(set) var seats: [Seat] = []
     private(set) var boards = Path()
@@ -42,23 +46,26 @@ struct Bowl {
     /// The stadium with its shadow, and as much room on the other sides: in points of the screen.
     var board: CGRect { bounds.insetBy(dx: -23, dy: -23).applying(CGAffineTransform(scaleX: scale, y: scale)) }
 
-    init(_ look: StadiumLook) {
+    @MainActor init(_ look: StadiumLook) { self.init(pit: look.pit, tiers: look.tiers) }
+
+    /// `scale`: nil makes the stands as deep as the screen allows; with a number, more rows make a bigger stadium.
+    init(pit: StadiumLook.Pit, tiers shape: [StadiumLook.Tier], scale wanted: Double? = nil) {
         // Each tier: its walkway, its first row, and its end.
         var levels: [Level] = [], at = Self.wall + 4
-        for tier in look.tiers {
-            let walk = levels.isEmpty ? 0.0 : look.tiers.count > 2 ? 9 : 14
+        for tier in shape {
+            let walk = levels.isEmpty ? 0.0 : shape.count > 2 ? 9 : 14
             levels.append(Level(tier: tier, walkway: at, first: at + walk, end: at + walk + Double(tier.rows) * Self.row + 3))
             at = levels.last!.end
         }
 
         // The court keeps its size, and the stands take what is left on its sides.
         let court = Self.court, width = court.width + 2 * Self.gap
-        let depth = levels.last { $0.tier.sides.contains(.left) }!.end + Self.rim
-        scale = (Self.screen - 2 - width) / 2 / depth
+        let depth = (levels.last { $0.tier.sides.contains(.left) } ?? levels[0]).end + Self.rim
+        scale = wanted ?? (Self.screen - 2 - width) / 2 / depth
         // As rounded as the wide stadium, and enough room at both ends for the corners of the court.
-        let corner = min(80, 0.73 * look.pit.corner * width / look.pit.height)
+        let corner = min(80, 0.73 * pit.corner * width / pit.height)
         let end = max(14, 3 + corner - max(0, corner * corner - (corner - Self.gap) * (corner - Self.gap)).squareRoot())
-        walls = Wall.ring(width: width / scale, height: (court.height + 2 * end) / scale, corner: corner / scale, facets: look.pit.facets)
+        walls = Wall.ring(width: width / scale, height: (court.height + 2 * end) / scale, corner: corner / scale, facets: pit.facets)
 
         var random = Random()
         for (index, level) in levels.enumerated() { build(level, isFirst: index == 0, &random) }
@@ -84,13 +91,16 @@ struct Bowl {
         let runs = runs(of: level.tier), first = level.first, end = level.end
         let from = isFirst ? first - 4 : first - 3 // the seats' floor starts just before the first row
         var tier = Tier()
+        tier.rows = (0..<level.tier.rows).map { first + (Double($0) + 0.5) * Self.row }
         for run in runs {
             tier.floor.addPath(run.area(level.walkway - 6, end))
             tier.seats.addPath(run.area(from, end))
         }
         for run in self.runs(of: level.tier, grow: Self.rim / 2) { tier.ribs.addPath(run.area(level.walkway - Self.rim / 2, end + Self.rim / 2)) }
         for run in self.runs(of: level.tier, grow: Self.rim) {
-            for point in run.line(end + Self.rim) { bounds = bounds.union(CGRect(origin: point, size: .zero)) }
+            let line = run.line(end + Self.rim)
+            edge += line
+            for point in line { bounds = bounds.union(CGRect(origin: point, size: .zero)) }
         }
 
         for run in runs {
@@ -166,12 +176,12 @@ struct Bowl {
     }
 }
 
-private struct Level {
+private nonisolated struct Level {
     let tier: StadiumLook.Tier
     let walkway, first, end: Double
 }
 
-private struct Wall {
+private nonisolated struct Wall {
     let side: StadiumLook.Side
     /// The middle of its foot, or the centre of a round corner.
     let centre: CGPoint
@@ -216,7 +226,7 @@ private struct Wall {
 }
 
 /// A wall in a tier. A stand that stops has flat ends, whatever the row.
-private struct Stretch {
+private nonisolated struct Stretch {
     let wall: Wall
     var flatStart: Double?
     var flatEnd: Double?
@@ -232,7 +242,7 @@ private struct Stretch {
 }
 
 /// Stands that touch, clockwise. `closed`: all around.
-private struct Run {
+private nonisolated struct Run {
     var stretches: [Stretch]
     let closed: Bool
 
@@ -258,7 +268,7 @@ private struct Run {
 }
 
 /// Always the same numbers (mulberry32, as on the website): the same crowd every time.
-private struct Random {
+nonisolated struct Random {
     private var seed: UInt32 = 4
 
     mutating func next() -> Double {
@@ -269,7 +279,7 @@ private struct Random {
     }
 }
 
-private extension Path {
+private nonisolated extension Path {
     mutating func addPolygon(_ points: [CGPoint]) {
         addLines(points)
         closeSubpath()

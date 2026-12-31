@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Signed in: the four tabs, one navigation stack each.
+/// Signed in: the five tabs, one navigation stack each.
 struct MainTabs: View {
-    private enum Page { case tournaments, season, leagues, profile }
+    private enum Page { case tournaments, live, season, leagues, profile }
 
     let profile: Profile
     @State private var seasonStore: SeasonStore
@@ -22,10 +22,11 @@ struct MainTabs: View {
         TabView(selection: $page) {
             Tab(.shellNavTournaments, systemImage: "trophy", value: .tournaments) {
                 CourtStack {
-                    TournamentsView(userID: profile.id, linked: $linkedTournament)
-                        .navigationDestination(for: Tournament.self) { TournamentView(tournament: $0, userID: profile.id) }
-                        .trackScreen("tournaments")
+                    TournamentsView(userID: profile.id, linked: $linkedTournament).trackScreen("tournaments")
                 }
+            }
+            Tab(.shellNavLive, systemImage: "dot.radiowaves.left.and.right", value: .live) {
+                CourtStack { LiveView(userID: profile.id).trackScreen("live") }
             }
             Tab(.shellNavSeason, systemImage: "list.number", value: .season) {
                 CourtStack { SeasonView(store: seasonStore).trackScreen("season") }
@@ -36,12 +37,12 @@ struct MainTabs: View {
             Tab(.shellNavProfile, systemImage: "person", value: .profile) {
                 CourtStack {
                     ProfileView(profile: profile, seasons: seasonStore)
-                        .navigationDestination(for: Tournament.self) { TournamentView(tournament: $0, userID: profile.id) }
+                        .navigationDestination(for: OpenedTournament.self) { TournamentView(opened: $0, userID: profile.id) }
                         .trackScreen("profile")
                 }
             }
         }
-        .tint(.white)
+        .tint(.ball)
         .environment(\.playerScheme, scheme)
         .environment(\.colorScheme, .dark) // neutral dark glass for the tab bar; the court keeps the player's mode
         .environment(seasonStore)

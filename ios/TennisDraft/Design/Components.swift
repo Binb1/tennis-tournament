@@ -1,75 +1,29 @@
 import SwiftUI
 
-/// The main action of a screen, white on the court. Shows a spinner while `busy`.
-struct PrimaryButton: View {
-    let title: LocalizedStringResource
-    var busy = false
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .opacity(busy ? 0 : 1)
-                .overlay { if busy { ProgressView().tint(.black) } }
-        }
-        .buttonStyle(.primary)
-        .disabled(busy)
-    }
-}
-
-/// A white capsule, for the main action or link on the court.
-struct PrimaryButtonStyle: ButtonStyle {
-    /// White, or the light red of what cannot be undone.
-    var color = Color.white
-    @Environment(\.isEnabled) private var enabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .foregroundStyle(.black)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, Space.card)
-            .frame(maxWidth: .infinity, minHeight: Space.button)
-            .background(color, in: .capsule)
-            .opacity(enabled ? configuration.isPressed ? 0.8 : 1 : 0.6)
-    }
-}
-
-/// The other action beside the main one: a glass capsule of the same height.
-struct SecondaryButtonStyle: PrimitiveButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Button(action: configuration.trigger) {
-            configuration.label.foregroundStyle(.white).frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.glass)
-        .controlSize(.extraLarge)
-    }
-}
-
-extension PrimitiveButtonStyle where Self == SecondaryButtonStyle {
-    static var secondary: Self { SecondaryButtonStyle() }
-}
-
-extension ButtonStyle where Self == PrimaryButtonStyle {
-    static var primary: Self { PrimaryButtonStyle() }
-    static var destructive: Self { PrimaryButtonStyle(color: Color(hex: 0xffb3ab)) }
-}
-
-extension ShapeStyle where Self == Color {
-    /// Second-level text on a card. The system's secondary grey is too light to read on frosted glass.
-    static var quiet: Color { .white.opacity(0.88) }
-    /// Errors and actions that cannot be undone: the system's red is too light on a light card.
-    static var danger: Color { Color(hex: 0xffe1dd) }
-}
-
+/// Rows on their way: the outline of two cards, breathing.
 struct LoadingView: View {
     var body: some View {
-        ProgressView()
-            .tint(.white)
-            .accessibilityLabel(Text(.shellLoading))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 40)
-            .listRowBackground(Color.clear)
+        VStack(spacing: Space.card) {
+            ForEach([3, 4], id: \.self) { rows in
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(0..<rows, id: \.self) { row in
+                        RowLabel(title: String(repeating: "x", count: 12 + 3 * row), subtitle: String(repeating: "x", count: 24 - 2 * row))
+                            .padding(.horizontal, Space.card).padding(.vertical, Space.row)
+                    }
+                }
+                .pane()
+            }
+        }
+        .skeleton()
+        .onCourtRow()
+    }
+}
+
+extension View {
+    /// Stand-in content: grey shapes that breathe, read as "Loading".
+    func skeleton() -> some View {
+        redacted(reason: .placeholder).breathing(to: 0.5).allowsHitTesting(false)
+            .accessibilityElement(children: .ignore).accessibilityLabel(Text(.shellLoading))
     }
 }
 
@@ -110,19 +64,50 @@ struct RowLabel: View {
                 if let subtitle { SecondLine(subtitle) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let value { Text(value).font(.subheadline).monospacedDigit().foregroundStyle(.quiet).layoutPriority(1) }
+            if let value { Text(value).font(.subheadline).foregroundStyle(.quiet).rolling(value).layoutPriority(1) }
         }
-        .wholeHeight()
         .accessibilityElement(children: .combine)
     }
 }
 
-/// The place in a ranking, before the name. Two figures fit, and the names line up.
-struct Rank: View {
-    let text: String
+extension View {
+    /// The label of a row that opens a page.
+    func chevron() -> some View {
+        HStack(spacing: Space.item) {
+            frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.quiet).accessibilityHidden(true)
+        }
+    }
+}
+
+/// A row with a choice in a menu.
+struct MenuRow<Value: Hashable, Options: View>: View {
+    let title: LocalizedStringResource
+    @Binding var selection: Value
+    let options: Options
+
+    init(_ title: LocalizedStringResource, selection: Binding<Value>, @ViewBuilder options: () -> Options) {
+        self.title = title
+        _selection = selection
+        self.options = options()
+    }
 
     var body: some View {
-        Text(verbatim: text).font(.headline).monospacedDigit().foregroundStyle(.quiet).frame(minWidth: 28, alignment: .leading)
+        LabeledContent {
+            Picker(selection: $selection) { options } label: { Text(title) }.pickerStyle(.menu).labelsHidden().padding(.vertical, -8).padding(.trailing, -Space.item)
+        } label: {
+            Text(title)
+        }
+    }
+}
+
+/// The place in a ranking, before the name. `digits`: the figures of the last place, so that the names line up.
+struct Rank: View {
+    let text: String
+    var digits = 2
+
+    var body: some View {
+        Text(verbatim: text).font(.display(26, relativeTo: .headline)).monospacedDigit().lineLimit(1).frame(minWidth: 14 * CGFloat(max(2, digits)), alignment: .leading)
     }
 }
 
@@ -165,51 +150,6 @@ struct SecondLine: View {
     }
 }
 
-extension View {
-    /// A row's content on a whole number of points: on a fraction, a hairline of court shows between two frosted rows.
-    func wholeHeight() -> some View { WholeHeight { self } }
-
-    /// A row that sits on the court itself, without a card: a button from edge to edge, or a note with the margins of a row.
-    func onCourtRow(margin: CGFloat = 0) -> some View {
-        listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: margin, bottom: 0, trailing: margin))
-            .listRowSeparator(.hidden)
-    }
-
-    /// Small text on the court: white, as the second-level white is too dark there.
-    func courtNote() -> some View { font(.footnote).courtText().onCourtRow(margin: Space.card) }
-}
-
-private struct WholeHeight: Layout {
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let size = subviews[0].sizeThatFits(proposal)
-        return CGSize(width: size.width, height: size.height.rounded(.up))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
-    }
-}
-
-extension View {
-    /// A segmented control; at the accessibility text sizes, where segments no longer fit, a menu.
-    @ViewBuilder func segmentedOrMenu(_ typeSize: DynamicTypeSize, current: LocalizedStringResource) -> some View {
-        if typeSize.isAccessibilitySize {
-            // Not `.pickerStyle(.menu)`: in a list it cuts a name that takes two lines.
-            Menu { pickerStyle(.inline) } label: {
-                HStack {
-                    Text(current).multilineTextAlignment(.leading)
-                    Image(systemName: "chevron.up.chevron.down").imageScale(.small)
-                }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        } else {
-            pickerStyle(.segmented)
-        }
-    }
-}
-
 /// Items side by side; stacked at the accessibility text sizes, where they no longer fit in a line.
 struct AdaptiveStack<Content: View>: View {
     var alignment = VerticalAlignment.center
@@ -243,7 +183,7 @@ struct ConfirmSheet: View {
     var body: some View {
         CourtStack(layer: .sheet) {
             CourtList {
-                if let message { Section { Text(message).onCourtRow(margin: Space.card) } }
+                if let message { Section { Text(message).onCourtRow() } }
                 Section {
                     VStack(spacing: Space.item) {
                         Button { tap() } label: { Text(finished ? done ?? confirm : confirm) }
@@ -254,8 +194,7 @@ struct ConfirmSheet: View {
                 }
             }
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top } action: { _, new in height = new }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .pageTitle(title)
         }
         .sensoryFeedback(.success, trigger: finished) { _, new in new }
         .presentationDetents([.height(height), .large])
