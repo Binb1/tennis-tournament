@@ -6,7 +6,7 @@ import { Link } from "react-router-dom"
 import { ErrorBox } from "@/components/court/AppShell"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { Arena, Badge, LevelCount, Mark, Name, OnNow } from "@/components/season/Parts"
-import { cardOf, countCategories, countOf, crowdOf, isOn, isSlam, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, spoken, whenWords, type Month, type SeasonTournament } from "@/components/season/season"
+import { cardOf, countCategories, countOf, crowdOf, isMasters, isOn, isSlam, isThisWeek, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, spoken, whenWords, type Month, type SeasonTournament } from "@/components/season/season"
 import { t as text } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -34,13 +34,16 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
     flushSync(() => onMonth(opened === key ? null : key))
     scrollBy({ top: row.getBoundingClientRect().top - before, behavior: "instant" })
   }
-  const cards = (month: Month) => (
-    <ul className="grid gap-3 lg:grid-cols-2">
-      {month.list.map((t) => (
-        <Card key={t.id} t={t} now={now} joining={joining} />
-      ))}
-    </ul>
-  )
+  const cards = ({ list }: Month) => {
+    const whole = wholeLines(list, now)
+    return (
+      <ul className="grid gap-3 lg:grid-cols-2">
+        {list.map((t) => (
+          <Card key={t.id} t={t} now={now} joining={joining} whole={whole.has(t)} />
+        ))}
+      </ul>
+    )
+  }
   /** Months closed, one flat band each, in the colour of the court most of it is played on. `quiet`: only a hint of it. */
   const folded = (list: Month[], quiet = false) => (
     <ol className="corner-22 grid gap-0.5 overflow-clip">
@@ -96,22 +99,42 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
   )
 }
 
+/** The Grand Slams, and the Masters 1000 of the moment. */
+const isBig = (t: SeasonTournament, now: number) => isSlam(t) || (isMasters(t) && isThisWeek(t, now))
+
+/** On a computer there are two cards on a line. Alone on theirs: the big ones, and those with nothing left to put beside them. */
+function wholeLines(list: SeasonTournament[], now: number) {
+  const whole = new Set<SeasonTournament>()
+  let alone: SeasonTournament | undefined
+  for (const t of list) {
+    if (isBig(t, now)) {
+      whole.add(t)
+      if (alone) whole.add(alone)
+      alone = undefined
+    } else alone = alone ? undefined : t
+  }
+  if (alone) whole.add(alone)
+  return whole
+}
+
 /**
  * A tournament, on the colour of its court: the day, the official name (over it, "On now"), its level and where I stand in it; at
- * the right its stadium (with very large text there is no room for it, as in the app). A Grand Slam has a big stadium, over the
- * edge of its card. What is over, or where I am out, has its lights down.
+ * the right its stadium (with very large text there is no room for it, as in the app). A Grand Slam, or the Masters 1000 of the
+ * moment, has a big stadium, over the edge of its card. What is over, or where I am out, has its lights down.
  */
-function Card({ t, now, joining }: { t: SeasonTournament; now: number; joining: Joining }) {
+function Card({ t, now, joining, whole }: { t: SeasonTournament; now: number; joining: Joining; whole: boolean }) {
   const slam = isSlam(t)
+  const masters = isMasters(t)
+  const big = isBig(t, now)
   const on = isOn(t)
   const crowd = crowdOf(t)
   const when = t.start && !on && t.status !== "finished" ? whenWords(t.start, now) : undefined
   const state = t.joined || t.status === "finished" ? t.state : undefined
   const facts = t.joinable && on ? "" : [state, t.status === "finished" && t.points !== undefined && pointsText(t.points), when].filter(Boolean).join(" · ") || t.state
   return (
-    <li className={cn("@container", slam && "mt-14 lg:col-span-2 lg:my-10")}>
+    <li className={cn("@container", big && "mt-14 lg:my-10", whole && "lg:col-span-2")}>
       <div
-        className={cn("card press flex min-h-[104px] items-center gap-x-3 px-3 py-3 lg:px-4", slam && "max-lg:flex-wrap lg:min-h-[220px] lg:px-6", crowd === "out" && "card-out", on && "rim-ball")}
+        className={cn("card press flex min-h-[104px] items-center gap-x-3 px-3 py-3 lg:px-4", big && "max-lg:flex-wrap lg:px-6", crowd === "out" && "card-out", on && "rim-ball")}
         style={cardOf(t)}
       >
         <Link className="cover" to={pathOf(t)} aria-label={spoken(t)} />
@@ -121,7 +144,7 @@ function Card({ t, now, joining }: { t: SeasonTournament; now: number; joining: 
         </p>
         <div className="pointer-events-none relative min-w-0 flex-1">
           {on && <OnNow className="mb-1.5" />}
-          <Name className={cn("type-name", slam ? "[--size:2.125rem] lg:[--size:2.5rem]" : "[--size:1.5rem]")}>{t.name}</Name>
+          <Name className={cn("type-name", big ? "[--size:2.125rem] lg:[--size:2.5rem]" : "[--size:1.5rem]")}>{t.name}</Name>
           <p className="type-text mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
             <Badge category={t.category} short />
             <Mark t={t} />
@@ -129,12 +152,12 @@ function Card({ t, now, joining }: { t: SeasonTournament; now: number; joining: 
             {t.joinable && <JoinButton t={t} joining={joining} className="capsule pointer-events-auto after:absolute after:-inset-2.5" />}
           </p>
         </div>
-        {slam ? (
+        {big ? (
           <span className="pointer-events-none max-lg:order-first max-lg:w-full">
-            <Arena t={t} crowd={crowd} px={[360, 460]} className="-mx-2 -mt-[4.5rem] -mb-1 md:mx-auto md:max-w-[520px] lg:-my-16 lg:w-[460px]" />
+            <Arena t={t} crowd={crowd} px={[360, 460]} className={cn("-mx-2 -mt-[4.5rem] -mb-1 md:mx-auto md:max-w-[520px] lg:-my-16", slam ? "lg:w-[460px]" : "lg:w-[400px]")} />
           </span>
         ) : (
-          <Arena t={t} crowd={crowd} px={[130, 160]} leans className="-my-4 -mr-1.5 w-[33vw] max-w-[150px] lg:w-[160px] lg:max-w-none @max-[14rem]:hidden" />
+          <Arena t={t} crowd={crowd} px={[160, 220]} leans className={cn("-my-4 -mr-1.5 lg:max-w-none @max-[14rem]:hidden", masters ? "w-[36vw] max-w-[180px] lg:-my-7 lg:w-[200px]" : "w-[30vw] max-w-[140px] lg:w-[150px]")} />
         )}
       </div>
       {joining.failed?.id === t.id && <div className="mt-2"><ErrorBox message={joining.failed.message} /></div>}

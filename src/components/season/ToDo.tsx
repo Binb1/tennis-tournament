@@ -5,7 +5,7 @@ import { Link } from "react-router-dom"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { Arena, Badge, Block, Dot, Mark, Name } from "@/components/season/Parts"
 import type { Play } from "@/components/season/plays"
-import { cardOf, crowdOf, isOn, pathOf, pointsText, shortDate, whenWords, wholeDay } from "@/components/season/season"
+import { cardOf, crowdOf, isMasters, isOn, isSlam, pathOf, pointsText, shortDate, whenWords, wholeDay } from "@/components/season/season"
 import { BallConfetti } from "@/components/pixel/Animations"
 import { ErrorBox } from "@/components/court/AppShell"
 import { roundName, roundShort, t as text } from "@/lib/i18n"
@@ -118,6 +118,7 @@ function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joi
 function LowCard({ play, first, joining }: { play: Play; first: boolean; joining: Joining }) {
   const { t, moment, round, player, left, stake, win } = play
   const time = formatLeft(left, false)
+  const major = isSlam(t) || isMasters(t)
   const lines: Record<Play["moment"], ReactNode[]> = {
     join: [t.start && text("tournaments.from", { date: shortDate(t.start) })],
     next: [], // always big
@@ -145,7 +146,7 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
           )}
           <div className="min-w-0 flex-1">
             {/* The text goes round the stadium. */}
-            <Arena t={t} crowd={crowdOf(t)} px={[150, 220]} leans className="float-right -mt-7 -mr-3 ml-2 w-[38vw] max-w-[180px] lg:hidden" />
+            <Arena t={t} crowd={crowdOf(t)} px={[160, 220]} leans className={cn("float-right -mt-7 -mr-3 ml-2 lg:hidden", major ? "w-[36vw] max-w-[190px]" : "w-[32vw] max-w-[160px]")} />
             <h3>
               <Name className="type-name">{t.name}</Name>
             </h3>
@@ -158,7 +159,7 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
           </div>
         </div>
         {button && <div className="mt-4 grid lg:mt-0 lg:ml-auto lg:block">{button}</div>}
-        <Arena t={t} crowd={crowdOf(t)} px={[150, 220]} leans className="hidden w-[220px] lg:-my-9 lg:block" />
+        <Arena t={t} crowd={crowdOf(t)} px={[160, 220]} leans className={cn("hidden lg:-my-9 lg:block", major ? "w-[230px]" : "w-[190px]")} />
       </div>
   )
 }

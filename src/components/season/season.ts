@@ -108,6 +108,7 @@ const keyOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 
 
 export const pathOf = (t: SeasonTournament) => `/tournois/${t.id}`
 export const isSlam = (t: SeasonTournament) => t.category === "grand_slam"
+export const isMasters = (t: SeasonTournament) => t.category === "masters1000"
 /** Being played, by me or not. */
 export const isOn = (t: SeasonTournament) => t.status === "live"
 /** Now, or in the next 7 days. */

@@ -25,16 +25,15 @@ source, out = Path(sys.argv[1]), Path(__file__).parent.parent / "public/stadiums
 out.mkdir(exist_ok=True)
 
 
-def big(theme, name):
-    """All on the same canvas, 5 wide for 4 high, the stadium in the middle: the page knows the size of all of them."""
+def made(theme, name, width, how=Image.Resampling.LANCZOS):
+    """All 5 wide for 4 high, the whole stadium in the middle: the page knows the size of all of them."""
     picture = Image.open(source / f"{STADIUMS.get(theme, theme)}-{name}.webp").convert("RGBA")
-    canvas = Image.new("RGBA", (1600, 1280))
-    canvas.paste(picture, (0, (1280 - picture.height) // 2))
+    height = width * 4 // 5
+    scale = min(width / picture.width, height / picture.height)
+    picture = picture.resize((round(picture.width * scale), round(picture.height * scale)), how)
+    canvas = Image.new("RGBA", (width, height))
+    canvas.paste(picture, ((width - picture.width) // 2, (height - picture.height) // 2))
     return canvas
-
-
-def small(picture, width, how=Image.Resampling.LANCZOS):
-    return picture.resize((width, width * 4 // 5), how)
 
 
 for theme in sys.argv[2:] or THEMES:
@@ -43,8 +42,8 @@ for theme in sys.argv[2:] or THEMES:
         continue
     for name, file in PICTURES.items():
         for width, quality in WIDTHS.items():
-            small(big(theme, file), width).save(out / f"{theme}-{name}-{width}.webp", quality=quality, method=6)
-    small(big(theme, "live-up"), 1200).save(out / f"{theme}-up.webp", quality=WIDTHS[1200], method=6)
+            made(theme, file, width).save(out / f"{theme}-{name}-{width}.webp", quality=quality, method=6)
+    made(theme, "live-up", 1200).save(out / f"{theme}-up.webp", quality=WIDTHS[1200], method=6)
     # Its colours are numbers: no mixing, no loss.
-    small(big(theme, "map"), 1200, Image.Resampling.NEAREST).save(out / f"{theme}-map.webp", lossless=True, exact=True, method=6)
+    made(theme, "map", 1200, Image.Resampling.NEAREST).save(out / f"{theme}-map.webp", lossless=True, exact=True, method=6)
     print(theme, sum(f.stat().st_size for f in out.glob(f"{theme}-*")) // 1024, "KB")

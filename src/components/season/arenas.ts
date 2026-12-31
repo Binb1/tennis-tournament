@@ -91,7 +91,7 @@ const THEMED: Record<ThemeId, Look> = {
  * Those that have pictures of their real stadium; the others have its drawing. To add one: its files (tools/stadiums.py), and its
  * theme here.
  */
-export const PICTURES = ["ao", "clay", "wimbledon", "usopen"]
+export const PICTURES = ["ao", "clay", "wimbledon", "usopen", "indianwells", "miami", "montecarlo", "madrid", "rome", "canada", "cincinnati", "shanghai", "paris"]
 
 /** The ATP 500 and the ATP 250, by a word of their name. The first one found counts. */
 const KNOWN: Record<string, Look> = {
