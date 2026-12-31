@@ -78,6 +78,8 @@ function myState(row: Tournament, me: EntryStatus, last?: LastPick) {
 const format = (date: Date, options: Intl.DateTimeFormatOptions) => date.toLocaleDateString(locale(), options)
 /** "4 January". */
 export const dayAndMonth = (date: Date) => format(date, { day: "numeric", month: "long" })
+/** "Monday 4 January", with a capital in every language. */
+export const wholeDay = (date: Date) => format(date, { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (letter) => letter.toUpperCase())
 /** "4 Jan". */
 export const shortDate = (date: Date) => format(date, { day: "numeric", month: "short" })
 /** "Jan", in French "janv". */

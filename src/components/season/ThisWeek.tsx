@@ -26,7 +26,7 @@ export function ThisWeek({ all, now }: { all: SeasonTournament[]; now: number })
           return (
             <li
               key={id}
-              className={cn("card flex min-h-[104px] flex-col items-start p-3.5", !list.length && "card-off", on && "rim-ball")}
+              className={cn("card flex min-h-[104px] flex-col items-start p-3.5", !list.length && "card-off max-lg:self-start", on && "rim-ball")}
               style={list.length ? cardOf(list[0]) : undefined}
             >
               <Badge category={id} quiet={!list.length} className="mb-2 lg:mb-3" />

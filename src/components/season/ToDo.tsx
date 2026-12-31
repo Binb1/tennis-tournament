@@ -7,7 +7,7 @@ import { cardOf } from "@/components/season/arenas"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { Arena, Badge, Block, Dot, Mark, Name } from "@/components/season/Parts"
 import type { Play } from "@/components/season/plays"
-import { crowdOf, dayAndMonth, pathOf, pointsText, shortDate, whenWords } from "@/components/season/season"
+import { crowdOf, pathOf, pointsText, shortDate, whenWords, wholeDay } from "@/components/season/season"
 import { BallConfetti } from "@/components/pixel/Animations"
 import { ErrorBox } from "@/components/court/AppShell"
 import { roundName, roundShort, t as text } from "@/lib/i18n"
@@ -15,24 +15,26 @@ import { Once } from "@/lib/seen"
 import { formatLeft } from "@/lib/time"
 import { cn } from "@/lib/utils"
 
-/** What to do now; under their own title, the tournaments to join. */
+/** Not mine yet, or not started. */
+const isAhead = ({ moment }: Play) => moment === "join" || moment === "next"
+
+/** What to do now; under their own title, the tournaments to join, or the next one. */
 export function ToDo({ plays, now, joining }: { plays: Play[]; now: number; joining: Joining }) {
-  const toJoin = plays.filter((p) => p.moment === "join")
   return (
     <>
-      <Plays plays={plays.filter((p) => p.moment !== "join")} now={now} joining={joining} />
-      <Plays plays={toJoin} now={now} joining={joining} />
+      <Plays plays={plays.filter((p) => !isAhead(p))} now={now} joining={joining} />
+      <Plays plays={plays.filter(isAhead)} now={now} joining={joining} />
     </>
   )
 }
 
-/** The first pick to make, or the first tournament to join, is the big card with the main action; everything else is a low card. */
+/** The first pick to make, the first tournament to join, or the next one, is the big card with the main action; everything else is a low card. */
 function Plays({ plays, now, joining }: { plays: Play[]; now: number; joining: Joining }) {
   if (!plays.length) return null
   const [{ moment }] = plays
-  const big = moment === "pick" || moment === "join"
-  const title =
-    moment === "pick" ? text("tournaments.toDo") : moment === "join" ? text("tournaments.joinOpen") : text("tournaments.yourPicks", { count: plays.length })
+  const titles: Partial<Record<Play["moment"], string>> = { pick: text("tournaments.toDo"), join: text("tournaments.joinOpen"), next: text("tournaments.next") }
+  const big = moment in titles
+  const title = titles[moment] ?? text("tournaments.yourPicks", { count: plays.length })
   return (
     <Block title={title} over={big}>
       <ul className="animate-arrive space-y-4">
@@ -54,16 +56,25 @@ function leftParts(ms: number) {
   return [big, text("tournaments.leftToPick", { left: small })]
 }
 
+/** When it starts: "Starts in", "4" big, "days"; "Starts", "tomorrow" big. */
+function startParts(start: Date, now: number) {
+  const when = whenWords(start, now)
+  if (!when) return
+  const [, lead, big, small] = /^(\D*)(\d+)\s?(.*)$/.exec(when) ?? [when, "", when, ""]
+  return { lead: `${text("tournaments.starts")} ${lead}`, big, small }
+}
+
 /** The big card: the stadium over its edge, the time left, the main action. */
-function BigCard({ play: { t, moment, round, left, win }, now, joining }: { play: Play; now: number; joining: Joining }) {
-  const join = moment === "join"
-  const when = t.start && whenWords(t.start, now)
-  const [big, small] = leftParts(left)
+function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joining }) {
+  const { t, round, left, win } = play
+  const ahead = isAhead(play)
+  const starts = ahead && t.start && startParts(t.start, now)
+  const [big, small] = starts ? [starts.big, starts.small] : leftParts(left)
   return (
     <div className="card p-4 pt-[144px] short:pt-[112px] lg:min-h-[320px] lg:p-8" style={cardOf(t)}>
       <Link className="cover" to={pathOf(t)} aria-label={t.name} />
       <Arena t={t} crowd="full" size={236} className="absolute -top-9 left-1/2 origin-top -translate-x-1/2 short:scale-80 lg:hidden" />
-      <Arena t={t} crowd="full" size={440} className="absolute top-1/2 right-6 hidden -translate-y-1/2 lg:block" />
+      <Arena t={t} crowd="full" size={480} className="absolute -top-12 right-8 hidden lg:block" />
       <div className="pointer-events-none relative lg:w-[380px]">
         <h3>
           <Name className="type-title short:[--size:1.875rem] lg:[--size:3rem]">{t.name}</Name>
@@ -71,17 +82,15 @@ function BigCard({ play: { t, moment, round, left, win }, now, joining }: { play
         <p className="type-text mt-2 flex flex-wrap items-center gap-2">
           <Badge category={t.category} />
           <Mark t={t} />
-          {join ? t.start && dayAndMonth(t.start) : round && roundName(round.name)}
+          {ahead ? [t.joined && t.state, t.start && wholeDay(t.start)].filter(Boolean).join(" · ") : round && roundName(round.name)}
         </p>
         <Win win={win} className="mt-2" />
-        {join ? (
-          when && (
-            <p className="mt-3">
-              <span className="type-text block">{text("tournaments.starts")}</span>
-              <Name className={cn("type-title", when.includes(" ") ? "[--size:3.25rem]" : "[--size:5rem]")}>{when}</Name>
-            </p>
-          )
-        ) : (
+        {starts && <p className="type-text mt-3">{starts.lead}</p>}
+        {starts && !small ? (
+          <p>
+            <Name className={cn("type-title", big.includes(" ") ? "[--size:3.25rem]" : "[--size:5rem]")}>{big}</Name>
+          </p>
+        ) : (starts || !ahead) && (
           <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 pb-0.5 whitespace-nowrap tabular-nums lg:mt-5 lg:pb-1.5">
             {/* Chinese characters are taller than the digits: smaller, so that they don't touch the next line. */}
             <span className="type-count -ml-0.5 uppercase max-[380px]:text-[min(4.5rem,25vw)] [&:lang(zh)]:text-[3.5rem]">{big}</span>
@@ -89,14 +98,14 @@ function BigCard({ play: { t, moment, round, left, win }, now, joining }: { play
             <span className={small.length > 12 ? "type-name" : "type-title"}>{small}</span>
           </p>
         )}
-        {join ? (
+        {ahead ? !t.joined && (
           <JoinButton t={t} joining={joining} className="btn btn-chalk pointer-events-auto mt-4 min-h-[52px] w-full" />
         ) : (
           <Link className="btn btn-chalk pointer-events-auto mt-3 min-h-[52px] w-full lg:mt-5" to={pathOf(t)}>
             {text("tournaments.pickPlayer")}
           </Link>
         )}
-        {!join && <p className="mt-2 -mb-1 text-center text-[13px] font-medium lg:mt-3 lg:text-left">{text("tournaments.noPick")}</p>}
+        {!ahead && <p className="mt-2 -mb-1 text-center text-[13px] font-medium lg:mt-3 lg:text-left">{text("tournaments.noPick")}</p>}
       </div>
     </div>
   )
@@ -108,6 +117,7 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
   const time = formatLeft(left, false)
   const lines: Record<Play["moment"], ReactNode[]> = {
     join: [t.start && text("tournaments.from", { date: shortDate(t.start) })],
+    next: [], // always big
     pick: [text("tournaments.pickPlayer"), text("tournaments.leftToPick", { left: time })],
     live: [<><Dot className="mr-3 inline-block align-[-4px]" />{player}</>, text("tournaments.ifWins", { count: stake })],
     picked: [player, text("tournaments.leftToChange", { left: time })],
