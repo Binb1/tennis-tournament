@@ -19,13 +19,16 @@ struct PixelResult: View {
         // Paused (no timer at all) while nothing moves.
         TimelineView(.animation(paused: started == nil)) { context in
             let time = started.map { context.date.timeIntervalSince($0) } ?? .infinity
-            Canvas { canvas, _ in scene.draw(&canvas, time: time) }
+            Canvas { canvas, _ in scene.draw(&canvas, time: time) }.drawingGroup() // without it, the zoom of the page freezes while it appears
         }
         .frame(width: CGFloat(scene.width * Moment.unit), height: CGFloat(scene.height * Moment.unit))
         .accessibilityHidden(true) // the text beside it says the same
         .sensoryFeedback(kind == .won ? .success : .warning, trigger: started)
         .task(id: scenePhase) {
             guard scenePhase == .active, !reduceMotion, !UserDefaults.standard.bool(forKey: seenKey) else { return }
+            // Once the page has come: played on the way, it makes the movement of the page stutter.
+            try? await Task.sleep(for: .seconds(0.7))
+            if Task.isCancelled { return }
             started = .now
             // Played when it has run to its end: leaving the screen before shows it again.
             try? await Task.sleep(for: .seconds(scene.duration))

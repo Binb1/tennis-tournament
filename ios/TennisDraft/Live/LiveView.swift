@@ -6,6 +6,7 @@ struct LiveView: View {
     @State private var store: LiveStore
     @State private var bracket: Bracket?
     @Namespace private var zoom
+    @Namespace private var brackets
     @Environment(\.scenePhase) private var scenePhase
 
     private struct Bracket: Identifiable {
@@ -24,7 +25,7 @@ struct LiveView: View {
             }
         }
         .opensTournaments(userID: store.userID, zoom: zoom)
-        .fullScreenCover(item: $bracket) { BracketView(store: $0.store).environment(\.theme, $0.store.tournament.court) }
+        .fullScreenCover(item: $bracket) { BracketView(store: $0.store).environment(\.theme, $0.store.tournament.court).grows(from: $0.id, brackets) }
         .refreshable { await store.load() }
         // On opening, and on coming back to the app: results and locks may have moved.
         .task(id: scenePhase) { if scenePhase == .active { await store.loadIfOld() } }
@@ -59,8 +60,6 @@ struct LiveView: View {
                 if let detail = page.detail { matches(detail, page: page, now: now) }
             }
         }
-        .animation(.arrive, value: store.pages.map(\.tournament.id))
-        .animation(.arrive, value: store.pages.map { $0.detail == nil })
         .pageTitle(.shellNavLive, large: true)
     }
 
@@ -74,7 +73,7 @@ struct LiveView: View {
                         .overlay(alignment: .topTrailing) { if match.match?.status == .live { LiveDot() } }
                         .myRow(match.isMine)
                 }
-                Button { bracket = Bracket(store: page) } label: { Text(.drawFull).fontWeight(.semibold).chevron() }
+                Button { bracket = Bracket(store: page) } label: { Text(.drawFull).fontWeight(.semibold).chevron() }.growsInto(page.tournament.id, brackets)
             }
         }
     }
@@ -145,6 +144,7 @@ private struct LiveCard: View {
         .foregroundStyle(.white)
         .multilineTextAlignment(.leading)
         .environment(\.theme, tournament.court)
+        .animation(.arrive, value: store.detail == nil)
         .contentShape(.card)
         .accessibilityElement(children: .combine)
     }
