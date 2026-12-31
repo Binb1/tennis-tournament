@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom"
 
-import { AppShell, ChalkButton, ErrorBox, Loading, PageTitle, TintButton } from "@/components/court/AppShell"
+import { AppShell, Box, CenteredTitle, ChalkButton, Empty, ErrorBox, Loading, PageTitle, TintButton } from "@/components/court/AppShell"
 import { track } from "@/lib/analytics"
 import { useAuth } from "@/lib/auth"
 import { dbError, t } from "@/lib/i18n"
@@ -68,23 +68,23 @@ export default function JoinLeague() {
       {preview === null && (
         <>
           <PageTitle eyebrow={t("leagues.inviteEyebrow")}>{code.toUpperCase()}</PageTitle>
-          <p className="mb-6 rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("leagues.badCode")}</p>
+          <Empty>{t("leagues.badCode")}</Empty>
           {session && (
-            <Link to="/ligues" className="text-action">
+            <Link to="/ligues" className="text-action mt-4">
               {t("leagues.back")}
             </Link>
           )}
         </>
       )}
       {preview && (
-        <>
-          <PageTitle eyebrow={t("leagues.inviteEyebrow")}>{preview.name}</PageTitle>
-          <p className="-mt-2 mb-6 text-chalk/90">
+        <Box className="px-5 pt-8 pb-6 text-center lg:mt-10 lg:px-12 lg:pt-12 lg:pb-10">
+          <p className="micro-label mb-2">{t("leagues.inviteEyebrow")}</p>
+          <CenteredTitle title={preview.name}>
             {t("leagues.invitedBy", { owner: preview.owner })} · {t("leagues.members", { count: preview.members })}
-          </p>
+          </CenteredTitle>
           {preview.is_member ? (
             <>
-              <p className="mb-4 text-sm text-chalk/85">{t("leagues.alreadyIn")}</p>
+              <p className="type-text mb-4 text-chalk/85">{t("leagues.alreadyIn")}</p>
               <TintButton onClick={() => navigate(`/ligues/${preview.id}`, { replace: true })} className="w-full">
                 {t("leagues.open")}
               </TintButton>
@@ -98,10 +98,10 @@ export default function JoinLeague() {
               <ChalkButton onClick={login} className="w-full">
                 {t("leagues.loginToJoin")}
               </ChalkButton>
-              <p className="mt-3 text-sm text-chalk/85">{t("leagues.loginHint")}</p>
+              <p className="type-text mt-4 text-chalk/85">{t("leagues.loginHint")}</p>
             </>
           )}
-        </>
+        </Box>
       )}
     </AppShell>
   )

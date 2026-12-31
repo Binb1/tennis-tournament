@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 
-import { AppShell, Box, PageTitle } from "@/components/court/AppShell"
+import { AppShell, PageTitle } from "@/components/court/AppShell"
 import { useAuth } from "@/lib/auth"
 import { t, tr, type MsgKey } from "@/lib/i18n"
 
@@ -10,15 +10,16 @@ export default function Rules() {
   const { session } = useAuth()
   const items = (...keys: MsgKey[]) => keys.map((k) => <li key={k}>{t(k)}</li>)
   return (
-    <AppShell bare={!session}>
+    <AppShell bare={!session} wide="page">
       <PageTitle eyebrow={t("rules.eyebrow")}>{t("rules.title")}</PageTitle>
 
-      <Box className="mb-8 px-4 py-4">
-        <p className="font-display text-2xl leading-tight">{t("rules.tagline")}</p>
-        <p className="mt-2 text-sm text-chalk/90">{t("rules.intro")}</p>
-      </Box>
+      <div className="mb-8 max-w-[44rem]">
+        <p className="type-head">{t("rules.tagline")}</p>
+        <p className="mt-2 leading-relaxed text-chalk/90">{t("rules.intro")}</p>
+      </div>
 
-      <div className="space-y-8">
+      {/* On a computer the cards fill two columns, one after the other. */}
+      <div className="gap-4 lg:columns-2">
         <Rule title={t("rules.pickTitle")}>{items("rules.pick1", "rules.pick2", "rules.pick3", "rules.pick4")}</Rule>
 
         <Rule title={t("rules.lockTitle")}>{items("rules.lock1", "rules.lock2", "rules.lock3", "rules.lock4")}</Rule>
@@ -45,7 +46,7 @@ export default function Rules() {
         </Rule>
       </div>
 
-      <p className="mt-10 text-sm">
+      <p className="mt-6">
         <Link to={session ? "/tournois" : "/connexion"} className="text-action">
           {session ? t("rules.seeTournaments") : t("rules.loginToPlay")}
         </Link>
@@ -56,9 +57,9 @@ export default function Rules() {
 
 function Rule({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section>
-      <h2 className="micro-label mb-2">{title}</h2>
-      <ul className="list-disc space-y-1.5 pl-5 text-chalk/95">{children}</ul>
+    <section className="card mb-4 break-inside-avoid p-4 py-5 lg:p-6">
+      <h2 className="type-head mb-3">{title}</h2>
+      <ul className="list-disc space-y-2 pl-5 leading-normal text-chalk/90 marker:text-white/50">{children}</ul>
     </section>
   )
 }
