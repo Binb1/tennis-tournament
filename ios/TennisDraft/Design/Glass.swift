@@ -172,7 +172,7 @@ struct TextTabs<Tab: Hashable>: View {
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
-                .padding(.horizontal, 6)
+                .padding(.horizontal, Space.card)
             }
             .scrollIndicators(.hidden)
             .onChange(of: selection) {

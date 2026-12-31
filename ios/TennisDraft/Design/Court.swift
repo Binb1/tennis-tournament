@@ -64,6 +64,7 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .scrollEdgeEffectHidden(opaque && !scrolled, for: .top) // then a plain band, which would cut the stadium
+        .toolbarBackgroundVisibility(tabbed ? .hidden : .automatic, for: .navigationBar) // the tabs bring their own (`Veil`)
         .modifier(CourtStyle())
         .onCourt()
         .onScrollGeometryChange(for: CGSize.self) {
@@ -92,7 +93,7 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
 }
 
 /// The page's own background again, behind the tabs that stay at the top and up to the edge of the screen: what scrolls away sinks
-/// into it. It comes as the tabs get there.
+/// into it. It is whole when the small title comes.
 private struct Veil: View {
     var body: some View {
         GeometryReader { tabs in
@@ -105,7 +106,7 @@ private struct Veil: View {
             }
             .padding(.top, -200).padding(.bottom, -10)
         }
-        .visualEffect { veil, tabs in veil.opacity(1 - min(1, max(0, tabs.frame(in: .scrollView).minY / 60))) }
+        .visualEffect { veil, tabs in veil.opacity(1 - min(1, max(0, tabs.frame(in: .scrollView).minY / 40 - 1))) }
         .allowsHitTesting(false)
     }
 }
@@ -123,16 +124,11 @@ private struct CourtStyle: ViewModifier {
 
 private struct CourtSections<Content: View>: View {
     @ViewBuilder let content: Content
-    @Environment(\.longPage) private var long
-
-    @ViewBuilder private func layout(@ViewBuilder _ sections: () -> some View) -> some View {
-        if long { LazyVStack(alignment: .leading, spacing: 24, content: sections) } else { VStack(alignment: .leading, spacing: 24, content: sections) }
-    }
 
     var body: some View {
         Group(sections: content) { sections in
             let shown = sections.filter { !$0.content.isEmpty }
-            layout { ForEach(shown) { CardSection(section: $0).transition(.arrive) } }
+            VStack(alignment: .leading, spacing: 24) { ForEach(shown) { CardSection(section: $0).transition(.arrive) } }
                 // What was loading is there, a note comes, a month opens: always the same movement.
                 .animation(.arrive, value: shown.map(\.id))
         }
@@ -148,7 +144,8 @@ private struct CardSection: View {
         VStack(alignment: .leading, spacing: Space.header) {
             if !section.header.isEmpty { section.header.padding(.horizontal, 4) }
             if section.content.allSatisfy(\.containerValues.onCourt) {
-                // So are the cards of a long season.
+                // The cards of a long season: only those on screen are made. (Not the sections of a page: under a
+                // large title, a lazy page does not go back up after a pull to refresh.)
                 Group {
                     if section.content.count > 15 { LazyVStack(alignment: .leading, spacing: Space.item) { section.content } } else { VStack(alignment: .leading, spacing: Space.item) { section.content } }
                 }
@@ -286,14 +283,22 @@ struct CourtHeader: View {
 
 /// A navigation stack on the court.
 struct CourtStack<Content: View>: View {
-    /// In a sheet, which has no court of its own: it is one pane of frosted glass over the page.
+    /// In a sheet, which has no court of its own: it is one pane of frosted glass over the page, in the court's colour.
     var inSheet = false
     @ViewBuilder let content: Content
+    @Environment(\.theme) private var theme
+    @Environment(\.cardScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var opaque
 
     var body: some View {
-        NavigationStack { content }
+        let stack = NavigationStack { content }
             .tint(.white) // the bars and the alerts
             .environment(\.inSheet, inSheet)
+        if inSheet {
+            stack.presentationBackground { theme.canvas(scheme).opacity(opaque ? 1 : 0.62).background(.ultraThinMaterial) }
+        } else {
+            stack
+        }
     }
 }
 
@@ -317,9 +322,6 @@ extension EnvironmentValues {
     /// `Daylight`, for what paints a court.
     @Entry var cardScheme = ColorScheme.light
 
-    /// A `CourtList` of many cards: only the sections on screen are made.
-    @Entry var longPage = false
-
     /// The page this is on.
     @Entry fileprivate(set) var pageScroll: PageScroll?
 
@@ -331,12 +333,15 @@ extension EnvironmentValues {
 
 private struct OnCourt: ViewModifier {
     @Environment(\.inSheet) private var inSheet
+    @Environment(\.theme) private var theme
+    @Environment(\.cardScheme) private var scheme
 
     func body(content: Content) -> some View {
         content
             .scrollContentBackground(.hidden)
             .background { if !inSheet { Court() } }
             .scrollEdgeEffectStyle(.soft, for: .all)
+            .toolbarBackground(theme.canvas(scheme).opacity(0.93), for: .navigationBar) // once something is under the bar: its title can be read
     }
 }
 

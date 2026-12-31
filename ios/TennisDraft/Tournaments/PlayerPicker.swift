@@ -261,9 +261,6 @@ private struct SheetStack<Content: View>: View {
     let store: TournamentStore
     @ViewBuilder let content: Content
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.theme) private var theme
-    @Environment(\.cardScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var opaque
 
     var body: some View {
         CourtStack(inSheet: true) {
@@ -276,7 +273,6 @@ private struct SheetStack<Content: View>: View {
                 }
         }
         .interactiveDismissDisabled(store.saving != nil)
-        .presentationBackground { theme.canvas(scheme).opacity(opaque ? 1 : 0.62).background(.ultraThinMaterial) }
         .saveFailure(store)
     }
 }
