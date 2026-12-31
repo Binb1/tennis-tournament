@@ -5,8 +5,8 @@ import { Link } from "react-router-dom"
 
 import { ErrorBox } from "@/components/court/AppShell"
 import { JoinButton, type Joining } from "@/components/season/Join"
-import { Arena, Badge, LevelCount, Mark, Name, OnNow } from "@/components/season/Parts"
-import { cardOf, countCategories, countOf, crowdOf, isMasters, isOn, isSlam, isThisWeek, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, spoken, whenWords, type Month, type SeasonTournament } from "@/components/season/season"
+import { Arena, Badge, LevelCount, Name, OnNow } from "@/components/season/Parts"
+import { bright, cardOf, countCategories, crowdOf, isMasters, isOn, isOver, isSlam, isThisWeek, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, spoken, whenWords, type Month, type SeasonTournament } from "@/components/season/season"
 import { t as text } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -19,7 +19,7 @@ type Props = {
   joining: Joining
 }
 
-/** The year from where we are: this month, open; then the months to come; then the past ones, quiet. */
+/** The year from where we are: this month, open; then the months to come; then the past ones. */
 export function MonthList({ all, now, month: opened, onMonth, joining }: Props) {
   const months = monthsOf(all, now)
   // With nothing this month, the next one that has tournaments. None once the season is over.
@@ -44,20 +44,20 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
       </ul>
     )
   }
-  /** Months closed, one flat band each, in the colour of the court most of it is played on. `quiet`: only a hint of it. */
-  const folded = (list: Month[], quiet = false) => (
-    <ol className="corner-22 grid gap-0.5 overflow-clip">
+  /** Months closed, one line each, in the colour of the court most of it is played on; the past ones only have a mark of it. */
+  const folded = (list: Month[], over = false) => (
+    <ol className="grid gap-2">
       {list.map((month) => {
         const open = opened === month.key
-        const court = `var(--court-${month.court})`
         return (
-          <li key={month.key} className="bg-(--tone)">
+          <li key={month.key}>
             <button
-              className="flex min-h-14 w-full items-center gap-x-3 px-4 py-3 text-left lg:px-6"
-              style={{ backgroundColor: quiet ? `color-mix(in oklab, ${court} 38%, var(--tone))` : court }}
+              className="card flex min-h-14 w-full items-center gap-x-3 px-4 py-3 text-left lg:px-6"
+              style={over ? undefined : cardOf({ ground: month.court })}
               aria-expanded={open}
               onClick={(e) => toggle(e, month.key)}
             >
+              {over && <span className="h-1 w-5 shrink-0 rounded-full max-lg:mt-2.5 max-lg:self-start" style={{ backgroundColor: bright(month.court) }} />}
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
                 <span className="type-head first-letter:uppercase lg:w-36">{month.name}</span>
                 <span className="flex flex-wrap gap-1.5 max-lg:order-1 max-lg:w-full">
@@ -69,7 +69,7 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
               </span>
               <ChevronDown className={cn("size-5 shrink-0 transition-transform", open && "rotate-180")} aria-hidden="true" />
             </button>
-            {open && <div className="animate-arrive p-3 lg:p-6">{cards(month)}</div>}
+            {open && <div className="animate-arrive py-3">{cards(month)}</div>}
           </li>
         )
       })}
@@ -77,12 +77,12 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
   )
 
   return (
-    <div className="space-y-6 [overflow-anchor:none]">
+    <div className="space-y-7 lg:space-y-10 [overflow-anchor:none]">
       {current && (
         <section>
           <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
             <h3 className="type-title">{current.name}</h3>
-            <span className="type-text">{text("season.tournaments", { count: countOf(current.list) })}</span>
+            <span className="type-text">{text("season.tournaments", { count: current.list.length })}</span>
             <span className="type-text ml-auto">{mineIn(current.list)}</span>
           </div>
           {cards(current)}
@@ -91,7 +91,7 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
       {ahead.length > 0 && folded(ahead)}
       {past.length > 0 && (
         <section>
-          <h3 className="type-head mb-2.5">{text("tournaments.alreadyPlayed")}</h3>
+          <h3 className="type-head mb-3">{text("tournaments.alreadyPlayed")}</h3>
           {folded(past, true)}
         </section>
       )}
@@ -99,8 +99,8 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
   )
 }
 
-/** The Grand Slams, and the Masters 1000 of the moment. */
-const isBig = (t: SeasonTournament, now: number) => isSlam(t) || (isMasters(t) && isThisWeek(t, now))
+/** The Grand Slams until they are over, and the Masters 1000 of the moment. */
+const isBig = (t: SeasonTournament, now: number) => !isOver(t) && (isSlam(t) || (isMasters(t) && isThisWeek(t, now)))
 
 /** On a computer there are two cards on a line. Alone on theirs: the big ones, and those with nothing left to put beside them. */
 function wholeLines(list: SeasonTournament[], now: number) {
@@ -120,22 +120,23 @@ function wholeLines(list: SeasonTournament[], now: number) {
 /**
  * A tournament, on the colour of its court: the day, the official name (over it, "On now"), its level and where I stand in it; at
  * the right its stadium (with very large text there is no room for it, as in the app). A Grand Slam, or the Masters 1000 of the
- * moment, has a big stadium, over the edge of its card. What is over, or where I am out, has its lights down.
+ * moment, has a big stadium, over the edge of its card. What is over is a calm card, with no colour.
  */
 function Card({ t, now, joining, whole }: { t: SeasonTournament; now: number; joining: Joining; whole: boolean }) {
   const slam = isSlam(t)
-  const masters = isMasters(t)
+  const over = isOver(t)
+  const masters = isMasters(t) && !over
   const big = isBig(t, now)
   const on = isOn(t)
   const crowd = crowdOf(t)
-  const when = t.start && !on && t.status !== "finished" ? whenWords(t.start, now) : undefined
-  const state = t.joined || t.status === "finished" ? t.state : undefined
-  const facts = t.joinable && on ? "" : [state, t.status === "finished" && t.points !== undefined && pointsText(t.points), when].filter(Boolean).join(" · ") || t.state
+  const when = t.start && !on && !over ? whenWords(t.start, now) : undefined
+  const state = t.joined || over ? t.state : undefined
+  const facts = t.joinable && on ? "" : [state, when].filter(Boolean).join(" · ") || t.state
   return (
-    <li className={cn("@container", big && "mt-14 lg:my-10", whole && "lg:col-span-2")}>
+    <li className={cn("@container flex flex-col", big && "mt-14 lg:my-10 lg:last:mb-2", whole && "lg:col-span-2")}>
       <div
-        className={cn("card press flex min-h-[104px] items-center gap-x-3 px-3 py-3 lg:px-4", big && "max-lg:flex-wrap lg:px-6", crowd === "out" && "card-out", on && "rim-ball")}
-        style={cardOf(t)}
+        className={cn("card press flex min-h-[104px] flex-1 items-center gap-x-3 px-3 py-3 lg:px-4", big && "max-lg:flex-wrap lg:px-6", on && "rim-ball")}
+        style={over ? undefined : cardOf(t)}
       >
         <Link className="cover" to={pathOf(t)} aria-label={spoken(t)} />
         <p className="pointer-events-none relative w-11 shrink-0 text-center">
@@ -147,7 +148,7 @@ function Card({ t, now, joining, whole }: { t: SeasonTournament; now: number; jo
           <Name className={cn("type-name", big ? "[--size:2.125rem] lg:[--size:2.5rem]" : "[--size:1.5rem]")}>{t.name}</Name>
           <p className="type-text mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
             <Badge category={t.category} short />
-            <Mark t={t} />
+            {over && t.points !== undefined && <span className="font-bold">{pointsText(t.points)}</span>}
             <span className="first-letter:uppercase">{facts}</span>
             {t.joinable && <JoinButton t={t} joining={joining} className="capsule pointer-events-auto after:absolute after:-inset-2.5" />}
           </p>

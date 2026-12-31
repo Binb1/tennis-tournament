@@ -284,7 +284,7 @@ function MySeasons({ mine, players }: { mine: Ranked[]; players: Record<number, 
   )
 }
 
-/** One of my tournaments: its stadium, lights down when I am out, and where I stand. */
+/** One of my tournaments: its stadium, and where I stand. */
 function MyTournament({ row, me, last, points, winner }: { row: Tournament; me?: EntryStatus; last?: LastPick; points?: number; winner: boolean }) {
   const drawn = seasonTournament({ row, me, last, points, rounds: [] }, 0)
   return (

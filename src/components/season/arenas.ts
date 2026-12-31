@@ -92,6 +92,7 @@ const THEMED: Record<ThemeId, Look> = {
  * theme here.
  */
 export const PICTURES = ["ao", "clay", "wimbledon", "usopen", "indianwells", "miami", "montecarlo", "madrid", "rome", "canada", "cincinnati", "shanghai", "paris"]
+export const hasPicture = (t: Place) => !!t.theme && PICTURES.includes(t.theme)
 
 /** The ATP 500 and the ATP 250, by a word of their name. The first one found counts. */
 const KNOWN: Record<string, Look> = {

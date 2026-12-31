@@ -9,8 +9,8 @@ import { mix, surfaceOf } from "@/components/season/surface"
  * It is upright in its own units (see bowl.ts), then turned: the shadows fall straight down the screen all the same.
  */
 
-/** `day`: a quiet crowd. `full`: it is being played, everyone is in the light. `out`: lights down. */
-export type Crowd = "day" | "full" | "out"
+/** `day`: a quiet crowd. `full`: it is being played, everyone is in the light. */
+export type Crowd = "day" | "full"
 
 /** Pixels of a drawing at full size for one unit. The same for every stadium: with more rows, it is a bigger one. */
 const SCALE = 0.86
@@ -60,12 +60,10 @@ export function arena(place: Place, { crowd = "day", size, turn }: { crowd?: Cro
   const unit = SCALE * points // px in one unit
   const small = points < 0.2
 
-  // With the lights down, everything loses its light.
-  const lit = (hex: string) => (crowd === "out" ? mix(hex, "#000000", 0.44) : hex)
   const { court, surround, wall } = GROUNDS[look.court]
   const stands = look.court === "usopen" ? court : surround
   /** The stands, lighter or darker. */
-  const tone = (by: number) => lit(mix(stands, by < 0 ? "#000000" : "#ffffff", Math.abs(by)))
+  const tone = (by: number) => mix(stands, by < 0 ? "#000000" : "#ffffff", Math.abs(by))
 
   /** Moves by some px of the screen, whatever the turn. */
   const moved = (dx: number, dy: number) => ` transform="translate(${n((cos * dx + sin * dy) / unit)} ${n((cos * dy - sin * dx) / unit)})"`
@@ -143,7 +141,7 @@ export function arena(place: Place, { crowd = "day", size, turn }: { crowd?: Cro
     if (free(x, y)) people[person] += `M${small ? `${Math.round(x)} ${Math.round(y)}` : `${n(x)} ${n(y)}`}h0`
   }
   const [calm, large] = crowd === "full" ? [0.26, 1.12] : [0.42, 1]
-  const everyone = people.map((d, i) => line(d, lit(mix(wear[i], stands, calm)), 2 * large * Math.max(DOT / 2, least), ' stroke-linecap="round"')).join("")
+  const everyone = people.map((d, i) => line(d, mix(wear[i], stands, calm), 2 * large * Math.max(DOT / 2, least), ' stroke-linecap="round"')).join("")
 
   /* ---------- the floor and the court ---------- */
 
@@ -154,15 +152,15 @@ export function arena(place: Place, { crowd = "day", size, turn }: { crowd?: Cro
   const box = `M${n(-w)} ${n(-h)}H${n(w)}V${n(h)}H${n(-w)}Z`
   const lines = `${box}M${n(-side)} ${n(-h)}V${n(h)}M${n(side)} ${n(-h)}V${n(h)}M${n(-side)} ${n(-service)}H${n(side)}M${n(-side)} ${n(service)}H${n(side)}M0 ${n(-service)}V${n(service)}`
   const net = `M${n(-post)} 0H${n(post)}`
-  const floor = fill(outline(WALL + 2), lit("#ffffff"), ' opacity=".88"')
-    + fill(outline(WALL), lit(wall))
-    + within("p", `<g transform="scale(${n(metre)})">${surfaceOf(surfaceKind(look.court), { court: mix(court, "#ffffff", 0.06), surround: mix(surround, "#000000", 0.12) }, metre * unit, lit)}</g>`
+  const floor = fill(outline(WALL + 2), "#ffffff", ' opacity=".88"')
+    + fill(outline(WALL), wall)
+    + within("p", `<g transform="scale(${n(metre)})">${surfaceOf(surfaceKind(look.court), { court: mix(court, "#ffffff", 0.06), surround: mix(surround, "#000000", 0.12) }, metre * unit)}</g>`
       // Everywhere but where the sun comes in.
       + fill(`M-999-999H999V999H-999Z${outline(0)}`, "#000", `${moved(9 * points, 17 * points)} opacity=".26"${even}`))
     + line(net, "#000", 1.6 * thin, `${moved(2.5 * points, 7 * points)} opacity=".3"`)
     // Last, with nothing on them: the same white on every court.
-    + line(lines, lit("#ffffff"), thin)
-    + line(net, lit("#ffffff"), 1.35 * thin)
+    + line(lines, "#ffffff", thin)
+    + line(net, "#ffffff", 1.35 * thin)
 
   /* ---------- the picture ---------- */
 

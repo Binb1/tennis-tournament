@@ -111,9 +111,10 @@ export const isSlam = (t: SeasonTournament) => t.category === "grand_slam"
 export const isMasters = (t: SeasonTournament) => t.category === "masters1000"
 /** Being played, by me or not. */
 export const isOn = (t: SeasonTournament) => t.status === "live"
+export const isOver = (t: SeasonTournament) => t.status === "finished"
 /** Now, or in the next 7 days. */
 export const isThisWeek = (t: SeasonTournament, now: number) =>
-  !t.mark && (isOn(t) || (t.status === "registration" && !!t.start && t.start.getTime() - now < 7 * 24 * 3600e3))
+  isOn(t) || (t.status === "registration" && !!t.start && t.start.getTime() - now < 7 * 24 * 3600e3)
 
 export const pointsText = (count: number) => text("tournaments.points", { count })
 
@@ -131,12 +132,8 @@ export const spoken = (t: SeasonTournament) =>
     .filter(Boolean)
     .join(", ")
 
-/** The mood of its stadium, as in the app: everyone is there while it is played or when I won it; the lights go down when I am out or when it is over. */
-export function crowdOf(t: SeasonTournament): Crowd {
-  if (isOn(t)) return t.out ? "out" : "full"
-  if (t.status !== "finished") return "day"
-  return t.won ? "full" : "out"
-}
+/** The mood of its stadium: at night, with everyone, while it is played; else by day. */
+export const crowdOf = (t: SeasonTournament): Crowd => (isOn(t) ? "full" : "day")
 
 /* ---------- months ---------- */
 
@@ -177,17 +174,14 @@ function mainCourt(list: SeasonTournament[]): Court {
   return COURTS.reduce((best, court) => (weight(court) > weight(best) ? court : best))
 }
 
-/** Those with a mark do not count. */
-export const countOf = (list: SeasonTournament[]) => list.filter((t) => !t.mark).length
-
 /** How many of each category, only those there are. */
 export const countCategories = (list: SeasonTournament[]) =>
-  CATEGORIES.map(({ id }) => ({ id, count: countOf(list.filter((t) => t.category === id)) })).filter((c) => c.count)
+  CATEGORIES.map(({ id }) => ({ id, count: list.filter((t) => t.category === id).length })).filter((c) => c.count)
 
 /** What I have in it: my points, else how many I joined. */
 export function mineIn(list: SeasonTournament[]) {
   const scored = list.flatMap((t) => t.points ?? [])
-  const joined = countOf(list.filter((t) => t.joined))
+  const joined = list.filter((t) => t.joined).length
   if (scored.length) return pointsText(scored.reduce((a, b) => a + b, 0))
   return joined ? text("tournaments.joinedCount", { count: joined }) : ""
 }
@@ -195,7 +189,7 @@ export function mineIn(list: SeasonTournament[]) {
 /* ---------- looks ---------- */
 
 /** The flat colour of its court, for its card (index.css). */
-export const cardOf = (t: SeasonTournament) => ({ "--tone": `var(--court-${t.ground})` }) as CSSProperties
+export const cardOf = ({ ground }: Pick<SeasonTournament, "ground">) => ({ "--tone": `var(--court-${ground})` }) as CSSProperties
 
 /** The colour of a court, bright enough for a thin line. */
 export const bright = (court: Court) => `color-mix(in oklab, var(--court-${court}) 70%, white)`

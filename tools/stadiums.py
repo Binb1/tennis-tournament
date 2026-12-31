@@ -8,7 +8,7 @@
 
 Then add the theme to PICTURES in src/components/season/arenas.ts.
 
-For each theme: night, full of people (it is on now); day, full; day, empty (it is over). At night also "up", the same people
+For each theme: night, full of people (it is on now); day, full. At night also "up", the same people
 standing, and "map", which says who sits where: the crowd that claps needs them (stands.ts).
 """
 import sys
@@ -18,7 +18,7 @@ from PIL import Image
 # The big pictures of the Grand Slams have the name of the stadium; the others have the name of the theme.
 STADIUMS = {"ao": "laver", "clay": "chatrier", "wimbledon": "centre", "usopen": "ashe"}
 THEMES = [*STADIUMS, "indianwells", "miami", "montecarlo", "madrid", "rome", "canada", "cincinnati", "shanghai", "paris"]
-PICTURES = {"night": "live-full", "day": "day-full", "empty": "day-empty"}
+PICTURES = {"night": "live-full", "day": "day-full"}
 WIDTHS = {480: 78, 1200: 76}  # and their quality
 
 source, out = Path(sys.argv[1]), Path(__file__).parent.parent / "public/stadiums"

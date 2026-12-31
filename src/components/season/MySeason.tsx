@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import { Ball, Block } from "@/components/season/Parts"
 import { COURTS, type Court } from "@/components/season/places"
-import { bright, isSlam, monthKey, pointsText, shortMonth, type SeasonTournament } from "@/components/season/season"
+import { bright, isOver, isSlam, monthKey, pointsText, shortMonth, type SeasonTournament } from "@/components/season/season"
 import { t as text } from "@/lib/i18n"
 import { rankOrdinal } from "@/lib/season"
 import { cn } from "@/lib/utils"
@@ -15,8 +15,8 @@ const LEAST = 5
 
 /** `years`: the choice of the season, when there are several. Without `me`: my points could not be loaded. */
 export function MySeason({ all, year, now, me, years }: { all: SeasonTournament[]; year: number; now: number; me?: Standing; years: ReactNode }) {
-  const list = all.filter((t) => t.start && !t.mark)
-  const played = list.filter((t) => t.status === "finished").length
+  const list = all.filter((t) => t.start)
+  const played = list.filter(isOver).length
   if (!years && list.length < (me ? 1 : LEAST)) return null
   const progress = played ? text("tournaments.seasonPlayed", { count: played, total: list.length }) : list.length ? text("tournaments.toPlay", { count: list.length }) : ""
   return (

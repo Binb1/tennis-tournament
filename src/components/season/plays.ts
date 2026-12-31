@@ -9,7 +9,7 @@ export type Play = {
    * `join`: sign-ups are open and the draw is out. `next`: nothing to do yet, it comes next. `pick`: I must pick. `live`: the round of my player is on. `picked`: my player waits for his match.
    * `won`: he went through, the next round is not open yet. `waiting`: nothing to say but that I am still in.
    */
-  moment: "join" | "next" | "pick" | "live" | "picked" | "won" | "waiting" | "out"
+  moment: "join" | "next" | "pick" | "live" | "picked" | "won" | "waiting"
   /** The round to pick, or of my pick. */
   round?: { idx: number; name: string }
   player?: string
@@ -32,6 +32,7 @@ function playOf(facts: Facts & { drawn: boolean }, now: number): Play | undefine
   if (row.status !== "live" && row.status !== "registration") return
   const t = seasonTournament(facts, now)
   const pointsOf = (idx: number) => roundPoints(row.category, idx, roundsOfDraw(row.draw_size))
+  if (me && !me.alive) return
   if (!me) return row.status === "registration" && drawn ? { t, moment: "join", left: 0, stake: 0 } : undefined
 
   const open = pickable(facts, now)
@@ -39,7 +40,6 @@ function playOf(facts: Facts & { drawn: boolean }, now: number): Play | undefine
   const locked = last && (!open || last.roundIdx < open.idx) ? last : undefined
   const mine = last && { round: { idx: last.roundIdx, name: last.roundName }, player: last.player, stake: pointsOf(last.roundIdx) }
   const base = { t, left: 0, stake: 0 }
-  if (!me.alive) return row.status === "live" ? { ...base, ...(last?.roundIdx === me.eliminated_round && mine), moment: "out" } : undefined
 
   const win = locked?.result === "won" ? { player: locked.player, points: pointsOf(locked.roundIdx), id: `won:card:${me.entry_id}:${locked.roundId}` } : undefined
   if (open && drawn) {
@@ -53,24 +53,23 @@ function playOf(facts: Facts & { drawn: boolean }, now: number): Play | undefine
 }
 
 /**
- * What to do now, as in the app: the picks to make, soonest lock first. With none, the tournaments I play, the ones I am out
- * of, then the ones to join, else the one that comes next.
+ * What to do now, as in the app: the picks to make, soonest lock first. With none, the tournaments I play, then the ones to
+ * join, else the one that comes next.
  */
 export function playsOf(all: (Facts & { drawn: boolean })[], now: number): Play[] {
   const plays = all.flatMap((facts) => playOf(facts, now) ?? [])
   const picks = plays.filter((p) => p.moment === "pick").sort((a, b) => a.left - b.left)
   if (picks.length) return picks
   const of = (test: (p: Play) => boolean) => plays.filter(test)
-  const out = of((p) => p.moment === "out")
-  const playing = of((p) => p.moment !== "out" && p.moment !== "join")
+  const playing = of((p) => p.moment !== "join")
   const toJoin = of((p) => p.moment === "join")
-  return [...playing, ...out, ...(toJoin.length ? toJoin : nextOf(all, plays, now))]
+  return [...playing, ...(toJoin.length ? toJoin : nextOf(all, plays, now))]
 }
 
 /** What comes next: my next tournament, else the next one. Nothing when it is there already, with my pick. */
 function nextOf(all: Facts[], plays: Play[], now: number): Play[] {
   const coming = all
-    .filter(({ row }) => row.status === "registration" && !row.test && row.starts_at && whenWords(new Date(row.starts_at), now))
+    .filter(({ row }) => row.status === "registration" && row.starts_at && whenWords(new Date(row.starts_at), now))
     .sort((a, b) => a.row.starts_at!.localeCompare(b.row.starts_at!) || a.row.name.localeCompare(b.row.name))
   const next = coming.find((facts) => facts.me) ?? coming[0]
   return !next || plays.some((p) => p.t.id === next.row.id) ? [] : [{ t: seasonTournament(next, now), moment: "next", left: 0, stake: 0 }]

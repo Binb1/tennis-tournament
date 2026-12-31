@@ -3,9 +3,10 @@ import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 
 import { JoinButton, type Joining } from "@/components/season/Join"
-import { Arena, Badge, Block, Dot, Mark, Name } from "@/components/season/Parts"
+import { hasPicture } from "@/components/season/arenas"
+import { Arena, Badge, Block, Dot, Name } from "@/components/season/Parts"
 import type { Play } from "@/components/season/plays"
-import { cardOf, crowdOf, isMasters, isOn, isSlam, pathOf, pointsText, shortDate, whenWords, wholeDay } from "@/components/season/season"
+import { cardOf, crowdOf, isMasters, isOn, isSlam, pathOf, shortDate, whenWords, wholeDay } from "@/components/season/season"
 import { BallConfetti } from "@/components/pixel/Animations"
 import { ErrorBox } from "@/components/court/AppShell"
 import { roundName, roundShort, t as text } from "@/lib/i18n"
@@ -32,7 +33,7 @@ function Plays({ plays, now, joining }: { plays: Play[]; now: number; joining: J
   const [{ moment }] = plays
   const titles: Partial<Record<Play["moment"], string>> = { pick: text("tournaments.toDo"), join: text("tournaments.joinOpen"), next: text("tournaments.next") }
   const big = moment in titles
-  const title = titles[moment] ?? text("tournaments.yourPicks", { count: plays.length })
+  const title = titles[moment] ?? (plays.some((p) => p.player || p.win) ? text("tournaments.yourPicks", { count: plays.length }) : text("tournaments.onNow"))
   return (
     <Block title={title} over={big}>
       <ul className="animate-arrive space-y-4">
@@ -62,30 +63,29 @@ function startParts(start: Date, now: number) {
   return { lead: `${text("tournaments.starts")} ${lead}`, big, small }
 }
 
-/** The big card: the stadium over its edge, the time left, the main action. */
+/** The big card: what happens now, the time left, the main action, beside the stadium. A real one stands over its edges; a drawing stays in it. */
 function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joining }) {
-  const { t, round, left, win } = play
+  const { t, moment, round, left, win } = play
   const ahead = isAhead(play)
   const starts = ahead && t.start && startParts(t.start, now)
   const [big, small] = starts ? [starts.big, starts.small] : leftParts(left)
   return (
-    <div className="card p-4 lg:min-h-[400px] lg:p-8" style={cardOf(t)}>
+    <div className="card p-4 lg:flex lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-8 lg:p-8" style={cardOf(t)}>
       <Link className="cover" to={pathOf(t)} aria-label={t.name} />
       <Arena
         t={t}
         crowd="full"
         px={[360, 600]}
         alive={isOn(t)}
-        className="-mx-3 -mt-20 mb-1 md:mx-auto md:max-w-[520px] short:mx-auto short:-mt-24 short:max-w-[240px] lg:absolute lg:-top-14 lg:right-4 lg:m-0 lg:w-[calc(100%-28rem)] lg:max-w-[600px]"
+        className={cn("-mx-3 -mt-20 mb-1 md:mx-auto md:max-w-[520px] short:mx-auto short:-mt-24 short:max-w-[240px] lg:mx-0 lg:min-w-0 lg:flex-1", hasPicture(t) ? "lg:-mt-24 lg:-mr-4 lg:-mb-8 lg:max-w-[580px]" : "lg:my-0 lg:max-w-[440px]")}
       />
-      <div className="pointer-events-none relative lg:w-[380px]">
+      <div className="pointer-events-none relative lg:w-[380px] lg:shrink-0">
         <h3>
           <Name className="type-title short:[--size:1.875rem] lg:[--size:3rem]">{t.name}</Name>
         </h3>
         <p className="type-text mt-2 flex flex-wrap items-center gap-2">
           <Badge category={t.category} />
-          <Mark t={t} />
-          {ahead ? [t.joined && t.state, t.start && wholeDay(t.start)].filter(Boolean).join(" · ") : round && roundName(round.name)}
+          {ahead ? t.start && wholeDay(t.start) : round && roundName(round.name)}
         </p>
         <Win win={win} className="mt-2" />
         {starts && <p className="type-text mt-3">{starts.lead}</p>}
@@ -101,6 +101,7 @@ function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joi
             <span className={small.length > 12 ? "type-name" : "type-title"}>{small}</span>
           </p>
         )}
+        {moment === "next" && <p className="type-text mt-3">{text(t.joined ? "tournaments.nextIn" : "tournaments.nextJoin")}</p>}
         {ahead ? !t.joined && (
           <JoinButton t={t} joining={joining} className="btn btn-chalk pointer-events-auto mt-4 min-h-[52px] w-full" />
         ) : (
@@ -127,7 +128,6 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
     picked: [player, text("tournaments.leftToChange", { left: time })],
     won: [t.state],
     waiting: [t.state],
-    out: [player && text("tournaments.playerLost", { player }), [t.state, t.points !== undefined && pointsText(t.points)].filter(Boolean).join(" · ")],
   }
   const button = moment === "join" ? <JoinButton t={t} joining={joining} className="btn btn-sm" /> : first && moment === "picked" && (
     <Link className="btn btn-sm" to={pathOf(t)}>
@@ -135,7 +135,7 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
     </Link>
   )
   return (
-      <div className={cn("card press p-4 lg:flex lg:items-center lg:gap-8 lg:px-6", crowdOf(t) === "out" && "card-out")} style={cardOf(t)}>
+      <div className="card press p-4 lg:flex lg:items-center lg:gap-8 lg:px-6" style={cardOf(t)}>
         <Link className="cover" to={pathOf(t)} aria-label={t.name} />
         <div className="pointer-events-none relative flex min-h-20 flex-1 items-center gap-4 lg:gap-6">
           {round && (
@@ -150,10 +150,7 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
             <h3>
               <Name className="type-name">{t.name}</Name>
             </h3>
-            <p className="mt-1.5 flex flex-wrap items-center gap-2">
-              <Badge category={t.category} />
-              <Mark t={t} />
-            </p>
+            <Badge category={t.category} className="mt-1.5" />
             <Win win={win} className="mt-1.5" />
             {lines[moment].map((line, i) => line && <p key={i} className={cn("type-text", !i && "mt-1.5")}>{line}</p>)}
           </div>

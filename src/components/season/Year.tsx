@@ -1,46 +1,38 @@
-import { useEffect, useState, type ReactNode } from "react"
+import { CalendarDays, List } from "lucide-react"
+import { useState, type ReactNode } from "react"
 
-import { TextTabs } from "@/components/court/AppShell"
-import { Block } from "@/components/season/Parts"
+import { Block, Choice } from "@/components/season/Parts"
 import { t as text } from "@/lib/i18n"
+import { readSeen, writeSeen } from "@/lib/seen"
 
 type View = "list" | "calendar"
-const viewOf = (hash: string): View => (hash === "#calendar" ? "calendar" : "list")
+const VIEW = "year-view"
 
-/** The year, as a list or as a calendar. */
+/** The year, as a list or as a calendar: as this device last saw it. */
 export function Year({ children }: { children: (view: View) => ReactNode }) {
-  const [view, setView] = useState(() => viewOf(location.hash))
-  useEffect(() => {
-    const onHash = () => setView(viewOf(location.hash))
-    addEventListener("hashchange", onHash)
-    return () => removeEventListener("hashchange", onHash)
-  }, [])
+  const [view, setView] = useState<View>(() => (readSeen(VIEW) === "calendar" ? "calendar" : "list"))
 
   function show(next: View) {
     setView(next)
-    try {
-      history.replaceState(history.state, "", `#${next}`)
-    } catch {
-      /* no history here */
-    }
+    writeSeen(VIEW, next)
   }
 
   return (
     <Block
       title={text("tournaments.year")}
       aside={
-        <TextTabs
+        <Choice
           label={text("tournaments.year")}
           value={view}
           onChange={show}
           options={[
-            ["list", text("tournaments.list")],
-            ["calendar", text("tournaments.calendar")],
+            { value: "list", name: <><List className="size-5" aria-hidden="true" />{text("tournaments.list")}</> },
+            { value: "calendar", name: <><CalendarDays className="size-5" aria-hidden="true" />{text("tournaments.calendar")}</> },
           ]}
         />
       }
     >
-      <div key={view}>{children(view)}</div>
+      <div key={view} className="pt-2 lg:pt-3">{children(view)}</div>
     </Block>
   )
 }

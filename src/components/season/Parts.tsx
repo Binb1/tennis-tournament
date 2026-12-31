@@ -1,7 +1,7 @@
 import { useCallback, type CSSProperties, type ReactNode } from "react"
 
 import { arena, type Crowd } from "@/components/season/arena"
-import { PICTURES, type Place } from "@/components/season/arenas"
+import { hasPicture, type Place } from "@/components/season/arenas"
 import type { SeasonTournament } from "@/components/season/season"
 import { CategoryBadge } from "@/components/court/PointsStake"
 import { t as text } from "@/lib/i18n"
@@ -20,8 +20,8 @@ function drawing(t: Place, crowd: Crowd, size: number, turn: number) {
   return picture
 }
 
-/** The picture for each mood: full at night, full by day, empty. */
-const PICTURE_OF: Record<Crowd, string> = { full: "night", day: "day", out: "empty" }
+/** The picture for each mood. */
+const PICTURE_OF: Record<Crowd, string> = { full: "night", day: "day" }
 
 type ArenaProps = {
   t: Place
@@ -39,7 +39,7 @@ type ArenaProps = {
 /** The stadium of a tournament, lying on its card like an object: its picture, or its drawing (then the shadow goes over the box). */
 export function Arena({ t, crowd = "day", px: [phone, computer], leans = false, alive = false, className }: ArenaProps) {
   const box = cn("pointer-events-none relative block shrink-0 select-none", className)
-  if (t.theme && PICTURES.includes(t.theme)) {
+  if (hasPicture(t)) {
     const file = (width: number) => `/stadiums/${t.theme}-${PICTURE_OF[crowd]}-${width}.webp`
     return (
       <span className={box}>
@@ -52,9 +52,9 @@ export function Arena({ t, crowd = "day", px: [phone, computer], leans = false, 
           height={960}
           alt=""
           draggable={false}
-          className={cn("h-auto w-full", crowd === "out" && "brightness-60")}
+          className="h-auto w-full"
         />
-        {alive && <Applause key={t.theme} theme={t.theme} />}
+        {alive && <Applause key={t.theme} theme={t.theme!} />}
       </span>
     )
   }
@@ -147,11 +147,24 @@ export function Ball({ className }: { className?: string }) {
   return <span aria-hidden="true" className={cn("block size-4 shrink-0 rounded-full border-2 border-ink bg-ball", className)} />
 }
 
+/** One view out of a few, as buttons right beside a title: the chosen one is white. */
+export function Choice<T extends string | number>({ label, value, onChange, options }: { label: string; value: T; onChange: (value: T) => void; options: { value: T; name: ReactNode }[] }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="mr-auto flex gap-1.5">
+      {options.map((option) => (
+        <button key={option.value} type="button" role="radio" aria-checked={option.value === value} onClick={() => onChange(option.value)} className="press flex min-h-11 items-center gap-2 corner-10 bg-white/16 px-3.5 font-sans text-base font-semibold text-white aria-checked:bg-chalk aria-checked:text-ink">
+          {option.name}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /** A block of the page, with its heading. `aside`: at the right of it. `over`: a stadium stands over the edge of its card, which needs room. */
 export function Block({ title, aside, over = false, children }: { title: string; aside?: ReactNode; over?: boolean; children: ReactNode }) {
   return (
-    <section className="mb-5 lg:mb-9">
-      <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2", over ? "mb-14 lg:mb-6" : "mb-2.5")}>
+    <section className="mb-7 lg:mb-10">
+      <div className={cn("flex flex-wrap items-center justify-between gap-x-5 gap-y-2", over ? "mb-14 lg:mb-6" : "mb-3")}>
         <h2 className="type-head">{title}</h2>
         {aside}
       </div>

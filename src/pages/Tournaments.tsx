@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react"
 
-import { AppShell, ChipButton, ErrorBox, Loading, PageTitle } from "@/components/court/AppShell"
+import { AppShell, ErrorBox, Loading, PageTitle } from "@/components/court/AppShell"
 import { Calendar } from "@/components/season/Calendar"
+import { Lines, ThisWeek } from "@/components/season/Lines"
 import { MonthList } from "@/components/season/MonthList"
 import { MySeason, type Standing } from "@/components/season/MySeason"
+import { Choice } from "@/components/season/Parts"
 import { playsOf } from "@/components/season/plays"
-import { seasonTournament, type SeasonTournament } from "@/components/season/season"
-import { ThisWeek } from "@/components/season/ThisWeek"
+import { isOver, seasonTournament, type SeasonTournament } from "@/components/season/season"
 import { ToDo } from "@/components/season/ToDo"
 import { Year } from "@/components/season/Year"
 import { useAuth } from "@/lib/auth"
@@ -132,40 +133,41 @@ export default function Tournaments() {
       const me = mine[row.id]
       return { row, me, last: me && lastPicks[me.entry_id], points: me && points[me.entry_id], rounds: rounds.filter((r) => r.tournament_id === row.id), drawn: hasDraw(row) }
     })
-    const all = facts.map((f) => seasonTournament(f, now))
+    const everything = facts.map((f) => seasonTournament(f, now))
+    // Tests and drafts, only there for the admins, never count as the others: they have their own lines, last.
+    const all = everything.filter((x) => !x.mark)
+    const tests = everything.filter((x) => x.mark)
+    const plays = playsOf(facts.filter((f) => !f.row.test), now)
 
     // The calendar holds several seasons: one at a time, by default the one still being played (its earliest
     // tournament not finished yet), so the new season shows up once the last one is over. Nothing to come: the last one.
     const years = [...new Set(all.flatMap((x) => x.start?.getFullYear() ?? []))].sort((a, b) => a - b)
-    const upcoming = all.flatMap((x) => (x.start && x.status !== "finished" ? x.start.getFullYear() : []))
+    const upcoming = all.flatMap((x) => (x.start && !isOver(x) ? x.start.getFullYear() : []))
     const defaultYear = upcoming.length ? Math.min(...upcoming) : (years[years.length - 1] ?? new Date().getFullYear())
     const year = chosenYear ?? defaultYear
     // Undated tournaments stay with the default season.
     const shown = all.filter((x) => (x.start ? x.start.getFullYear() === year : year === defaultYear))
 
     const chips = years.length > 1 && (
-      <div role="radiogroup" aria-label={t("tournaments.season")} className="tabs">
-        {years.map((y) => (
-          <ChipButton key={y} role="radio" aria-checked={y === year} onClick={() => setChosenYear(y)}>
-            {y}
-          </ChipButton>
-        ))}
-      </div>
+      <Choice label={t("tournaments.season")} value={year} onChange={setChosenYear} options={years.map((y) => ({ value: y, name: y }))} />
     )
     return (
       <>
-        <ToDo plays={playsOf(facts, now)} now={now} joining={{ ...joining, join }} />
-        <ThisWeek all={all} now={now} />
+        <ToDo plays={plays} now={now} joining={{ ...joining, join }} />
+        <ThisWeek all={all.filter((x) => !plays.some((p) => p.t.id === x.id))} tests={tests} now={now} />
         <MySeason all={shown} year={year} now={now} me={ranking && standingOf(ranking, year, uid)} years={chips} />
-        <Year>
-          {(view) =>
-            view === "list" ? (
-              <MonthList all={shown} now={now} month={month} onMonth={setMonth} joining={{ ...joining, join }} />
-            ) : (
-              <Calendar all={shown} now={now} pastOpen={past} onPast={setPast} />
-            )
-          }
-        </Year>
+        {shown.length > 0 && (
+          <Year>
+            {(view) =>
+              view === "list" ? (
+                <MonthList all={shown} now={now} month={month} onMonth={setMonth} joining={{ ...joining, join }} />
+              ) : (
+                <Calendar all={shown} now={now} pastOpen={past} onPast={setPast} />
+              )
+            }
+          </Year>
+        )}
+        <Lines title={t("tournaments.tests")} list={tests} />
       </>
     )
   }
