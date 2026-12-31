@@ -3,7 +3,8 @@ import { useCallback, useState, type CSSProperties, type ReactNode } from "react
 import { Link } from "react-router-dom"
 
 import { Arena, Badge, Dot, Mark, OnNow } from "@/components/season/Parts"
-import { bright, countOf, crowdOf, isOn, isSlam, mineIn, monthKey, monthsOf, pathOf, slab, spoken, widthOf, type SeasonTournament } from "@/components/season/season"
+import { cardOf } from "@/components/season/arenas"
+import { bright, countOf, crowdOf, isOn, isSlam, mineIn, monthKey, monthsOf, pathOf, spoken, widthOf, type SeasonTournament } from "@/components/season/season"
 import { t as text } from "@/lib/i18n"
 import type { Category } from "@/lib/scoring"
 import { cn } from "@/lib/utils"
@@ -92,7 +93,7 @@ export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament
         ))}
       </p>
       {past.length > 0 && (
-        <button className="tile glass-off flex min-h-11 w-full flex-wrap items-center justify-between corner-13 pr-3 pl-4 md:hidden" aria-expanded={pastOpen} onClick={() => onPast(!pastOpen)}>
+        <button className="tile card-off flex min-h-11 w-full flex-wrap items-center justify-between corner-13 pr-3 pl-4 md:hidden" aria-expanded={pastOpen} onClick={() => onPast(!pastOpen)}>
           <span className="type-text first-letter:uppercase">{past.length > 1 ? text("tournaments.fromTo", { first: past[0].name, last: past[past.length - 1].name }) : past[0].name}</span>
           <span className="type-text flex items-center gap-2">
             {mineIn(past.flatMap((m) => m.list))}
@@ -137,7 +138,7 @@ export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament
 
 const Key = ({ off = false, children }: { off?: boolean; children: string }) => (
   <span className="flex items-center gap-2">
-    <span className={cn("tile size-4 rounded-[5px]", off && "glass-off")} style={off ? undefined : slab("clay")} />
+    <span className={cn("tile size-4 corner-5", off && "card-off")} />
     {children}
   </span>
 )
@@ -151,12 +152,12 @@ function Tile({ t, width, on, when }: { t: SeasonTournament; width: number; on: 
       aria-label={spoken(t)}
       className={cn(
         "tile press flex min-h-[58px] flex-wrap items-center justify-between gap-x-2 corner-13 px-2.5 py-1.5 lg:min-h-[66px] lg:px-3",
-        !mine && "glass-off",
-        !mine && when === "now" && "[--rim-share:55%] [--rim-top:55%] [--slab-share:18%]",
-        mine && when === "past" && "shadow-none [--rim-share:30%] [--rim-top:45%] [--slab-share:72%]",
+        !mine && "card-off",
+        !mine && when === "now" && "[--rim-share:55%] [--rim-top:55%]",
+        mine && when === "past" && "card-out shadow-none",
         on && "rim-ball",
       )}
-      style={{ ...(mine && slab(t.court)), width }}
+      style={{ ...(mine && cardOf(t)), width }}
     >
       {/* On more lines only with very large text, or without the site's narrow font. */}
       <span className="min-w-0 wrap-anywhere">

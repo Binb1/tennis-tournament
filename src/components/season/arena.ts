@@ -1,5 +1,6 @@
 import { bowl, DOT, levels, RIM, ROW, STAIR, WALL } from "@/components/court/bowl"
-import { GROUNDS, lookOf, shirtsOf, type Look, type Place } from "@/components/season/arenas"
+import { GROUNDS, lookOf, shirtsOf, surfaceKind, type Look, type Place } from "@/components/season/arenas"
+import { mix, surfaceOf } from "@/components/season/surface"
 
 /**
  * A stadium seen from above, as an SVG: the drawing of the iPhone app (ArenaPicture.swift), on the site's own bowl. Flat
@@ -31,11 +32,6 @@ function standOf({ pit, tiers }: Look) {
     tiers: tiers.map((tier, i) => ({ ...tier, walk: i ? (tiers.length > 2 ? 9 : 14) : 0 })),
   }
 }
-
-/* ---------- colours ---------- */
-
-const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-const mix = (a: string, b: string, share: number) => "#" + channels(a).map((c, i) => Math.round(c + (channels(b)[i] - c) * share).toString(16).padStart(2, "0")).join("")
 
 /** Always the same text for the same number, as short as it can be. */
 const n = (value: number) => String(Math.round(value * 100) / 100)
@@ -154,6 +150,7 @@ export function arena(place: Place, { crowd = "day", size, turn }: { crowd?: Cro
   /* ---------- the floor and the court ---------- */
 
   const [w, h] = [((COURT.w / 2) * COURT.share) / SCALE, ((COURT.h / 2) * COURT.share) / SCALE]
+  const metre = w / 5.485
   const [side, service, post] = [0.75 * w, 0.539 * h, w + 9 / SCALE]
   const thin = (small ? 0.7 : points < 0.4 ? 1 : 1.9 * Math.max(1, points / 0.7)) / unit
   const box = `M${n(-w)} ${n(-h)}H${n(w)}V${n(h)}H${n(-w)}Z`
@@ -161,12 +158,12 @@ export function arena(place: Place, { crowd = "day", size, turn }: { crowd?: Cro
   const net = `M${n(-post)} 0H${n(post)}`
   const floor = fill(outline(WALL + 2), lit("#ffffff"), ' opacity=".88"')
     + fill(outline(WALL), lit(wall))
-    + `<use href="#pp" fill="${lit(mix(surround, "#000000", 0.12))}"/>`
-    + fill(box, lit(mix(court, "#ffffff", 0.06)))
-    // Everywhere but where the sun comes in.
-    + within("p", fill(`M-999-999H999V999H-999Z${outline(0)}`, "#000", `${moved(9 * points, 17 * points)} opacity=".26"${even}`))
-    + line(lines, lit("#fafafa"), thin)
+    + within("p", `<g transform="scale(${n(metre)})">${surfaceOf(surfaceKind(look.court), { court: mix(court, "#ffffff", 0.06), surround: mix(surround, "#000000", 0.12) }, metre * unit, lit)}</g>`
+      // Everywhere but where the sun comes in.
+      + fill(`M-999-999H999V999H-999Z${outline(0)}`, "#000", `${moved(9 * points, 17 * points)} opacity=".26"${even}`))
     + line(net, "#000", 1.6 * thin, `${moved(2.5 * points, 7 * points)} opacity=".3"`)
+    // Last, with nothing on them: the same white on every court.
+    + line(lines, lit("#ffffff"), thin)
     + line(net, lit("#ffffff"), 1.35 * thin)
 
   /* ---------- the picture ---------- */

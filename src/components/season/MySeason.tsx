@@ -21,19 +21,19 @@ export function MySeason({ all, year, now, me, years }: { all: SeasonTournament[
   const progress = played ? text("tournaments.seasonPlayed", { count: played, total: list.length }) : list.length ? text("tournaments.toPlay", { count: list.length }) : ""
   return (
     <Block title={text("tournaments.yourSeason")} aside={years}>
-      <div className="glass glass-clear corner-22 @container p-4 lg:px-6">
+      <div className="card @container p-4 lg:px-6">
         {me && (
           <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3">
             <p className="type-name @max-[17rem]:[--size:1.375rem]">{pointsText(me.points)}</p>
             {me.rank && (
               <p className="ml-auto flex flex-wrap items-baseline justify-end gap-x-1.5">
                 <span className="type-name @max-[17rem]:[--size:1.375rem]">{rankOrdinal(me.rank)}</span>{" "}
-                <span className="type-text [font-stretch:92%]">{text("season.outOf", { count: me.players })}</span>
+                <span className="type-text">{text("season.outOf", { count: me.players })}</span>
               </p>
             )}
           </div>
         )}
-        <div className="type-text flex flex-wrap items-baseline justify-between gap-x-3 [font-stretch:92%]">
+        <div className="type-text flex flex-wrap items-baseline justify-between gap-x-3">
           <p>{progress}</p>
           {me?.rank && me.rival && <p className="ml-auto text-right">{gapText(me.points - me.rival.points, me.rival.name)}</p>}
         </div>

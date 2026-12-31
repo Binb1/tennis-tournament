@@ -1,6 +1,6 @@
-import type { CSSProperties } from "react"
 import { Link } from "react-router-dom"
 
+import { cardOf } from "@/components/season/arenas"
 import { Badge, Block, Name, OnNow } from "@/components/season/Parts"
 import { isOn, isThisWeek, pathOf, shortDate, spoken, type SeasonTournament } from "@/components/season/season"
 import { t as text } from "@/lib/i18n"
@@ -20,14 +20,14 @@ export function ThisWeek({ all, now }: { all: SeasonTournament[]; now: number })
   return (
     <Block title={text("tournaments.thisWeek")}>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(8.5rem,40%)),1fr))] gap-3 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
-        {CATEGORIES.map(({ id, color }) => {
+        {CATEGORIES.map(({ id }) => {
           const list = week.filter((t) => t.category === id)
           const on = list.some(isOn)
           return (
             <li
               key={id}
-              className={cn("corner-22 flex min-h-[104px] flex-col items-start p-3", list.length ? "glass [--slab-share:72%]" : "tile glass-off", on && "rim-ball")}
-              style={list.length ? ({ ...(!on && { "--rim": color }), "--slab": `oklch(from ${color} 0.37 calc(c * 0.75) h)` } as CSSProperties) : undefined}
+              className={cn("card flex min-h-[104px] flex-col items-start p-3.5", !list.length && "card-off", on && "rim-ball")}
+              style={list.length ? cardOf(list[0]) : undefined}
             >
               <Badge category={id} quiet={!list.length} className="mb-2 lg:mb-3" />
               {list.length === 1 && <Link className="cover" to={pathOf(list[0])} aria-label={spoken(list[0])} />}
@@ -42,7 +42,7 @@ export function ThisWeek({ all, now }: { all: SeasonTournament[]; now: number })
               )}
               {!list.length && <p className="type-name opacity-70">{text("tournaments.weekNone")}</p>}
               {/* The final gives the most. */}
-              <p className="type-text mt-auto lg:pt-1 text-balance [font-stretch:88%]">{text("tournaments.upTo", { count: roundPoints(id, 1, 1) })}</p>
+              <p className="type-text mt-auto lg:pt-1 text-balance">{text("tournaments.upTo", { count: roundPoints(id, 1, 1) })}</p>
             </li>
           )
         })}

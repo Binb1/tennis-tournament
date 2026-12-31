@@ -108,12 +108,9 @@ export default function Tournaments() {
   }
 
   return (
-    <AppShell wide grain>
-      <div className="mx-auto max-w-[720px]">
-        {/* Its height ends on a whole pixel, and all the cards under it too: sharp rims. */}
-        <div className="pb-[0.2px] md:pb-[0.6px]">
-          <PageTitle>{t("tournaments.title")}</PageTitle>
-        </div>
+    <AppShell wide>
+      <div className="mx-auto max-w-[1040px]">
+        <PageTitle>{t("tournaments.title")}</PageTitle>
         {error && (
           <ErrorBox
             message={error}
@@ -147,7 +144,7 @@ export default function Tournaments() {
     const shown = all.filter((x) => (x.start ? x.start.getFullYear() === year : year === defaultYear))
 
     const chips = years.length > 1 && (
-      <div role="radiogroup" aria-label={t("tournaments.season")} className="flex flex-wrap gap-2">
+      <div role="radiogroup" aria-label={t("tournaments.season")} className="tabs">
         {years.map((y) => (
           <ChipButton key={y} role="radio" aria-checked={y === year} onClick={() => setChosenYear(y)}>
             {y}
@@ -157,7 +154,7 @@ export default function Tournaments() {
     )
     return (
       <>
-        <ToDo plays={playsOf(facts, now)} joining={{ ...joining, join }} />
+        <ToDo plays={playsOf(facts, now)} now={now} joining={{ ...joining, join }} />
         <ThisWeek all={all} now={now} />
         <MySeason all={shown} year={year} now={now} me={ranking && standingOf(ranking, year, uid)} years={chips} />
         <Year>

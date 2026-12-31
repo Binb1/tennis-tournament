@@ -42,7 +42,7 @@ export function LeagueScope({ scope, className }: { scope: ReturnType<typeof use
   if (scope.leagues.length === 0) return null
   const options: [string | null, string][] = [[null, t("leagues.scopeAll")], ...scope.leagues.map((l): [string, string] => [l.id, l.name])]
   return (
-    <div role="radiogroup" aria-label={t("leagues.scopeLabel")} className={cn("flex flex-wrap gap-2", className)}>
+    <div role="radiogroup" aria-label={t("leagues.scopeLabel")} className={cn("tabs", className)}>
       {options.map(([id, label]) => (
         <ChipButton key={id ?? "all"} role="radio" aria-checked={(scope.league?.id ?? null) === id} onClick={() => scope.choose(id)} className="max-w-full">
           <span className="truncate">{label}</span>

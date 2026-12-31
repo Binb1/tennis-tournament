@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react"
-
 import type { Crowd } from "@/components/season/arena"
 import { COURTS, courtOf, placeOf, type Court } from "@/components/season/places"
 import { locale, roundName, t as text } from "@/lib/i18n"
@@ -79,11 +77,20 @@ function myState(row: Tournament, me: EntryStatus, last?: LastPick) {
 
 const format = (date: Date, options: Intl.DateTimeFormatOptions) => date.toLocaleDateString(locale(), options)
 /** "4 January". */
-const dayAndMonth = (date: Date) => format(date, { day: "numeric", month: "long" })
+export const dayAndMonth = (date: Date) => format(date, { day: "numeric", month: "long" })
 /** "4 Jan". */
 export const shortDate = (date: Date) => format(date, { day: "numeric", month: "short" })
 /** "Jan", in French "janv". */
 export const shortMonth = (date: Date) => format(date, { month: "short" }).replace(".", "")
+/** "tomorrow", "in 4 days", "in 5 months". Nothing once the day is over. */
+export function whenWords(date: Date, now: number) {
+  const midnight = (day: Date) => Date.UTC(day.getFullYear(), day.getMonth(), day.getDate())
+  const days = Math.round((midnight(date) - midnight(new Date(now))) / (24 * 3600e3))
+  if (days < 0) return
+  const words = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" })
+  if (days < 21) return words.format(days, "day")
+  return days < 60 ? words.format(Math.round(days / 7), "week") : words.format(Math.round(days / 30.4), "month")
+}
 const keyOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
 
 /* ---------- one tournament ---------- */
@@ -177,9 +184,6 @@ export function mineIn(list: SeasonTournament[]) {
 
 /** The colour of a court, bright enough for a thin line. */
 export const bright = (court: Court) => `color-mix(in oklab, var(--court-${court}) 70%, white)`
-
-/** The colour of a glass slab: the court of a tournament. */
-export const slab = (court: Court) => ({ "--slab": `var(--court-${court})` }) as CSSProperties
 
 /** How wide a word is with type-label, in px at the normal text size; never less than it is. Chinese signs are square. */
 export const widthOf = (word: string) => [...word].reduce((sum, sign) => sum + (sign > "\u2e80" ? 17.5 : 9.4), 0)

@@ -61,8 +61,8 @@ export function Badge({ category, short = false, quiet = false, className }: { c
         category={category}
         short={short && category !== "grand_slam"}
         className={cn(
-          "rounded-[7px] py-[3px] font-sans text-[min(0.8125rem,5vw)] leading-none font-semibold tracking-[0.06em]",
-          quiet && "bg-ink/35! text-(--level) shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--level)_55%,transparent)]",
+          "text-[min(0.8125rem,5vw)] leading-none",
+          quiet && "bg-black/35! text-(--level) shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--level)_55%,transparent)]",
           className,
         )}
       />
@@ -72,13 +72,13 @@ export function Badge({ category, short = false, quiet = false, className }: { c
 
 /** A tournament that only the admins see: "Test". */
 export const Mark = ({ t, className }: { t: SeasonTournament; className?: string }) =>
-  t.mark && <span className={cn("type-text rounded-[7px] px-2 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.4)] [font-stretch:88%]", className)}>{t.mark}</span>
+  t.mark && <span className={cn("capsule", className)}>{t.mark}</span>
 
 /** How many tournaments of a category, in words: "6 ATP 250", "1 Grand Slam". */
 export function LevelCount({ category, count }: { category: Category; count: number }) {
   const { label, color } = categoryOf(category)
   return (
-    <span className="type-text rounded-[7px] px-2 text-ink [font-stretch:88%]" style={{ backgroundColor: color }}>
+    <span className="type-text rounded-[7px] px-2 text-ink" style={{ backgroundColor: color }}>
       {count} {label}
     </span>
   )

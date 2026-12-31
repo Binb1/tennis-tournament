@@ -45,7 +45,7 @@ export const THEME_GROUPS: { id: ThemeGroup; readonly label: string }[] = [
 ]
 
 /**
- * `court`/`outer`/`line` draw the picker swatches; `color` is the header wall (browser theme-color).
+ * `court`/`outer` draw the picker swatches; `color` is the darkest of the page (browser theme-color).
  * `stripe`: optional second grass tone (mown stripes) on the swatch.
  * `label`: tournament names, the ones with a local name (Australian Open, Roma) are getters in the current language.
  */
@@ -55,23 +55,22 @@ export const THEMES: {
   group: ThemeGroup
   court: string
   outer: string
-  line: string
   color: string
   stripe?: string
 }[] = [
-  { id: "clay", label: "Roland-Garros", group: "slam", court: "#b35635", outer: "#b35635", line: "#fbf6ea", color: "#00503c" },
-  { id: "usopen", label: "US Open", group: "slam", court: "#537499", outer: "#57784d", line: "#fbf6ea", color: "#0b1f3a" },
-  { id: "ao", get label() { return t("theme.ao") }, group: "slam", court: "#3476ab", outer: "#2b5884", line: "#fbf6ea", color: "#062a4d" },
-  { id: "wimbledon", label: "Wimbledon", group: "slam", court: "#567d47", outer: "#507641", line: "#fbf6ea", color: "#0c3b1f", stripe: "#507641" },
-  { id: "indianwells", label: "Indian Wells", group: "masters", court: "#5172a8", outer: "#63588a", line: "#fbf6ea", color: "#1b3a2b" },
-  { id: "miami", label: "Miami", group: "masters", court: "#4275a6", outer: "#38777e", line: "#fbf6ea", color: "#0a3140" },
-  { id: "montecarlo", label: "Monte-Carlo", group: "masters", court: "#ac5b3a", outer: "#ac5b3a", line: "#fbf6ea", color: "#0a2d5c" },
-  { id: "madrid", label: "Madrid", group: "masters", court: "#b2573a", outer: "#b2573a", line: "#fbf6ea", color: "#2a0a1f" },
-  { id: "rome", get label() { return t("theme.rome") }, group: "masters", court: "#a75e3e", outer: "#a75e3e", line: "#fbf6ea", color: "#1a3a2a" },
-  { id: "canada", label: "Canada", group: "masters", court: "#4c73a8", outer: "#2c4368", line: "#fbf6ea", color: "#b0162f" },
-  { id: "cincinnati", label: "Cincinnati", group: "masters", court: "#4e73a4", outer: "#4d7a52", line: "#fbf6ea", color: "#13301f" },
-  { id: "shanghai", label: "Shanghai", group: "masters", court: "#7b65ac", outer: "#48396f", line: "#fbf6ea", color: "#7a1016" },
-  { id: "paris", label: "Paris", group: "masters", court: "#414e67", outer: "#1a1f2b", line: "#fbf6ea", color: "#07090f" },
+  { id: "clay", label: "Roland-Garros", group: "slam", court: "#bf4a22", outer: "#a43c19", color: "#6f2010" },
+  { id: "usopen", label: "US Open", group: "slam", court: "#1d57ad", outer: "#2c6b3c", color: "#003366" },
+  { id: "ao", get label() { return t("theme.ao") }, group: "slam", court: "#0072b8", outer: "#04528c", color: "#003755" },
+  { id: "wimbledon", label: "Wimbledon", group: "slam", court: "#3b7a2b", outer: "#2c6322", color: "#063d0d", stripe: "#326a25" },
+  { id: "indianwells", label: "Indian Wells", group: "masters", court: "#2f62b0", outer: "#55409a", color: "#053464" },
+  { id: "miami", label: "Miami", group: "masters", court: "#1a66ad", outer: "#0e666e", color: "#00365b" },
+  { id: "montecarlo", label: "Monte-Carlo", group: "masters", court: "#bb4f27", outer: "#a24120", color: "#6c2312" },
+  { id: "madrid", label: "Madrid", group: "masters", court: "#bd4824", outer: "#a33b1b", color: "#6e2013" },
+  { id: "rome", get label() { return t("theme.rome") }, group: "masters", court: "#b3532b", outer: "#9a4520", color: "#672714" },
+  { id: "canada", label: "Canada", group: "masters", court: "#2a5cb0", outer: "#1d3f80", color: "#033367" },
+  { id: "cincinnati", label: "Cincinnati", group: "masters", court: "#2560b0", outer: "#316a3b", color: "#003464" },
+  { id: "shanghai", label: "Shanghai", group: "masters", court: "#6d47ba", outer: "#4a2c8c", color: "#382571" },
+  { id: "paris", label: "Paris", group: "masters", court: "#33528f", outer: "#1d2740", color: "#19345a" },
 ]
 
 const isThemeId = (t: unknown): t is ThemeId => THEMES.some((x) => x.id === t)

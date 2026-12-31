@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ArrowLeft, Check, ChevronRight, Minus, Pencil, X } from "lucide-react"
 
-import { AppShell, Box, ChalkButton, ChipButton, ErrorBox, FindMe, Loading, ME_ROW, Note, PageTitle, ResultTag, SearchInput, Segmented, Tag, TintButton } from "@/components/court/AppShell"
+import { AppShell, Box, ChalkButton, ChipButton, ErrorBox, FindMe, Loading, ME_ROW, Note, PageTitle, ResultTag, SearchInput, TextTabs, Tag, TintButton } from "@/components/court/AppShell"
 import { Bracket } from "@/components/court/Bracket"
 import { StakeCard } from "@/components/court/PointsStake"
 import { LeagueScope, useLeagueScope } from "@/components/court/LeagueScope"
@@ -398,11 +398,11 @@ function Tabs({ value, onChange }: { value: Tab; onChange: (v: Tab) => void }) {
   ] as const
   // The small line says whose it is (this game, or the real tournament).
   return (
-    <div role="tablist" className="tray">
+    <div role="tablist" className="tabs gap-x-6">
       {tabs.map(([key, label, hint]) => (
-        <button key={key} role="tab" aria-selected={value === key} onClick={() => onChange(key)} className="btn tray-btn flex-col gap-0 px-1 py-1.5 text-[17px] leading-tight min-[520px]:text-xl min-[520px]:leading-tight">
+        <button key={key} role="tab" aria-selected={value === key} onClick={() => onChange(key)} className="tab flex-col items-start justify-center">
           {label}
-          <span className="font-sans text-xs font-medium tracking-normal normal-case">{hint}</span>
+          <span className="text-[13px] font-medium text-chalk-dim">{hint}</span>
         </button>
       ))}
     </div>
@@ -514,7 +514,7 @@ function MyPick({ data, d, onChanged, onPlan }: { data: Data; d: Derived; onChan
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="micro-label">{t("tournament.myPath")}</h2>
             {alive && round && (
-              <Segmented
+              <TextTabs
                 label={t("tournament.myPicksView")}
                 value={view}
                 onChange={setView}
@@ -826,7 +826,7 @@ function ChampionCard({ data, d, onChanged }: { data: Data; d: Derived; onChange
                     aria-pressed={selected}
                     className={cn(
                       "flex min-h-12 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors",
-                      selected ? "bg-chalk text-clay" : "hover:bg-chalk/10",
+                      selected ? "bg-chalk text-ink" : "hover:bg-chalk/10",
                     )}
                   >
                     <span className="w-7 shrink-0 text-xs font-bold tabular-nums">
@@ -1012,7 +1012,7 @@ function PlayerPicker({
                 aria-pressed={selected}
                 className={cn(
                   "flex min-h-12 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors",
-                  selected ? "bg-chalk text-clay" : "hover:bg-chalk/10",
+                  selected ? "bg-chalk text-ink" : "hover:bg-chalk/10",
                   why && "cursor-not-allowed",
                 )}
               >
@@ -1249,12 +1249,12 @@ function LockBlock({ round, planned = false, points }: { round: Round; planned?:
   // Last hour of the round to play: shot clock (blinks under 10 min) and a ball boy running along the box.
   const hurry = !planned && ms > 0 && ms < 3_600_000
   return (
-    <Box className={cn("scoreboard px-4 pt-4", hurry ? "pb-1" : "pb-4")}>
+    <Box className={cn("px-4 pt-4", hurry ? "pb-1" : "pb-4")}>
       <span className="micro-label">{t(planned ? "tournament.lockInPlanned" : "tournament.lockIn", { round: roundName(round.name) })}</span>
       {hurry ? (
         <ShotClock ms={ms} className="mt-2" />
       ) : (
-        <p className="scoreboard-digits mt-1 font-num text-4xl leading-tight tabular-nums">{formatLeft(ms)}</p>
+        <p className="mt-1 font-num text-4xl leading-tight tabular-nums">{formatLeft(ms)}</p>
       )}
       <p className="mt-1 text-sm text-chalk/85">
         {t("tournament.localTime", { date: formatDate(round.locks_at, true) })}
@@ -1373,7 +1373,7 @@ function Leaderboard({ data, d, uid }: { data: Data; d: Derived; uid?: string })
         )}
       </Box>
 
-      <Segmented
+      <TextTabs
         label={t("tournament.boardView")}
         value={view}
         onChange={setView}
@@ -1762,7 +1762,7 @@ function Draw({ data, d }: { data: Data; d: Derived }) {
   if (!round) return <Empty>{t("tournament.drawNotPublished")}</Empty>
 
   const toggle = (
-    <Segmented
+    <TextTabs
       label={t("tournament.drawView")}
       value={view}
       onChange={setView}
@@ -1826,7 +1826,7 @@ function Draw({ data, d }: { data: Data; d: Derived }) {
   return (
     <div className="space-y-4">
       {toggle}
-      <div className="flex flex-wrap gap-1.5">
+      <div className="tabs">
         {data.rounds.map((r) => (
           <ChipButton key={r.id} aria-pressed={r.id === round.id} onClick={() => setRoundId(r.id)}>
             {roundName(r.name)}
@@ -1840,7 +1840,7 @@ function Draw({ data, d }: { data: Data; d: Derived }) {
         <Empty>{t("tournament.noQualified")}</Empty>
       ) : (
         <>
-          <div role="group" aria-label={t("tournament.filterPlayers")} className="flex flex-wrap gap-1.5">
+          <div role="group" aria-label={t("tournament.filterPlayers")} className="tabs">
             {filters.map(([f, label]) => (
               <ChipButton key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
                 {label} <span className="tabular-nums">{count(f)}</span>

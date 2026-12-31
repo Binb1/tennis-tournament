@@ -675,14 +675,14 @@ function ResultToggle({
     [null, "—"],
   ] as const
   return (
-    <div className="tray shrink-0">
+    <div className="tabs shrink-0 flex-nowrap">
       {opts.map(([v, label]) => (
         <button
           key={label}
           disabled={disabled || value === v}
           aria-pressed={value === v}
           onClick={() => onChange(v)}
-          className={cn("btn tray-btn", value === v && "disabled:opacity-100")}
+          className="tab"
         >
           {label}
         </button>

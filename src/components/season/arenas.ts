@@ -1,4 +1,7 @@
+import type { CSSProperties } from "react"
+
 import { STADIUMS, type Side, type Tier } from "@/components/court/stadiums"
+import type { Surface } from "@/components/season/surface"
 import type { Category } from "@/lib/scoring"
 import type { ThemeId } from "@/lib/theme"
 
@@ -23,28 +26,33 @@ export type Look = {
 /** Those with a theme have their own colours; the others share seven, by surface. */
 type Ground = ThemeId | "clayOpen" | "grassOpen" | "hardTeal" | "hardGreen" | "hardNavy" | "hardViolet" | "hardSlate"
 
-export const GROUNDS: Record<Ground, { court: string; surround: string; wall: string }> = {
-  clay: { court: "#bf4a22", surround: "#a43c19", wall: "#0f4a38" },
-  usopen: { court: "#1d57ad", surround: "#2c6b3c", wall: "#123f2a" },
-  ao: { court: "#0072b8", surround: "#04528c", wall: "#0c5a50" },
-  wimbledon: { court: "#3b7a2b", surround: "#2c6322", wall: "#4a2c7d" },
-  indianwells: { court: "#2f62b0", surround: "#55409a", wall: "#1f5a44" },
-  miami: { court: "#1a66ad", surround: "#0e666e", wall: "#0b4a50" },
-  montecarlo: { court: "#bb4f27", surround: "#a24120", wall: "#1b4785" },
-  madrid: { court: "#bd4824", surround: "#a33b1b", wall: "#8a1f52" },
-  rome: { court: "#b3532b", surround: "#9a4520", wall: "#1f5a40" },
-  canada: { court: "#2a5cb0", surround: "#1d3f80", wall: "#a31f34" },
-  cincinnati: { court: "#2560b0", surround: "#316a3b", wall: "#1d5230" },
-  shanghai: { court: "#6d47ba", surround: "#4a2c8c", wall: "#1f6050" },
-  paris: { court: "#33528f", surround: "#1d2740", wall: "#3b4f80" },
-  clayOpen: { court: "#b24a26", surround: "#8f381b", wall: "#24406b" },
-  grassOpen: { court: "#447a34", surround: "#2f6127", wall: "#14463a" },
-  hardTeal: { court: "#1c6ca3", surround: "#0d6361", wall: "#0b3f45" },
-  hardGreen: { court: "#2160a8", surround: "#27693f", wall: "#143f2c" },
-  hardNavy: { court: "#3560b4", surround: "#23306b", wall: "#7d2340" },
-  hardViolet: { court: "#5f52b5", surround: "#3b3180", wall: "#1d5a63" },
-  hardSlate: { court: "#3f6685", surround: "#283c50", wall: "#8a4a22" },
+/** `card`: its wash on a card, from the darkest to the lightest; see index.css. */
+export const GROUNDS: Record<Ground, { court: string; surround: string; wall: string; card: [string, string] }> = {
+  clay: { court: "#bf4a22", surround: "#a43c19", wall: "#0f4a38", card: ["#862d1c", "#924b1d"] },
+  usopen: { court: "#1d57ad", surround: "#2c6b3c", wall: "#123f2a", card: ["#104c89", "#485b9a"] },
+  ao: { court: "#0072b8", surround: "#04528c", wall: "#0c5a50", card: ["#004f79", "#3a5f94"] },
+  wimbledon: { court: "#3b7a2b", surround: "#2c6322", wall: "#4a2c7d", card: ["#1d5622", "#436731"] },
+  indianwells: { court: "#2f62b0", surround: "#55409a", wall: "#1f5a44", card: ["#1a4c83", "#4a5b95"] },
+  miami: { court: "#1a66ad", surround: "#0e666e", wall: "#0b4a50", card: ["#034e80", "#425d93"] },
+  montecarlo: { court: "#bb4f27", surround: "#a24120", wall: "#1b4785", card: ["#82311d", "#8e4d22"] },
+  madrid: { court: "#bd4824", surround: "#a33b1b", wall: "#8a1f52", card: ["#862d1e", "#924a20"] },
+  rome: { court: "#b3532b", surround: "#9a4520", wall: "#1f5a40", card: ["#7e3520", "#894f27"] },
+  canada: { court: "#2a5cb0", surround: "#1d3f80", wall: "#a31f34", card: ["#184b87", "#4b5a98"] },
+  cincinnati: { court: "#2560b0", surround: "#316a3b", wall: "#1d5230", card: ["#124c85", "#485b97"] },
+  shanghai: { court: "#6d47ba", surround: "#4a2c8c", wall: "#1f6050", card: ["#4f3c92", "#734d97"] },
+  paris: { court: "#33528f", surround: "#1d2740", wall: "#3b4f80", card: ["#2c4c78", "#525b89"] },
+  clayOpen: { court: "#b24a26", surround: "#8f381b", wall: "#24406b", card: ["#813221", "#8d4d26"] },
+  grassOpen: { court: "#447a34", surround: "#2f6127", wall: "#14463a", card: ["#255526", "#466636"] },
+  hardTeal: { court: "#1c6ca3", surround: "#0d6361", wall: "#0b3f45", card: ["#065075", "#3f5f8b"] },
+  hardGreen: { court: "#2160a8", surround: "#27693f", wall: "#143f2c", card: ["#114d80", "#465d93"] },
+  hardNavy: { court: "#3560b4", surround: "#23306b", wall: "#7d2340", card: ["#1f4b87", "#4e5a97"] },
+  hardViolet: { court: "#5f52b5", surround: "#3b3180", wall: "#1d5a63", card: ["#43428c", "#685295"] },
+  hardSlate: { court: "#3f6685", surround: "#283c50", wall: "#8a4a22", card: ["#2e4f64", "#4c5f78"] },
 }
+
+const CLAY: Ground[] = ["clay", "montecarlo", "madrid", "rome", "clayOpen"]
+/** What it is made of. */
+export const surfaceKind = (ground: Ground): Surface => (CLAY.includes(ground) ? "clay" : ground === "wimbledon" || ground === "grassOpen" ? "grass" : "hard")
 
 /** What the crowd wears beside cream, ink and grey. Without a theme: as in the big tournament of the same surface. */
 export const shirtsOf = (ground: Ground) => STADIUMS[ground in STADIUMS ? (ground as ThemeId) : ground === "clayOpen" ? "clay" : ground === "grassOpen" ? "wimbledon" : "ao"].colors.shirts
@@ -156,4 +164,10 @@ function other(name: string, category: Category): Look {
   const pit = pick([square, octagon, twelve, soft, round, oval])
   const tiers = category === "atp250" ? [{ rows: pick([3, 4, 5]), aisle: pick([58, 76, 96]) }] : [{ rows: pick([2, 3]), aisle: 74 }, { rows: pick([3, 4]), aisle: 90 }]
   return { court, pit, tiers, roof: pick<Look["roof"]>([undefined, "ring", "sides"]) }
+}
+
+/** The colours of the card of a tournament (index.css, card). */
+export function cardOf(place: Place) {
+  const [dark, light] = GROUNDS[lookOf(place).court].card
+  return { "--card-dark": dark, "--card-light": light } as CSSProperties
 }

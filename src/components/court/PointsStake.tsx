@@ -15,7 +15,7 @@ export function CategoryBadge({ category, short = false, className }: { category
     <span
       style={{ backgroundColor: c.color }}
       className={cn(
-        "inline-flex items-center rounded-sm px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] whitespace-nowrap text-ink uppercase [font-stretch:85%]",
+        "inline-flex items-center rounded-[7px] px-2 py-1 text-xs leading-none font-bold tracking-[0.02em] whitespace-nowrap text-ink uppercase",
         className,
       )}
     >
@@ -53,7 +53,7 @@ export function StakeCard({ category, rounds, scored }: { category: Category; ro
           <span className="mt-1 block font-display text-2xl leading-tight">{t("stake.upTo", { max })}</span>
         </span>
         {scored != null && (
-          <span className="shrink-0 border-l-2 border-chalk/40 pl-3 text-right">
+          <span className="shrink-0 border-l border-white/15 pl-3 text-right">
             <span className="micro-label">{t("stake.scored")}</span>
             <span className="mt-1 block font-display text-2xl leading-tight tabular-nums">{t("stake.pts", { n: scored })}</span>
           </span>
@@ -64,7 +64,7 @@ export function StakeCard({ category, rounds, scored }: { category: Category; ro
         </span>
       </button>
       {open && (
-        <div className="border-t-2 border-chalk/50 px-4 py-3">
+        <div className="border-t border-white/15 px-4 py-3">
           <ul className="space-y-1 text-sm">
             {lines.map((l) => (
               <li key={l.label} className="flex justify-between gap-3">

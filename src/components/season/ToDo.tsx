@@ -3,10 +3,11 @@ import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 
 import { SMALL } from "@/components/season/arena"
+import { cardOf } from "@/components/season/arenas"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { Arena, Badge, Block, Dot, Mark, Name } from "@/components/season/Parts"
 import type { Play } from "@/components/season/plays"
-import { crowdOf, pathOf, pointsText, shortDate, slab } from "@/components/season/season"
+import { crowdOf, dayAndMonth, pathOf, pointsText, shortDate, whenWords } from "@/components/season/season"
 import { BallConfetti } from "@/components/pixel/Animations"
 import { ErrorBox } from "@/components/court/AppShell"
 import { roundName, roundShort, t as text } from "@/lib/i18n"
@@ -15,27 +16,31 @@ import { formatLeft } from "@/lib/time"
 import { cn } from "@/lib/utils"
 
 /** What to do now; under their own title, the tournaments to join. */
-export function ToDo({ plays, joining }: { plays: Play[]; joining: Joining }) {
+export function ToDo({ plays, now, joining }: { plays: Play[]; now: number; joining: Joining }) {
   const toJoin = plays.filter((p) => p.moment === "join")
   return (
     <>
-      <Plays plays={plays.filter((p) => p.moment !== "join")} joining={joining} />
-      <Plays plays={toJoin} joining={joining} />
+      <Plays plays={plays.filter((p) => p.moment !== "join")} now={now} joining={joining} />
+      <Plays plays={toJoin} now={now} joining={joining} />
     </>
   )
 }
 
-/** The first pick to make is the big card; everything else is a low card, and only the first one has its button. */
-function Plays({ plays, joining }: { plays: Play[]; joining: Joining }) {
+/** The first pick to make, or the first tournament to join, is the big card with the main action; everything else is a low card. */
+function Plays({ plays, now, joining }: { plays: Play[]; now: number; joining: Joining }) {
   if (!plays.length) return null
   const [{ moment }] = plays
+  const big = moment === "pick" || moment === "join"
   const title =
     moment === "pick" ? text("tournaments.toDo") : moment === "join" ? text("tournaments.joinOpen") : text("tournaments.yourPicks", { count: plays.length })
   return (
-    <Block title={title} over={moment === "pick"}>
-      <ul className="animate-arrive space-y-3">
+    <Block title={title} over={big}>
+      <ul className="animate-arrive space-y-4">
         {plays.map((play, i) => (
-          <li key={play.t.id}>{moment === "pick" && i === 0 ? <ToPick {...play} /> : <LowCard play={play} first={i === 0} joining={joining} />}</li>
+          <li key={play.t.id}>
+            {big && i === 0 ? <BigCard play={play} now={now} joining={joining} /> : <LowCard play={play} first={i === 0} joining={joining} />}
+            {joining.failed?.id === play.t.id && <div className="mt-2"><ErrorBox message={joining.failed.message} /></div>}
+          </li>
         ))}
       </ul>
     </Block>
@@ -49,34 +54,49 @@ function leftParts(ms: number) {
   return [big, text("tournaments.leftToPick", { left: small })]
 }
 
-/** The big card: the stadium, the time left, the main action. */
-function ToPick({ t, round, left, win }: Play) {
+/** The big card: the stadium over its edge, the time left, the main action. */
+function BigCard({ play: { t, moment, round, left, win }, now, joining }: { play: Play; now: number; joining: Joining }) {
+  const join = moment === "join"
+  const when = t.start && whenWords(t.start, now)
   const [big, small] = leftParts(left)
   return (
-    <div className="glass corner-22 p-4 pt-[105px] short:pt-[80px] lg:min-h-[300px] lg:p-6" style={slab(t.court)}>
+    <div className="card p-4 pt-[144px] short:pt-[112px] lg:min-h-[320px] lg:p-8" style={cardOf(t)}>
       <Link className="cover" to={pathOf(t)} aria-label={t.name} />
-      <Arena t={t} crowd="full" size={224} className="absolute -top-[58px] left-1/2 origin-top -translate-x-1/2 short:scale-80 lg:hidden" />
-      <Arena t={t} crowd="full" size={350} className="absolute top-1/2 -right-4 hidden -translate-y-1/2 lg:block" />
-      <div className="pointer-events-none relative lg:w-[330px]">
-        <Win win={win} className="mb-3" />
+      <Arena t={t} crowd="full" size={236} className="absolute -top-9 left-1/2 origin-top -translate-x-1/2 short:scale-80 lg:hidden" />
+      <Arena t={t} crowd="full" size={440} className="absolute top-1/2 right-6 hidden -translate-y-1/2 lg:block" />
+      <div className="pointer-events-none relative lg:w-[380px]">
         <h3>
-          <Name className="type-title max-lg:[--size:2.125rem] short:[--size:1.75rem]">{t.name}</Name>
+          <Name className="type-title short:[--size:1.875rem] lg:[--size:3rem]">{t.name}</Name>
         </h3>
-        <p className="type-text mt-1.5 flex flex-wrap items-center gap-2">
+        <p className="type-text mt-2 flex flex-wrap items-center gap-2">
           <Badge category={t.category} />
           <Mark t={t} />
-          {round && roundName(round.name)}
+          {join ? t.start && dayAndMonth(t.start) : round && roundName(round.name)}
         </p>
-        <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 pb-0.5 whitespace-nowrap tabular-nums lg:mt-6 lg:pb-1.5">
-          {/* Chinese characters are taller than the digits: smaller, so that they don't touch the next line. */}
-          <span className="type-count -ml-0.5 max-[380px]:text-[min(4.5rem,25vw)] [&:lang(zh)]:text-[3.5rem]">{big}</span>
-          {/* Long in some languages: smaller, so that it stays beside the time. */}
-          <span className={cn("normal-case", small.length > 12 ? "type-name" : "type-title")}>{small}</span>
-        </p>
-        <Link className="btn-ball pointer-events-auto mt-2.5 w-full lg:mt-5" to={pathOf(t)}>
-          {text("tournaments.pickPlayer")}
-        </Link>
-        <p className="type-text mt-1 -mb-1.5 text-center lg:mt-2.5 lg:-mb-1 lg:text-left">{text("tournaments.noPick")}</p>
+        <Win win={win} className="mt-2" />
+        {join ? (
+          when && (
+            <p className="mt-3">
+              <span className="type-text block">{text("tournaments.starts")}</span>
+              <Name className={cn("type-title", when.includes(" ") ? "[--size:3.25rem]" : "[--size:5rem]")}>{when}</Name>
+            </p>
+          )
+        ) : (
+          <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 pb-0.5 whitespace-nowrap tabular-nums lg:mt-5 lg:pb-1.5">
+            {/* Chinese characters are taller than the digits: smaller, so that they don't touch the next line. */}
+            <span className="type-count -ml-0.5 uppercase max-[380px]:text-[min(4.5rem,25vw)] [&:lang(zh)]:text-[3.5rem]">{big}</span>
+            {/* Long in some languages: smaller, so that it stays beside the time. */}
+            <span className={small.length > 12 ? "type-name" : "type-title"}>{small}</span>
+          </p>
+        )}
+        {join ? (
+          <JoinButton t={t} joining={joining} className="btn btn-chalk pointer-events-auto mt-4 min-h-[52px] w-full" />
+        ) : (
+          <Link className="btn btn-chalk pointer-events-auto mt-3 min-h-[52px] w-full lg:mt-5" to={pathOf(t)}>
+            {text("tournaments.pickPlayer")}
+          </Link>
+        )}
+        {!join && <p className="mt-2 -mb-1 text-center text-[13px] font-medium lg:mt-3 lg:text-left">{text("tournaments.noPick")}</p>}
       </div>
     </div>
   )
@@ -95,14 +115,13 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
     waiting: [t.state],
     out: [player && text("tournaments.playerLost", { player }), [t.state, t.points !== undefined && pointsText(t.points)].filter(Boolean).join(" · ")],
   }
-  const button = moment === "join" ? <JoinButton t={t} joining={joining} className="relative" /> : first && moment === "picked" && (
-    <Link className="btn-glass relative" to={pathOf(t)}>
+  const button = moment === "join" ? <JoinButton t={t} joining={joining} className="btn btn-sm" /> : first && moment === "picked" && (
+    <Link className="btn btn-sm" to={pathOf(t)}>
       {text("tournaments.changePlayer")}
     </Link>
   )
   return (
-    <>
-      <div className="glass corner-22 press p-4 lg:flex lg:items-center lg:gap-8 lg:px-6" style={slab(t.court)}>
+      <div className={cn("card press p-4 lg:flex lg:items-center lg:gap-8 lg:px-6", crowdOf(t) === "out" && "card-out")} style={cardOf(t)}>
         <Link className="cover" to={pathOf(t)} aria-label={t.name} />
         <div className="pointer-events-none relative flex min-h-20 flex-1 items-center gap-4 lg:gap-6">
           {round && (
@@ -130,8 +149,6 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
         {button && <div className="mt-4 grid lg:mt-0 lg:ml-auto lg:block">{button}</div>}
         <Arena t={t} crowd={crowdOf(t)} size={{ w: 130, h: 100 }} leans className="hidden lg:-my-1 lg:block" />
       </div>
-      {joining.failed?.id === t.id && <div className="mt-2"><ErrorBox message={joining.failed.message} /></div>}
-    </>
   )
 }
 

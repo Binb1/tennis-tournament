@@ -4,11 +4,9 @@ import { Link } from "react-router-dom"
 
 import { SiteFooter, SiteHeader } from "@/components/court/AppShell"
 import { BACK, Stadium } from "@/components/court/Stadium"
-import { STADIUMS } from "@/components/court/stadiums"
 import { Wordmark } from "@/components/court/Wordmark"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
-import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
 /**
@@ -30,9 +28,8 @@ import { cn } from "@/lib/utils"
  */
 export default function Landing() {
   const wide = useMedia("(min-width: 900px) and (min-aspect-ratio: 5/4)")
-  const { ground } = STADIUMS[useTheme()].colors
   return (
-    <div className="flex min-h-svh flex-col overflow-x-clip text-chalk" style={{ backgroundColor: ground }}>
+    <div className="page-surface flex min-h-svh flex-col overflow-x-clip text-chalk">
       <Header />
       <main className={cn("flex flex-1 justify-center", wide ? "items-center py-2" : "pt-2 pb-6")}>{wide ? <FullCourt /> : <UprightCourt />}</main>
       <SiteFooter />
@@ -62,7 +59,7 @@ function Header() {
   return (
     <SiteHeader
       action={
-        <Link to={href} className="btn btn-sm btn-chalk whitespace-nowrap">
+        <Link to={href} className="btn btn-sm whitespace-nowrap">
           {t("landing.login")}
         </Link>
       }

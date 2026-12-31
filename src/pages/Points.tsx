@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 
-import { AppShell, Box, PageTitle, Segmented } from "@/components/court/AppShell"
+import { AppShell, Box, PageTitle, TextTabs } from "@/components/court/AppShell"
 import { PixelSvg, Sprite } from "@/components/pixel/Sprite"
 import { BALL, PLAYER_CHEER, QUESTION_BALL, TROPHY } from "@/components/pixel/sprites"
 import { useAuth } from "@/lib/auth"
@@ -38,7 +38,7 @@ export default function Points() {
 
       <div className="space-y-12">
         <Step n={1} title={t("points.step1")}>
-          <Segmented
+          <TextTabs
             label={t("points.categoryLabel")}
             value={cat}
             onChange={setCat}

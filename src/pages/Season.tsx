@@ -92,7 +92,7 @@ export default function Season() {
       <LeagueScope scope={scope} className="mb-4" />
 
       {seasons.length > 1 && (
-        <div className="mb-6 flex flex-wrap gap-2">
+        <div className="tabs mb-4">
           {seasons.map((s) => (
             <ChipButton key={s} aria-pressed={s === season} onClick={() => setChosen(s)}>
               {s}
