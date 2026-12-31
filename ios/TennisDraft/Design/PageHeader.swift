@@ -37,28 +37,6 @@ extension PageHeader where Content == EmptyView {
     init(title: String) { self.init(title: title) {} }
 }
 
-extension View {
-    /// The bar takes the page's name once the big one has gone under it.
-    func barTitle(_ title: String) -> some View { modifier(BarTitle(title: title)) }
-}
-
-private struct BarTitle: ViewModifier {
-    let title: String
-    @State private var shown = false
-
-    func body(content: Content) -> some View {
-        content
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 80 } action: { _, under in
-                withAnimation(.arrive) { shown = under }
-            }
-            .toolbar {
-                ToolbarItem(placement: .principal) { PageTitle(title: title).opacity(shown ? 1 : 0) }
-            }
-    }
-}
-
 /// A big number over what it counts. It rolls up as it arrives, then each time it changes.
 struct BigFigure: View {
     let value: Int

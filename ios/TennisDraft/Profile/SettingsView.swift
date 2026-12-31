@@ -12,6 +12,7 @@ struct SettingsView: View {
     @State private var confirmDelete = false
     @State private var deleting = false
     @State private var deleteError: String?
+    @Namespace private var zoom
 
     var body: some View {
         CourtList {
@@ -71,6 +72,7 @@ struct SettingsView: View {
                         .overlay { if deleting { ProgressView().tint(.white) } }
                 }
                 .disabled(deleting)
+                .growsInto("delete", zoom)
             }
             Section {
                 VStack(spacing: Space.item) {
@@ -89,6 +91,7 @@ struct SettingsView: View {
                 title: String(localized: .profileDeleteTitle), message: String(localized: .profileDeleteText(name: String(localized: .commonDeletedUser))),
                 confirm: .profileDelete, destructive: true
             ) { Task { await deleteAccount() } }
+            .grows(from: "delete", zoom)
         }
         .trackScreen("settings")
     }
@@ -110,7 +113,7 @@ struct SettingsView: View {
         .sensoryFeedback(.selection, trigger: themes.slam)
     }
 
-    private func choose(_ slam: Theme.ID?) { withAnimation(.smooth(duration: 0.35)) { themes.slam = slam } }
+    private func choose(_ slam: Theme.ID?) { withAnimation(.arrive) { themes.slam = slam } }
 
     /// The language the app is shown in.
     private var language: String {
@@ -167,7 +170,7 @@ private extension View {
         let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
         return clipShape(shape).glassEdge(shape)
             .overlay { shape.inset(by: -4).stroke(.white, lineWidth: 3).opacity(chosen ? 1 : 0) }
-            .animation(.snappy, value: chosen)
+            .animation(.move, value: chosen)
     }
 }
 
@@ -270,7 +273,7 @@ private struct SocialsForm: View {
                     .onCourtRow()
             }
         }
-        .animation(.arrive, value: error)
+        .sensoryFeedback(.error, trigger: error) { $1 != nil }
         .pageTitle(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials)
         .scrollDismissesKeyboard(.interactively)
         .onAppear {

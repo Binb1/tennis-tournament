@@ -144,7 +144,7 @@ private struct ArenaLayer: View {
             .task(id: picture) {
                 guard ArenaPictures.ready(picture) == nil else { return }
                 let image = await ArenaPictures.image(picture)
-                withAnimation(.easeOut(duration: 0.2)) { drawn = image }
+                withAnimation(.arrive) { drawn = image }
             }
     }
 }

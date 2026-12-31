@@ -10,7 +10,6 @@ struct MainTabs: View {
     @State private var leagueForm: LeagueForm?
     @State private var linkedTournament: UUID?
     @AppStorage(WebLink.pendingKey) private var pendingLink: URL?
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
 
     init(profile: Profile) {
@@ -43,8 +42,6 @@ struct MainTabs: View {
             }
         }
         .tint(.ball)
-        .environment(\.playerScheme, scheme)
-        .environment(\.colorScheme, .dark) // neutral dark glass for the tab bar; the court keeps the player's mode
         .environment(seasonStore)
         .onChange(of: scenePhase) { if scenePhase == .active { Task { await seasonStore.refresh() } } }
         .onChange(of: pendingLink, initial: true) { openLink() }

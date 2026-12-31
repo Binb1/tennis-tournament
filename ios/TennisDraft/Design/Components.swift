@@ -181,7 +181,7 @@ struct ConfirmSheet: View {
     @State private var height: CGFloat = 340
 
     var body: some View {
-        CourtStack(layer: .sheet) {
+        CourtStack(inSheet: true) {
             CourtList {
                 if let message { Section { Text(message).onCourtRow() } }
                 Section {

@@ -29,7 +29,6 @@ struct TournamentsView: View {
                     }
                 }
             }
-            .animation(.arrive, value: list == nil)
         }
         .environment(\.longPage, true)
         .pageTitle(.tournamentsTitle, large: true)

@@ -25,6 +25,7 @@ struct FillRounds: View {
     let store: TournamentStore
     @State private var roundID: UUID?
     @State private var showBracket = false
+    @Namespace private var zoom
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -43,7 +44,7 @@ struct FillRounds: View {
                         Text(.tournamentFilled(count: filled, total: String(rounds.count))).font(.headline).rolling(filled)
                     }
                     .tint(.ball)
-                    .animation(.snappy, value: filled)
+                    .animation(.move, value: filled)
                 }
                 .id(rounds[step].id)
                 .safeAreaBar(edge: .bottom, spacing: 0) {
@@ -65,8 +66,10 @@ struct FillRounds: View {
                 }
                 .onAppear { roundID = rounds[step].id }
                 .sensoryFeedback(.selection, trigger: step)
-                .toolbar { Button(.tournamentViewBracket) { showBracket = true } }
-                .fullScreenCover(isPresented: $showBracket) { BracketView(store: store, pick: rounds[step]) }
+                .toolbar {
+                    ToolbarItem { Button(.tournamentViewBracket) { showBracket = true } }.matchedTransitionSource(id: BracketView.source, in: zoom)
+                }
+                .fullScreenCover(isPresented: $showBracket) { BracketView(store: store, pick: rounds[step]).grows(from: BracketView.source, zoom) }
             }
         }
     }
@@ -258,9 +261,12 @@ private struct SheetStack<Content: View>: View {
     let store: TournamentStore
     @ViewBuilder let content: Content
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
+    @Environment(\.cardScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var opaque
 
     var body: some View {
-        CourtStack(layer: .sheet) {
+        CourtStack(inSheet: true) {
             content
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if store.outdated != nil { OutdatedNote(store: store).padding(.horizontal).padding(.vertical, 8)}
@@ -270,7 +276,7 @@ private struct SheetStack<Content: View>: View {
                 }
         }
         .interactiveDismissDisabled(store.saving != nil)
-        .preferredColorScheme(.dark) // the sheet's alerts are dark glass too
+        .presentationBackground { theme.canvas(scheme).opacity(opaque ? 1 : 0.62).background(.ultraThinMaterial) }
         .saveFailure(store)
     }
 }
@@ -278,17 +284,15 @@ private struct SheetStack<Content: View>: View {
 extension View {
     /// Says why a change was not saved, with a retry when it can help. `active` is false under a sheet, which shows it itself.
     func saveFailure(_ store: TournamentStore, active: Bool = true) -> some View {
-        alertOffCourt { view in
-            view.alert(
-                Text(store.failure?.title ?? .pickNotSaved),
-                isPresented: Binding(get: { active && store.failure != nil }, set: { if !$0 { store.failure = nil } }),
-                presenting: store.failure
-            ) { failure in
-                if let retry = failure.retry { Button(.shellRetry) { Task { _ = await retry() } } }
-                Button(.tournamentClose, role: .cancel) {}
-            } message: { failure in
-                Text(failure.reason)
-            }
+        alert(
+            Text(store.failure?.title ?? .pickNotSaved),
+            isPresented: Binding(get: { active && store.failure != nil }, set: { if !$0 { store.failure = nil } }),
+            presenting: store.failure
+        ) { failure in
+            if let retry = failure.retry { Button(.shellRetry) { Task { _ = await retry() } } }
+            Button(.tournamentClose, role: .cancel) {}
+        } message: { failure in
+            Text(failure.reason)
         }
     }
 
