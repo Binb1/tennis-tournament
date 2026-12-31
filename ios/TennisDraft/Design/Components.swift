@@ -1,20 +1,33 @@
 import SwiftUI
 
-/// Rows on their way: the outline of two cards, breathing.
+/// Rows on their way: cards as they will be, with breathing bars for words. They wait a moment: what comes at once, or while the
+/// page is still opening, comes alone.
 struct LoadingView: View {
+    /// The rows of each card.
+    var cards = [3, 4]
+    @State private var late = false
+
     var body: some View {
         VStack(spacing: Space.card) {
-            ForEach([3, 4], id: \.self) { rows in
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(0..<rows, id: \.self) { row in
-                        RowLabel(title: String(repeating: "x", count: 12 + 3 * row), subtitle: String(repeating: "x", count: 24 - 2 * row))
-                            .padding(.horizontal, Space.card).padding(.vertical, Space.row)
+            if late {
+                ForEach(cards.indices, id: \.self) { card in
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(0..<cards[card], id: \.self) { row in
+                            RowLabel(title: String(repeating: "x", count: 12 + 3 * row), subtitle: String(repeating: "x", count: 24 - 2 * row))
+                                .padding(.horizontal, Space.card).padding(.vertical, Space.row)
+                        }
                     }
+                    .skeleton()
+                    .pane()
                 }
-                .pane()
+                .transition(.opacity)
             }
         }
-        .skeleton()
+        .frame(maxWidth: .infinity)
+        .task {
+            try? await Task.sleep(for: .seconds(0.8))
+            withAnimation(.arrive) { late = true }
+        }
         .onCourtRow()
     }
 }

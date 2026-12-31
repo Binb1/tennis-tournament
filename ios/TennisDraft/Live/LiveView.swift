@@ -49,8 +49,7 @@ struct LiveView: View {
             OfflineNote(since: store.offlineSince)
             if let error = store.error { ErrorRow(message: error, retry: store.load) }
             if store.list == nil, store.error == nil {
-                RoundedRectangle.card.fill(.white.opacity(0.1)).frame(height: 230).skeleton().onCourtRow()
-                LoadingView()
+                LoadingView(cards: [4, 3])
             }
             ForEach(store.pages, id: \.tournament.id) { page in
                 Section {
