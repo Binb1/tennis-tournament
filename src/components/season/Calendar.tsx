@@ -1,10 +1,9 @@
-import { ChevronDown } from "lucide-react"
+import { Check, ChevronDown } from "lucide-react"
 import { useCallback, useState, type CSSProperties } from "react"
 import { Link } from "react-router-dom"
 
-import { Arena, Badge, Dot, OnNow } from "@/components/season/Parts"
-import type { Court } from "@/components/season/places"
-import { bright, cardOf, crowdOf, isMasters, isOn, isSlam, mineIn, monthKey, monthsOf, pathOf, spoken, widthOf, type SeasonTournament } from "@/components/season/season"
+import { Arena, Badge, Dot, MonthCourt, OnNow } from "@/components/season/Parts"
+import { cardOf, crowdOf, isMasters, isOn, isSlam, mineIn, monthKey, monthsOf, pathOf, spoken, widthOf, type SeasonTournament } from "@/components/season/season"
 import { t as text } from "@/lib/i18n"
 import type { Category } from "@/lib/scoring"
 import { cn } from "@/lib/utils"
@@ -12,9 +11,9 @@ import { cn } from "@/lib/utils"
 /** How wide a tile wants to be: bigger tournaments get more of their line. */
 const GROW: Record<Category, number> = { atp250: 3, atp500: 4, masters1000: 6, grand_slam: 8 }
 
-/** The least width of a tile, in px at the normal text size: its name is on one line, beside its stadium. */
+/** The least width of a tile, in px at the normal text size: its name is on one line, beside its stadium; under it its level, with a check when I play. */
 const leastOf = (t: SeasonTournament, wide: boolean) =>
-  Math.max(isSlam(t) ? 130 : 66, widthOf(t.place) + 26) + (isSlam(t) ? (wide ? 150 : 128) : wide && isMasters(t) ? 104 : 0) + (!isOn(t) ? 0 : wide ? 96 : 26)
+  Math.max((isSlam(t) ? 130 : 66) + (t.joined ? 24 : 0), widthOf(t.place) + 26) + (isSlam(t) ? (wide ? 150 : 128) : wide && isMasters(t) ? 104 : 0) + (!isOn(t) ? 0 : wide ? 96 : 26)
 type Least = (t: SeasonTournament) => number
 
 /** Between two tiles. */
@@ -61,8 +60,8 @@ function widthsOf(line: SeasonTournament[], room: number, least: Least) {
 }
 
 /**
- * The whole year on one wall, one row per month. In the colour of its court: I play. Only a shade: I do not. This month stands
- * out; on a phone the past ones are folded in one line.
+ * The whole year on one wall, one row per month. Every tile has the colour of its court, those I play a white edge and a check.
+ * On a phone the past months are folded in one line.
  */
 export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament[]; now: number; pastOpen: boolean; onPast: (open: boolean) => void }) {
   const months = monthsOf(all, now)
@@ -83,8 +82,10 @@ export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament
   return (
     <div className="animate-arrive space-y-2.5 lg:space-y-3">
       <p className="type-text flex flex-wrap items-center gap-x-5 gap-y-1 pb-1">
-        <Key court={months[0].court}>{text("tournaments.youPlay")}</Key>
-        <Key>{text("tournaments.youDoNot")}</Key>
+        <span className="flex items-center gap-2">
+          <Mine />
+          {text("tournaments.youPlay")}
+        </span>
         {all.some(isOn) && (wide ? <OnNow /> : (
           <span className="flex items-center gap-2">
             <Dot />
@@ -115,7 +116,7 @@ export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament
                 {month.short}
               </span>
               <span className="type-text block">{month.list.length}</span>
-              <span className="mt-1.5 block h-1 w-5 rounded-full" style={{ backgroundColor: bright(month.court) }} />
+              <MonthCourt court={month.court} className="mt-1.5" />
             </p>
             <div ref={i === months.length - 1 ? measure : undefined} className="grid min-w-0 flex-1 grid-cols-1 gap-1.5">
               {linesOf(month.list, room, least).map((line) => {
@@ -123,7 +124,7 @@ export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament
                 return (
                   <div key={line[0].id} className="flex gap-1.5">
                     {line.map((t, i) => (
-                      <Tile key={t.id} t={t} width={widths[i]} wide={wide} current={current} />
+                      <Tile key={t.id} t={t} width={widths[i]} wide={wide} />
                     ))}
                   </div>
                 )
@@ -136,36 +137,29 @@ export function Calendar({ all, now, pastOpen, onPast }: { all: SeasonTournament
   )
 }
 
-/** `court`: in its colour. */
-const Key = ({ court, children }: { court?: Court; children: string }) => (
-  <span className="flex items-center gap-2">
-    <span className={cn("tile size-4 corner-5", !court && "card-off")} style={court && cardOf({ ground: court })} />
-    {children}
-  </span>
-)
+/** I play it. */
+const Mine = ({ className }: { className?: string }) => <Check className={cn("size-[18px]", className)} strokeWidth={3.5} aria-hidden="true" />
 
-/** `wide`: there is room for more. `current`: in this month. */
-function Tile({ t, width, wide, current }: { t: SeasonTournament; width: number; wide: boolean; current: boolean }) {
+/** `wide`: there is room for more. */
+function Tile({ t, width, wide }: { t: SeasonTournament; width: number; wide: boolean }) {
   const on = isOn(t)
   const stadium = isSlam(t) || (wide && isMasters(t))
-  const mine = t.joined
   return (
     <Link
       to={pathOf(t)}
       aria-label={spoken(t)}
       className={cn(
         "tile press flex min-h-[58px] flex-wrap items-center justify-between gap-x-2 corner-13 px-2.5 py-1.5 lg:min-h-[66px] lg:px-3",
-        !mine && "card-off",
-        !mine && current && "[--edge:rgb(255_255_255/0.4)]",
-        on && "rim-ball",
+        on ? "rim-ball" : t.joined && "[--edge-width:1.5px] [--edge:#fff]",
         stadium && "flex-nowrap",
       )}
-      style={{ ...(mine && cardOf(t)), width }}
+      style={{ ...cardOf(t), width }}
     >
       {/* On more lines only with very large text, or without the site's narrow font. A stadium takes the room that is left. */}
       <span className={cn("max-w-full min-w-0 wrap-anywhere", stadium && "shrink-0")}>
         <span className="type-label block">{t.place}</span>
         <Badge category={t.category} short className="mt-1 py-0.5" />
+        {t.joined && <Mine className="ml-1.5 inline-block align-[-4px]" />}
         {on && !wide && <Dot className="ml-2 inline-block align-[-3px]" />}
       </span>
       {on && wide && <OnNow />}

@@ -48,7 +48,6 @@ export default ns(
     alreadyPlayed: "Déjà joués",
     fromTo: "{first} à {last}",
     youPlay: "Tu joues",
-    youDoNot: "Tu ne joues pas",
     notJoined: "Pas inscrit",
   },
   {
@@ -97,7 +96,6 @@ export default ns(
     alreadyPlayed: "Already played",
     fromTo: "{first} to {last}",
     youPlay: "You play",
-    youDoNot: "You do not play",
     notJoined: "Not joined",
   },
   {
@@ -146,7 +144,6 @@ export default ns(
     alreadyPlayed: "Ya jugados",
     fromTo: "{first} a {last}",
     youPlay: "Juegas",
-    youDoNot: "No juegas",
     notJoined: "No inscrito",
   },
   {
@@ -195,7 +192,6 @@ export default ns(
     alreadyPlayed: "Già giocati",
     fromTo: "{first} – {last}",
     youPlay: "Giochi",
-    youDoNot: "Non giochi",
     notJoined: "Non iscritto",
   },
   {
@@ -244,7 +240,6 @@ export default ns(
     alreadyPlayed: "已结束",
     fromTo: "{first}至{last}",
     youPlay: "参加",
-    youDoNot: "未参加",
     notJoined: "未参加",
   },
 )

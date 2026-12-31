@@ -70,7 +70,7 @@ function Swatch({ id, on }: { id: ThemeId; on: boolean }) {
         on ? "outline-2 outline-chalk" : "outline-1 outline-chalk/40 group-hover:outline-chalk/80",
       )}
     >
-      <MiniCourt id={id} />
+      <MiniCourt {...colorsOf(id)} className="h-[30px] w-[52px]" />
     </span>
   )
 }
@@ -117,7 +117,7 @@ export function SurfaceMenu() {
         onClick={() => setOpen((o) => !o)}
         className="btn btn-sm"
       >
-        <MiniCourt id={current} small className="md:h-6 md:w-[42px]" />
+        <MiniCourt {...colorsOf(current)} className="h-[20px] w-[35px] md:h-6 md:w-[42px]" />
         <ChevronDown className="size-4 max-[480px]:hidden" aria-hidden="true" />
       </button>
       {open && (
@@ -136,11 +136,20 @@ export function SurfaceMenu() {
   )
 }
 
-/** A landscape doubles court, drawn to scale (36 × 18 m, with a 3 m run-off). */
-function MiniCourt({ id, small = false, className }: { id: ThemeId; small?: boolean; className?: string }) {
-  const { court, outer, stripe } = THEMES.find((x) => x.id === id)!
+const colorsOf = (id: ThemeId) => THEMES.find((x) => x.id === id)!
+
+/** A landscape doubles court, drawn to scale (36 × 18 m, with a 3 m run-off). `tiny`: for 29 × 17 px, with few lines, each on whole pixels. */
+export function MiniCourt({ court, outer, stripe, tiny = false, className }: { court: string; outer: string; stripe?: string; tiny?: boolean; className?: string }) {
+  if (tiny)
+    return (
+      <svg viewBox="0 0 29 17" aria-hidden="true" className={cn("block h-[17px] w-[29px] shrink-0 rounded-[3px]", className)}>
+        <rect width="29" height="17" fill={outer} />
+        <path d="M2.5 2.5h24v12h-24zM8.5 2.5v12M20.5 2.5v12M8.5 8.5h12" fill={court} stroke="#fff" />
+        <path d="M14.5 1v15" stroke="#10100c" />
+      </svg>
+    )
   return (
-    <svg viewBox="0 0 42 24" aria-hidden="true" className={cn("block", small ? "h-[20px] w-[35px]" : "h-[30px] w-[52px]", className)}>
+    <svg viewBox="0 0 42 24" aria-hidden="true" className={cn("block shrink-0", className)}>
       <rect width="42" height="24" fill={outer} />
       <rect x="3" y="3" width="36" height="18" fill={court} />
       {stripe && [7, 15, 23, 31].map((x) => <rect key={x} x={x} y="0" width="4" height="24" fill={stripe} />)}

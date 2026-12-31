@@ -5,8 +5,8 @@ import { Link } from "react-router-dom"
 
 import { ErrorBox } from "@/components/court/AppShell"
 import { JoinButton, type Joining } from "@/components/season/Join"
-import { Arena, Badge, LevelCount, Name, OnNow } from "@/components/season/Parts"
-import { bright, cardOf, countCategories, crowdOf, isMasters, isOn, isOver, isSlam, isThisWeek, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, spoken, whenWords, type Month, type SeasonTournament } from "@/components/season/season"
+import { Arena, Badge, LevelCount, MonthCourt, Name, OnNow } from "@/components/season/Parts"
+import { cardOf, countCategories, crowdOf, isMasters, isOn, isOver, isSlam, isThisWeek, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, spoken, whenWords, type Month, type SeasonTournament } from "@/components/season/season"
 import { t as text } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -57,7 +57,7 @@ export function MonthList({ all, now, month: opened, onMonth, joining }: Props) 
               aria-expanded={open}
               onClick={(e) => toggle(e, month.key)}
             >
-              {over && <span className="h-1 w-5 shrink-0 rounded-full max-lg:mt-2.5 max-lg:self-start" style={{ backgroundColor: bright(month.court) }} />}
+              {over && <MonthCourt court={month.court} className="max-lg:mt-1 max-lg:self-start" />}
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
                 <span className="type-head first-letter:uppercase lg:w-36">{month.name}</span>
                 <span className="flex flex-wrap gap-1.5 max-lg:order-1 max-lg:w-full">

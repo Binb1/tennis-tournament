@@ -3,6 +3,8 @@ import { useCallback, type CSSProperties, type ReactNode } from "react"
 import { arena, type Crowd } from "@/components/season/arena"
 import { hasPicture, type Place } from "@/components/season/arenas"
 import type { SeasonTournament } from "@/components/season/season"
+import { MiniCourt } from "@/components/court/SurfacePicker"
+import type { Court } from "@/components/season/places"
 import { CategoryBadge } from "@/components/court/PointsStake"
 import { t as text } from "@/lib/i18n"
 import { categoryOf, type Category } from "@/lib/scoring"
@@ -126,6 +128,11 @@ export function LevelCount({ category, count }: { category: Category; count: num
     </span>
   )
 }
+
+/** The mark of a month: a tiny court of the colour it is mostly played on. */
+export const MonthCourt = ({ court, className }: { court: Court; className?: string }) => (
+  <MiniCourt tiny court={`var(--court-${court})`} outer={`color-mix(in oklab, var(--court-${court}) 68%, black)`} className={className} />
+)
 
 /** The dot of what is being played: the ring round it breathes. */
 export function Dot({ className }: { className?: string }) {
