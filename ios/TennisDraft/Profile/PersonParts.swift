@@ -50,13 +50,15 @@ struct SeasonNumbers: View {
     let me: Ranked
     /// The players in the ranking.
     let players: Int
+    /// Nobody has played in this season yet: all at 0, and no place.
+    let preSeason: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let row = me.row, bonus = row.winnerBonus + row.championBonus
-        let tied = me.tied ? " · \(String(localized: .seasonTied))" : "", extra = bonus > 0 ? " · \(String(localized: .profileBonus(n: "\(bonus)")))" : ""
+        let tied = me.tied && !preSeason ? " · \(String(localized: .seasonTied))" : "", extra = bonus > 0 ? " · \(String(localized: .profileBonus(n: "\(bonus)")))" : ""
         AdaptiveStack(alignment: .top, spacing: Space.card) {
-            BigFigure(value: me.rank, label: String(localized: .seasonOutOf(count: players)) + tied, format: rankOrdinal)
+            BigFigure(value: me.rank, label: String(localized: .seasonOutOf(count: players)) + tied) { preSeason ? "–" : rankOrdinal($0) }
             BigFigure(value: row.points, label: String(localized: .seasonPoints) + extra)
         }
         .padding(.top, 2)
@@ -227,7 +229,7 @@ struct MostPicked: View {
                                 ForEach(0..<min(pick.count, 8), id: \.self) { Capsule().fill(.white.opacity($0 < pick.won ? 1 : 0.28)).frame(width: 5, height: 15) }
                             }
                             .accessibilityHidden(true)
-                            Text(.playerWonOf(won: "\(pick.won)", count: pick.count)).font(.subheadline).monospacedDigit().foregroundStyle(.quiet)
+                            Text(.playerWonOf(won: pick.won, count: "\(pick.count)")).font(.subheadline).monospacedDigit().foregroundStyle(.quiet)
                         }
                         .layoutPriority(1)
                     }

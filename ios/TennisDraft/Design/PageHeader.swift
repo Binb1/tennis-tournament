@@ -44,7 +44,7 @@ struct BigFigure: View {
     /// What it gave, under the label: "+30 pts".
     var note: String?
     var size: CGFloat = 80
-    /// "4th" for a rank.
+    /// "4th" for a rank, "–" for none yet.
     var format: (Int) -> String = { $0.formatted(.number) }
     @State private var shown = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

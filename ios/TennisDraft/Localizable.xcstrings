@@ -4792,21 +4792,45 @@
       "extractionState": "manual",
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%(won)@ gagnés sur %(count)lld"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(won)lld gagné sur %(count)@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(won)lld gagnés sur %(count)@"
+                }
+              }
+            }
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%(won)@ of %(count)lld won"
+            "value": "%(won)lld of %(count)@ won"
           }
         },
         "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%(won)@ de %(count)lld ganados"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(won)lld de %(count)@ ganado"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(won)lld de %(count)@ ganados"
+                }
+              }
+            }
           }
         }
       }
@@ -5106,29 +5130,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "pts"
-          }
-        }
-      }
-    },
-    "points.rules": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Règles du jeu"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Game rules"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reglas del juego"
           }
         }
       }

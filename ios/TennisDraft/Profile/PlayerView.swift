@@ -74,14 +74,15 @@ struct PlayerView: View {
     /// First the year of the ranking they were opened from.
     private func year(_ tour: Tour) -> Int { chosen ?? seasons.year.flatMap { years(tour).contains($0) ? $0 : nil } ?? tour.current }
 
-    /// Their place in a season; nil before they played in it.
-    private func rank(in year: Int) -> Ranked? { seasons.season?.everyone[year]?.first { $0.id == player.id && $0.row.tournamentsPlayed > 0 } }
+    /// Their line in the ranking of a season.
+    private func rank(in year: Int) -> Ranked? { seasons.season?.everyone[year]?.first { $0.id == player.id } }
+    private func preSeason(_ year: Int) -> Bool { seasons.season?.isPreSeason(year) ?? true }
 
     /// The name, the place in the season, where they are still in, and the links; a blocked player has none.
     private var header: some View {
         PageHeader(title: name) {
             if let tour = store.tour {
-                let rank = rank(in: year(tour)), live = tour.stops(of: year(tour)).filter(\.stillIn).map(\.place)
+                let rank = preSeason(year(tour)) ? nil : rank(in: year(tour)), live = tour.stops(of: year(tour)).filter(\.stillIn).map(\.place)
                 VStack(spacing: 2) {
                     Text(rank.map { .playerRankOf(rank: rankOrdinal($0.rank)) } ?? .playerReady)
                     if !live.isEmpty { Text(.playerStillIn(places: live.formatted(.list(type: .and)))) }
@@ -96,7 +97,7 @@ struct PlayerView: View {
         let year = year(theirs), stops = theirs.stops(of: year)
         YearTabs(years: years(theirs), year: Binding { year } set: { chosen = $0 })
         if let rank = rank(in: year) {
-            Section { SeasonNumbers(me: rank, players: seasons.season?.everyone[year]?.count ?? 0) } header: { CourtHeader(String(localized: .seasonTitle(year: "\(year)"))) }
+            Section { SeasonNumbers(me: rank, players: seasons.season?.everyone[year]?.count ?? 0, preSeason: preSeason(year)) } header: { CourtHeader(String(localized: .seasonTitle(year: "\(year)"))) }
         }
         Versus(mine: mine.stops(of: year), theirs: stops, name: name).id(year)
         Stadiums(stops: stops, mine: false, zoom: zoom).id(year)

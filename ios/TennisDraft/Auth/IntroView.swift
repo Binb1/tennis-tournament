@@ -16,6 +16,8 @@ struct IntroView: View {
     @State private var current: Int? = 0
     @State private var scroll = Scroll()
     @State private var asking = false
+    /// Where the route of the season page is.
+    @State private var stop = 0
     /// How high the words of each page are.
     @State private var words: [Int: CGFloat] = [:]
     @Environment(Opening.self) private var opening
@@ -116,8 +118,13 @@ struct IntroView: View {
                     }
                 }
             case .season:
-                IntroPage(title: .onboardingSeasonTitle, text: .onboardingSeasonText, stage: stage, tour: TourDemo(near: abs(index - place) < 2, shown: index == place)) {
-                    SurfaceLegend().padding(.horizontal, Space.card).padding(.vertical, Space.row).pane()
+                IntroPage(title: .onboardingSeasonTitle, text: .onboardingSeasonText, stage: stage, tour: TourDemo(near: abs(index - place) < 2, shown: index == place, stop: $stop)) {
+                    VStack(spacing: Space.header) {
+                        // Where the route is; and where it goes, which comes up in its turn.
+                        ForEach(stage.small ? [stop] : [stop, (stop + 1) % DemoTour.pins.count], id: \.self) { place in
+                            DemoCard(tournament: DemoTour.pins[place].tournament).opacity(place == stop ? 1 : 0.5).transition(.arrive)
+                        }
+                    }
                 }
             case .reminders:
                 IntroPage(title: .reminderTitle, text: .onboardingReminderText, stage: stage) {
@@ -398,38 +405,91 @@ private struct RunRow: View {
     }
 }
 
-/// The Season page playing by itself: a route through the biggest tournaments of the year, in the order of the calendar.
+/// The stops of the demo: the biggest tournaments of the calendar, after the one that opens it.
+private enum DemoTour {
+    static let stops: [Tournament] = [
+        stop("Brisbane International", 1, 4, nil, .atp250, "AUS"), stop("Australian Open", 1, 17, .ao, .grandSlam, "AUS"),
+        stop("BNP Paribas Open", 3, 3, .indianwells, .masters1000, "USA"), stop("Miami Open", 3, 17, .miami, .masters1000, "USA"),
+        stop("Rolex Monte-Carlo Masters", 4, 4, .montecarlo, .masters1000, "MON"), stop("Mutua Madrid Open", 4, 21, .madrid, .masters1000, "ESP"),
+        stop("Internazionali BNL d'Italia", 5, 5, .rome, .masters1000, "ITA"), stop("Roland-Garros", 5, 23, .clay, .grandSlam, "FRA"),
+        stop("Wimbledon", 6, 28, .wimbledon, .grandSlam, "GBR"), stop("US Open", 8, 29, .usopen, .grandSlam, "USA"),
+        stop("Shanghai Masters", 10, 6, .shanghai, .masters1000, "CHN"), stop("Rolex Paris Masters", 11, 1, .paris, .masters1000, "FRA"),
+    ]
+    static let pins: [GlobePin] = stops.compactMap { stop in
+        Place.of(stop, name: stop.name).map { GlobePin(id: stop.id, point: $0, name: $0.name, tournament: stop, kind: .done) }
+    }
+
+    private static func stop(_ name: String, _ month: Int, _ day: Int, _ court: Theme.ID?, _ category: Category, _ country: String) -> Tournament {
+        Tournament(
+            id: UUID(), name: name, tour: "ATP", drawSize: 32, status: .registration,
+            startsAt: Calendar.current.date(from: DateComponents(year: 2027, month: month, day: day, hour: 12)), theme: court?.rawValue,
+            lateJoin: false, test: false, category: category, country: country, players: []
+        )
+    }
+}
+
+/// The Season page playing by itself: a route through the year, in the order of the calendar.
 private struct TourDemo: View {
     /// The next page or this one: the map is made ahead, and only then.
     let near: Bool
     let shown: Bool
-    @State private var stop = 0
+    @Binding var stop: Int
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let pins: [GlobePin] = ([.ao, .indianwells, .miami, .montecarlo, .madrid, .rome, .clay, .wimbledon, .usopen, .shanghai, .paris] as [Theme.ID]).compactMap { court in
-        let tournament = Tournament(
-            id: UUID(), name: "", tour: "", drawSize: 128, status: .finished, startsAt: nil, theme: court.rawValue,
-            lateJoin: false, test: false, category: .masters1000, country: nil, players: []
-        )
-        return Place.of(tournament, name: "").map { GlobePin(id: tournament.id, point: $0, name: $0.name, tournament: tournament, kind: .done) }
-    }
-
     var body: some View {
+        let pins = DemoTour.pins
         GeometryReader { space in
             // Apple's credit needs a ball of a certain size: on a small iPhone the whole picture is made at that size, then reduced.
             let scale = min(1, space.size.height / 260)
             if near {
-                // Reduce Motion: the whole route at once, seen from Europe.
-                GlobeView(pins: Self.pins, route: Self.pins.map(\.id), done: reduceMotion ? Self.pins.count : stop, chosen: reduceMotion ? nil : Self.pins[stop].id, draws: true)
+                // Reduce Motion: the whole route at once, seen from Europe where it ends.
+                GlobeView(pins: pins, route: pins.map(\.id), done: reduceMotion ? pins.count : stop, chosen: reduceMotion ? nil : pins[stop].id, draws: true)
                     .frame(width: space.size.width / scale, height: space.size.height / scale)
                     .scaleEffect(scale, anchor: .topLeading)
                     .transition(.opacity)
             }
         }
         .task(id: shown) {
+            if reduceMotion { stop = pins.count - 1 }
             guard shown, !reduceMotion else { return }
-            while (try? await Task.sleep(for: .seconds(2.2))) != nil { stop = (stop + 1) % Self.pins.count }
+            while (try? await Task.sleep(for: .seconds(2.6))) != nil { withAnimation(.arrive) { stop = (stop + 1) % pins.count } }
         }
+    }
+}
+
+/// The tournament where the route is, as the card of the Tournaments tab; a Grand Slam is no taller than the others.
+private struct DemoCard: View {
+    let tournament: Tournament
+
+    private var surface: LocalizedStringResource {
+        switch Arena(tournament).court.surface { case .hard: .tourHard; case .clay: .tourClay; case .grass: .tourGrass }
+    }
+
+    var body: some View {
+        let facts = CardFacts(tournament, list: TournamentList(tournaments: [], mine: [:], openRound: [:], lastPicks: [:]), now: .now)
+        // Beside the words for a Grand Slam too, as for a Masters 1000.
+        let low = Tournament(
+            id: tournament.id, name: tournament.name, tour: tournament.tour, drawSize: tournament.drawSize, status: tournament.status, startsAt: nil,
+            theme: tournament.theme, lateJoin: false, test: false, category: .masters1000, country: tournament.country, players: []
+        )
+        HStack(spacing: 12) {
+            CardFigure(facts: facts)
+            VStack(alignment: .leading, spacing: 2) {
+                CardTitle(name: facts.name, size: 25)
+                HStack(spacing: 6) {
+                    CategoryChip(tournament: tournament)
+                    Text(surface).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 6).padding(.leading, 14).padding(.trailing, ArenaPlace.wordsRight)
+        .frame(maxWidth: .infinity, minHeight: ArenaPlace.cardHeight)
+        .background { CardSurface(shape: .card).overlay(alignment: .top) { ArenaView(place: .of(low, .regular), full: true) } }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge) // beside a stadium, the words have no more room
+        .environment(\.theme, tournament.court)
+        .accessibilityElement(children: .ignore)
+        .accessibilityHidden(true) // it changes by itself: the page says it in words
     }
 }
 

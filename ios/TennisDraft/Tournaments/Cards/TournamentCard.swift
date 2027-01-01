@@ -184,7 +184,7 @@ struct TournamentLink: View {
 }
 
 /// The one figure of a card: the day it starts, or the round where I am. Always plain.
-private struct CardFigure: View {
+struct CardFigure: View {
     let facts: CardFacts
     @Environment(\.dynamicTypeSize) private var typeSize
 

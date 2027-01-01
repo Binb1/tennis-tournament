@@ -73,7 +73,7 @@ struct PointsView: View {
                 Text(.pointsStep4Note)
             }
 
-            Section { NavigationLink(value: SeasonPage.rules) { Text(.pointsRules).chevron() } }
+            Section { NavigationLink(value: SeasonPage.rules) { Text(.gameTitle).chevron() } }
         }
         .barTitle(String(localized: .pointsTitle))
         .sensoryFeedback(.selection, trigger: category)

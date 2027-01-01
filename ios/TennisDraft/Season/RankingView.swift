@@ -32,7 +32,7 @@ struct RankingView: View {
             GlassEffectContainer {
                 AdaptiveStack(spacing: Space.item) {
                     NavigationLink(value: SeasonPage.points) { Text(.pointsTitle) }
-                    NavigationLink(value: SeasonPage.rules) { Text(.pointsRules) }
+                    NavigationLink(value: SeasonPage.rules) { Text(.gameTitle) }
                 }
                 .buttonStyle(.secondary)
             }

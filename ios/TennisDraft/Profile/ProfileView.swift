@@ -52,9 +52,9 @@ struct ProfileView: View {
     @ViewBuilder private func season(of tour: Tour) -> some View {
         let year = chosen ?? tour.current, stops = tour.stops(of: year), ranking = seasons.season?.everyone[year] ?? []
         YearTabs(years: tour.years, year: Binding { year } set: { chosen = $0 })
-        if let me = ranking.first(where: { $0.id == profile.id && $0.row.tournamentsPlayed > 0 }) {
+        if let me = ranking.first(where: { $0.id == profile.id }) {
             Section {
-                SeasonNumbers(me: me, players: ranking.count)
+                SeasonNumbers(me: me, players: ranking.count, preSeason: seasons.season?.isPreSeason(year) ?? true)
                 let live = stops.filter(\.stillIn).map(\.place)
                 if !live.isEmpty { Text(.playerStillIn(places: live.formatted(.list(type: .and)))).font(.subheadline) }
             } header: {

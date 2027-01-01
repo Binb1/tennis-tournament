@@ -56,7 +56,7 @@ struct SettingsView: View {
                 }
             }
             Section {
-                NavigationLink(value: SeasonPage.rules) { Text(.pointsRules).chevron() }
+                NavigationLink(value: SeasonPage.rules) { Text(.gameTitle).chevron() }
                 NavigationLink(value: SeasonPage.points) { Text(.seasonHowToScore).chevron() }
                 NavigationLink { PrivacyView() } label: { Text(.loginPrivacyTitle).chevron() }
                 Button { draft = MailDraft(isContact: true) } label: { RowLabel(title: String(localized: .sponsorContactTitle), subtitle: Contact.email) }
