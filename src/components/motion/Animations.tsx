@@ -18,47 +18,20 @@ export function Loader({ label = t("shell.loading") }: { label?: string }) {
   )
 }
 
-/** Half of the net, seen from the side: the far one is behind the ball, the near one in front. Its strands bow with the ball (mo-strand). */
-function Net({ near = false }: { near?: boolean }) {
-  // From the far post (0) to the near one (1), and from the ground (0) to the tape (1).
-  const x = (s: number) => 17 + 16 * s
-  const ground = (s: number) => 27 + 16 * s
-  const high = (s: number) => 15 + 4 * s
-  const bow = (n: number) => 36 * n * (1 - n)
-  return (
-    <svg viewBox="0 0 56 44" className={near ? "z-1" : undefined}>
-      {(near ? [2 / 3, 5 / 6] : [1 / 6, 1 / 3, 1 / 2]).map((s) => {
-        return (
-          <g key={s} transform={`translate(${x(s)} ${ground(s)})`} clipPath="inset(0 -9px)">
-            <path className="mo-strand" d={`M0 0Q${bow(s)} ${-high(s) / 2} 0 ${-high(s)}`} />
-          </g>
-        )
-      })}
-      {[0.2, 0.47, 0.74].map((h) => (
-        // Across the net: the same arc, laid along it. Half of it is hidden.
-        <g key={h} transform={`matrix(1 0 1 ${1 + h / 4} 17 ${27 - 15 * h})`} clipPath={`inset(${near ? "8px" : 0} -9px ${near ? 0 : "8px"} -9px)`}>
-          <path className="mo-strand" d={`M0 0Q${bow(h)} 8 0 16`} />
-        </g>
-      ))}
-      <path d={near ? "M33 24V43L25 35" : "M17 12V27L25 35"} className="mo-edge" />
-      <path d={near ? "M25 18L33.3 24.2" : "M25 18L16.7 11.8"} className="mo-tape" />
-    </svg>
-  )
-}
-
-/** A pick is played, once, in the place of a word (remount to replay). Won: the ball goes over the net and in. Lost: the net stops it. */
+/** A pick is played on a court seen from above, once, in the place of a word (remount to replay). Won: over the net and in. Lost: the net stops it. */
 export function PickMoment({ result }: { result: "won" | "lost" }) {
   return (
     <span aria-hidden="true" className={cn("mo-play", result === "won" ? "mo-won" : "mo-lost")}>
-      <Net />
-      {result === "won" && <span className="mo-dust" />}
-      <span className="mo-x">
-        <span className="mo-shadow" />
-        <span className="mo-y">
-          <Ball />
-        </span>
+      <svg viewBox="0 0 56 40">
+        <path d="M7 6H49V34H7ZM17 6V34M39 6V34M17 20H39" strokeWidth="1" opacity="0.7" />
+        <g clipPath="inset(0 -9px)">
+          <path d="M0 -17Q12 0 0 17" strokeWidth="2" className="mo-net" />
+        </g>
+      </svg>
+      <span className="mo-way">
+        <span className="mo-under" />
+        <Ball />
       </span>
-      <Net near />
     </span>
   )
 }

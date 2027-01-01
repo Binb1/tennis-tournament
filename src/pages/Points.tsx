@@ -75,9 +75,9 @@ export default function Points() {
 
         <Step n={2} title={t("points.step2")}>
           <Box className="grid flex-1 grid-cols-4 content-center gap-2 px-3 py-6">
-            {CATEGORIES.map((x, i) => (
+            {CATEGORIES.map((x) => (
               <div key={x.id} className="flex flex-col items-center text-center">
-                <div className="flex h-14 items-end" style={{ "--wait": `${i * 0.15}s` } as CSSProperties}>
+                <div className="flex h-14 items-end">
                   <Cup category={x.id} />
                 </div>
                 <span className="type-title mt-3 tabular-nums">×{x.mult}</span>
