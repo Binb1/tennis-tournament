@@ -1,6 +1,6 @@
 import Foundation
 
-/// The season ranking and my leagues, read once for the Season and Leagues tabs: they filter one another.
+/// The season ranking, my tour and my leagues, read once for the Season, Leagues and Profile tabs.
 @Observable
 final class SeasonStore {
     let userID: UUID
@@ -12,6 +12,14 @@ final class SeasonStore {
     private(set) var leaguesError: String?
     /// When the leagues shown come from the offline copy: from when.
     private(set) var leaguesOffline: Date?
+    /// The year the Season tab shows, which the profile can choose too; nil: the current one.
+    var year: Int?
+    /// The tournaments of the year and what I did in them.
+    private(set) var tour: Tour?
+    private(set) var tourError: String?
+    /// When the tour shown comes from the offline copy: from when.
+    private(set) var tourOffline: Date?
+    private var tourReadAt = Date.distantPast
     /// A league's page shows both.
     var leagueOffline: Date? { [leaguesOffline, seasonOffline].compactMap { $0 }.min() }
 
@@ -30,6 +38,22 @@ final class SeasonStore {
         }
     }
 
+    /// Each tab that shows it asks as it appears: read again if that was not just done, as I may have joined or picked since.
+    func loadTour(refresh: Bool = false) async {
+        guard refresh || tourReadAt < .now - 10 else { return }
+        let before = tourReadAt
+        tourReadAt = .now
+        do {
+            let (loaded, since) = try await Offline.read { try await Tour.load(userID: userID) }
+            tour = loaded
+            tourOffline = since
+            tourError = nil
+        } catch {
+            tourReadAt = before
+            if !wasCancelled(error) { tourError = errorText(error) }
+        }
+    }
+
     func loadLeagues(refresh: Bool = false) async {
         guard refresh || leagues == nil else { return }
         do {
@@ -44,10 +68,11 @@ final class SeasonStore {
 
     /// Back in the app: what was already read may have moved. It stays on screen meanwhile.
     func refresh() async {
-        let seasonOpened = season != nil || seasonError != nil, leaguesOpened = leagues != nil || leaguesError != nil
+        let seasonOpened = season != nil || seasonError != nil, leaguesOpened = leagues != nil || leaguesError != nil, tourOpened = tour != nil || tourError != nil
         async let season: Void = seasonOpened ? loadSeason(refresh: true) : ()
         async let leagues: Void = leaguesOpened ? loadLeagues(refresh: true) : ()
-        _ = await (season, leagues)
+        async let tour: Void = tourOpened ? loadTour(refresh: true) : ()
+        _ = await (season, leagues, tour)
     }
 
     func league(_ id: UUID) -> League? { leagues?.first { $0.id == id } }

@@ -63,6 +63,22 @@ struct Theme: Identifiable {
     ]
 }
 
+extension CourtPart {
+    /// The website's `--court-…` (src/index.css), and as the other courts, deeper at night. White words stand out on all of them.
+    func color(_ scheme: ColorScheme) -> Color {
+        let hex: UInt32 = switch self {
+        case .australia: 0x005798
+        case .sunshine: 0x3a52a4
+        case .clay: 0xa63f1e
+        case .grass: 0x37742a
+        case .summer: 0x1852a8
+        case .asia: 0x623caf
+        case .indoor: 0x33528f
+        }
+        return scheme == .dark ? Color(hex: hex).mix(with: .black, by: 0.28, in: .device) : Color(hex: hex)
+    }
+}
+
 extension EnvironmentValues {
     @Entry var theme = Theme[.clay]
 }

@@ -40,6 +40,14 @@ nonisolated enum Category: String, Codable, CaseIterable, Sendable {
 
     func roundPoints(idx: Int, lastIdx: Int) -> Int { Self.weight(left: lastIdx - idx) * multiplier }
 
+    /// The rounds of a draw, before they exist.
+    static func rounds(ofDraw size: Int) -> Int { max(1, Int(log2(Double(max(2, size))).rounded())) }
+
+    /// Their names, as stored (`roundName`). Early rounds are numbered from the start, the last 4 are always 8es to Finale.
+    static func roundNames(_ count: Int) -> [String] {
+        ["1er tour", "2e tour", "3e tour"].prefix(max(0, count - 4)) + ["8es de finale", "Quarts", "Demies", "Finale"].suffix(count)
+    }
+
     /// A perfect run: every round won, pool won, champion predicted.
     func maxPoints(rounds: Int) -> Int {
         (0..<rounds).map { Self.weight(left: $0) }.reduce(0, +) * multiplier + 2 * bonusPoints

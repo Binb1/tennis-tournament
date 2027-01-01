@@ -14,11 +14,13 @@ nonisolated struct SeasonRow: Codable, Hashable, Sendable, Identifiable {
     let tournamentsWon: Int
     let tournamentsPlayed: Int
     let championsPredicted: Int
+    /// What the points are made of: the rounds won, the tournaments won, the champions called.
+    let roundPoints, winnerBonus, championBonus: Int
 
     var id: UUID { userID }
     var name: String { deletedAt == nil ? username : String(localized: .commonDeletedUser) }
 
-    static let select = "season, user_id, username, deleted_at, points, rounds_won, tournaments_won, tournaments_played, champions_predicted"
+    static let select = "season, user_id, username, deleted_at, points, rounds_won, tournaments_won, tournaments_played, champions_predicted, round_points, winner_bonus, champion_bonus"
 
     enum CodingKeys: String, CodingKey {
         case season, username, points
@@ -28,6 +30,9 @@ nonisolated struct SeasonRow: Codable, Hashable, Sendable, Identifiable {
         case tournamentsWon = "tournaments_won"
         case tournamentsPlayed = "tournaments_played"
         case championsPredicted = "champions_predicted"
+        case roundPoints = "round_points"
+        case winnerBonus = "winner_bonus"
+        case championBonus = "champion_bonus"
     }
 
     /// Someone signed up who has not scored yet: listed at 0 until they do.
@@ -35,7 +40,7 @@ nonisolated struct SeasonRow: Codable, Hashable, Sendable, Identifiable {
         self.init(season: season, userID: userID, username: username, deletedAt: nil, points: 0, roundsWon: 0, tournamentsWon: 0, tournamentsPlayed: 0)
     }
 
-    init(season: Int, userID: UUID, username: String, deletedAt: String?, points: Int, roundsWon: Int, tournamentsWon: Int, tournamentsPlayed: Int, championsPredicted: Int = 0) {
+    init(season: Int, userID: UUID, username: String, deletedAt: String?, points: Int, roundsWon: Int, tournamentsWon: Int, tournamentsPlayed: Int, championsPredicted: Int = 0, roundPoints: Int = 0, winnerBonus: Int = 0, championBonus: Int = 0) {
         self.season = season
         self.userID = userID
         self.username = username
@@ -45,6 +50,9 @@ nonisolated struct SeasonRow: Codable, Hashable, Sendable, Identifiable {
         self.tournamentsWon = tournamentsWon
         self.tournamentsPlayed = tournamentsPlayed
         self.championsPredicted = championsPredicted
+        self.roundPoints = roundPoints
+        self.winnerBonus = winnerBonus
+        self.championBonus = championBonus
     }
 
     /// Equal on all four of these means the same rank.
@@ -137,7 +145,7 @@ nonisolated struct SeasonData: Sendable {
         return (newest, dates.first { Calendar.utc.component(.year, from: $0) == newest }!)
     }
 
-    private static func lastReset() async -> Date? {
+    static func lastReset() async -> Date? {
         let rows: [Reset]? = try? await supabase.from("season_resets").select("at").order("at", ascending: false).limit(1).execute().value
         return rows?.first?.at
     }
