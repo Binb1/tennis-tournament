@@ -23,12 +23,13 @@ struct TournamentCard: View {
         let big = typeSize.isAccessibilitySize, shown = !big || place.fromMiddle
         content(place)
             .frame(maxWidth: .infinity, minHeight: place.fromMiddle ? 0 : ArenaPlace.cardHeight, alignment: place.fromMiddle ? .topLeading : .leading)
+            // The lights of the card and of its stadium go down; never those of the words.
             .background {
-                CardSurface(shape: .card, light: light)
+                CardSurface(shape: .card, light: Color(white: mood.dark ? 0.56 : 1))
                     .overlay(alignment: .top) {
                         if shown {
                             ArenaView(place: place, full: mood.full)
-                                .colorMultiply(light)
+                                .colorMultiply(place.arena.light(dark: mood.dark, drawn: 0.56))
                                 .scaleEffect(pressed ? 1.04 : 1, anchor: place.fromMiddle ? .center : .trailing)
                         }
                     }
@@ -44,9 +45,6 @@ struct TournamentCard: View {
             .onChange(of: facts.mood) { look() }
             .environment(\.theme, facts.tournament.court)
     }
-
-    /// The lights of the card and of its stadium; never those of the words.
-    private var light: Color { Color(white: mood.dark ? 0.56 : 1) }
 
     private func look() {
         if mood != facts.mood { withAnimation(.easeInOut(duration: 1.6).delay(0.4)) { mood = facts.mood } }
