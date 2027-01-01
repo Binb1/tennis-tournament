@@ -1220,6 +1220,650 @@
         }
       }
     },
+    "game.again": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejouer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jugar otra vez"
+          }
+        }
+      }
+    },
+    "game.against": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(a)@ contre %(b)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(a)@ against %(b)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(a)@ contra %(b)@"
+          }
+        }
+      }
+    },
+    "game.changeMind": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu peux changer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can change"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes cambiar"
+          }
+        }
+      }
+    },
+    "game.every": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les règles"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every rule"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las reglas"
+          }
+        }
+      }
+    },
+    "game.four": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quatre choses à savoir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four things to know"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuatro cosas que saber"
+          }
+        }
+      }
+    },
+    "game.howPoints": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment marchent les points"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How points work"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo funcionan los puntos"
+          }
+        }
+      }
+    },
+    "game.lockLine": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout le tour se verrouille d'un coup, 10 minutes avant son premier match. Sans choix, tu es éliminé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whole round locks at once, 10 minutes before its first match. No pick by then, and you are out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda la ronda se cierra a la vez, 10 minutos antes de su primer partido. Sin elección, estás eliminado."
+          }
+        }
+      }
+    },
+    "game.lockTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouillage 10 minutes avant"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picks lock 10 minutes before"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cierre 10 minutos antes"
+          }
+        }
+      }
+    },
+    "game.mustWin": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ doit gagner son match."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ has to win his match."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ tiene que ganar su partido."
+          }
+        }
+      }
+    },
+    "game.nextRound": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tour suivant"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next round"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ronda siguiente"
+          }
+        }
+      }
+    },
+    "game.onceLine": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prends le favori au 1er tour, et tu ne l'auras plus pour la finale."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the favourite in round 1, and you no longer have him for the final."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa al favorito en la 1.ª ronda y ya no lo tendrás para la final."
+          }
+        }
+      }
+    },
+    "game.onceTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque joueur une seule fois"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each player only once"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada jugador una sola vez"
+          }
+        }
+      }
+    },
+    "game.pickNew": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis un joueur que tu n'as pas encore pris."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick someone you have not used yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige a alguien que aún no hayas usado."
+          }
+        }
+      }
+    },
+    "game.pickOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis un joueur qui va gagner son match."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick one player who will win his match."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige a un jugador que ganará su partido."
+          }
+        }
+      }
+    },
+    "game.play": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouer le tour"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play the round"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jugar la ronda"
+          }
+        }
+      }
+    },
+    "game.saidLost": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ a perdu. Tu gardes tes %(count)lld points et tu attends le prochain tournoi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ lost. You keep your %(count)lld points and wait for the next tournament."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ perdió. Conservas tus %(count)lld puntos y esperas al próximo torneo."
+          }
+        }
+      }
+    },
+    "game.saidTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trois choix, trois victoires. Le titre ajoute %(count)lld points."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three picks, three wins. The title adds %(count)lld points."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tres elecciones, tres victorias. El título suma %(count)lld puntos."
+          }
+        }
+      }
+    },
+    "game.saidWon": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ a gagné. Tu continues, mais tu ne peux plus le choisir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ won. You go on, but you can't pick him again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ ganó. Sigues, pero ya no puedes elegirlo."
+          }
+        }
+      }
+    },
+    "game.stayLine": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il perd, tu es éliminé. Un abandon ou un forfait compte comme une défaite."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He loses, you are out. A player who retires or does not turn up has lost."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si pierde, estás eliminado. Una retirada o una incomparecencia cuenta como derrota."
+          }
+        }
+      }
+    },
+    "game.stayTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il gagne, tu restes"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He wins, you stay in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si gana, sigues"
+          }
+        }
+      }
+    },
+    "game.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment jouer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to play"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se juega"
+          }
+        }
+      }
+    },
+    "game.tryIntro": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essaie : trois tours, des joueurs inventés."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try it: three rounds, made-up players."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pruébalo: tres rondas, jugadores inventados."
+          }
+        }
+      }
+    },
+    "game.used": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà choisi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already used"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya elegido"
+          }
+        }
+      }
+    },
+    "game.winLine": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il peut y avoir plusieurs vainqueurs, ou aucun. Et avant le 1er tour, devine le champion pour un bonus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There can be several winners, or none. And you can call the champion before round 1, for a bonus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede haber varios ganadores, o ninguno. Y antes de la 1.ª ronda, adivina el campeón para un bonus."
+          }
+        }
+      }
+    },
+    "game.winTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En vie après la finale : gagné"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still in after the final: you win"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vivo tras la final: ganas"
+          }
+        }
+      }
+    },
+    "game.youAreOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu es éliminé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are out"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estás eliminado"
+          }
+        }
+      }
+    },
+    "game.youWin": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu gagnes le tournoi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You win the tournament"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganas el torneo"
+          }
+        }
+      }
+    },
+    "game.yourPick": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton choix"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your pick"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu elección"
+          }
+        }
+      }
+    },
     "landing.tagline": {
       "extractionState": "manual",
       "localizations": {
@@ -5143,29 +5787,6 @@
         }
       }
     },
-    "rules.intro": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À chaque tour d'un tournoi, choisis un joueur qui doit gagner son match. Tant que tes choix gagnent, tu restes en vie. Ceux encore en vie après la finale remportent le tournoi."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In every round of a tournament, pick one player who has to win his match. As long as your picks keep winning, you're still alive. Whoever is still alive after the final wins the tournament."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En cada ronda de un torneo, elige un jugador que tenga que ganar su partido. Mientras tus elecciones ganen, sigues vivo. Quienes sigan vivos tras la final ganan el torneo."
-          }
-        }
-      }
-    },
     "rules.lock1": {
       "extractionState": "manual",
       "localizations": {
@@ -5586,42 +6207,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque tour gagné rapporte des points, de plus en plus jusqu'à la finale, multipliés selon le tournoi (250, 500, Masters 1000, Grand Chelem). Bonus si tu gagnes le tournoi et pour le bon pronostic du vainqueur. %(link)@"
+            "value": "Chaque tour gagné rapporte des points, de plus en plus jusqu'à la finale, multipliés selon le tournoi (250, 500, Masters 1000, Grand Chelem). Bonus si tu gagnes le tournoi et pour le bon pronostic du vainqueur."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every round won earns points, more and more up to the final, multiplied by the tournament (250, 500, Masters 1000, Grand Slam). Bonuses for winning the tournament and for the right champion prediction. %(link)@"
+            "value": "Every round won earns points, more and more up to the final, multiplied by the tournament (250, 500, Masters 1000, Grand Slam). Bonuses for winning the tournament and for the right champion prediction."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada ronda ganada suma puntos, cada vez más hasta la final, multiplicados según el torneo (250, 500, Masters 1000, Grand Slam). Bonus si ganas el torneo y por acertar el pronóstico del campeón. %(link)@"
-          }
-        }
-      }
-    },
-    "rules.season1Link": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le barème en images"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scoring in pictures"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La puntuación en imágenes"
+            "value": "Cada ronda ganada suma puntos, cada vez más hasta la final, multiplicados según el torneo (250, 500, Masters 1000, Grand Slam). Bonus si ganas el torneo y por acertar el pronóstico del campeón."
           }
         }
       }
@@ -5737,29 +6335,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un jugador por ronda. Si pierde, quedas fuera."
-          }
-        }
-      }
-    },
-    "rules.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Règles du jeu"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Game rules"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reglas del juego"
           }
         }
       }
