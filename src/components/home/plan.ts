@@ -14,7 +14,7 @@ export const BACK = (LENGTH / 2 - SERVICE_FROM_NET) / LENGTH
 /** The court the floors of stadiums.ts are made for, in their units. */
 const MADE_FOR = { w: 502, h: (502 * DOUBLES) / LENGTH }
 /** The shortest courts the words fit on: in a smaller window, the page scrolls. */
-const SHORTEST = { wide: 600, upright: 460 }
+const SHORTEST = { wide: 600, upright: 400 }
 /** From the wall to the first row. */
 const FOOT = 8
 /** Between two tiers, in units of the stand. */
@@ -29,7 +29,7 @@ export type Plan = ReturnType<typeof planOf>
 export function planOf({ pit, tiers }: Stand, window: { width: number; height: number }, upright: boolean) {
   const ratio = DOUBLES / LENGTH
   const floor = upright ? uprightFloor(pit, ratio) : wideFloor(pit, ratio)
-  const share = upright ? { w: 0.8, h: 0.925 } : { w: 0.845, h: 0.78 }
+  const share = upright ? { w: 0.84, h: 0.9 } : { w: 0.86, h: 0.8 }
   const shortest = SHORTEST[upright ? "upright" : "wide"]
   const long = Math.max(shortest, Math.min((window.width * share.w) / floor.w, (window.height * share.h) / floor.h))
   const least = shortest * floor.h + 40
@@ -59,16 +59,16 @@ export function planOf({ pit, tiers }: Stand, window: { width: number; height: n
 
 /** What is inside the stands, for a court 1 long. It is as round as the real one, with enough room for the corners of the court. */
 function wideFloor(pit: Stand["pit"], ratio: number) {
-  const side = Math.max(0.03, ((pit.h - MADE_FOR.h) / 2) * 0.00068)
+  const side = Math.max(0.08, ((pit.h - MADE_FOR.h) / 2) * 0.00115)
   const h = ratio + 2 * side
   const corner = (pit.corner * h) / pit.h
-  return { w: 1 + 2 * Math.max(((pit.w - MADE_FOR.w) / 2) * 0.00114, room(corner, side, 0.018)), h, corner }
+  return { w: 1 + 2 * Math.max(((pit.w - MADE_FOR.w) / 2) * 0.00114, room(corner, side, 0.045)), h, corner }
 }
 function uprightFloor(pit: Stand["pit"], ratio: number) {
-  const side = 0.028
+  const side = 0.062
   const w = ratio + 2 * side
-  const corner = Math.min(0.11, (0.5 * pit.corner * w) / pit.h)
-  return { w, h: 1 + 2 * Math.max(0.034, room(corner, side, 0.008)), corner }
+  const corner = Math.min(0.14, (0.5 * pit.corner * w) / pit.h)
+  return { w, h: 1 + 2 * Math.max(0.062, room(corner, side, 0.03)), corner }
 }
 /** Past the baselines, so that the corner of the court stays `free` of the wall when it is `side` away from it. */
 const room = (corner: number, side: number, free: number) => corner - Math.sqrt(Math.max(0, (corner - free) ** 2 - (corner - side) ** 2))

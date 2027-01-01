@@ -23,10 +23,9 @@ import { cn } from "@/lib/utils"
  *
  * Phones and upright windows: the court upright.
  *   Tennis Draft
- *   pitch, CTA
+ *   pitch
  *   ═══════════ net
- *     1, 2
- *     3
+ *   CTA
  */
 export default function Landing() {
   const wide = useMedia("(min-width: 720px) and (min-aspect-ratio: 1/1)")
@@ -81,20 +80,20 @@ function WideCourt() {
   return (
     <div className="grid size-full grid-rows-2" style={{ gridTemplateColumns: `${back} ${box} ${box} ${back}` }}>
       <Zone className="row-span-2">
-        <Title className="w-[88%]" />
+        <Title className="w-[78%]" />
       </Zone>
       <Zone>
-        <Tagline className="text-[calc(2.9*var(--s))] leading-[1.4]" />
+        <Tagline className="text-[calc(2.5*var(--s))] leading-[1.4]" />
       </Zone>
       <Zone className="col-start-2">
-        <Cta className="w-[calc(23.5*var(--s))] px-[calc(0.8*var(--s))] py-[calc(2.2*var(--s))] text-[calc(3*var(--s))]" />
+        <Cta className="w-[calc(21.5*var(--s))] px-[calc(0.8*var(--s))] py-[calc(1.8*var(--s))] text-[calc(2.6*var(--s))]" />
       </Zone>
       <Steps>
         {stepsOf().map(([title, text], i) => (
           <Zone key={i} role="listitem" className={["col-start-3 row-start-1", "col-start-3 row-start-2", "col-start-4 row-span-2 row-start-1"][i]}>
-            <span className="font-sans text-[max(14px,calc(2.1*var(--s)))] leading-tight font-bold [font-stretch:80%]">{i + 1}</span>
-            <h2 className="font-display text-[calc(4.1*var(--s))] leading-[1.08]">{title}</h2>
-            <p className="mt-[0.1em] font-sans text-[max(14px,calc(2.2*var(--s)))] leading-[1.28] text-balance">{text}</p>
+            <span className="font-sans text-[max(14px,calc(1.8*var(--s)))] leading-tight font-bold [font-stretch:80%]">{i + 1}</span>
+            <h2 className="font-display text-[calc(3.8*var(--s))] leading-[1.08]">{title}</h2>
+            <p className="mt-[0.1em] font-sans text-[max(14px,calc(1.9*var(--s)))] leading-[1.28] text-balance">{text}</p>
           </Zone>
         ))}
       </Steps>
@@ -102,33 +101,19 @@ function WideCourt() {
   )
 }
 
-/** The words are across the boxes. */
+/** Only the name, the pitch and the button, with air around them: the rules have their own page, in the footer. */
 function UprightCourt() {
-  const [pick, survive, win] = stepsOf().map(([title, text], i) => (
-    <div key={i} role="listitem">
-      <h2 className="font-display text-[max(22px,calc(13*var(--s)))] leading-none">
-        <span className="mr-[0.35em] opacity-80">{i + 1}</span>
-        {title}
-      </h2>
-      <p className="mt-[0.2em] font-sans text-[max(15px,calc(8.2*var(--s)))] leading-[1.22] text-balance">{text}</p>
-    </div>
-  ))
   return (
     <div className="grid size-full" style={{ gridTemplateRows: `${back} ${box} ${box} ${back}` }}>
       <Zone>
-        <Title className="w-[78%]" />
+        <Title className="w-[72%]" />
       </Zone>
       <Zone>
-        <Tagline className="text-[max(15px,calc(8.5*var(--s)))] leading-[1.28]" />
-        <Cta className="mt-[calc(5*var(--s))] w-[96%] px-1 py-[calc(4*var(--s))] text-[max(16px,calc(9.2*var(--s)))]" />
+        <Tagline className="text-[max(15px,calc(8.6*var(--s)))] leading-[1.35]" />
       </Zone>
-      <Steps>
-        <Zone className="gap-[calc(4*var(--s))]">
-          {pick}
-          {survive}
-        </Zone>
-        <Zone>{win}</Zone>
-      </Steps>
+      <Zone>
+        <Cta className="w-[90%] px-1 py-[calc(5*var(--s))] text-[max(16px,calc(9*var(--s)))]" />
+      </Zone>
     </div>
   )
 }
@@ -136,7 +121,7 @@ function UprightCourt() {
 /** A box of the court, content centred. */
 function Zone({ className, children, role }: { className?: string; children: ReactNode; role?: string }) {
   return (
-    <div role={role} className={cn("flex min-w-0 flex-col items-center justify-center px-[max(4px,calc(1.6*var(--s)))] text-center", className)}>
+    <div role={role} className={cn("flex min-w-0 flex-col items-center justify-center px-[max(8px,calc(2.6*var(--s)))] text-center", className)}>
       {children}
     </div>
   )

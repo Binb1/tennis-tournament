@@ -16,7 +16,8 @@ from PIL import Image
 root = Path(__file__).parent.parent
 out = root / "public/stadiums"
 known = (root / "src/components/season/arenas.ts").read_text()
-WIDTHS = {"large": 1200, "row": 400}
+# Twice the size they have on the page, and their quality (80: the faces in the crowd stay sharp).
+WIDTHS = {"large": (1600, 80), "row": (640, 82)}
 # How much of its picture a stadium fills at most: a square one is not bigger than a round one.
 FILLED = 0.6
 
@@ -43,8 +44,8 @@ for large in sorted(file for folder in sys.argv[1:] for file in Path(folder).glo
     if f'"{key.replace("-", " ")}": {{ court' not in known:
         print(key, "is not a word of KNOWN")
         continue
-    for name, width in WIDTHS.items():
-        made(files[name], width).save(out / f"{key}-{name}.webp", quality=58, alpha_quality=70, method=6)
+    for name, (width, quality) in WIDTHS.items():
+        made(files[name], width).save(out / f"{key}-{name}.webp", quality=quality, method=6)
     print(key, *(f"{name} {(out / f'{key}-{name}.webp').stat().st_size // 1024} KB" for name in WIDTHS))
 
 keys = sorted(file.name.removesuffix("-row.webp") for file in out.glob("*-row.webp"))

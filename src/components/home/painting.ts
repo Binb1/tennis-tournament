@@ -7,14 +7,34 @@ import { mix } from "@/components/season/surface"
 import type { ThemeId } from "@/lib/theme"
 
 /**
- * The stadium of the home page, painted once, in the evening: flat shapes, the court bright and the stands in darker tones of
- * its colour. What moves are more pictures of the same people, put over it: `cheer`, everyone in lighter colours with their
- * phones up, and `sparks`, a few phones.
+ * The stadium of the home page, painted once: thousands of people in the colours of the tournament, brighter near the court, and
+ * soft shadows. What moves are more pictures of the same people, put over it: `cheer`, all of them in lighter colours, and
+ * `sparks`, a few of them.
  */
 
 type Ctx = CanvasRenderingContext2D
 const WHITE = "#ffffff"
-const PHONE = "#fff6dc"
+const DARK = "#0b0d1a"
+
+/** Who is there, by share. */
+function crowdOf(theme: ThemeId): [number, string][] {
+  const { seats, shirts } = STADIUMS[theme].colors
+  const { court } = GROUNDS[theme]
+  const clay = surfaceKind(theme) === "clay"
+  return [
+    [0.26, clay ? mix(court, "#d9a66b", 0.55) : mix(court, WHITE, 0.06)],
+    [0.18, mix(seats, clay ? "#e0b98a" : court, 0.5)],
+    [0.14, "#fbf6ea"],
+    [0.12, mix(seats, "#f4e3cf", 0.6)],
+    [0.1, shirts[0]],
+    [0.06, shirts[1]],
+    [0.06, shirts[2]],
+    [0.08, "#1d1a2b"],
+  ]
+}
+
+/** Steps of light on the people: one fill for each colour in each light. */
+const STEPS = 8
 
 /** `dpr`: pixels in one px. */
 export function paint(still: Ctx, cheer: Ctx, sparks: Ctx[], plan: Plan, theme: ThemeId, dpr: number) {
@@ -22,72 +42,101 @@ export function paint(still: Ctx, cheer: Ctx, sparks: Ctx[], plan: Plan, theme: 
   const { outline, seats } = bowl(stand)
   const tiers = levels(stand.tiers)
   const ground = GROUNDS[theme]
-  const dark = mix(ground.court, "#04050c", 0.78)
+  const colors = STADIUMS[theme].colors
+  const px = 1 / unit
 
   for (const ctx of [still, cheer, ...sparks]) ctx.setTransform(unit * dpr, 0, 0, unit * dpr, (width / 2) * dpr, (height / 2) * dpr)
   const fill = (d: string, color: string) => {
     still.fillStyle = color
-    still.fill(new Path2D(d))
+    still.fill(new Path2D(d), "evenodd")
+  }
+  const stroke = (d: string, color: string, thick: number) => {
+    still.strokeStyle = color
+    still.lineWidth = thick * px
+    still.stroke(new Path2D(d))
+  }
+  /** Only the blurred shadow of all but a shape, in px: what makes it is far outside (Safari has no blur filter). */
+  const shadowIn = (d: string, alpha: number, dx: number, dy: number, blur: number) => {
+    const away = 9000
+    still.save()
+    still.shadowColor = `rgb(0 0 0 / ${alpha})`
+    still.shadowBlur = blur * dpr
+    still.shadowOffsetX = dx * dpr + away
+    still.shadowOffsetY = dy * dpr
+    still.translate((-away / dpr) * px, 0)
+    fill(`M-9999-9999H9999V9999H-9999Z${d}`, "#000")
+    still.restore()
   }
 
-  /* ---------- the stands, from the outside in: a flat step of tone from one tier to the next ---------- */
+  /* ---------- the stands, and the shadow at the foot of each upper tier ---------- */
 
-  const seat = mix(mix(STADIUMS[theme].colors.seats, theme === "usopen" ? ground.court : ground.surround, 0.25), dark, 0.55)
-  const tones = tiers.map((_, i) => mix(seat, dark, 0.3 * i))
-  for (let i = tiers.length - 1; i >= 0; i--) fill(outline(tiers[i].end), tones[i])
+  const floor = mix(colors.seats, DARK, 0.62)
+  fill("M-9999-9999H9999V9999H-9999Z", floor)
+  tiers.slice(1).forEach((tier) => {
+    still.save()
+    still.clip(new Path2D(outline(tier.first - 9)))
+    shadowIn(outline(tier.first - 9), 0.7, 3, 5, 12)
+    still.restore()
+  })
 
-  /* ---------- the crowd: by share, close tones of the stands, then a few light ones ---------- */
+  /* ---------- the crowd ---------- */
 
-  const light = mix(ground.court, PHONE, 0.62)
-  const wear: [number, string, number][] = [
-    [0.38, ground.court, 0.08],
-    [0.34, ground.court, 0.2],
-    [0.18, light, 0.13],
-    [0.08, light, 0.23],
-    [0.02, light, 0.4],
-  ]
+  const wear = crowdOf(theme)
   const luck = luckOf(23)
-  const groups = tiers.map(() => wear.map((): Seat[] => []))
+  const reach = plan.upright ? 60 : 130
+  const lightOn = ({ x, y, o }: Seat) => {
+    // Never the same everywhere, or it is only noise; and the stands at the bottom and at the right face the sun.
+    const cloud = 0.05 * Math.sin(x / 61 + 1) * Math.sin(y / 47) + 0.05 * Math.sin((x + y) / 29)
+    const sun = (0.13 * (x * 0.55 + y * 0.83)) / Math.hypot(x, y)
+    return 0.12 + 0.7 * Math.exp((-o * unit) / reach) + sun + cloud
+  }
+  const groups = wear.map(() => Array.from({ length: STEPS + 1 }, (): Seat[] => []))
   for (const one of seats) {
     // Only those in the window.
     if (Math.abs(one.x) * unit > width / 2 + 4 || Math.abs(one.y) * unit > height / 2 + 4) continue
     let chance = luck()
     const kind = Math.max(0, wear.findIndex(([share]) => (chance -= share) < 0))
-    groups[tiers.findIndex((tier) => one.o < tier.end)][kind].push({ ...one, x: one.x + luck(-1.5, 1.5), y: one.y + luck(-1.5, 1.5) })
+    const light = Math.min(1, Math.max(0, lightOn(one) + luck(-0.13, 0.13)))
+    groups[kind][Math.round(light * STEPS)].push({ ...one, x: one.x + luck(-1.9, 1.9), y: one.y + luck(-1.9, 1.9), r: luck(3.7, 4.9) })
   }
-  const people = (ctx: Ctx, some: Seat[], color: string, size = 1.27) => {
+  const people = (ctx: Ctx, some: Seat[], color: string, dx = 0, dy = 0) => {
     ctx.fillStyle = color
     ctx.beginPath()
     for (const { x, y, r } of some) {
-      ctx.moveTo(x + r * size, y)
-      ctx.arc(x, y, r * size, 0, 2 * Math.PI)
+      ctx.moveTo(x + dx + r, y + dy)
+      ctx.arc(x + dx, y + dy, r, 0, 2 * Math.PI)
     }
     ctx.fill()
   }
-  groups.forEach((kinds, i) =>
-    kinds.forEach((some, kind) => {
-      const [, to, share] = wear[kind]
-      const color = mix(tones[i], to, share)
-      const phones = (ctx: Ctx, from: number, count: number) => people(ctx, some.filter((one) => one.luck >= from && one.luck < from + count), PHONE, 0.9)
-      people(still, some, color)
-      phones(still, 0.3, 0.004)
-      people(cheer, some, mix(color, ground.court, 0.5))
-      phones(cheer, 0, 0.3)
-      sparks.forEach((ctx, k) => phones(ctx, 0.31 + k * 0.01, 0.005))
-    }),
-  )
+  const unlit = mix(colors.seats, "#000000", 0.5)
+  for (const some of groups.flat()) people(still, some, unlit, 1, 1.5)
+  groups.forEach((steps, kind) => {
+    const [, color] = wear[kind]
+    steps.forEach((some, step) => people(still, some, mix(unlit, color, step / STEPS)))
+    people(cheer, steps.flat(), mix(color, WHITE, 0.3))
+    sparks.forEach((ctx, i) => people(ctx, steps.flat().filter((one) => one.luck >= i * 0.03 && one.luck < (i + 1) * 0.03), mix(color, WHITE, 0.45)))
+  })
+  // The thin wall in front of the upper tiers, over the people.
+  tiers.slice(1).forEach((tier) => stroke(outline(tier.first - 7), mix("#a9b6cf", colors.seats, 0.45), 1.8))
 
   /* ---------- the floor, along x, in px then in metres ---------- */
 
-  fill(outline(WALL + 2 / unit), ground.wall)
+  const wall = outline(WALL + 2 * px)
+  fill(wall, ground.wall)
+  stroke(wall, mix(ground.wall, WHITE, 0.5), 1.2)
   still.clip(new Path2D(outline(0)))
-  still.scale(1 / unit, 1 / unit)
+  still.save()
+  still.scale(px, px)
   if (plan.upright) still.rotate(Math.PI / 2)
   still.save()
   const metre = plan.long / LENGTH
   still.scale(metre, metre)
-  paintGround(still, surfaceKind(theme), { court: ground.court, surround: mix(ground.surround, dark, 0.35) }, plan.wide / 2 / metre, 22)
+  paintGround(still, surfaceKind(theme), { court: ground.court, surround: ground.surround }, plan.wide / 2 / metre, 22)
   still.restore()
+  still.restore()
+  shadowIn(outline(0), 0.42, 7, 11, 22)
+  still.scale(px, px)
+  if (plan.upright) still.rotate(Math.PI / 2)
   paintLines(still, plan)
 }
 
