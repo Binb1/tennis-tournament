@@ -32,7 +32,9 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
 - `TennisDraft/Tournaments/Cards`: the cards of tournaments, in the lists and in the Live tab. `Arena` is the table that gives each
   tournament its stadium (its court, the shape of its floor, its stands, its roof), by its theme or by a word of its name:
   add a tournament there, else it gets a hard court. The Grand Slams and the Masters 1000 show their real stadium in 3D (`ArenaPhoto`, the pictures of
-  `Tournaments/Stadiums`): to replace them, run `ios/scripts/stadiums.py` on the folder of the large ones. `ArenaPicture` draws a stadium once and keeps the picture, with its floor of acrylic, clay or grass (`CourtSurface`, in `Design`), `ArenaView`
+  `Tournaments/Stadiums`): to replace them, run `ios/scripts/stadiums.py` on the folder of the large ones. The ATP 500 and ATP 250 show a picture from
+  straight above (`ArenaFlat`, its table written by `ios/scripts/flats.py`; without pictures, a tournament is still drawn), where some people stand up now and then (`StandingCrowd`, `Crowd.metal`:
+  building it needs Xcode's Metal Toolchain, `xcodebuild -downloadComponent MetalToolchain`). `ArenaPicture` draws a stadium once and keeps the picture, with its floor of acrylic, clay or grass (`CourtSurface`, in `Design`), `ArenaView`
   places it and has its crowd, `ArenaHeader` is the same stadium at the top of the tournament's page, `CardFacts` is what a
   card says, `TournamentCard` the card, and `CardParts` its ground (the pane of every other page too), its texts and how it is pressed.
 - `TennisDraft/Tournaments/CourtCard.swift`: what is under the tabs of a tournament. `HalfCourt` is a card drawn as half a court, for my

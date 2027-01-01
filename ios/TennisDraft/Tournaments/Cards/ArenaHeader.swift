@@ -60,6 +60,7 @@ struct ArenaScene: Equatable {
 
     /// The height of the bars it is made for, and how much wider than a card the page is.
     static let bars = 106.0, grow = 1.087
+    static func grow(_ width: Double) -> Double { max(1, width / (width - 2 * Space.card)) }
     /// How far under the bars the title starts: just under the arena.
     var titleTop: CGFloat { max(34, (place.y + place.reach.height) * Self.grow - Self.bars) }
 }
@@ -75,7 +76,7 @@ struct ArenaHeader: View {
 
     var body: some View {
         GeometryReader { page in
-            let width = page.size.width, grow = max(1, width / (width - 2 * Space.card))
+            let grow = ArenaScene.grow(page.size.width)
             var place = scene.place
             if bar > 0 { place.y += (bar - ArenaScene.bars) / grow }
             return ArenaView(place: place.grown(grow), from: landed || reduceMotion ? nil : scene.card?.grown(grow), full: scene.mood.full)

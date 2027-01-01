@@ -9,6 +9,7 @@ struct TournamentCard: View {
     @State private var mood: ArenaMood
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.cardPressed) private var pressed
+    @Environment(\.displayScale) private var scale
 
     /// `toPick`: the round I still have to pick for.
     init(tournament: Tournament, list: TournamentList, now: Date, toPick: Round? = nil, hero: Bool = false) {
@@ -43,6 +44,11 @@ struct TournamentCard: View {
             // What changed since the last look happens in front of the eyes.
             .onScrollVisibilityChange(threshold: 0.6) { if $0 { look() } }
             .onChange(of: facts.mood) { look() }
+            // The picture of its page is made under the finger, to be there when the page opens.
+            .onChange(of: pressed) {
+                guard pressed, let large = ArenaPicture(flat: .page(facts.tournament).grown(ArenaScene.grow(UIScreen.main.bounds.width)), scale: scale) else { return }
+                Task { await ArenaPictures.image(large) }
+            }
             .environment(\.theme, facts.tournament.court)
     }
 

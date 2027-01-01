@@ -3,7 +3,7 @@ import SwiftUI
 /// The stadium of a tournament, seen from above: its colours, the shape of its floor, its stands and its roof. Every
 /// tournament has its own: those we know are in `known`, the others follow a rule that always gives them the same.
 /// (The shapes are ours, not surveys. The database does not say the surface: it comes from the table.)
-/// The Grand Slams and the Masters 1000 show their real stadium instead: `photo`.
+/// The Grand Slams and the Masters 1000 show their real stadium instead: `photo`; the others a ready-made picture, when there is one: `flat`.
 nonisolated struct Arena: Hashable {
     enum Roof { case none, ring, sides }
 
@@ -11,9 +11,12 @@ nonisolated struct Arena: Hashable {
     let pit: StadiumLook.Pit
     let tiers: [StadiumLook.Tier]
     var roof = Roof.none
+    /// Its pictures from straight above, for the ATP 500 and ATP 250 that have them.
+    var flat: ArenaFlat?
 
     /// Its real stadium in 3D, for the courts that have one.
     var photo: ArenaPhoto? { ArenaPhoto.all[court] }
+    var isDrawn: Bool { photo == nil && flat == nil }
 
     /// Its lights: down when I am out of the tournament, or when it is over. A photo is darker than a drawing, it loses less.
     func light(dark: Bool, drawn: Double) -> Color { Color(white: !dark ? 1 : photo == nil ? drawn : 0.7) }
@@ -43,6 +46,22 @@ nonisolated struct ArenaPhoto: Hashable {
     let picture: CGRect
 }
 
+/// The pictures of a stadium seen from straight above, shown as they are. In metres, from the middle of the large one; `all` has them,
+/// and ios/scripts/flats.py writes it.
+nonisolated struct ArenaFlat: Hashable {
+    /// The turn of each picture, in degrees.
+    static let large = 82.0, row = 108.0
+
+    /// The name of its files.
+    let key: String
+    /// What the eye sees of the large one, on each side of its middle.
+    let half: CGSize
+    /// The whole pictures, air included.
+    let large, row: CGRect
+    /// What the eye sees of the one of the rows.
+    let seen: CGRect
+}
+
 // MARK: - Which one
 
 extension Arena {
@@ -50,7 +69,10 @@ extension Arena {
 
     init(_ tournament: Tournament) {
         let name = tournament.name.lowercased(), theme = tournament.theme.flatMap(Theme.ID.init)
-        self = theme.flatMap { Self.themed[$0] } ?? Self.known.first { name.contains($0.key) }?.arena ?? .other(name, tournament.category)
+        if let themed = theme.flatMap({ Self.themed[$0] }) { self = themed; return }
+        let known = Self.known.first { name.contains($0.key) }
+        self = known?.arena ?? .other(name, tournament.category)
+        flat = known.flatMap { ArenaFlat.all[$0.key.replacing(" ", with: "-")] }
     }
 
     /// Not in the table: a hard court, and stands that depend only on its name.

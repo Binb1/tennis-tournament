@@ -3,35 +3,40 @@ import ImageIO
 import SwiftUI
 import UIKit
 
-/// A picture of an arena, drawn (or made from its photo) once on another thread, then only moved. Cards ask for what they show and no more.
+/// A picture of an arena, drawn (or made from its files) once on another thread, then only moved. Cards ask for what they show and no more.
 nonisolated struct ArenaPicture: Hashable {
     enum Layer { case stadium, crowd, standing }
 
     let arena: Arena
     let night: Bool
     var layer = Layer.stadium
-    /// The size, 1 for a court 212 points wide, or the width of a photo; and the turn, 0 for an upright court.
+    /// The size, 1 for a court 212 points wide, or the width of a photo, or a metre of a flat one; and the turn, 0 for an upright court.
     let points, degrees: Double
     /// The part to draw, from the centre of the court.
     let part: CGRect
     /// The pixels of a point on this screen.
     let scale: Double
+
+    var pixels: (width: Int, height: Int) { (Int((part.width * scale).rounded()), Int((part.height * scale).rounded())) }
 }
 
 /// The finished pictures, 96 MB at most. The system empties it when memory is short.
 @MainActor enum ArenaPictures {
     private static let cache = { let cache = NSCache<NSString, UIImage>(); cache.totalCostLimit = 96 << 20; return cache }()
-    /// The photos do not wait for the drawings.
+    /// The ready-made ones do not wait for the drawings.
     private static let press = ArenaPress(), photos = ArenaPress()
 
     static func ready(_ picture: ArenaPicture) -> UIImage? { cache.object(forKey: key(picture)) }
 
-    static func image(_ picture: ArenaPicture) async -> UIImage {
+    @discardableResult static func image(_ picture: ArenaPicture) async -> UIImage {
         if let image = ready(picture) { return image }
-        let image = await (picture.arena.photo == nil ? press : photos).draw(picture, ArenaPaint(picture.arena.court, night: picture.night))
+        let image = await (picture.arena.isDrawn ? press : photos).draw(picture, ArenaPaint(picture.arena.court, night: picture.night))
         cache.setObject(image, forKey: key(picture), cost: Int(image.size.width * image.size.height * image.scale * image.scale * 4))
         return image
     }
+
+    /// For `StandingCrowd`: not kept, it is large.
+    static func crowd(_ picture: ArenaPicture) async -> UIImage? { await photos.crowd(picture) }
 
     private static func key(_ picture: ArenaPicture) -> NSString { "\(picture.hashValue)" as NSString }
 }
@@ -85,6 +90,10 @@ private actor ArenaPress {
 
     func draw(_ picture: ArenaPicture, _ paint: ArenaPaint) -> UIImage {
         if let photo = picture.arena.photo { return self.photo(picture, photo) }
+        if let flat = picture.arena.flat {
+            let small = file("\(flat.key)-\(picture.degrees == ArenaFlat.row ? "row" : "large")")?.reduced(width: picture.pixels.width, height: picture.pixels.height)
+            return small.map { UIImage(cgImage: $0, scale: picture.scale, orientation: .up) } ?? UIImage()
+        }
         let known = last?.arena == picture.arena ? last?.bowl : nil
         let bowl = known ?? Bowl(pit: picture.arena.pit, tiers: picture.arena.tiers, scale: Arena.scale)
         last = (picture.arena, bowl)
@@ -98,13 +107,28 @@ private actor ArenaPress {
         // In pixels, around the centre of the stadium.
         let unit = picture.points * picture.scale, box = photo.picture
         let x = (-picture.part.minX * picture.scale + (box.minX - 0.5) * unit).rounded(), y = (-picture.part.minY * picture.scale + (box.minY - photo.height / 2) * unit).rounded()
-        guard let url = Bundle.main.url(forResource: "\(picture.arena.court.rawValue)-\(picture.layer == .standing ? "wave" : "live")", withExtension: "webp"),
-              let source = CGImageSourceCreateWithURL(url as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
-              let small = image.reduced(width: Int((box.width * unit).rounded()), height: Int((box.height * unit).rounded())) else { return UIImage() }
+        guard let small = file("\(picture.arena.court.rawValue)-\(picture.layer == .standing ? "wave" : "live")")?.reduced(width: Int((box.width * unit).rounded()), height: Int((box.height * unit).rounded())) else { return UIImage() }
         return renderer(picture).image { context in
             if picture.layer != .standing { shadow(picture.points / 640, night: false, in: context.cgContext) }
             UIImage(cgImage: small, scale: picture.scale, orientation: .up).draw(at: CGPoint(x: x / picture.scale, y: y / picture.scale))
         }
+    }
+
+    /// Everyone standing and, under it, who is at each pixel: in one image, a shader takes only one. The numbers of the map are never mixed.
+    func crowd(_ picture: ArenaPicture) -> UIImage? {
+        let (width, height) = picture.pixels
+        guard let flat = picture.arena.flat, let up = file("\(flat.key)-up")?.reduced(width: width, height: height), let map = file("\(flat.key)-map"),
+              let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let c = CGContext(data: nil, width: width, height: 2 * height, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        c.interpolationQuality = .none
+        c.draw(up, in: CGRect(x: 0, y: height, width: width, height: height))
+        c.draw(map, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return c.makeImage().map { UIImage(cgImage: $0, scale: picture.scale, orientation: .up) }
+    }
+
+    private func file(_ name: String) -> CGImage? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "webp"), let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }
 }
 
