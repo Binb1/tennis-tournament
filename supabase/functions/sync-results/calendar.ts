@@ -33,11 +33,14 @@ export type Match = {
 
 const DAY = 24 * 3600 * 1000
 
-/** API country codes are IOC (GER, SUI…), sometimes ISO alpha-3: both to IOC, as tournaments.country stores. */
+/**
+ * API country codes are IOC (GER, SUI…), sometimes ISO alpha-3: both to IOC, as tournaments.country stores.
+ * Hong Kong counts as China, for matching only: the provider's calendar files its tournament under CHN, we store HKG.
+ */
 const IOC: Record<string, string> = {
   DEU: "GER", CHE: "SUI", NLD: "NED", MCO: "MON", CHL: "CHI", HRV: "CRO", PRT: "POR", ARE: "UAE", ZAF: "RSA",
   DNK: "DEN", GRC: "GRE", BGR: "BUL", SVN: "SLO", IDN: "INA", MYS: "MAS", PHL: "PHI", SAU: "KSA", TWN: "TPE",
-  URY: "URU", PRY: "PAR", VNM: "VIE",
+  URY: "URU", PRY: "PAR", VNM: "VIE", HKG: "CHN",
 }
 export const ioc = (code: string | null | undefined) => {
   const c = (code ?? "").trim().toUpperCase()
