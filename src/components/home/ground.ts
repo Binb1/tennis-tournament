@@ -1,9 +1,6 @@
 import { mix, type Surface } from "@/components/season/surface"
 
-/**
- * The floor of the home page's stadium, painted once on a canvas: a real surface seen from above, flat and even. The words are
- * on it, so it is never lighter than the colour of the court (white words on that one have a contrast of 5).
- */
+/** The floor of the home page's stadium: a plain one, where the real surface (surface.ts) cannot be made, and the marks of play. */
 
 type Ctx = CanvasRenderingContext2D
 type Colors = { court: string; surround: string }
@@ -47,7 +44,6 @@ function sprinkle(ctx: Ctx, strength: number, long = 1) {
 
 /** In metres from the centre of the court, along x. `wide`: half its width; `far`: how far to paint. */
 export function paintGround(ctx: Ctx, kind: Surface, { court, surround }: Colors, wide: number, far: number) {
-  const luck = luckOf(7)
   const box = (color: string, x: number, y: number, w: number, h: number) => {
     ctx.fillStyle = color
     ctx.fillRect(x, y, w, h)
@@ -64,20 +60,6 @@ export function paintGround(ctx: Ctx, kind: Surface, { court, surround }: Colors
       ctx.globalAlpha = i % 2 ? 0.045 : 0.02
       box(i % 2 ? damp : dry, -far, y, 2 * far, 0.62)
     }
-    // A few slides behind the baselines.
-    ctx.strokeStyle = dry
-    ctx.lineCap = "round"
-    ctx.lineWidth = 0.055
-    ctx.globalAlpha = 0.3
-    ctx.beginPath()
-    for (const end of [-1, 1]) {
-      for (let i = 0; i < 14; i++) {
-        const [x, y] = [end * (LONG + luck(0.4, 1.7)), (i / 7 - 1) * wide * 0.8 + luck(-0.3, 0.3)]
-        ctx.moveTo(x, y)
-        ctx.quadraticCurveTo(x + luck(-0.15, 0.15), y + 0.35, x + luck(-0.12, 0.12), y + luck(0.5, 1))
-      }
-    }
-    ctx.stroke()
     ctx.globalAlpha = 1
     return sprinkle(ctx, 0.045)
   }
@@ -86,4 +68,37 @@ export function paintGround(ctx: Ctx, kind: Surface, { court, surround }: Colors
   const stripe = LONG / 9
   for (let i = -20; i < 20; i += 2) box("rgb(0 0 0 / 0.13)", i * stripe, -far, stripe, 2 * far)
   sprinkle(ctx, 0.05, 5)
+}
+
+/** What balls and shoes leave, in metres from the centre of the court: most of it around the baselines. Grass keeps none. */
+export function paintMarks(ctx: Ctx, kind: Surface, court: string) {
+  if (kind === "grass") return
+  const luck = luckOf(7)
+  const bell = (middle: number, spread: number) => middle + (luck() + luck() + luck() + luck() - 2) * 1.73 * spread
+  const strew = (n: number, [x, deep]: [number, number], wide: number, long: [number, number], thick: [number, number], turn: number, color: string, force: number) => {
+    ctx.strokeStyle = color
+    for (let i = 0; i < n; i++) {
+      const [end, angle, half] = [luck() < 0.5 ? -1 : 1, bell(0, turn), luck(...long) / 2]
+      const [cx, cy, dx, dy] = [end * bell(x, deep), bell(0, wide), Math.cos(angle) * half, Math.sin(angle) * half]
+      ctx.globalAlpha = force * luck(0.35, 1)
+      ctx.lineWidth = luck(...thick)
+      ctx.beginPath()
+      ctx.moveTo(cx - dx, cy - dy)
+      ctx.lineTo(cx + dx, cy + dy)
+      ctx.stroke()
+    }
+  }
+  const dark = mix(court, "#000000", 0.55)
+  ctx.save()
+  ctx.lineCap = "round"
+  if (kind === "hard") {
+    strew(50, [5.6, 1.3], 2.3, [0.1, 0.24], [0.06, 0.09], 0.25, "#e0f2d6", 0.13)
+    strew(70, [10.6, 1], 2.5, [0.1, 0.24], [0.06, 0.09], 0.25, "#e0f2d6", 0.17)
+    strew(80, [12.7, 0.7], 2.3, [0.2, 0.6], [0.025, 0.05], 1.2, dark, 0.2)
+  } else {
+    strew(160, [12.5, 0.6], 2.8, [0.3, 0.95], [0.03, 0.08], 0.26, "#e6ad82", 0.2)
+    strew(110, [12.3, 0.7], 2.8, [0.2, 0.7], [0.025, 0.055], 0.45, dark, 0.2)
+    strew(60, [8, 2.4], 2.6, [0.1, 0.22], [0.05, 0.08], 0.3, dark, 0.22)
+  }
+  ctx.restore()
 }

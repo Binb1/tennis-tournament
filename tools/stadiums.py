@@ -19,7 +19,8 @@ from PIL import Image
 STADIUMS = {"ao": "laver", "clay": "chatrier", "wimbledon": "centre", "usopen": "ashe"}
 THEMES = [*STADIUMS, "indianwells", "miami", "montecarlo", "madrid", "rome", "canada", "cincinnati", "shanghai", "paris"]
 PICTURES = {"night": "live-full", "day": "day-full"}
-WIDTHS = {480: 78, 1200: 76}  # and their quality
+WIDTHS = {480: 82, 1400: 88}  # and their quality: the big one is more than twice as wide as on a computer
+BIG = 1400
 
 source, out = Path(sys.argv[1]), Path(__file__).parent.parent / "public/stadiums"
 out.mkdir(exist_ok=True)
@@ -53,7 +54,7 @@ for theme in sys.argv[2:] or THEMES:
     for name, file in PICTURES.items():
         for width, quality in WIDTHS.items():
             made(theme, file, width).save(out / f"{theme}-{name}-{width}.webp", quality=quality, method=6)
-    made(theme, "live-up", 1200).save(out / f"{theme}-up.webp", quality=WIDTHS[1200], method=6)
+    made(theme, "live-up", BIG).save(out / f"{theme}-up.webp", quality=78, method=6)
     # Its colours are numbers: no mixing, no loss.
-    made(theme, "map", 1200, Image.Resampling.NEAREST).save(out / f"{theme}-map.webp", lossless=True, exact=True, method=6)
+    made(theme, "map", BIG, Image.Resampling.NEAREST).save(out / f"{theme}-map.webp", lossless=True, exact=True, method=6)
     print(theme, sum(f.stat().st_size for f in out.glob(f"{theme}-*")) // 1024, "KB")

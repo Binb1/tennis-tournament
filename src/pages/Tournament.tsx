@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react"
 import { AppShell, ChalkButton, ErrorBox, Loading, Note } from "@/components/court/AppShell"
 import { lookOf, surfaceKind } from "@/components/season/arenas"
 import { Arena, Name } from "@/components/season/Parts"
-import { crowdOf, isOn, seasonTournament, whenWords, type SeasonTournament } from "@/components/season/season"
+import { crowdOf, isOver, seasonTournament, whenWords, type SeasonTournament } from "@/components/season/season"
 import { Board } from "@/components/tournament/Board"
 import { derive, load, type Data } from "@/components/tournament/data"
 import { Draw } from "@/components/tournament/Draw"
@@ -142,7 +142,7 @@ function TournamentView({ id }: { id: string }) {
         <header className="relative">
           <BackLink className="absolute top-0 left-0" />
           <div className="flex flex-col items-center gap-x-12 lg:flex-row lg:justify-center">
-            <Arena t={tn} crowd={crowdOf(tour)} px={[370, 480]} alive={isOn(tour) && !tour.out} className="w-full max-w-[480px] lg:w-[480px]" />
+            <Arena t={tn} crowd={crowdOf(tour)} px={[370, 480]} alive={!isOver(tour)} className="w-full max-w-[480px] lg:w-[480px]" />
             <div className="mt-3 flex w-full min-w-0 flex-col items-center gap-3 text-center lg:mt-0 lg:w-auto lg:max-w-[32rem] lg:items-start lg:text-left">
               <h1 className="w-full lg:w-[min(30rem,40vw)]">
                 <Name className="type-title [--size:2.875rem] lg:[--size:4rem]">{tour.name}</Name>

@@ -6,7 +6,7 @@ import { JoinButton, type Joining } from "@/components/season/Join"
 import { flatOf, in3D } from "@/components/season/arenas"
 import { Arena, Badge, Block, Dot, Name } from "@/components/season/Parts"
 import type { Play } from "@/components/season/plays"
-import { cardOf, crowdOf, isMasters, isOn, isSlam, pathOf, shortDate, whenWords, wholeDay } from "@/components/season/season"
+import { cardOf, crowdOf, isMasters, isSlam, pathOf, shortDate, whenWords, wholeDay } from "@/components/season/season"
 import { ErrorBox } from "@/components/court/AppShell"
 import { roundName, roundShort, t as text } from "@/lib/i18n"
 import { formatLeft } from "@/lib/time"
@@ -74,7 +74,7 @@ function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joi
         t={t}
         crowd="full"
         px={[360, 600]}
-        alive={isOn(t)}
+        alive
         className={cn("-mx-3 -mt-20 mb-1 md:mx-auto md:max-w-[520px] short:mx-auto short:-mt-24 short:max-w-[240px] lg:mx-0 lg:min-w-0 lg:flex-1", in3D(t) || flatOf(t) ? "lg:-mt-24 lg:-mr-4 lg:-mb-8 lg:max-w-[580px]" : "lg:my-0 lg:max-w-[440px]")}
       />
       <div className="pointer-events-none relative lg:w-[380px] lg:shrink-0">

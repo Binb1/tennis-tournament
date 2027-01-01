@@ -32,7 +32,7 @@ type ArenaProps = {
   px: [number, number]
   /** Seen from above, one in a list leans to the right, a big one a little to the left, as in the app. */
   leans?: boolean
-  /** Its crowd claps now and then. Only for a big one, at night. */
+  /** Its crowd moves a little. Only for a big one: at night in 3D, always from above. */
   alive?: boolean
   /** Its width. The height follows. */
   className: string
@@ -46,20 +46,20 @@ export function Arena({ t, crowd = "day", px: [phone, computer], leans = false, 
   if (real || flat) {
     const file = (width: number) => `/stadiums/${t.theme}-${PICTURE_OF[crowd]}-${width}.webp`
     const files = real
-      ? { sizes: `(min-width: 1024px) ${computer}px, ${phone}px`, srcSet: `${file(480)} 480w, ${file(1200)} 1200w`, src: file(480) }
+      ? { sizes: `(min-width: 1024px) ${computer}px, ${phone}px`, srcSet: `${file(480)} 480w, ${file(1400)} 1400w`, src: file(480) }
       : { src: `/stadiums/${flat}-${leans ? "row" : "large"}.webp` } // the same by day and at night
     return (
       <span className={box}>
         <img
           loading="lazy"
           {...files}
-          width={1200}
-          height={960}
+          width={1400}
+          height={1120}
           alt=""
           draggable={false}
           className="h-auto w-full"
         />
-        {alive && real && <Applause key={t.theme} theme={t.theme!} />}
+        {alive && (flat || crowd === "full") && <Applause key={t.name} sitting={flat ? `${flat}-large` : `${t.theme}-night-1400`} name={flat ?? t.theme!} />}
       </span>
     )
   }
@@ -72,8 +72,8 @@ export function Arena({ t, crowd = "day", px: [phone, computer], leans = false, 
   )
 }
 
-/** The crowd that claps, over the picture. It waits for the rest of the page. */
-function Applause({ theme }: { theme: string }) {
+/** The crowd that moves, over the picture. It waits for the rest of the page. */
+function Applause({ sitting, name }: { sitting: string; name: string }) {
   const start = useCallback(
     (canvas: HTMLCanvasElement) => {
       let stop: (() => void) | undefined
@@ -81,7 +81,7 @@ function Applause({ theme }: { theme: string }) {
       const timer = setTimeout(async () => {
         if (lessMotion()) return
         const { applaud } = await import("@/components/season/stands")
-        if (!gone) stop = applaud(canvas, theme)
+        if (!gone) stop = applaud(canvas, [sitting, `${name}-up`, `${name}-map`].map((file) => `/stadiums/${file}.webp`))
       }, 2000)
       return () => {
         gone = true
@@ -89,7 +89,7 @@ function Applause({ theme }: { theme: string }) {
         stop?.()
       }
     },
-    [theme],
+    [sitting, name],
   )
   return <canvas ref={start} aria-hidden="true" className="absolute inset-0 size-full" />
 }
