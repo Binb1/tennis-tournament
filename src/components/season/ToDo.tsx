@@ -15,20 +15,19 @@ import { cn } from "@/lib/utils"
 
 /** Not mine yet, or not started. */
 const isAhead = ({ moment }: Play) => moment === "join" || moment === "next"
+const canSignUp = (play: Play) => isAhead(play) && !play.t.joined
 
 /**
- * What to do now: my `week` side by side when I play several tournaments, else my one play; under it, the tournaments to join, or the
- * next one.
+ * What to do now: the `week` side by side when I play or can join several tournaments; then what is left of my plays, and the
+ * tournaments to join, or the next one.
  */
 export function ToDo({ week, plays, now, joining }: { week: Play[]; plays: Play[]; now: number; joining: Joining }) {
+  const rest = plays.filter((p) => !week.some((w) => w.t.id === p.t.id))
   return (
     <>
-      {week.length > 0 ? (
-        <SideBySide title={text("tour.yourWeek")} plays={week} now={now} joining={joining} />
-      ) : (
-        <Plays plays={plays.filter((p) => !isAhead(p))} now={now} joining={joining} />
-      )}
-      <Plays plays={plays.filter((p) => isAhead(p) && !week.some((w) => w.t.id === p.t.id))} now={now} joining={joining} />
+      {week.length > 0 && <SideBySide title={text(week.some((p) => p.t.joined) ? "tour.yourWeek" : "tournaments.joinOpen")} plays={week} now={now} joining={joining} />}
+      <Plays plays={rest.filter((p) => !isAhead(p))} now={now} joining={joining} />
+      <Plays plays={rest.filter(isAhead)} now={now} joining={joining} />
     </>
   )
 }
@@ -54,15 +53,16 @@ function Plays({ plays, now, joining }: { plays: Play[]; now: number; joining: J
 const Failed = ({ play, joining }: { play: Play; joining: Joining }) =>
   joining.failed?.id === play.t.id && <div className="mt-2"><ErrorBox message={joining.failed.message} /></div>
 
-/** Two or three to a row on a computer, one under the other on a phone. Only the first one can have the main action of the page. */
+/** Two or three to a row on a computer, one under the other on a phone. Only the first one with something to do has the main action of the page. */
 function SideBySide({ title, plays, now, joining }: { title: string; plays: Play[]; now: number; joining: Joining }) {
   const three = plays.length === 3 || plays.length > 4
+  const main = plays.find((p) => p.moment === "pick" || canSignUp(p))
   return (
     <Block title={title} over>
       <ul className={cn("animate-arrive grid gap-x-5 gap-y-16", three ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
         {plays.map((play, i) => (
           <li key={play.t.id} className="flex min-w-0 flex-col">
-            <WeekCard play={play} first={i === 0} small={three} now={now} joining={joining} />
+            <WeekCard play={play} first={i === 0} main={play === main} small={three} now={now} joining={joining} />
             <Failed play={play} joining={joining} />
           </li>
         ))}
@@ -72,7 +72,7 @@ function SideBySide({ title, plays, now, joining }: { title: string; plays: Play
 }
 
 /** One tournament beside others: the stadium over the edge of its card, where I stand, then the button, all at the same height as in the next card. */
-function WeekCard({ play, first, small, now, joining }: { play: Play; first: boolean; small: boolean; now: number; joining: Joining }) {
+function WeekCard({ play, first, main, small, now, joining }: { play: Play; first: boolean; main: boolean; small: boolean; now: number; joining: Joining }) {
   const { t, moment, round, player, country, left, stake, win } = play
   const ahead = isAhead(play)
   const [big, rest] = leftParts(left)
@@ -83,7 +83,7 @@ function WeekCard({ play, first, small, now, joining }: { play: Play; first: boo
     live: text("tournaments.ifWins", { count: stake }),
     next: text(t.joined ? "tournaments.nextIn" : "tournaments.nextJoin"),
   }
-  const button = cn("btn pointer-events-auto mt-4 min-h-[52px] w-full", first && (moment === "pick" || moment === "join") && "btn-chalk")
+  const button = cn("btn pointer-events-auto mt-4 min-h-[52px] w-full", main && "btn-chalk")
   return (
     <div className="card flex flex-1 flex-col p-4 lg:p-6" style={cardOf(t)}>
       <Link className="cover" to={pathOf(t)} aria-label={t.name} />
@@ -120,7 +120,7 @@ function WeekCard({ play, first, small, now, joining }: { play: Play; first: boo
             </State>
           )}
           {!player && !ahead && moment !== "pick" && <p className="type-name flex min-h-19 items-center">{t.state}</p>}
-          {moment === "join" ? (
+          {canSignUp(play) ? (
             <JoinButton t={t} joining={joining} className={button} />
           ) : (
             <Link to={pathOf(t)} className={button}>

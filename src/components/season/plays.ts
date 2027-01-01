@@ -71,14 +71,14 @@ export function playsOf(all: (Facts & { drawn: boolean })[], now: number): Play[
 const DAYS = 24 * 3600e3
 
 /**
- * What I play this week when there are two or more: what is on, and what starts within two days of the first of them. What starts later
- * waits its turn. The picks to make first, soonest lock first.
+ * What I play or can join this week, when there are two or more: what is on, and what starts within two days of the first of them.
+ * What starts later waits its turn, unless I can pick already. The picks to make first, soonest lock first.
  */
 export function weekOf(all: (Facts & { drawn: boolean })[], now: number): Play[] {
-  const plays = all.flatMap((facts) => (facts.me?.alive ? (playOf(facts, now) ?? nextOf([facts], [], now)) : [])).filter((p) => isThisWeek(p.t, now))
+  const plays = all.flatMap((facts) => (!facts.me || facts.me.alive ? (playOf(facts, now) ?? nextOf([facts], [], now)) : [])).filter((p) => isThisWeek(p.t, now) && (p.t.joined || p.t.joinable))
   const starts = (p: Play) => p.t.start?.getTime() ?? now
   const first = Math.min(...plays.map(starts))
-  const week = plays.filter((p) => isOn(p.t) || starts(p) - first < 2 * DAYS)
+  const week = plays.filter((p) => isOn(p.t) || p.moment === "pick" || starts(p) - first < 2 * DAYS)
   if (week.length < 2) return []
   return week.sort((a, b) => Number(b.moment === "pick") - Number(a.moment === "pick") || (a.left || Infinity) - (b.left || Infinity) || starts(a) - starts(b))
 }
