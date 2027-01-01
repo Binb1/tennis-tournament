@@ -80,7 +80,7 @@ struct LoginView: View {
                     // It lights up once there is something to send.
                     PrimaryButton(title: signUp ? .loginCreateAccount : .loginSignIn, busy: busy, style: ready ? .primary : .secondary, action: submit)
                         .disabled(!ready)
-                        .animation(.smooth(duration: 0.25), value: ready)
+                        .animation(.arrive, value: ready)
                     if !signUp { TextButton(title: .loginForgot, action: forgot).disabled(busy) }
                     TextButton(title: signUp ? .loginSignIn : .loginSwitchToSignup) {
                         withAnimation(.arrive) { mode = signUp ? .signIn : .signUp }
@@ -91,7 +91,7 @@ struct LoginView: View {
             }
             if signUp { Section { Text(.loginPrivacyBody).courtNote() } }
         }
-        .animation(.arrive, value: error)
+        .sensoryFeedback(.error, trigger: error) { $1 != nil }
         .scrollDismissesKeyboard(.interactively)
     }
 

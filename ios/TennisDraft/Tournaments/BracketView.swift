@@ -12,17 +12,20 @@ struct BracketView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// The button it opens from.
+    static let source = "bracket"
+
     /// With large text there is only room for one round.
     private var span: Int { typeSize < .xxLarge ? 2 : 1 }
 
     var body: some View {
-        CourtStack(layer: .cover) {
+        CourtStack {
             Group {
                 if let detail = store.detail, !detail.matches.isEmpty {
                     let pages = Array(detail.rounds.dropLast(span - 1)) // the final comes beside the semi-finals
                     VStack(spacing: 10) {
                         RoundStrip(rounds: detail.rounds, current: pages.firstIndex { $0.id == roundID } ?? 0, span: span) { index in
-                            withAnimation(.snappy) { roundID = pages[min(max(index, 0), pages.count - 1)].id }
+                            withAnimation(.move) { roundID = pages[min(max(index, 0), pages.count - 1)].id }
                         }
                         tree(pages, columns: detail.bracket(withMyPicks: true))
                     }
@@ -198,7 +201,7 @@ private struct RoundStrip: View {
         let content = content()
         return GeometryReader { proxy in
             let segment = proxy.size.width / CGFloat(rounds.count)
-            content.frame(width: segment * CGFloat(span)).offset(x: segment * CGFloat(current)).animation(.snappy, value: current)
+            content.frame(width: segment * CGFloat(span)).offset(x: segment * CGFloat(current)).animation(.move, value: current)
         }
         .frame(height: 34)
     }

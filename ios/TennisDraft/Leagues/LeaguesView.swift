@@ -7,6 +7,7 @@ struct LeaguesView: View {
     @Binding var form: LeagueForm?
     /// The league just created or joined, opened as the website does.
     @State private var opened: League?
+    @Namespace private var zoom
 
     var body: some View {
         CourtList {
@@ -28,11 +29,9 @@ struct LeaguesView: View {
                     Section { Text(.leaguesFull(max: String(League.maximum))) }
                 } else {
                     Section {
-                        GlassEffectContainer {
-                            VStack(spacing: Space.item) {
-                                Button(.leaguesCreateTitle) { form = .create }.buttonStyle(leagues.isEmpty ? .primary : .secondary)
-                                Button(.leaguesJoinTitle) { form = .join() }.buttonStyle(.secondary)
-                            }
+                        VStack(spacing: Space.item) {
+                            Button(.leaguesCreateTitle) { form = .create }.buttonStyle(leagues.isEmpty ? .primary : .secondary).growsInto(LeagueForm.create.id, zoom)
+                            Button(.leaguesJoinTitle) { form = .join() }.buttonStyle(.secondary).growsInto(LeagueForm.join().id, zoom)
                         }
                         .onCourtRow()
                     }
@@ -43,11 +42,12 @@ struct LeaguesView: View {
             }
         }
         .animation(.arrive, value: store.leagues)
+        .sensoryFeedback(.success, trigger: opened) { $1 != nil }
         .pageTitle(.leaguesTitle, large: true)
         .navigationDestination(for: League.self) { LeagueView(store: store, id: $0.id).trackScreen("league") }
         .navigationDestination(item: $opened) { LeagueView(store: store, id: $0.id).trackScreen("league") }
         .sheet(item: $form) { form in
-            LeagueFormView(form: form, store: store) { id in opened = id.flatMap(store.league) }
+            LeagueFormView(form: form, store: store) { id in opened = id.flatMap(store.league) }.grows(from: form.id, zoom)
         }
         .refreshable { await store.loadLeagues(refresh: true) }
         .task { await store.loadLeagues() }

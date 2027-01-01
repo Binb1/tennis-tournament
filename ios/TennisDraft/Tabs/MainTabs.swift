@@ -10,7 +10,6 @@ struct MainTabs: View {
     @State private var leagueForm: LeagueForm?
     @State private var linkedTournament: UUID?
     @AppStorage(WebLink.pendingKey) private var pendingLink: URL?
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
 
     init(profile: Profile) {
@@ -19,7 +18,7 @@ struct MainTabs: View {
     }
 
     var body: some View {
-        TabView(selection: $page) {
+        TabView(selection: Binding { page } set: { if $0 == page { showLargeTitle() }; page = $0 }) {
             Tab(.shellNavTournaments, systemImage: "trophy", value: .tournaments) {
                 CourtStack {
                     TournamentsView(userID: profile.id, linked: $linkedTournament).trackScreen("tournaments")
@@ -43,11 +42,21 @@ struct MainTabs: View {
             }
         }
         .tint(.ball)
-        .environment(\.playerScheme, scheme)
-        .environment(\.colorScheme, .dark) // neutral dark glass for the tab bar; the court keeps the player's mode
         .environment(seasonStore)
         .onChange(of: scenePhase) { if scenePhase == .active { Task { await seasonStore.refresh() } } }
         .onChange(of: pendingLink, initial: true) { openLink() }
+    }
+
+    /// The tab again: the system goes to the top of the page, but leaves its large title small. A little higher, it is back.
+    private func showLargeTitle() {
+        func stack(in page: UIViewController?) -> UINavigationController? {
+            if let tabs = page as? UITabBarController { return stack(in: tabs.selectedViewController) }
+            return page as? UINavigationController ?? page?.children.lazy.compactMap(stack).first
+        }
+        let window = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.keyWindow
+        guard let stack = stack(in: window?.rootViewController), stack.viewControllers.count == 1, stack.navigationBar.prefersLargeTitles,
+              stack.navigationBar.frame.height < 60, let page = stack.topViewController?.contentScrollView(for: .top) else { return }
+        page.setContentOffset(CGPoint(x: 0, y: -page.adjustedContentInset.top - 50), animated: true)
     }
 
     private func openLink() {

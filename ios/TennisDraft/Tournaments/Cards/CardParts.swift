@@ -175,6 +175,6 @@ struct CardPressStyle: ButtonStyle {
             .environment(\.cardPressed, pressed)
             .scaleEffect(pressed ? 0.97 : 1)
             .brightness(configuration.isPressed && reduceMotion ? -0.06 : 0)
-            .animation(.snappy(duration: 0.24, extraBounce: 0.12), value: configuration.isPressed)
+            .animation(.press, value: configuration.isPressed)
     }
 }

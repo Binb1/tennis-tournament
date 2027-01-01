@@ -5,6 +5,7 @@ struct TennisDraftApp: App {
     @State private var session = Session()
     @State private var themes = ThemeStore()
     @State private var blocked = BlockedPlayers()
+    @State private var daylight = Daylight()
     @AppStorage(WebLink.pendingKey) private var pendingLink: URL?
     @Environment(\.scenePhase) private var scenePhase
 
@@ -21,6 +22,8 @@ struct TennisDraftApp: App {
                 .environment(themes)
                 .environment(blocked)
                 .environment(\.theme, themes.current)
+                .environment(\.cardScheme, daylight.scheme)
+                .onAppear { daylight.follow() }
                 .tint(.white)
                 .font(.body)
                 .environment(\.lineSpacing, 2) // Archivo's lines are closer than the system's

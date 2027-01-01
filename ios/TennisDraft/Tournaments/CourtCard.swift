@@ -90,6 +90,7 @@ struct PickCourt: View {
     let settled: Int
     @Binding var sheet: TournamentSheet?
     @Binding var pickInView: Bool
+    let zoom: Namespace.ID
 
     var body: some View {
         let player = detail.pick(in: round), points = "+\(String(localized: .stakePts(n: String(detail.points(for: round)))))"
@@ -102,6 +103,7 @@ struct PickCourt: View {
             VStack(spacing: 0) {
                 if let player {
                     OpenRoundRow(store: store, round: round, player: player) { name(player) } action: { sheet = .round(round) }
+                        .growsInto(TournamentSheet.round(round), zoom)
                         .accessibilityLabel(Text(verbatim: [player.name, detail.matchLine(player, in: round)].compactMap { $0 }.joined(separator: ", ")))
                         .accessibilityHint(Text(.tournamentChange))
                 } else {
@@ -121,6 +123,7 @@ struct PickCourt: View {
             Statement(title: String(text[..<end]), text: text[end...].dropFirst().trimmingCharacters(in: .whitespaces))
             Button(.pickPlayer) { sheet = .round(round) }
                 .buttonStyle(.primary)
+                .growsInto(TournamentSheet.round(round), zoom)
         }
         // With its title: the floating button never covers the words it answers.
         .onScrollVisibilityChange(threshold: 0.2) { pickInView = $0 }

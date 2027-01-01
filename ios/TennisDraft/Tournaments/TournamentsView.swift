@@ -24,14 +24,10 @@ struct TournamentsView: View {
                 if let list {
                     content(list, now: context.date)
                 } else if error == nil {
-                    ForEach(0..<4, id: \.self) { _ in
-                        RoundedRectangle.card.fill(.white.opacity(0.1)).frame(height: 110).skeleton().onCourtRow()
-                    }
+                    LoadingView(cards: [2, 1, 1, 1])
                 }
             }
-            .animation(.arrive, value: list == nil)
         }
-        .environment(\.longPage, true)
         .pageTitle(.tournamentsTitle, large: true)
         .navigationDestination(for: Past.self) { _ in if let list { PastTournamentsView(list: list, zoom: zoom) } }
         .opensTournaments(userID: userID, zoom: zoom)
@@ -160,7 +156,6 @@ private struct PastTournamentsView: View {
                 }
             }
         }
-        .environment(\.longPage, true)
         .pageTitle(.tournamentsPast)
     }
 }

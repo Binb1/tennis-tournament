@@ -27,7 +27,6 @@ struct ProfileView: View {
             }
         }
         .animation(.arrive, value: store.list == nil)
-        .animation(.arrive, value: seasons.season == nil)
         .barTitle(profile.username)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
