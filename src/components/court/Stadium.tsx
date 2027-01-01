@@ -31,7 +31,7 @@ export const BACK = (LENGTH / 2 - SERVICE_FROM_NET) / LENGTH
 
 /**
  * The stadium of the current tournament, seen from above, with a crowd that does the wave (tap the stands to start one).
- * On a phone it takes the width of the window; on a wide screen the whole stadium fits between the header and the footer.
+ * Upright, it takes the width of the window; on a wide screen the whole stadium fits between the header and the footer.
  * `children` go on the court, in the singles area; `--s` there is the zoom of the court (1: 502 px long), to scale the text.
  */
 export function Stadium({ upright = false, children }: { upright?: boolean; children: ReactNode }) {
@@ -76,8 +76,7 @@ function useRoom(upright: boolean) {
     },
     () => {
       const width = document.documentElement.clientWidth
-      // An upright stadium is about twice as tall as wide: on a tablet it stops before it needs a long scroll.
-      return upright ? `${Math.min(width, Math.max(430, Math.min(640, Math.round((innerHeight - 100) * 0.47))))}` : `${width} ${innerHeight - AROUND}`
+      return upright ? `${width}` : `${width} ${innerHeight - AROUND}`
     },
   )
 }
@@ -134,11 +133,11 @@ function aroundCourt({ pit, tiers }: Stand, share: number): Stand {
   }
 }
 
-/** Singles court upright: it keeps a readable width, the stands take what is left. */
+/** Singles court upright: it keeps a readable width, the stands take what is left. On a phone they have fewer rows. */
 function uprightPlan(look: StadiumLook, room: string) {
-  const width = Number(room) - 2
-  const { pit, tiers } = lighter(look)
-  const w = Math.max(232, Math.round(width * 0.595))
+  const width = Number(room) - 6
+  const { pit, tiers } = width < 600 ? lighter(look) : look
+  const w = Math.max(232, Math.round(width * 0.62))
   const h = (w * LENGTH) / SINGLES
   const scale = (width - w - 2 * GAP) / 2 / depth(tiers, "l")
   // As rounded as the wide one, and enough room at both ends for the corners of the court.

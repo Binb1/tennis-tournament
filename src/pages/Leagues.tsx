@@ -1,13 +1,16 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent, type ReactNode } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { ChevronRight } from "lucide-react"
 
-import { AppShell, Box, ChalkButton, ErrorBox, Field, Loading, PageTitle, TintButton } from "@/components/court/AppShell"
+import { AppShell, Box, ChalkButton, Empty, ErrorBox, Field, Loading, Note, PageTitle, TintButton } from "@/components/court/AppShell"
 import { track } from "@/lib/analytics"
 import { useAuth } from "@/lib/auth"
 import { dbError, t } from "@/lib/i18n"
 import { fetchMyLeagues, MAX_LEAGUES, type League } from "@/lib/leagues"
 import { supabase } from "@/lib/supabase"
+import { cn } from "@/lib/utils"
+
+/** What the two buttons under the list open. */
+type Open = "create" | "join" | null
 
 /** My leagues (migration 0020): the list, then create one or join one with a code. */
 export default function Leagues() {
@@ -17,6 +20,7 @@ export default function Leagues() {
   const [leagues, setLeagues] = useState<League[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
+  const [open, setOpen] = useState<Open>(null)
 
   useEffect(() => {
     let active = true
@@ -31,50 +35,77 @@ export default function Leagues() {
 
   const full = (leagues?.length ?? 0) >= MAX_LEAGUES
 
+  const close = () => setOpen(null)
+  const button = (form: Open, text: string) => (
+    <TintButton onClick={() => setOpen(form)} className="w-full">
+      {text}
+    </TintButton>
+  )
+
   return (
-    <AppShell>
-      <PageTitle eyebrow={t("leagues.eyebrow")}>{t("leagues.title")}</PageTitle>
-      <p className="-mt-2 mb-6 text-sm text-chalk/85">{t("leagues.intro", { max: MAX_LEAGUES })}</p>
+    <AppShell wide="page">
+      <PageTitle>{t("leagues.title")}</PageTitle>
 
       {error && <ErrorBox message={error} onRetry={() => setReload((n) => n + 1)} />}
       {!leagues && !error && <Loading />}
 
-      {leagues && leagues.length === 0 && (
-        <p className="mb-6 rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("leagues.none")}</p>
-      )}
+      {leagues && (
+        <>
+          {leagues.length === 0 ? (
+            <Empty>{t("leagues.none")}</Empty>
+          ) : (
+            <ul className={cn("grid gap-4", leagues.length > 1 && "lg:grid-cols-2", leagues.length > 2 && "lg:grid-cols-3")}>
+              {leagues.map((l) => (
+                <li key={l.id}>
+                  <Link to={`/ligues/${l.id}`} className="card press flex h-full flex-col justify-center px-4 py-5 lg:min-h-36 lg:px-6">
+                    <span className="type-name [overflow-wrap:anywhere] lg:[--size:2rem]">{l.name}</span>
+                    <span className="type-text mt-1.5 text-chalk/85">
+                      {t("leagues.members", { count: l.league_members.length })}
+                      {l.owner_id === uid && ` · ${t("leagues.owner")}`}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
 
-      {leagues && leagues.length > 0 && (
-        <ul className="mb-8 space-y-3">
-          {leagues.map((l) => (
-            <li key={l.id}>
-              <Link to={`/ligues/${l.id}`} className="flex min-h-16 items-center gap-3 rounded-lg border-2 border-chalk/90 px-4 py-3 hover:bg-chalk/10">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-xl leading-tight">{l.name}</span>
-                  <span className="text-xs text-chalk/80">
-                    {t("leagues.members", { count: l.league_members.length })}
-                    {l.owner_id === uid && ` · ${t("leagues.owner")}`}
-                  </span>
-                </span>
-                <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {leagues && full && <p className="rounded-r-lg border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">{t("leagues.full", { max: MAX_LEAGUES })}</p>}
-
-      {leagues && !full && (
-        <div className="space-y-6">
-          <JoinForm onJoined={(id) => navigate(`/ligues/${id}`)} />
-          <CreateForm onCreated={(id) => navigate(`/ligues/${id}`)} />
-        </div>
+          <div className="mt-6">
+            {full ? (
+              <Note>{t("leagues.full", { max: MAX_LEAGUES })}</Note>
+            ) : (
+              <div className="grid items-start gap-3 lg:grid-cols-2 lg:gap-4">
+                {open === "create" ? <CreateForm onCancel={close} onCreated={(id) => navigate(`/ligues/${id}`)} /> : button("create", t("leagues.createTitle"))}
+                {open === "join" ? <JoinForm onCancel={close} onJoined={(id) => navigate(`/ligues/${id}`)} /> : button("join", t("leagues.joinTitle"))}
+              </div>
+            )}
+          </div>
+          <p className="type-text mt-6 max-w-[40rem] text-chalk/85">{t("leagues.intro", { max: MAX_LEAGUES })}</p>
+        </>
       )}
     </AppShell>
   )
 }
 
-function JoinForm({ onJoined }: { onJoined: (id: string) => void }) {
+/** A form in its card: the field, then go or give up. */
+function FormCard({ title, error, onSubmit, onCancel, go, children }: { title: string; error: string | null; onSubmit: (e: FormEvent) => void; onCancel: () => void; go: ReactNode; children: ReactNode }) {
+  return (
+    <Box className="animate-arrive p-4 lg:p-6">
+      <h2 className="type-head mb-4">{title}</h2>
+      <form onSubmit={onSubmit} className="space-y-4">
+        {children}
+        {error && <ErrorBox message={error} />}
+        <div className="grid grid-cols-2 gap-3">
+          <TintButton type="button" onClick={onCancel} className="px-3">
+            {t("leagues.cancel")}
+          </TintButton>
+          {go}
+        </div>
+      </form>
+    </Box>
+  )
+}
+
+function JoinForm({ onCancel, onJoined }: { onCancel: () => void; onJoined: (id: string) => void }) {
   const [code, setCode] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -91,30 +122,34 @@ function JoinForm({ onJoined }: { onJoined: (id: string) => void }) {
   }
 
   return (
-    <Box className="px-4 py-4">
-      <h2 className="micro-label mb-4">{t("leagues.joinTitle")}</h2>
-      <form onSubmit={submit} className="space-y-3">
-        <Field
-          label={t("leagues.codeLabel")}
-          hint={t("leagues.codeHint")}
-          value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          className="font-num text-xl tracking-[0.3em] uppercase"
-          placeholder="ABC234"
-        />
-        {error && <ErrorBox message={error} />}
-        <TintButton type="submit" disabled={busy || code.length !== 6} className="w-full">
+    <FormCard
+      title={t("leagues.joinTitle")}
+      error={error}
+      onSubmit={submit}
+      onCancel={onCancel}
+      go={
+        <ChalkButton type="submit" disabled={busy || code.length !== 6} className="px-3">
           {busy ? t("leagues.joining") : t("leagues.join")}
-        </TintButton>
-      </form>
-    </Box>
+        </ChalkButton>
+      }
+    >
+      <Field
+        autoFocus
+        label={t("leagues.codeLabel")}
+        hint={t("leagues.codeHint")}
+        value={code}
+        onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+        className="font-num text-xl tracking-[0.3em] uppercase"
+        placeholder="ABC234"
+      />
+    </FormCard>
   )
 }
 
-function CreateForm({ onCreated }: { onCreated: (id: string) => void }) {
+function CreateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated: (id: string) => void }) {
   const [name, setName] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -131,22 +166,26 @@ function CreateForm({ onCreated }: { onCreated: (id: string) => void }) {
   }
 
   return (
-    <Box className="px-4 py-4">
-      <h2 className="micro-label mb-4">{t("leagues.createTitle")}</h2>
-      <form onSubmit={submit} className="space-y-3">
-        <Field
-          label={t("leagues.nameLabel")}
-          placeholder={t("leagues.namePlaceholder")}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={40}
-          required
-        />
-        {error && <ErrorBox message={error} />}
-        <ChalkButton type="submit" disabled={busy || name.trim().length < 2} className="w-full">
+    <FormCard
+      title={t("leagues.createTitle")}
+      error={error}
+      onSubmit={submit}
+      onCancel={onCancel}
+      go={
+        <ChalkButton type="submit" disabled={busy || name.trim().length < 2} className="px-3">
           {busy ? t("leagues.creating") : t("leagues.create")}
         </ChalkButton>
-      </form>
-    </Box>
+      }
+    >
+      <Field
+        autoFocus
+        label={t("leagues.nameLabel")}
+        placeholder={t("leagues.namePlaceholder")}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        maxLength={40}
+        required
+      />
+    </FormCard>
   )
 }

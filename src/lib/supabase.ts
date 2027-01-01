@@ -135,6 +135,15 @@ export async function fetchAll<T>(
   }
 }
 
+/**
+ * Withdrawn: once the draw of a tournament is out, a player in no match of it (replaced by a lucky loser) is out before
+ * round 1, as in entry_status (migration 0018).
+ */
+export function withdrawnOf(playerIds: string[], matches: { player1_id: string | null; player2_id: string | null }[]): string[] {
+  const inDraw = new Set(matches.flatMap((m) => [m.player1_id, m.player2_id]))
+  return matches.length ? playerIds.filter((id) => !inDraw.has(id)) : []
+}
+
 /** Winning entry ids of finished tournaments: the entries still alive after the final (migration 0017). */
 export async function fetchWinners(tournamentIds: string[]): Promise<Set<string>> {
   if (!tournamentIds.length) return new Set()
@@ -152,8 +161,8 @@ export type LastPick = {
   /** The player's 3-letter country code (his flag). */
   country: string | null
   result: "won" | "lost" | null
-  /** Every round with a pick, queued ones included. */
-  picked: string[]
+  /** The player of every round with a pick (by round id), queued ones included; not the queued ones already out: to pick again. */
+  picked: Record<string, string>
 }
 
 /**
@@ -164,10 +173,10 @@ export type LastPick = {
 export async function fetchLastPicks(entries: EntryStatus[]): Promise<Record<string, LastPick>> {
   if (!entries.length) return {}
   const outAt = new Map(entries.map((e) => [e.entry_id, e.eliminated_round ?? Infinity]))
-  type Row = Pick & { players: { name: string; country: string | null } | null; rounds: { idx: number; name: string; locks_at: string } | null }
+  type Row = Pick & { players: { name: string; country: string | null; tournament_id: string } | null; rounds: { idx: number; name: string; locks_at: string } | null }
   const p = await supabase
     .from("picks")
-    .select("entry_id, round_id, player_id, players(name, country), rounds(idx, name, locks_at)")
+    .select("entry_id, round_id, player_id, players(name, country, tournament_id), rounds(idx, name, locks_at)")
     .in("entry_id", [...outAt.keys()])
   if (p.error) throw new Error(p.error.message)
   const now = Date.now()
@@ -175,22 +184,34 @@ export async function fetchLastPicks(entries: EntryStatus[]): Promise<Record<str
   const idx = (x: Row) => x.rounds?.idx ?? 0
   const better = (a: Row, b: Row) => (locked(a) !== locked(b) ? locked(a) : locked(a) ? idx(a) > idx(b) : idx(a) < idx(b))
   const last: Record<string, Row> = {}
-  const picked: Record<string, string[]> = {}
-  for (const row of p.data as unknown as Row[]) {
-    if (idx(row) > outAt.get(row.entry_id)!) continue
-    ;(picked[row.entry_id] ??= []).push(row.round_id)
+  const all = (p.data as unknown as Row[]).filter((row) => idx(row) <= outAt.get(row.entry_id)!)
+  for (const row of all) {
     const cur = last[row.entry_id]
     if (!cur || better(row, cur)) last[row.entry_id] = row
   }
   const rows = Object.values(last)
   if (!rows.length) return {}
-  const r = await supabase
-    .from("player_results")
-    .select("player_id, round_id, result")
-    .in("round_id", rows.map((x) => x.round_id))
-    .in("player_id", rows.map((x) => x.player_id))
+  const queued = all.filter((x) => !locked(x))
+  const draws = [...new Set(queued.map((x) => x.players?.tournament_id))]
+  const [r, m] = await Promise.all([
+    supabase
+      .from("player_results")
+      .select("player_id, round_id, result")
+      .or(`round_id.in.(${rows.map((x) => x.round_id)}),result.eq.lost`)
+      .in("player_id", [...rows, ...queued].map((x) => x.player_id)),
+    draws.length ? fetchAll<Match>((a, b) => supabase.from("matches").select("*").in("tournament_id", draws).order("id").range(a, b)) : [],
+  ])
   if (r.error) throw new Error(r.error.message)
-  const result = new Map((r.data as PlayerResult[]).map((x) => [`${x.player_id}:${x.round_id}`, x.result]))
+  const results = r.data as PlayerResult[]
+  const result = new Map(results.map((x) => [`${x.player_id}:${x.round_id}`, x.result]))
+  // The same rule as `stale` on the page of the tournament.
+  const lost = new Set(results.filter((x) => x.result === "lost").map((x) => x.player_id))
+  for (const id of draws) {
+    const players = queued.filter((x) => x.players?.tournament_id === id).map((x) => x.player_id)
+    for (const player of withdrawnOf(players, m.filter((x) => x.tournament_id === id))) lost.add(player)
+  }
+  const picked: Record<string, Record<string, string>> = {}
+  for (const x of all) if (locked(x) || !lost.has(x.player_id)) (picked[x.entry_id] ??= {})[x.round_id] = x.players?.name ?? "?"
   return Object.fromEntries(
     rows.map((x) => [
       x.entry_id,
@@ -201,7 +222,7 @@ export async function fetchLastPicks(entries: EntryStatus[]): Promise<Record<str
         player: x.players?.name ?? "?",
         country: x.players?.country ?? null,
         result: result.get(`${x.player_id}:${x.round_id}`) ?? null,
-        picked: picked[x.entry_id],
+        picked: picked[x.entry_id] ?? {},
       },
     ]),
   )
@@ -249,25 +270,6 @@ export function groupTournaments<T extends WithDraw>(rows: T[], drafts = false):
       return { key: g.key, title: g.title, list: g.latestFirst ? list : list.reverse() }
     })
     .filter((g) => g.list.length > 0)
-}
-
-/**
- * The players' list by month of start, the season in calendar order (soonest first within a month). `current`: the
- * month we're in. No start date goes last.
- */
-export function groupByMonth<T extends Tournament>(rows: T[], now = new Date()): { key: string; title: string; current: boolean; list: T[] }[] {
-  const monthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
-  const sorted = [...rows].sort((a, b) => (a.starts_at ?? "9999").localeCompare(b.starts_at ?? "9999"))
-  const groups = new Map<string, T[]>()
-  for (const x of sorted) {
-    const key = x.starts_at ? monthKey(new Date(x.starts_at)) : "tbd"
-    groups.set(key, [...(groups.get(key) ?? []), x])
-  }
-  return [...groups].map(([key, list]) => {
-    const month = new Date(list[0].starts_at ?? 0).toLocaleString(locale(), { month: "long", year: "numeric" })
-    const title = key === "tbd" ? t("common.dateTbd") : month.charAt(0).toUpperCase() + month.slice(1)
-    return { key, title, current: key === monthKey(now), list }
-  })
 }
 
 /** Registration without an imported draw is shown as "upcoming", not "open". */

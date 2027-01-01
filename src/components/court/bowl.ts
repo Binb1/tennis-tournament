@@ -18,15 +18,15 @@ type Wall = {
   round: boolean
 }
 
-/** `person`: 0 to 6, index in the crowd's colours (see PEOPLE). `ux`/`uy`: away from the centre. `turn`: 0 to 1 around the bowl. */
-export type Seat = { x: number; y: number; r: number; person: number; ux: number; uy: number; turn: number; luck: number }
+/** `o`: how far from the pit. `person`: 0 to 6, index in the crowd's colours (see PEOPLE). `ux`/`uy`: away from the centre. `turn`: 0 to 1 around the bowl. */
+export type Seat = { x: number; y: number; o: number; r: number; person: number; ux: number; uy: number; turn: number; luck: number }
 
 /** Share of each kind of people: cream, ink, the three shirts of the tournament, pale grey, yellow. */
 const PEOPLE = [0.5, 0.13, 0.12, 0.08, 0.06, 0.07, 0.04]
 
-const ROW = 8.8
+export const ROW = 8.8
 const SEAT = 7.4
-const DOT = 6.3
+export const DOT = 6.3
 export const STAIR = 7
 export const RIM = 18
 /** Thickness of the courtside wall, then the first row. */
@@ -51,7 +51,7 @@ export function lighter({ pit, tiers }: Stand): Stand {
 }
 
 /** Each tier with the distances from the pit where it starts (its walkway), has its first row, and ends. */
-function levels(tiers: Tier[]) {
+export function levels(tiers: Tier[]) {
   let at = FIRST_ROW
   return tiers.map((tier) => {
     const walkway = at
@@ -153,6 +153,8 @@ export function bowl({ pit, tiers }: Stand) {
   const random = seeded(4)
   const seats: Seat[] = []
   const bounds = { left: 0, right: 0, top: 0, bottom: 0 }
+  /** The points of its outer edge. */
+  const edge: Point[] = []
 
   const drawn = levels(tiers).map((level, i) => {
     const { walkway, first, end } = level
@@ -160,6 +162,7 @@ export function bowl({ pit, tiers }: Stand) {
     const from = i ? first - 3 : first - 4 // the seats' floor starts just before the first row
     const areas = (a: number, b: number, grow = 0) => (grow ? runsOf(walls, level, grow) : runs).map((run) => area(run, a - grow, b + grow)).join("")
     for (const [x, y] of runsOf(walls, level, RIM).flatMap((run) => line(run, end + RIM))) {
+      edge.push([x, y])
       bounds.left = Math.min(bounds.left, x)
       bounds.right = Math.max(bounds.right, x)
       bounds.top = Math.min(bounds.top, y)
@@ -207,6 +210,7 @@ export function bowl({ pit, tiers }: Stand) {
         seats.push({
           x,
           y,
+          o,
           r: (DOT / 2) * [0.92, 1, 1.06][Math.floor(random() * 3)],
           person: pick(random()),
           ux: x / far,
@@ -218,7 +222,7 @@ export function bowl({ pit, tiers }: Stand) {
     }
   }
 
-  return { bounds, tiers: drawn, seats, boards: walls.map(boardsOf).join(""), outline: (o: number) => `${path(line(whole, o))}Z` }
+  return { bounds, edge, tiers: drawn, seats, boards: walls.map(boardsOf).join(""), outline: (o: number) => `${path(line(whole, o))}Z` }
 }
 
 /** The advertising boards of a wall: dashes that never go over a corner. */

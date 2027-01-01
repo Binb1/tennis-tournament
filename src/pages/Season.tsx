@@ -1,16 +1,20 @@
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 
-import { AppShell, Box, ChipButton, ErrorBox, FindMe, Loading, ME_ROW, PageTitle, SearchInput } from "@/components/court/AppShell"
+import { AppShell, Empty, ErrorBox, FindMe, Loading, PageTitle, SearchInput, TextTabs } from "@/components/court/AppShell"
 import { LeagueScope, useLeagueScope } from "@/components/court/LeagueScope"
+import { Figure, MyFigures, RankRow } from "@/components/court/Ranking"
 import { ClimbArrow, PixelPodium } from "@/components/pixel/Animations"
+import { widthOf } from "@/components/season/season"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
-import { fetchLastReset, fetchSeasons, isPreSeason, rankSeason, rankSuffix, seasonsOf, type Seasons, type SeasonRow } from "@/lib/season"
+import { fetchLastReset, fetchSeasons, isPreSeason, rankSeason, seasonsOf, type Seasons, type SeasonRow } from "@/lib/season"
 import { readSeen, writeSeen } from "@/lib/seen"
 import { displayName, formatDate } from "@/lib/supabase"
+import { formatLeft, useNow } from "@/lib/time"
 import { cn } from "@/lib/utils"
 
+/** Every player's points of the year, my place first. */
 export default function Season() {
   const { session } = useAuth()
   const uid = session?.user.id
@@ -51,7 +55,7 @@ export default function Season() {
   const members = scope.members
   const ranked = rankSeason((rows ?? []).filter((r) => r.season === season && (!members || members.has(r.user_id))))
   const me = ranked.find((r) => r.user_id === uid)
-  // Before the first tournament everyone signed up is listed at 0: no ranks, podium or climb yet.
+  // Before the first tournament everyone signed up is listed at 0: no ranks or climb yet, but the time left.
   const preSeason = isPreSeason(rows ?? [], season)
   // The climb arrow compares overall ranks only: a league rank is another ladder.
   const climb = me && !members && !preSeason && prevRanks[season] > me.rank ? prevRanks[season] - me.rank : 0
@@ -68,133 +72,120 @@ export default function Season() {
   }, [season, myRank])
   const needle = q.trim().toLowerCase()
   const shown = needle ? ranked.filter((r) => displayName(r).toLowerCase().includes(needle)) : ranked
+  const now = useNow(30_000)
+  const opensAt = rows && preSeason && latest?.season === season && ranked.length > 0 ? latest.opensAt : null
+  const left = opensAt && Date.parse(opensAt) > now ? formatLeft(Date.parse(opensAt) - now, false) : null
+  const figures = !!me && !preSeason
+  const detailOf = (r: SeasonRow) =>
+    preSeason
+      ? undefined
+      : [
+          t("season.roundsWon", { count: r.rounds_won }),
+          t("season.tournaments", { count: r.tournaments_played }),
+          r.tournaments_won > 0 && t("season.titles", { count: r.tournaments_won }),
+        ]
+          .filter((part) => part !== false)
+          // On a narrow screen the line breaks after a dot, never inside "7 tournaments".
+          .map((part) => part.replace(/ /g, "\u00a0"))
+          .join("\u00a0· ")
 
   return (
-    <AppShell>
-      <PageTitle eyebrow={scope.league?.name ?? t("season.eyebrow")}>{t("season.title", { year: season })}</PageTitle>
-      <p className="-mt-2 mb-6 text-sm text-chalk/85">
-        {t("season.intro")}{" "}
-        <Link to="/points" className="underline underline-offset-4">
-          {t("season.howToScore")}
-        </Link>
-      </p>
-      {rows && preSeason && latest?.season === season && ranked.length > 0 && (
-        <p className="-mt-3 mb-6 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
-          {t("season.startsOn", { year: season, date: formatDate(latest.opensAt) })}
-        </p>
-      )}
-      {resetAt && new Date(resetAt).getFullYear() === season && (
-        <p className="-mt-3 mb-6 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-4 py-3 text-sm">
-          {t("season.resetNote", { date: formatDate(resetAt) })}
-        </p>
-      )}
+    <AppShell wide="page">
+      <div className="lg:grid lg:grid-cols-[23.5rem_minmax(0,1fr)] lg:items-start lg:gap-12">
+        <div className="mb-6 lg:sticky lg:top-8">
+          {/* On a phone my place and the years say it all. */}
+          <div className={cn((figures || left) && seasons.length > 1 && "max-lg:sr-only")}>
+            <PageTitle eyebrow={scope.league?.name ?? t("season.eyebrow")}>{t("season.title", { year: season })}</PageTitle>
+          </div>
+          {error && <ErrorBox message={error} onRetry={() => setReload((n) => n + 1)} />}
+          {!rows && !error && <Loading />}
 
-      <LeagueScope scope={scope} className="mb-4" />
-
-      {seasons.length > 1 && (
-        <div className="mb-6 flex flex-wrap gap-2">
-          {seasons.map((s) => (
-            <ChipButton key={s} aria-pressed={s === season} onClick={() => setChosen(s)}>
-              {s}
-            </ChipButton>
-          ))}
-        </div>
-      )}
-
-      {error && <ErrorBox message={error} onRetry={() => setReload((n) => n + 1)} />}
-      {!rows && !error && <Loading />}
-
-      {rows && me && (
-        <Box className="mb-6 flex items-end justify-between gap-4 px-4 py-4">
-          <div>
-            <span className="micro-label">{t("season.myRank")}</span>
-            <p className="mt-1 font-display text-4xl leading-none tabular-nums">
-              {preSeason ? "–" : me.rank}
-              {!preSeason && <span className="text-xl">{rankSuffix(me.rank)}</span>}
-              {!preSeason && me.tied && <span className="ml-2 align-middle text-sm font-sans">{t("season.tied")}</span>}
+          {figures && (
+            <div className="py-4 lg:pt-2">
+              <MyFigures me={me} players={ranked.length} />
               {climb > 0 && (
-                <span className="ml-2 inline-flex items-center gap-1 align-middle font-sans text-sm font-bold">
+                <p className="capsule mx-auto mt-3 flex">
                   <ClimbArrow />+{climb}
-                </span>
+                </p>
               )}
-            </p>
-            <p className="mt-1 text-sm text-chalk/85">{t("season.outOf", { count: ranked.length })}</p>
-          </div>
-          <div className="text-right">
-            <p className="font-display text-4xl leading-none tabular-nums">{me.points}</p>
-            <p className="mt-1 text-sm text-chalk/85">{t("season.points")}</p>
-          </div>
-        </Box>
-      )}
+            </div>
+          )}
+          {left && (
+            <div className="type-text flex py-4 lg:pt-2">
+              <Figure size="5rem" chars={widthOf(left) / widthOf("0")} value={left} label={t("season.startsOn", { year: season, date: formatDate(opensAt) })} />
+            </div>
+          )}
 
-      {rows && ranked.length === 0 && (
-        <p className="rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">
-          {t("season.noPoints")}{" "}
-          <Link to="/tournois" className="text-action">
-            {t("season.seeTournaments")}
-          </Link>
-        </p>
-      )}
-
-      {ranked.length >= 3 && !preSeason && (
-        <Box className="mb-6 px-4 pt-4 pb-3">
-          <PixelPodium
-            names={[displayName(ranked[0]), displayName(ranked[1]), displayName(ranked[2])]}
-            ranks={[ranked[0].rank, ranked[1].rank, ranked[2].rank]}
-          />
-        </Box>
-      )}
-
-      {ranked.length > 0 && (
-        <div className="mb-3 flex gap-2">
-          <div className="flex-1">
-            <SearchInput value={q} onChange={setQ} placeholder={t("season.search")} />
-          </div>
-          {me && <FindMe onFind={() => setQ("")} />}
-        </div>
-      )}
-
-      {ranked.length > 0 && shown.length === 0 && (
-        <p className="rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("season.noneFound")}</p>
-      )}
-
-      {shown.length > 0 && (
-        <ol className="overflow-clip rounded-lg border-2 border-chalk/90">
-          {shown.map((r) => {
-            const mine = r.user_id === uid
-            // Climbing: my row slides up from where it was (rows are ~66 px), over the others.
-            const rising = mine && climb > 0 && !needle
-            return (
-              <li
-                key={r.user_id}
-                id={mine ? ME_ROW : undefined}
-                className={cn(
-                  "flex scroll-mt-24 items-center gap-3 border-t-2 border-chalk/50 px-3 py-3 first:border-t-0",
-                  mine && "shadow-[inset_4px_0_0_var(--color-chalk)]",
-                  mine && (rising ? "px-climb relative z-10 bg-brick" : "bg-brick/35"),
+          {rows && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-x-5">
+                {seasons.length > 1 && (
+                  <TextTabs label={t("tournaments.season")} value={String(season)} onChange={(s) => setChosen(Number(s))} options={seasons.map((s) => [String(s), String(s)])} />
                 )}
-                style={rising ? ({ "--from": `${Math.min(climb, 6) * 66}px` } as CSSProperties) : undefined}
-              >
-                <span className="w-7 shrink-0 text-sm font-bold tabular-nums">{preSeason ? "–" : r.rank}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">
-                    {displayName(r)}
-                    {mine && <span className="ml-1.5 text-xs">{t("season.me")}</span>}
-                  </p>
-                  <p className="text-xs text-chalk/80">
-                    {t("season.roundsWon", { count: r.rounds_won })} · {t("season.tournaments", { count: r.tournaments_played })}
-                    {r.tournaments_won > 0 && ` · ${t("season.titles", { count: r.tournaments_won })}`}
-                  </p>
+                {/* Small beside the years. */}
+                <LeagueScope scope={scope} className="min-h-11 max-w-[62%] text-[15px]" />
+              </div>
+              <div className="type-text mt-3 space-y-2 text-chalk/85">
+                {opensAt && !left && <p>{t("season.startsOn", { year: season, date: formatDate(opensAt) })}</p>}
+                {resetAt && new Date(resetAt).getFullYear() === season && <p>{t("season.resetNote", { date: formatDate(resetAt) })}</p>}
+                <p className="max-lg:hidden">{t("season.intro")}</p>
+              </div>
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <Link to="/points" className="btn px-3">
+                  {t("points.title")}
+                </Link>
+                <Link to="/regles" className="btn px-3">
+                  {t("points.rules")}
+                </Link>
+              </div>
+            </>
+          )}
+        </div>
+
+        {rows && (
+          <div className="min-w-0">
+            {ranked.length >= 3 && !preSeason && (
+              <PixelPodium
+                className="mx-auto mb-6 max-w-[30rem]"
+                names={[displayName(ranked[0]), displayName(ranked[1]), displayName(ranked[2])]}
+                ranks={[ranked[0].rank, ranked[1].rank, ranked[2].rank]}
+              />
+            )}
+            {ranked.length === 0 ? (
+              <Empty>
+                {t("season.noPoints")}{" "}
+                <Link to="/tournois" className="text-action">
+                  {t("season.seeTournaments")}
+                </Link>
+              </Empty>
+            ) : (
+              <div className="mb-6 flex flex-wrap gap-3 max-[359px]:*:grow">
+                <div className="min-w-52 flex-1">
+                  <SearchInput value={q} onChange={setQ} placeholder={t("season.search")} />
                 </div>
-                <span className="shrink-0 text-right">
-                  <span className="font-display text-2xl tabular-nums">{r.points}</span>
-                  <span className="ml-1 text-xs text-chalk/80">{t("season.pts")}</span>
-                </span>
-              </li>
-            )
-          })}
-        </ol>
-      )}
+                {me && <FindMe onFind={() => setQ("")} />}
+              </div>
+            )}
+            {ranked.length > 0 && shown.length === 0 && <Empty>{t("season.noneFound")}</Empty>}
+            {shown.length > 0 && (
+              <ol className="card hairlines overflow-clip">
+                {shown.map((r) => (
+                  <RankRow
+                    key={r.user_id}
+                    rank={preSeason ? undefined : r.rank}
+                    digits={String(ranked[ranked.length - 1].rank).length}
+                    name={displayName(r)}
+                    detail={detailOf(r)}
+                    points={preSeason ? undefined : r.points}
+                    mine={r.user_id === uid}
+                    climb={r.user_id === uid && !needle ? climb : 0}
+                  />
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
+      </div>
     </AppShell>
   )
 }

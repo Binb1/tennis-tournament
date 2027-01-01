@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
+import { ChevronDown } from "lucide-react"
 
-import { ChipButton } from "@/components/court/AppShell"
 import { t } from "@/lib/i18n"
 import { fetchMyLeagues, memberIds, type League } from "@/lib/leagues"
 import { readSeen, writeSeen } from "@/lib/seen"
@@ -37,17 +37,25 @@ export function useLeagueScope() {
   return { leagues, league, members, choose }
 }
 
-/** Chips: "Everyone", then my leagues. Nothing when I'm in no league. */
+/** "Everyone", or one of my leagues, in a quiet pill. Nothing when I'm in no league. */
 export function LeagueScope({ scope, className }: { scope: ReturnType<typeof useLeagueScope>; className?: string }) {
   if (scope.leagues.length === 0) return null
-  const options: [string | null, string][] = [[null, t("leagues.scopeAll")], ...scope.leagues.map((l): [string, string] => [l.id, l.name])]
   return (
-    <div role="radiogroup" aria-label={t("leagues.scopeLabel")} className={cn("flex flex-wrap gap-2", className)}>
-      {options.map(([id, label]) => (
-        <ChipButton key={id ?? "all"} role="radio" aria-checked={(scope.league?.id ?? null) === id} onClick={() => scope.choose(id)} className="max-w-full">
-          <span className="truncate">{label}</span>
-        </ChipButton>
-      ))}
-    </div>
+    <span className={cn("btn w-fit max-w-full min-w-0 p-0 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-chalk", className)}>
+      <select
+        aria-label={t("leagues.scopeLabel")}
+        value={scope.league?.id ?? ""}
+        onChange={(e) => scope.choose(e.target.value || null)}
+        className="min-h-[inherit] w-full min-w-0 cursor-pointer appearance-none truncate rounded-[inherit] pr-7 pl-3 text-center text-[0.9375rem] min-[390px]:pr-9 min-[390px]:pl-4 min-[390px]:text-base outline-none *:text-ink"
+      >
+        <option value="">{t("leagues.scopeAll")}</option>
+        {scope.leagues.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+      <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 size-4" />
+    </span>
   )
 }

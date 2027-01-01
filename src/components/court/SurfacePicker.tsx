@@ -24,18 +24,18 @@ export function SurfacePicker({ className, onPick }: { className?: string; onPic
         role="radio"
         aria-checked={current === "dynamic"}
         onClick={() => pick("dynamic")}
-        className="group flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-chalk/10"
+        className="group flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-white/10"
       >
         <Swatch id={dynamic} on={current === "dynamic"} />
         <span className="min-w-0">
-          <span className={cn("block text-[13px] font-bold tracking-[0.04em] [font-stretch:85%]", current === "dynamic" ? "text-chalk" : "text-chalk/80")}>
+          <span className={cn("block text-sm", current === "dynamic" ? "font-bold" : "font-medium")}>
             {t("theme.dynamic")} · {themeLabel(dynamic)}
           </span>
-          <span className="block text-[11px] leading-snug text-chalk/70">{t("theme.dynamicHint")}</span>
+          <span className="block text-[14px] leading-snug text-chalk-dim">{t("theme.dynamicHint")}</span>
         </span>
       </button>
       <div role="group" aria-label={t("theme.groupSlam")}>
-        <span className="micro-label px-1 pb-1 text-[10px] tracking-[0.2em]">{t("theme.groupSlam")}</span>
+        <span className="micro-label px-2 pb-1">{t("theme.groupSlam")}</span>
         <div className="grid grid-cols-4 gap-1">
           {SLAMS.map(({ id }) => {
             const on = id === current
@@ -47,10 +47,10 @@ export function SurfacePicker({ className, onPick }: { className?: string; onPic
                 aria-checked={on}
                 title={themeLabel(id)}
                 onClick={() => pick(id)}
-                className="group flex min-w-0 flex-col items-center gap-1.5 rounded-md px-0.5 py-2 text-center hover:bg-chalk/10"
+                className="group flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-2 text-center hover:bg-white/10"
               >
                 <Swatch id={id} on={on} />
-                <span className={cn("text-[11px] leading-tight font-bold tracking-[0.04em] [font-stretch:85%]", on ? "text-chalk" : "text-chalk/80")}>
+                <span className={cn("text-[14px] leading-tight", on ? "font-bold" : "font-medium")}>
                   {themeLabel(id)}
                 </span>
               </button>
@@ -66,11 +66,11 @@ function Swatch({ id, on }: { id: ThemeId; on: boolean }) {
   return (
     <span
       className={cn(
-        "block shrink-0 rounded-[2px] outline outline-offset-2 transition-[outline-color]",
+        "block shrink-0 rounded-[4px] outline outline-offset-2 transition-[outline-color]",
         on ? "outline-2 outline-chalk" : "outline-1 outline-chalk/40 group-hover:outline-chalk/80",
       )}
     >
-      <MiniCourt id={id} />
+      <MiniCourt {...colorsOf(id)} className="h-[30px] w-[52px]" />
     </span>
   )
 }
@@ -117,34 +117,43 @@ export function SurfaceMenu() {
         onClick={() => setOpen((o) => !o)}
         className="btn btn-sm"
       >
-        <MiniCourt id={current} small className="md:h-6 md:w-[42px]" />
+        <MiniCourt {...colorsOf(current)} className="h-[20px] w-[35px] md:h-6 md:w-[42px]" />
         <ChevronDown className="size-4 max-[480px]:hidden" aria-hidden="true" />
       </button>
       {open && (
         <div
           // Focusable, so a click on a swatch that doesn't take focus (Safari) keeps focus inside instead of closing.
           tabIndex={-1}
-          className="wall absolute top-full right-0 z-50 mt-2 max-h-[calc(100svh-5rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-lg p-2 outline outline-1 outline-chalk/25"
+          className="absolute top-full right-0 z-50 mt-2 w-[min(20rem,calc(100vw-2rem))]"
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false)
           }}
         >
-          <SurfacePicker onPick={close} />
+          <SurfacePicker onPick={close} className="card max-h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain p-3" />
         </div>
       )}
     </div>
   )
 }
 
-/** A landscape doubles court, drawn to scale (36 × 18 m, with a 3 m run-off). */
-export function MiniCourt({ id, small = false, className }: { id: ThemeId; small?: boolean; className?: string }) {
-  const { court, outer, line, stripe } = THEMES.find((x) => x.id === id)!
+const colorsOf = (id: ThemeId) => THEMES.find((x) => x.id === id)!
+
+/** A landscape doubles court, drawn to scale (36 × 18 m, with a 3 m run-off). `tiny`: for 29 × 17 px, with few lines, each on whole pixels. */
+export function MiniCourt({ court, outer, stripe, tiny = false, className }: { court: string; outer: string; stripe?: string; tiny?: boolean; className?: string }) {
+  if (tiny)
+    return (
+      <svg viewBox="0 0 29 17" aria-hidden="true" className={cn("block h-[17px] w-[29px] shrink-0 rounded-[3px]", className)}>
+        <rect width="29" height="17" fill={outer} />
+        <path d="M2.5 2.5h24v12h-24zM8.5 2.5v12M20.5 2.5v12M8.5 8.5h12" fill={court} stroke="#fff" />
+        <path d="M14.5 1v15" stroke="#10100c" />
+      </svg>
+    )
   return (
-    <svg viewBox="0 0 42 24" aria-hidden="true" className={cn("block", small ? "h-[20px] w-[35px]" : "h-[30px] w-[52px]", className)}>
+    <svg viewBox="0 0 42 24" aria-hidden="true" className={cn("block shrink-0", className)}>
       <rect width="42" height="24" fill={outer} />
       <rect x="3" y="3" width="36" height="18" fill={court} />
       {stripe && [7, 15, 23, 31].map((x) => <rect key={x} x={x} y="0" width="4" height="24" fill={stripe} />)}
-      <g fill="none" stroke={line} strokeWidth="0.8">
+      <g fill="none" stroke="#fff" strokeWidth="0.8">
         <rect x="3" y="3" width="36" height="18" />
         <path d="M3 5.3h36M3 18.7h36M11.4 5.3v13.4M30.6 5.3v13.4M11.4 12h19.2" />
       </g>

@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { ArrowLeft, Copy, Pencil, Share2, X } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
 
-import { AppShell, Box, ChalkButton, ErrorBox, Field, Loading, PageTitle, TintButton } from "@/components/court/AppShell"
+import { AppShell, Box, CenteredTitle, ChalkButton, Empty, ErrorBox, Field, Loading, TintButton } from "@/components/court/AppShell"
+import { MyFigures, RankRow } from "@/components/court/Ranking"
+import { Block } from "@/components/season/Parts"
 import { useAuth } from "@/lib/auth"
 import { dbError, locale, t } from "@/lib/i18n"
 import { fetchMyLeagues, inviteUrl, memberIds, type League } from "@/lib/leagues"
@@ -52,7 +54,7 @@ export default function LeaguePage() {
     return (
       <AppShell>
         <BackLink />
-        <p className="rounded-lg border-2 border-dashed border-chalk/60 px-4 py-6 text-center text-chalk/90">{t("leagues.notFound")}</p>
+        <Empty>{t("leagues.notFound")}</Empty>
       </AppShell>
     )
 
@@ -61,7 +63,9 @@ export default function LeaguePage() {
   const ids = memberIds(league)
   const ranked = rankSeason(seasonRows.filter((r) => r.season === season && ids.has(r.user_id)))
   // Before the season's first tournament everyone is at 0: no ranks yet, members by name.
-  const rankOf = new Map(isPreSeason(seasonRows, season) ? [] : ranked.map((r) => [r.user_id, r]))
+  const preSeason = isPreSeason(seasonRows, season)
+  const rankOf = new Map(preSeason ? [] : ranked.map((r) => [r.user_id, r]))
+  const me = uid ? rankOf.get(uid) : undefined
   // Members without points this season yet go last, by name.
   const members = [...league.league_members].sort(
     (a, b) =>
@@ -70,82 +74,82 @@ export default function LeaguePage() {
   )
 
   return (
-    <AppShell>
+    <AppShell wide="page">
       <BackLink />
-      {owner ? (
-        <RenameTitle league={league} onSave={async (name) => (await rpc("rename_league", { p_league_id: league.id, p_name: name })) && reload()} />
-      ) : (
-        <PageTitle eyebrow={t("leagues.members", { count: league.league_members.length })}>{league.name}</PageTitle>
-      )}
+      <Title league={league} owner={owner} onSave={async (name) => (await rpc("rename_league", { p_league_id: league.id, p_name: name })) && reload()} />
 
       {actionError && <div className="mb-4"><ErrorBox message={actionError} /></div>}
 
-      <Invite
-        league={league}
-        owner={owner}
-        onNewCode={async () => (await rpc("reset_league_code", { p_league_id: league.id })) && reload()}
-      />
-
-      <section className="mt-8">
-        <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="micro-label">{t("leagues.standingsTitle", { year: season })}</h2>
-          <Link to={`/saison?ligue=${league.id}`} className="text-action">
-            {t("leagues.seeSeason")}
-          </Link>
-        </div>
-        <ol className="overflow-clip rounded-lg border-2 border-chalk/90">
-          {members.map((m) => {
-            const r = rankOf.get(m.user_id)
-            const me = m.user_id === uid
-            return (
-              <li
-                key={m.user_id}
-                className={cn("flex items-center gap-3 border-t-2 border-chalk/50 px-3 py-2 first:border-t-0", me && "bg-brick/35 shadow-[inset_4px_0_0_var(--color-chalk)]")}
-              >
-                <span className="w-7 shrink-0 text-sm font-bold tabular-nums">{r?.rank ?? "–"}</span>
-                <span className="min-w-0 flex-1 truncate font-medium">
-                  {displayName(m.profiles)}
-                  {me && <span className="ml-1.5 text-xs">{t("leagues.me")}</span>}
-                  {m.user_id === league.owner_id && <span className="ml-1.5 text-xs">· {t("leagues.owner")}</span>}
-                </span>
-                <span className="shrink-0">
-                  <span className="font-display text-xl tabular-nums">{r?.points ?? 0}</span>
-                  <span className="ml-1 text-xs text-chalk/80">{t("leagues.pts")}</span>
-                </span>
-                {owner && !me && (
-                  <RemoveButton
+      <div className="grid gap-x-8 lg:grid-cols-[minmax(0,1fr)_23.5rem] lg:items-start">
+        <div className="min-w-0">
+          {me && (
+            <Box className="mb-8 px-4 py-6">
+              <MyFigures me={me} players={ranked.length} />
+            </Box>
+          )}
+          <Block
+            title={t("leagues.standingsTitle", { year: season })}
+            aside={
+              <Link to={`/saison?ligue=${league.id}`} className="text-action -my-2.5">
+                {t("leagues.seeSeason")}
+              </Link>
+            }
+          >
+            <ol className="card hairlines overflow-clip">
+              {members.map((m) => {
+                const mine = m.user_id === uid
+                return (
+                  <RankRow
+                    key={m.user_id}
+                    rank={preSeason ? undefined : (rankOf.get(m.user_id)?.rank ?? "–")}
+                    digits={String(members.length).length}
                     name={displayName(m.profiles)}
-                    onRemove={async () => (await rpc("remove_league_member", { p_league_id: league.id, p_user_id: m.user_id })) && reload()}
-                  />
-                )}
-              </li>
-            )
-          })}
-        </ol>
-      </section>
+                    detail={m.user_id === league.owner_id ? t("leagues.owner") : undefined}
+                    points={preSeason ? undefined : (rankOf.get(m.user_id)?.points ?? 0)}
+                    mine={mine}
+                  >
+                    {owner && !mine && (
+                      <RemoveButton
+                        name={displayName(m.profiles)}
+                        onRemove={async () => (await rpc("remove_league_member", { p_league_id: league.id, p_user_id: m.user_id })) && reload()}
+                      />
+                    )}
+                  </RankRow>
+                )
+              })}
+            </ol>
+          </Block>
+        </div>
 
-      <section className="mt-10">
-        <Leave
-          owner={owner}
-          onLeave={async () => {
-            if (await rpc("leave_league", { p_league_id: league.id })) navigate("/ligues", { replace: true })
-          }}
-        />
-      </section>
+        <div className="min-w-0 max-lg:mt-4">
+          <Invite
+            league={league}
+            owner={owner}
+            onNewCode={async () => (await rpc("reset_league_code", { p_league_id: league.id })) && reload()}
+          />
+          <Leave
+            owner={owner}
+            onLeave={async () => {
+              if (await rpc("leave_league", { p_league_id: league.id })) navigate("/ligues", { replace: true })
+            }}
+          />
+        </div>
+      </div>
     </AppShell>
   )
 }
 
 function BackLink() {
   return (
-    <Link to="/ligues" className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-chalk/90 hover:text-chalk">
+    <Link to="/ligues" className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold">
       <ArrowLeft className="size-4" aria-hidden="true" />
       {t("leagues.back")}
     </Link>
   )
 }
 
-function RenameTitle({ league, onSave }: { league: League; onSave: (name: string) => Promise<unknown> }) {
+/** The name and how many we are; the owner can change the name. */
+function Title({ league, owner, onSave }: { league: League; owner: boolean; onSave: (name: string) => Promise<unknown> }) {
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(league.name)
   const [busy, setBusy] = useState(false)
@@ -160,21 +164,23 @@ function RenameTitle({ league, onSave }: { league: League; onSave: (name: string
 
   if (!editing)
     return (
-      <PageTitle
-        eyebrow={t("leagues.members", { count: league.league_members.length })}
-        aside={
-          <button onClick={() => setEditing(true)} aria-label={t("leagues.rename")} className="btn btn-sm shrink-0">
-            <Pencil className="size-5" aria-hidden="true" />
-          </button>
-        }
-      >
-        {league.name}
-      </PageTitle>
+      <CenteredTitle title={league.name}>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          {t("leagues.members", { count: league.league_members.length })}
+          {owner && ` · ${t("leagues.owner")}`}
+          {owner && (
+            <button onClick={() => setEditing(true)} className="capsule after:absolute after:-inset-2.5">
+              <Pencil className="size-3.5" aria-hidden="true" />
+              {t("leagues.rename")}
+            </button>
+          )}
+        </div>
+      </CenteredTitle>
     )
   return (
-    <form onSubmit={submit} className="mb-6 space-y-3">
+    <form onSubmit={submit} className="card mx-auto mb-8 max-w-[600px] space-y-4 p-4 lg:p-6">
       <Field label={t("leagues.nameLabel")} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required autoFocus />
-      <div className="flex gap-2">
+      <div className="flex gap-3">
         <ChalkButton type="submit" disabled={busy || name.trim().length < 2} className="flex-1">
           {t("leagues.save")}
         </ChalkButton>
@@ -212,16 +218,15 @@ function Invite({ league, owner, onNewCode }: { league: League; owner: boolean; 
   }
 
   return (
-    <Box className="px-4 py-4">
-      <h2 className="micro-label">{t("leagues.inviteTitle")}</h2>
-      <p className="mt-1 text-sm text-chalk/85">{t("leagues.inviteBody")}</p>
-      <div className="mt-4 flex flex-col items-center gap-4 min-[420px]:flex-row min-[420px]:items-center">
+    <Block title={t("leagues.inviteTitle")}>
+      <Box className="flex flex-col items-center gap-5 px-4 py-6 text-center lg:px-6">
         {/* White quiet zone around the code: phone cameras need the contrast. */}
-        <div className="shrink-0 rounded-lg bg-white p-3">
-          <QRCodeSVG value={url} size={148} level="M" title={t("leagues.qrLabel", { name: league.name })} />
+        <div className="corner-16 bg-white p-3.5">
+          <QRCodeSVG value={url} size={156} level="M" title={t("leagues.qrLabel", { name: league.name })} />
         </div>
-        <div className="flex w-full min-w-0 flex-1 flex-col gap-3">
-          <p className="text-center font-num text-4xl tracking-[0.25em] tabular-nums select-all min-[420px]:text-left">{league.code}</p>
+        <p className="type-title pl-[0.12em] tracking-[0.12em] select-all">{league.code}</p>
+        <p className="type-text text-balance text-chalk/85">{t("leagues.inviteBody")}</p>
+        <div className="w-full space-y-3">
           {canShare ? (
             <ChalkButton onClick={share} className="w-full">
               <Share2 className="size-4" aria-hidden="true" />
@@ -240,14 +245,14 @@ function Invite({ league, owner, onNewCode }: { league: League; owner: boolean; 
                 await onNewCode()
                 setConfirming(false)
               }}
-              className="btn-sm w-full"
+              className="w-full"
             >
               {confirming ? t("leagues.newCodeConfirm") : t("leagues.newCode")}
             </TintButton>
           )}
         </div>
-      </div>
-    </Box>
+      </Box>
+    </Block>
   )
 }
 
@@ -261,7 +266,7 @@ function RemoveButton({ name, onRemove }: { name: string; onRemove: () => Promis
       </button>
     )
   return (
-    <button onClick={() => setConfirming(true)} aria-label={t("leagues.remove", { name })} className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-(--tint)">
+    <button onClick={() => setConfirming(true)} aria-label={t("leagues.remove", { name })} className="-mr-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10">
       <X className="size-4" aria-hidden="true" />
     </button>
   )
@@ -271,7 +276,7 @@ function Leave({ owner, onLeave }: { owner: boolean; onLeave: () => Promise<unkn
   const [confirming, setConfirming] = useState(false)
   return (
     <div className="space-y-2">
-      {confirming && owner && <p className="text-sm text-chalk/85">{t("leagues.leaveOwner")}</p>}
+      {confirming && owner && <p className="type-text text-chalk/85">{t("leagues.leaveOwner")}</p>}
       <TintButton onClick={() => (confirming ? onLeave() : setConfirming(true))} className={cn("w-full", confirming && "btn-danger")}>
         {confirming ? t("leagues.leaveConfirm") : t("leagues.leave")}
       </TintButton>

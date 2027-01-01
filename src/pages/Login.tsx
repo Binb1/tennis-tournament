@@ -79,76 +79,78 @@ export default function Login() {
   const signup = mode === "signup"
 
   return (
-    <AppShell bare>
-      <PageTitle eyebrow={signup ? t("login.signupEyebrow") : t("login.signinEyebrow")}>
-        {signup ? t("login.signupTitle") : t("login.signinTitle")}
-      </PageTitle>
+    <AppShell bare wide="page">
+      <div className="grid gap-x-16 lg:grid-cols-[5fr_6fr] lg:grid-rows-[auto_1fr] lg:items-start lg:pt-10">
+        <PageTitle eyebrow={signup ? t("login.signupEyebrow") : t("login.signinEyebrow")}>
+          {signup ? t("login.signupTitle") : t("login.signinTitle")}
+        </PageTitle>
 
-      {notice ? (
-        <Box className="px-5 py-6">
-          <p className="font-display text-2xl">{notice.title}</p>
-          <p className="mt-2 text-chalk/90">{notice.body}</p>
-          <button
-            onClick={() => {
-              setNotice(null)
-              setMode("signin")
-            }}
-            className="text-action mt-4"
-          >
-            {t("login.backToLogin")}
-          </button>
-        </Box>
-      ) : (
-        <form onSubmit={submit} className="space-y-5">
-          <Field
-            label={t("login.email")}
-            type="email"
-            required
-            autoComplete="email"
-            inputMode="email"
-            placeholder={t("login.emailPlaceholder")}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <div>
-            <PasswordField
-              label={t("login.password")}
-              required
-              minLength={signup ? 8 : undefined}
-              autoComplete={signup ? "new-password" : "current-password"}
-              hint={signup ? t("login.passwordHint") : undefined}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            {!signup && (
-              <button
-                type="button"
-                onClick={forgot}
-                disabled={busy}
-                className="text-action mt-1"
-              >
-                {t("login.forgot")}
-              </button>
-            )}
-          </div>
-          {error && <ErrorBox message={error} />}
-          <ChalkButton type="submit" disabled={busy} className="w-full">
-            {busy ? t("login.wait") : signup ? t("login.createAccount") : t("login.signIn")}
-            <ArrowRight className="size-5" />
-          </ChalkButton>
-          <p className="text-center text-sm text-chalk/90">
-            {signup ? t("login.haveAccount") : t("login.noAccount")}{" "}
-            <button type="button" onClick={switchMode} className="text-action">
-              {signup ? t("login.signIn") : t("login.switchToSignup")}
+        {notice ? (
+          <Box className="p-5 lg:row-span-2 lg:p-8">
+            <p className="type-name">{notice.title}</p>
+            <p className="mt-2 text-chalk/90">{notice.body}</p>
+            <button
+              onClick={() => {
+                setNotice(null)
+                setMode("signin")
+              }}
+              className="text-action mt-4"
+            >
+              {t("login.backToLogin")}
             </button>
-          </p>
-        </form>
-      )}
+          </Box>
+        ) : (
+          <form onSubmit={submit} className="card space-y-5 p-4 py-5 lg:row-span-2 lg:p-8">
+            <Field
+              label={t("login.email")}
+              type="email"
+              required
+              autoComplete="email"
+              inputMode="email"
+              placeholder={t("login.emailPlaceholder")}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <div>
+              <PasswordField
+                label={t("login.password")}
+                required
+                minLength={signup ? 8 : undefined}
+                autoComplete={signup ? "new-password" : "current-password"}
+                hint={signup ? t("login.passwordHint") : undefined}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              {!signup && (
+                <button
+                  type="button"
+                  onClick={forgot}
+                  disabled={busy}
+                  className="text-action mt-1"
+                >
+                  {t("login.forgot")}
+                </button>
+              )}
+            </div>
+            {error && <ErrorBox message={error} />}
+            <ChalkButton type="submit" disabled={busy} className="w-full">
+              {busy ? t("login.wait") : signup ? t("login.createAccount") : t("login.signIn")}
+              <ArrowRight className="size-5" />
+            </ChalkButton>
+            <p className="type-text text-center text-chalk/90">
+              {signup ? t("login.haveAccount") : t("login.noAccount")}{" "}
+              <button type="button" onClick={switchMode} className="text-action">
+                {signup ? t("login.signIn") : t("login.switchToSignup")}
+              </button>
+            </p>
+          </form>
+        )}
 
-      <section className="mt-10 border-t-2 border-chalk/60 pt-5 text-sm leading-relaxed text-chalk/90">
-        <h2 className="micro-label mb-2">{t("login.privacyTitle")}</h2>
-        <p>{t("login.privacyBody")}</p>
-      </section>
+        <section className="mt-8 text-[15px] leading-relaxed text-chalk/90 lg:mt-0">
+          <h2 className="type-head mb-2 text-white">{t("login.privacyTitle")}</h2>
+          <p>{t("login.privacyBody")}</p>
+        </section>
+      </div>
     </AppShell>
   )
 }

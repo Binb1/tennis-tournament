@@ -7,13 +7,9 @@ import { displayName, formatDate, groupTournaments, hasDraw, statusLabel, supaba
 import { Flag } from "@/components/court/PlayerLabel"
 import { suggestCountry } from "@/lib/flags"
 import { fetchLeagues, type League } from "@/lib/leagues"
-import { CATEGORIES, suggestCategory, type Category } from "@/lib/scoring"
+import { CATEGORIES, roundNames, suggestCategory, type Category } from "@/lib/scoring"
 import { suggestTheme, THEME_GROUPS, THEMES } from "@/lib/theme"
 
-/** Early rounds are numbered from the start, the last 4 are always 8es → Finale (32 draw: 1er tour, 8es, …). */
-const EARLY_ROUNDS = ["1er tour", "2e tour", "3e tour"]
-const LAST_ROUNDS = ["8es de finale", "Quarts", "Demies", "Finale"]
-const roundNames = (count: number) => [...EARLY_ROUNDS.slice(0, Math.max(0, count - 4)), ...LAST_ROUNDS.slice(-count)]
 const DRAW_SIZES = [16, 32, 64, 128]
 const DAY = 24 * 3600 * 1000
 

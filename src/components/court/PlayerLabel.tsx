@@ -12,7 +12,7 @@ export function Flag({ code, className }: { code?: string | null; className?: st
       {emoji}
     </span>
   ) : (
-    <span title={code} className={cn("shrink-0 text-[10px] font-bold tracking-[0.06em] text-chalk/75 lowercase [font-variant:small-caps]", className)}>
+    <span title={code} className={cn("shrink-0 text-[12px] font-bold tracking-[0.06em] text-chalk/75 lowercase [font-variant:small-caps]", className)}>
       {code}
     </span>
   )
@@ -25,16 +25,16 @@ export function PlayerName({ p, className, rank = true }: { p?: Player | null; c
     <span className={cn("flex min-w-0 items-center gap-1.5", className)}>
       <Flag code={p.country} />
       <span className="min-w-0 truncate">{p.name}</span>
-      {rank && p.ranking && <span className="shrink-0 text-[10px] font-medium no-underline tabular-nums">#{p.ranking}</span>}
+      {rank && p.ranking && <span className="shrink-0 text-[0.875rem] font-medium no-underline tabular-nums">#{p.ranking}</span>}
     </span>
   )
 }
 
-/** "mer. 30 sept. 14:00" in local time; date only when the API gave no time (UTC midnight). */
-export function formatMatchTime(iso: string | null) {
+/** "mer. 30 sept. 14:00" in local time, or without the weekday; date only when the API gave no time (UTC midnight). */
+export function formatMatchTime(iso: string | null, weekday = true) {
   if (!iso) return null
   const d = new Date(iso)
-  const day = d.toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short" })
+  const day = d.toLocaleDateString(locale(), { weekday: weekday ? "short" : undefined, day: "numeric", month: "short" })
   if (d.getUTCHours() === 0 && d.getUTCMinutes() === 0) return day
   return `${day} ${d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}`
 }
@@ -69,5 +69,5 @@ export function MatchLine({
     parts = [live ? t("match.live") : null, t("match.vs", { opp: oppLabel }), formatMatchTime(m.scheduled_at), live ? m.score : null]
   }
   const text = parts.filter(Boolean).join(" · ")
-  return <span className={cn("block text-xs font-normal no-underline", !wrap && "truncate", className)}>{text}</span>
+  return <span className={cn("block text-[0.875rem] font-normal no-underline", !wrap && "truncate", className)}>{text}</span>
 }

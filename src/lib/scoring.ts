@@ -9,15 +9,13 @@ import { THEMES } from "@/lib/theme"
 export type Category = "atp250" | "atp500" | "masters1000" | "grand_slam"
 
 /**
- * `color`: the category's code colour, same on every court style (light tones, ink text, so they stand out on clay,
- * hard court, grass and indoor alike). Gets warmer and richer up the ladder: 250 mint, 500 sky, 1000 lilac, Slam gold.
  * `label` / `short` are getters: read in the current language at call time.
  */
-export const CATEGORIES: { id: Category; readonly label: string; readonly short: string; mult: number; color: string }[] = [
-  { id: "atp250", get label() { return t("category.atp250") }, short: "250", mult: 2, color: "#a3e4c5" },
-  { id: "atp500", get label() { return t("category.atp500") }, short: "500", mult: 3, color: "#9fd0f5" },
-  { id: "masters1000", get label() { return t("category.masters1000") }, short: "1000", mult: 5, color: "#d2b8ff" },
-  { id: "grand_slam", get label() { return t("category.grandSlam") }, get short() { return t("category.grandSlamShort") }, mult: 8, color: "#f6c945" },
+export const CATEGORIES: { id: Category; readonly label: string; readonly short: string; mult: number }[] = [
+  { id: "atp250", get label() { return t("category.atp250") }, short: "250", mult: 2 },
+  { id: "atp500", get label() { return t("category.atp500") }, short: "500", mult: 3 },
+  { id: "masters1000", get label() { return t("category.masters1000") }, short: "1000", mult: 5 },
+  { id: "grand_slam", get label() { return t("category.grandSlam") }, get short() { return t("category.grandSlamShort") }, mult: 8 },
 ]
 
 export const BONUS = 10
@@ -38,6 +36,15 @@ export const bonusPoints = (c: Category | null | undefined) => BONUS * multiplie
 
 /** Rounds of a draw before its rounds exist (same count as the admin's round generator). */
 export const roundsOfDraw = (drawSize: number) => Math.max(1, Math.round(Math.log2(drawSize)))
+
+/**
+ * The names of the rounds of a draw, as stored (in French, see roundName in lib/i18n.tsx). Early rounds are numbered from the
+ * start, the last 4 are always 8es to Finale (32 draw: 1er tour, 8es, …).
+ */
+export const roundNames = (count: number) => [
+  ...["1er tour", "2e tour", "3e tour"].slice(0, Math.max(0, count - 4)),
+  ...["8es de finale", "Quarts", "Demies", "Finale"].slice(-count),
+]
 
 /** A perfect run: every round won, pool won, champion predicted. */
 export const maxPoints = (c: Category, rounds: number) =>

@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
 
-import { AppShell, Box, PageTitle, ResultTag, Tag } from "@/components/court/AppShell"
+import { AppShell, Box, Note, PageTitle, ResultTag, Tag } from "@/components/court/AppShell"
 import { Wordmark } from "@/components/court/Wordmark"
 import {
   BallBoyRun,
@@ -94,14 +94,14 @@ function Won() {
         <Box className="flex justify-center px-4 py-4">
           <PixelWin />
         </Box>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
+        <Note className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2">
           <span className="text-chalk/90">Ton choix · 2e tour :</span>
           <strong className="font-bold">Valentin Vacherot</strong>
           <span className="relative inline-flex">
             <ResultTag result="won" />
             <BallConfetti className="absolute -top-8 left-1/2 w-24 -translate-x-1/2" />
           </span>
-        </p>
+        </Note>
       </div>
     </Example>
   )
@@ -115,11 +115,11 @@ function Lost() {
         <Box className="flex justify-center px-4 py-4">
           <PixelNetFault />
         </Box>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-r-lg border-l-4 border-chalk bg-brick/40 px-3 py-2 text-sm">
+        <Note className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2">
           <span className="text-chalk/90">Ton choix · 2e tour :</span>
           <strong className="font-bold">Alexander Zverev</strong>
           <ResultTag result="lost" />
-        </p>
+        </Note>
       </div>
     </Example>
   )
@@ -189,7 +189,7 @@ function Ranking() {
               key={r.name}
               className={cn(
                 "flex items-center gap-3 border-t-2 border-chalk/50 px-3 py-3 first:border-t-0",
-                r.me && "px-climb relative z-10 bg-brick shadow-[inset_4px_0_0_var(--color-chalk)]",
+                r.me && "px-climb row-mine relative z-10",
               )}
               style={r.me ? ({ "--from": "112px" } as CSSProperties) : undefined}
             >

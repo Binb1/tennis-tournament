@@ -35,8 +35,6 @@ export type Stand = {
 
 export type StadiumLook = Stand & {
   colors: {
-    /** Around the stadium. */
-    ground: string
     /** Rim, walkways and stairs. */
     concrete: string
     seats: string
@@ -57,7 +55,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 9, aisle: 92, corner: 3 },
       { rows: 9, walk: 22, aisle: 92, corner: 3 },
     ],
-    colors: { ground: "#154233", concrete: "#d1a899", seats: "#863210", wall: "#245645", surround: "#b35635", shirts: ["#e78e6f", "#245645", "#dec3b6"] },
+    colors: { concrete: "#d1a899", seats: "#863210", wall: "#0f4a38", surround: "#a43c19", shirts: ["#e78e6f", "#245645", "#dec3b6"] },
   },
   /* Arthur Ashe: a big octagon, three tiers. */
   usopen: {
@@ -67,7 +65,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 4, walk: 15, aisle: 84 },
       { rows: 9, walk: 15, aisle: 100 },
     ],
-    colors: { ground: "#315736", concrete: "#cdcac5", seats: "#2c4063", wall: "#406c46", surround: "#57784d", shirts: ["#88a7cb", "#406c46", "#c7c9cb"] },
+    colors: { concrete: "#cdcac5", seats: "#2c4063", wall: "#123f2a", surround: "#2c6b3c", shirts: ["#88a7cb", "#406c46", "#c7c9cb"] },
   },
   /* Rod Laver Arena: an oval. */
   ao: {
@@ -76,7 +74,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 11, aisle: 76 },
       { rows: 6, walk: 26, aisle: 100 },
     ],
-    colors: { ground: "#255b44", concrete: "#a2a9b2", seats: "#07345b", wall: "#337056", surround: "#2b5884", shirts: ["#70aadd", "#337056", "#c3cad1"] },
+    colors: { concrete: "#a2a9b2", seats: "#07345b", wall: "#0c5a50", surround: "#04528c", shirts: ["#70aadd", "#337056", "#c3cad1"] },
   },
   /* Centre Court: twelve sides, a small tier under a big one. */
   wimbledon: {
@@ -85,7 +83,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 6, aisle: 70 },
       { rows: 12, walk: 14, aisle: 84 },
     ],
-    colors: { ground: "#102e1a", concrete: "#aab49c", seats: "#325523", wall: "#1f412a", surround: "#547b45", shirts: ["#89ae7b", "#6b4d9e", "#b8a2d8"] },
+    colors: { concrete: "#aab49c", seats: "#325523", wall: "#4a2c7d", surround: "#2c6322", shirts: ["#89ae7b", "#6b4d9e", "#b8a2d8"] },
   },
   /* An octagon with a wide walkway. */
   indianwells: {
@@ -94,7 +92,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 5, aisle: 52 },
       { rows: 12, walk: 30, aisle: 88 },
     ],
-    colors: { ground: "#264c39", concrete: "#afa9b4", seats: "#403561", wall: "#35604a", surround: "#63588a", shirts: ["#86a6da", "#35604a", "#c6c9d0"] },
+    colors: { concrete: "#afa9b4", seats: "#403561", wall: "#1f5a44", surround: "#55409a", shirts: ["#86a6da", "#35604a", "#c6c9d0"] },
   },
   /* The court's own square bowl, inside the big round one of the football stadium. */
   miami: {
@@ -104,7 +102,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 6, walk: 34, aisle: 92, corner: 3 },
       { rows: 5, walk: 14, aisle: 92, corner: 4 },
     ],
-    colors: { ground: "#255b54", concrete: "#a4b3af", seats: "#115158", wall: "#337068", surround: "#38777e", shirts: ["#7aa9d8", "#337068", "#c4c9cf"] },
+    colors: { concrete: "#a4b3af", seats: "#115158", wall: "#0b4a50", surround: "#0e666e", shirts: ["#7aa9d8", "#337068", "#c4c9cf"] },
   },
   /* Square, a tier less on the sea side. */
   montecarlo: {
@@ -114,7 +112,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 6, walk: 14, aisle: 80 },
       { rows: 7, walk: 14, aisle: 92, sides: ["t", "r", "l"], ends: 0 },
     ],
-    colors: { ground: "#143358", concrete: "#cda99a", seats: "#803717", wall: "#224671", surround: "#ac5b3a", shirts: ["#df9273", "#224671", "#dcc4b7"] },
+    colors: { concrete: "#cda99a", seats: "#803717", wall: "#1b4785", surround: "#a24120", shirts: ["#df9273", "#224671", "#dcc4b7"] },
   },
   /* Square, many narrow blocks. */
   madrid: {
@@ -123,7 +121,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 10, aisle: 62 },
       { rows: 8, walk: 16, aisle: 62 },
     ],
-    colors: { ground: "#621d3d", concrete: "#d0a89a", seats: "#853317", wall: "#7c2c50", surround: "#b2573a", shirts: ["#e68f73", "#7c2c50", "#dec4b7"] },
+    colors: { concrete: "#d0a89a", seats: "#853317", wall: "#8a1f52", surround: "#a33b1b", shirts: ["#e68f73", "#7c2c50", "#dec4b7"] },
   },
   /* One single steep tier. */
   rome: {
@@ -131,7 +129,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
     tiers: [
       { rows: 20, aisle: 84 },
     ],
-    colors: { ground: "#1e3c2c", concrete: "#cbaa9b", seats: "#7c3a1c", wall: "#2d503d", surround: "#a75e3e", shirts: ["#da9476", "#2d503d", "#dac5b7"] },
+    colors: { concrete: "#cbaa9b", seats: "#7c3a1c", wall: "#1f5a40", surround: "#9a4520", shirts: ["#da9476", "#2d503d", "#dac5b7"] },
   },
   /* Toronto: a deep, almost round bowl, with a crown of separate stands on top. */
   canada: {
@@ -140,7 +138,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 13, aisle: 74 },
       { rows: 6, walk: 24, aisle: 200, apart: true, ends: 8 },
     ],
-    colors: { ground: "#7a1626", concrete: "#c9c4c6", seats: "#0d2141", wall: "#356246", surround: "#2c4368", shirts: ["#82a7da", "#c23a4b", "#c6c9d0"] },
+    colors: { concrete: "#c9c4c6", seats: "#0d2141", wall: "#a31f34", surround: "#1d3f80", shirts: ["#82a7da", "#c23a4b", "#c6c9d0"] },
   },
   /* The top tier only on the two long sides. */
   cincinnati: {
@@ -150,7 +148,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 7, walk: 14, aisle: 80 },
       { rows: 7, walk: 14, aisle: 92, sides: ["t", "b"], ends: 70, upright: ["l", "r"] },
     ],
-    colors: { ground: "#2e5c35", concrete: "#a9b4a0", seats: "#2b5430", wall: "#3d7144", surround: "#4d7a52", shirts: ["#84a7d6", "#3d7144", "#c6c9ce"] },
+    colors: { concrete: "#a9b4a0", seats: "#2b5430", wall: "#1d5230", surround: "#316a3b", shirts: ["#84a7d6", "#3d7144", "#c6c9ce"] },
   },
   /* Almost round, three thin tiers. */
   shanghai: {
@@ -160,7 +158,7 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 5, walk: 14, aisle: 78 },
       { rows: 5, walk: 14, aisle: 92 },
     ],
-    colors: { ground: "#265743", concrete: "#a7a1a9", seats: "#271847", wall: "#346c55", surround: "#48396f", shirts: ["#ad9ade", "#346c55", "#cec6d1"] },
+    colors: { concrete: "#a7a1a9", seats: "#271847", wall: "#1f6050", surround: "#4a2c8c", shirts: ["#ad9ade", "#346c55", "#cec6d1"] },
   },
   /* Open at one end. */
   paris: {
@@ -169,6 +167,6 @@ export const STADIUMS: Record<ThemeId, StadiumLook> = {
       { rows: 7, aisle: 84 },
       { rows: 12, walk: 18, aisle: 84, sides: ["bl", "l", "tl", "t", "b"], upright: ["l", "tl", "t", "tr", "r"] },
     ],
-    colors: { ground: "#10141f", concrete: "#7c8498", seats: "#02040c", wall: "#2b3a5c", surround: "#1a1f2b", shirts: ["#727f97", "#3c4d73", "#c4c2be"] },
+    colors: { concrete: "#7c8498", seats: "#02040c", wall: "#3b4f80", surround: "#1d2740", shirts: ["#727f97", "#3c4d73", "#c4c2be"] },
   },
 }

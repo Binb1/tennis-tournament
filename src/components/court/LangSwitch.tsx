@@ -6,7 +6,7 @@ import { LANGS, setLang, t, useLang, type Lang } from "@/lib/i18n"
 export function LangSwitch() {
   const lang = useLang()
   return (
-    <label className="btn btn-sm relative whitespace-nowrap has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-chalk">
+    <label className="btn btn-sm whitespace-nowrap has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-chalk">
       <span aria-hidden="true">{LANGS.find((l) => l.id === lang)!.label}</span>
       <ChevronDown className="size-4 max-[480px]:hidden" aria-hidden="true" />
       <select

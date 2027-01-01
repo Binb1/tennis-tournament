@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactNode } from "react"
 import { Link, NavLink } from "react-router-dom"
-import { Eye, EyeOff, ListOrdered, Search, Shield, Trophy, User, Users, type LucideIcon } from "lucide-react"
+import { CircleAlert, Eye, EyeOff, ListOrdered, Search, Shield, Trophy, User, Users, type LucideIcon } from "lucide-react"
 
 import { LangSwitch } from "@/components/court/LangSwitch"
 import { PixelLoader } from "@/components/pixel/Animations"
@@ -8,16 +8,13 @@ import { Logo } from "@/components/court/Logo"
 import { SurfaceMenu } from "@/components/court/SurfacePicker"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
-import { cn } from "@/lib/utils"
+import { cn, smooth } from "@/lib/utils"
 import "@/components/pixel/pixel.css"
 
-/**
- * Clay-court building blocks for the app screens.
- * Structure is drawn with chalk lines; the net separates the header from the play area.
- */
+/** What every page is made of: the look of the iPhone app. The looks themselves are in index.css. */
 
-/** `wide`: desktop pages that need more than the phone column (the picks planner and its draw). */
-export function AppShell({ children, bare = false, wide = false }: { children: ReactNode; bare?: boolean; wide?: boolean }) {
+/** A page: the wash of the court under its grain. On a computer it is a phone column, or `wide="page"` as wide as two columns, or `wide` all the way. */
+export function AppShell({ children, bare = false, wide = false }: { children: ReactNode; bare?: boolean; wide?: boolean | "page" }) {
   const { profile } = useAuth()
   const items: [string, string, LucideIcon][] = [
     ["/tournois", t("shell.navTournaments"), Trophy],
@@ -31,12 +28,12 @@ export function AppShell({ children, bare = false, wide = false }: { children: R
     <div
       className={cn(
         "page-surface flex min-h-svh flex-col overflow-x-clip text-chalk",
-        !bare && "pb-(--tabbar) [--tabbar:calc(3.5rem+env(safe-area-inset-bottom))] md:[--tabbar:0px]",
+        !bare && "pb-(--tabbar) [--tabbar:calc(5.25rem+env(safe-area-inset-bottom))] md:[--tabbar:0px]",
       )}
     >
       <SiteHeader>
         {!bare && (
-          <nav className="mr-2 hidden gap-4 text-sm font-medium md:flex lg:gap-5">
+          <nav className="mr-2 hidden gap-4 text-base md:flex lg:gap-6">
             {items.map(([to, label]) => (
               <NavItem key={to} to={to}>
                 {label}
@@ -45,19 +42,19 @@ export function AppShell({ children, bare = false, wide = false }: { children: R
           </nav>
         )}
       </SiteHeader>
-      <main className={cn("mx-auto w-full max-w-[600px] flex-1 px-4 pt-5 pb-16 md:pt-8", wide && "lg:max-w-[1400px]")}>{children}</main>
+      <main className={cn("mx-auto w-full max-w-[600px] flex-1 px-4 pt-5 pb-16 md:pt-8", wide === "page" ? "lg:max-w-[1072px]" : wide && "lg:max-w-[1400px]")}>{children}</main>
       <SiteFooter />
       {!bare && <TabBar items={items} />}
     </div>
   )
 }
 
-/** Phone navigation: the same links as the header, at thumb height. */
+/** Phone navigation: the same links as the header, on the same wall, in a capsule that floats at thumb height. */
 function TabBar({ items }: { items: [string, string, LucideIcon][] }) {
   return (
     <nav
       aria-label={t("shell.navigation")}
-      className="wall fixed inset-x-0 bottom-0 z-30 grid border-t-2 border-chalk/90 pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-3 bottom-[calc(0.625rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-[440px] rounded-[2rem] bg-(--wall) p-1 shadow-[0_4px_16px_rgb(0_0_0/0.35)] md:hidden"
       style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}
     >
       {items.map(([to, label, Icon]) => (
@@ -66,68 +63,53 @@ function TabBar({ items }: { items: [string, string, LucideIcon][] }) {
           to={to}
           className={({ isActive }) =>
             cn(
-              "flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-bold tracking-[0.1em] uppercase [font-stretch:85%]",
-              isActive ? "text-chalk" : "text-chalk/80",
+              "relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-[1.75rem] text-[13px] leading-none [font-stretch:82%] max-[350px]:text-[12px] max-[350px]:[font-stretch:75%]",
+              isActive ? "bg-white/16 font-bold" : "font-medium text-white/85",
             )
           }
         >
-          {({ isActive }) => (
-            <>
-              <Icon className="size-5" strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
-              <span className={cn("border-b-2 pb-px", isActive ? "border-chalk" : "border-transparent")}>{label}</span>
-            </>
-          )}
+          <Icon className="size-6" aria-hidden="true" />
+          {label}
         </NavLink>
       ))}
     </nav>
   )
 }
 
-/**
- * The backdrop wall behind the baseline: the header on every page,
- * then a thin band in the tournament colours. The net of the logo takes the colour of the court.
- * `children` go before the language and the court, `action` after them.
- */
+/** The header of every page: the wall behind the court, and its line. `children` go before the language and the court, `action` after them. */
 export function SiteHeader({ children, action }: { children?: ReactNode; action?: ReactNode }) {
   const { session } = useAuth()
   return (
-    <header className="relative z-20">
-      <div className="wall">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-4 py-1.5 md:py-4">
-          <Link to={session ? "/tournois" : "/"} className="flex min-h-11 shrink-0 items-center">
-            <Logo className="h-[34px] w-auto min-[430px]:h-10 md:h-12" />
-          </Link>
-          {/* On a phone everything has to hold on one line, "Iniciar sesión" too. */}
-          <div className="flex items-center gap-1.5 min-[430px]:gap-2 max-[430px]:[&_.btn]:px-2.5 max-[430px]:[&_.btn]:text-base">
-            {children}
-            <LangSwitch />
-            <SurfaceMenu />
-            {action}
-          </div>
+    <header className="wall relative z-20">
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-4 py-1.5 md:py-3">
+        <Link to={session ? "/tournois" : "/"} className="flex min-h-11 shrink-0 items-center">
+          <Logo className="h-[34px] w-auto min-[430px]:h-10 md:h-12" />
+        </Link>
+        {/* On a phone everything has to hold on one line, "Iniciar sesión" too. */}
+        <div className="flex items-center gap-1.5 min-[430px]:gap-2 max-[430px]:[&_.btn]:px-3 [&_.btn]:rounded-xl">
+          {children}
+          <LangSwitch />
+          <SurfaceMenu />
+          {action}
         </div>
       </div>
-      <div aria-hidden="true" className="wall-band" />
     </header>
   )
 }
 
-/** The stadium's far wall, mirrored at the bottom: the tournament band, then the wall. */
 export function SiteFooter({ className }: { className?: string }) {
   return (
-    <footer className={cn("relative z-10", className)}>
-      <div aria-hidden="true" className="wall-band rotate-180" />
-      <div className="wall flex h-16 items-center justify-center gap-3 min-[360px]:gap-4">
-        <Logo className="h-7 w-auto opacity-60" />
-        <Link to="/regles" className="text-action text-xs">
-          {t("shell.rules")}
-        </Link>
-        <Link to="/points" className="text-action text-xs">
-          {t("shell.points")}
-        </Link>
-        <Link to="/sponsoring" className="text-action text-xs">
-          {t("shell.sponsors")}
-        </Link>
-      </div>
+    <footer className={cn("flex h-16 items-center justify-center gap-3 border-t border-white/15 min-[360px]:gap-4", className)}>
+      <Logo className="h-7 w-auto opacity-60 max-[359px]:h-5" />
+      <Link to="/regles" className="text-action text-[14px]">
+        {t("shell.rules")}
+      </Link>
+      <Link to="/points" className="text-action text-[14px]">
+        {t("shell.points")}
+      </Link>
+      <Link to="/sponsoring" className="text-action text-[14px]">
+        {t("shell.sponsors")}
+      </Link>
     </footer>
   )
 }
@@ -138,8 +120,8 @@ function NavItem({ to, children }: { to: string; children: ReactNode }) {
       to={to}
       className={({ isActive }) =>
         cn(
-          "inline-flex min-h-11 items-center underline-offset-[6px] transition-colors hover:underline",
-          isActive ? "underline decoration-chalk decoration-2" : "decoration-chalk/40",
+          "inline-flex min-h-11 items-center transition-colors hover:text-white",
+          isActive ? "font-bold" : "font-medium text-white/78",
         )
       }
     >
@@ -148,57 +130,58 @@ function NavItem({ to, children }: { to: string; children: ReactNode }) {
   )
 }
 
-/** Page title in the display face, with an optional eyebrow, then the net. */
+/** Page title in the face of the logo, with an optional quiet line over it. */
 export function PageTitle({ eyebrow, children, aside }: { eyebrow?: ReactNode; children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-6">
-      {eyebrow && <span className="micro-label mb-2">{eyebrow}</span>}
+      {eyebrow && <span className="micro-label mb-1.5">{eyebrow}</span>}
       <div className="flex items-end justify-between gap-4">
-        <h1 className="chalk-text min-w-0 font-display text-[2.25rem] [overflow-wrap:anywhere] leading-[1.05] text-balance md:text-5xl">{children}</h1>
+        <h1 className="min-w-0 font-display text-[2.5rem] [overflow-wrap:anywhere] leading-none text-balance md:text-[3.25rem]">{children}</h1>
         {aside}
       </div>
-      <Net className="mt-5" />
     </div>
   )
 }
 
-/** The net: chalk tape over a dark mesh band, a post at each end. The key separator. */
-export function Net({ className }: { className?: string }) {
+/** The name of a player or of a league, big in the middle of the page, over `children`: what goes with it. */
+export function CenteredTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div aria-hidden="true" className={cn("relative h-[12px]", className)}>
-      <span className="absolute inset-x-0 top-full h-2.5 bg-linear-to-b from-ink/25 to-transparent" />
-      <span className="net-mesh absolute inset-0" />
-      <span className="absolute inset-x-0 top-0 h-[3px] bg-chalk net-tape" />
-      <span className="absolute -top-1 -bottom-1 left-0 w-[4px] rounded-[1px] bg-ink" />
-      <span className="absolute -top-1 -bottom-1 right-0 w-[4px] rounded-[1px] bg-ink" />
+    <div className="mb-8 text-center lg:mb-10">
+      <h1 className="type-title [overflow-wrap:anywhere] text-balance [--size:3rem] lg:[--size:4.25rem]">{title}</h1>
+      {children && <div className="type-text mt-3 text-chalk/85">{children}</div>}
     </div>
   )
 }
 
-/** A court box: chalk-outlined rectangle. */
-export function Box({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-lg border-2 border-chalk/90", className)} {...props} />
+/** Nothing here yet: a sentence, and what to do about it. */
+export function Empty({ children }: { children: ReactNode }) {
+  return <div className="card card-off px-5 py-8 text-center text-balance">{children}</div>
 }
 
-/* The looks of the buttons and fields are in index.css (btn, tray, field), links can use them too. */
+/** A card. Give it the padding. */
+export function Box({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cn("card", className)} {...props} />
+}
 
-/** Main action: solid cream. */
+/* Links can have the looks of the buttons and fields too: btn, tab, capsule, field (index.css). */
+
+/** The main action, only one in a view: a ball yellow pill. */
 export function ChalkButton({ className, ...props }: ComponentProps<"button">) {
   return <button className={cn("btn btn-chalk", className)} {...props} />
 }
 
-/** Second action: a tint of the court. */
+/** Any other action: a quiet pill. */
 export function TintButton({ className, ...props }: ComponentProps<"button">) {
   return <button className={cn("btn", className)} {...props} />
 }
 
-/** A filter, or one choice of a list (rounds, seasons, leagues). Pass aria-pressed, or role="radio" and aria-checked. */
+/** One choice of a list (rounds, seasons, leagues), as plain words; put them in a `tabs` line. Pass aria-pressed, or role="radio" and aria-checked. */
 export function ChipButton({ className, ...props }: ComponentProps<"button">) {
-  return <button className={cn("btn btn-sm", className)} {...props} />
+  return <button className={cn("tab", className)} {...props} />
 }
 
-/** One choice out of a few, always all visible. */
-export function Segmented<T extends string>({
+/** One choice out of a few, as plain words, always all visible. */
+export function TextTabs<T extends string>({
   label,
   value,
   onChange,
@@ -212,9 +195,9 @@ export function Segmented<T extends string>({
   className?: string
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("tray", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("tabs", className)}>
       {options.map(([key, text]) => (
-        <button key={key} type="button" role="radio" aria-checked={value === key} onClick={() => onChange(key)} className="btn tray-btn">
+        <button key={key} type="button" role="radio" aria-checked={value === key} onClick={() => onChange(key)} className="tab">
           {text}
         </button>
       ))}
@@ -227,7 +210,7 @@ export function Field({ label, hint, className, ...props }: ComponentProps<"inpu
     <label className="block">
       <span className="micro-label mb-2">{label}</span>
       <input className={cn("field", className)} {...props} />
-      {hint && <span className="mt-1.5 block text-xs text-chalk/75">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-sm text-chalk/75">{hint}</span>}
     </label>
   )
 }
@@ -246,13 +229,13 @@ export function PasswordField({ label, hint, ...props }: Omit<ComponentProps<"in
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? t("shell.hidePassword") : t("shell.showPassword")}
             aria-pressed={visible}
-            className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center rounded-lg text-chalk/80 hover:text-chalk"
+            className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center rounded-lg text-white/80 hover:text-white"
           >
             {visible ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
           </button>
         </span>
       </label>
-      {hint && <span className="mt-1.5 block text-xs text-chalk/75">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-sm text-chalk/75">{hint}</span>}
     </div>
   )
 }
@@ -261,8 +244,8 @@ export function SearchInput({ value, onChange, placeholder }: { value: string; o
   return (
     <label className="relative block">
       <span className="sr-only">{placeholder}</span>
-      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-chalk/70" />
-      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="field pl-9" />
+      <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2" />
+      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="field pl-12 [&::-webkit-search-cancel-button]:invert" />
     </label>
   )
 }
@@ -274,10 +257,10 @@ export const ME_ROW = "me-row"
 export function FindMe({ onFind }: { onFind: () => void }) {
   function find() {
     onFind()
-    requestAnimationFrame(() => document.getElementById(ME_ROW)?.scrollIntoView({ behavior: "smooth", block: "center" }))
+    requestAnimationFrame(() => document.getElementById(ME_ROW)?.scrollIntoView({ behavior: smooth(), block: "center" }))
   }
   return (
-    <TintButton onClick={find} className="shrink-0 px-4">
+    <TintButton onClick={find} className="shrink-0">
       {t("shell.findMe")}
     </TintButton>
   )
@@ -287,31 +270,43 @@ export function Loading({ label = t("shell.loading") }: { label?: string }) {
   return <PixelLoader label={label} />
 }
 
-/** Inline error (RPC messages: pass them through lib/i18n dbError). */
-export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+/** A note, on a darker ground. `todo`: something to do or a warning, darker still, with an icon and bold text. */
+export function Note({ todo = false, className, children, ...props }: ComponentProps<"div"> & { todo?: boolean }) {
+  if (!todo) return <div className={cn("corner-16 bg-black/20 px-4 py-3 text-[15px]", className)} {...props}>{children}</div>
   return (
-    <div role="alert" className="flex items-start justify-between gap-3 rounded-r-lg border-l-4 border-chalk bg-brick/60 px-4 py-3 text-sm">
-      <span>{message}</span>
-      {onRetry && (
-        <button onClick={onRetry} className="text-action -my-3 shrink-0">
-          {t("shell.retry")}
-        </button>
-      )}
+    <div className={cn("corner-16 flex gap-2.5 bg-black/45 px-4 py-3 text-[15px] font-semibold", className)} {...props}>
+      <CircleAlert className="size-5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   )
 }
 
-/** Status tag. */
+/** Inline error (RPC messages: pass them through lib/i18n dbError). */
+export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <Note todo role="alert">
+      <div className="flex items-start justify-between gap-3">
+        <span>{message}</span>
+        {onRetry && (
+          <button onClick={onRetry} className="text-action -my-3 shrink-0">
+            {t("shell.retry")}
+          </button>
+        )}
+      </div>
+    </Note>
+  )
+}
+
+/** A status, in a small dark capsule. */
 export function Tag({ tone, children }: { tone: "alive" | "out" | "win" | "neutral" | "alert"; children: ReactNode }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-sm px-2 py-0.5 text-[11px] font-bold tracking-[0.12em] whitespace-nowrap uppercase [font-stretch:85%]",
-        tone === "alive" && "bg-canvas text-chalk",
-        tone === "out" && "bg-brick text-chalk-dim",
-        tone === "win" && "bg-ball text-ink",
-        tone === "neutral" && "border border-chalk/80 text-chalk",
-        tone === "alert" && "bg-ink text-ball",
+        "capsule",
+        tone === "alive" && "bg-canvas",
+        tone === "out" && "text-chalk-dim",
+        tone === "win" && "bg-white text-ink",
+        tone === "alert" && "bg-ball text-ink",
       )}
     >
       {children}
@@ -327,16 +322,16 @@ export function ResultTag({ result }: { result: "won" | "lost" | null | undefine
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 text-[10px] font-bold tracking-[0.1em] whitespace-nowrap uppercase [font-stretch:85%]",
-        result === "lost" ? "text-chalk/70" : "text-chalk/90",
+        "inline-flex shrink-0 items-center gap-1.5 text-[14px] font-semibold whitespace-nowrap",
+        result === "lost" && "text-chalk-dim",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
           "size-2 rounded-full",
-          result === "won" && "bg-ball",
-          result === "lost" && "bg-ink/70",
+          result === "won" && "bg-white",
+          result === "lost" && "bg-black/60",
           !result && "border border-chalk/80",
         )}
       />

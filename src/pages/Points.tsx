@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 
-import { AppShell, Box, PageTitle, Segmented } from "@/components/court/AppShell"
+import { AppShell, Box, PageTitle, TextTabs } from "@/components/court/AppShell"
 import { PixelSvg, Sprite } from "@/components/pixel/Sprite"
 import { BALL, PLAYER_CHEER, QUESTION_BALL, TROPHY } from "@/components/pixel/sprites"
 import { useAuth } from "@/lib/auth"
@@ -28,25 +28,25 @@ export default function Points() {
   const slamSemi = roundWeight(1) * CATEGORIES[3].mult
 
   return (
-    <AppShell bare={!session}>
+    <AppShell bare={!session} wide="page">
       <PageTitle eyebrow={t("points.eyebrow")}>{t("points.title")}</PageTitle>
 
-      <Box className="mb-10 px-4 py-4">
-        <p className="font-display text-2xl leading-tight">{t("points.lead")}</p>
-        <p className="mt-2 text-sm text-chalk/90">{t("points.leadSub")}</p>
-      </Box>
+      <div className="mb-10">
+        <p className="type-head">{t("points.lead")}</p>
+        <p className="mt-1 text-chalk/90">{t("points.leadSub")}</p>
+      </div>
 
-      <div className="space-y-12">
+      <div className="grid gap-x-8 gap-y-12 lg:grid-cols-2">
         <Step n={1} title={t("points.step1")}>
-          <Segmented
+          <TextTabs
             label={t("points.categoryLabel")}
             value={cat}
             onChange={setCat}
             options={CATEGORIES.map((x) => [x.id, x.label])}
-            className="mb-4"
+            className="-mt-2 mb-2"
           />
-          <Box className="px-3 pt-4 pb-3">
-            <div className="flex h-44 items-end gap-1.5" aria-label={t("points.chartLabel", { category: c.label })}>
+          <Box className="flex-1 px-2 pt-6 pb-4 lg:px-6">
+            <div className="flex h-44 items-end gap-1 lg:gap-1.5" aria-label={t("points.chartLabel", { category: c.label })}>
               {rounds.map((left) => {
                 const pts = roundWeight(left) * c.mult
                 return (
@@ -58,41 +58,43 @@ export default function Points() {
                     )}
                     <span className="mb-1 font-num text-base leading-none tabular-nums">{pts}</span>
                     <span
-                      className="block w-full border-2 border-chalk/90 bg-brick/50 transition-[height] duration-500 motion-reduce:transition-none"
+                      className="block w-full rounded-[5px] bg-white/85 transition-[height] duration-500 motion-reduce:transition-none"
                       style={{ height: `${(pts / TOP) * 100}%`, minHeight: 6 }}
                     />
                   </div>
                 )
               })}
             </div>
-            <div className="mt-1.5 flex gap-1.5">
+            <div className="mt-2 flex gap-1 lg:gap-1.5">
               {rounds.map((left) => (
-                <span key={left} className="min-w-0 flex-1 truncate text-center text-[10px] font-bold uppercase [font-stretch:65%]">
+                <span key={left} className="min-w-0 flex-1 truncate text-center text-[12px] font-medium [font-stretch:75%] lg:text-[14px] lg:[font-stretch:100%]">
                   {t(FROM_END[left])}
                 </span>
               ))}
             </div>
           </Box>
-          <p className="mt-3 text-sm text-chalk/90">{t("points.step1Note")}</p>
+          <p className="type-text mt-3 text-chalk/90">{t("points.step1Note")}</p>
         </Step>
 
         <Step n={2} title={t("points.step2")}>
-          <div className="grid grid-cols-4 items-end gap-2">
+          <Box className="grid flex-1 grid-cols-4 content-center gap-2 px-3 py-6">
             {CATEGORIES.map((x, i) => (
               <div key={x.id} className="flex flex-col items-center text-center">
-                <PixelSvg w={9} h={10} style={{ width: 20 + i * 10 } as CSSProperties}>
-                  <Sprite rows={TROPHY} style={{ "--px-metal": METAL[x.id] } as CSSProperties} />
-                </PixelSvg>
-                <span className="mt-2 font-display text-2xl leading-none tabular-nums">×{x.mult}</span>
-                <span className="mt-1 text-[11px] font-bold tracking-[0.04em] uppercase [font-stretch:85%]">{x.label}</span>
+                <div className="flex h-14 items-end">
+                  <PixelSvg w={9} h={10} style={{ width: 20 + i * 10 } as CSSProperties}>
+                    <Sprite rows={TROPHY} style={{ "--px-metal": METAL[x.id] } as CSSProperties} />
+                  </PixelSvg>
+                </div>
+                <span className="type-title mt-3 tabular-nums">×{x.mult}</span>
+                <span className="mt-1 text-[14px] leading-tight font-medium text-chalk/85">{x.label}</span>
               </div>
             ))}
-          </div>
-          <p className="mt-4 text-sm text-chalk/90">{t("points.step2Note")}</p>
+          </Box>
+          <p className="type-text mt-3 text-chalk/90">{t("points.step2Note")}</p>
         </Step>
 
         <Step n={3} title={t("points.step3")}>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid flex-1 grid-cols-2 gap-3 lg:gap-4">
             <Bonus
               art={
                 <PixelSvg w={15} h={14} className="w-12">
@@ -112,23 +114,23 @@ export default function Points() {
               text={t("points.championText")}
             />
           </div>
-          <p className="mt-3 text-sm text-chalk/90">
+          <p className="type-text mt-3 text-chalk/90">
             {t("points.bonusNote", { small: bonusPoints("atp250"), big: bonusPoints("grand_slam") })}
           </p>
         </Step>
 
         <Step n={4} title={t("points.step4")}>
-          <Box className="space-y-4 px-4 py-4">
+          <Box className="hairlines flex flex-1 flex-col justify-center px-4 *:py-5 lg:px-6">
             <Compare label={t("points.compareMany", { count: 10 })} pts={10 * r1of250} balls={10} />
             <Compare label={t("points.compareOne")} pts={slamSemi} balls={1} big />
           </Box>
-          <p className="mt-3 text-sm text-chalk/90">
+          <p className="type-text mt-3 text-chalk/90">
             {t("points.step4Note")}
           </p>
         </Step>
       </div>
 
-      <p className="mt-12 flex flex-wrap gap-x-6 text-sm">
+      <p className="mt-10 flex flex-wrap gap-x-6">
         <Link to="/regles" className="text-action">
           {t("points.rules")}
         </Link>
@@ -142,10 +144,10 @@ export default function Points() {
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <section>
-      <h2 className="mb-3 flex items-baseline gap-2">
-        <span className="font-num text-xl tabular-nums">{n}</span>
-        <span className="micro-label">{title}</span>
+    <section className="flex min-w-0 flex-col">
+      <h2 className="type-head mb-3 flex items-baseline gap-2">
+        <span className="tabular-nums">{n}.</span>
+        {title}
       </h2>
       {children}
     </section>
@@ -154,10 +156,10 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 
 function Bonus({ art, title, text }: { art: ReactNode; title: string; text: string }) {
   return (
-    <Box className="flex flex-col items-center px-3 py-4 text-center">
+    <Box className="flex flex-col items-center px-3 py-5 text-center lg:px-5">
       <div className="flex h-14 items-end">{art}</div>
-      <p className="mt-3 font-display text-xl leading-tight">{title}</p>
-      <p className="mt-1 text-xs text-chalk/85">{text}</p>
+      <p className="type-head mt-4 text-[1.0625rem]/tight!">{title}</p>
+      <p className="type-text mt-1.5 text-chalk/85">{text}</p>
     </Box>
   )
 }
@@ -174,11 +176,11 @@ function Compare({ label, pts, balls, big = false }: { label: string; pts: numbe
             </PixelSvg>
           ))}
         </div>
-        <span className="text-sm">{label}</span>
+        <span className="type-text">{label}</span>
       </div>
       <span className={cn("shrink-0 font-num tabular-nums", big ? "text-4xl" : "text-2xl")}>
         {pts}
-        <span className="ml-1 font-sans text-xs">{t("points.pts")}</span>
+        <span className="ml-1 font-sans text-[0.875rem]">{t("points.pts")}</span>
       </span>
     </div>
   )
