@@ -15,4 +15,10 @@ struct WebLinkTests {
             #expect(WebLink(try #require(URL(string: address))) == nil)
         }
     }
+
+    /// A tapped reminder opens its tournament through such a link.
+    @Test func tournamentLink() {
+        let id = UUID()
+        #expect(WebLink(WebLink.url(tournament: id)) == .tournament(id))
+    }
 }

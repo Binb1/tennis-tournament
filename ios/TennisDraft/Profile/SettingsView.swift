@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(Session.self) private var session
     @Environment(ThemeStore.self) private var themes
     @Environment(BlockedPlayers.self) private var blocked
+    @Environment(Reminders.self) private var reminders
     @Environment(\.openURL) private var openURL
     @State private var draft: MailDraft?
     @State private var confirmDelete = false
@@ -41,6 +42,18 @@ struct SettingsView: View {
                 }
             } footer: {
                 Text(.settingsLanguageHint)
+            }
+            if reminders.open {
+                Section {
+                    Toggle(.reminderTitle, isOn: Binding { reminders.isOn } set: { on in Task { await reminders.turn(on: on) } })
+                        .tint(.ball)
+                        .disabled(reminders.permission == .denied)
+                    if reminders.permission == .denied {
+                        Button { openURL(URL(string: UIApplication.openNotificationSettingsURLString)!) } label: { Text(.reminderDenied).chevron() }
+                    }
+                } footer: {
+                    Text(.reminderHint)
+                }
             }
             Section {
                 NavigationLink(value: SeasonPage.rules) { Text(.pointsRules).chevron() }

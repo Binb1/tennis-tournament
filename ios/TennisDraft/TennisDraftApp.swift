@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct TennisDraftApp: App {
+    @UIApplicationDelegateAdaptor private var reminders: Reminders
     @State private var session = Session()
     @State private var themes = ThemeStore()
     @State private var blocked = BlockedPlayers()

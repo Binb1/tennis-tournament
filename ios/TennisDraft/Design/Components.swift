@@ -184,6 +184,7 @@ struct ConfirmSheet: View {
     let title: String
     var message: String?
     let confirm: LocalizedStringResource
+    var cancel: LocalizedStringResource = .profileCancel
     var destructive = false
     /// Said in the button for a moment once it is done, before the sheet closes (a copy); nil closes at once.
     var done: LocalizedStringResource?
@@ -201,7 +202,7 @@ struct ConfirmSheet: View {
                     VStack(spacing: Space.item) {
                         Button { tap() } label: { Text(finished ? done ?? confirm : confirm) }
                             .buttonStyle(destructive ? .destructive : .primary)
-                        Button { dismiss() } label: { Text(.profileCancel) }.buttonStyle(.secondary)
+                        Button { dismiss() } label: { Text(cancel) }.buttonStyle(.secondary)
                     }
                     .onCourtRow()
                 }

@@ -28,7 +28,9 @@ private struct TournamentPage: View {
     @State private var joining = false
     @Namespace private var zoom
     @State private var joinError: String?
+    @State private var offerReminders = false
     @Environment(SeasonStore.self) private var seasons
+    @Environment(Reminders.self) private var reminders
     @Environment(\.scenePhase) private var scenePhase
 
     /// Opened to pick a player.
@@ -63,7 +65,7 @@ private struct TournamentPage: View {
         }
         .safeAreaBar(edge: .bottom) { nextAction.padding(.bottom, 12).animation(.move, value: store.saved).animation(.move, value: pickInView) }
         .barTitle(tournament.name)
-        .sheet(item: $sheet, onDismiss: { settled = store.saved }) { sheet in
+        .sheet(item: $sheet, onDismiss: sheetClosed) { sheet in
             Group {
                 switch sheet {
                 case .round(let round): PlayerPicker(store: store, round: round)
@@ -74,6 +76,7 @@ private struct TournamentPage: View {
             // From the button in the page, or from the one that floats while that one is out of sight.
             .grows(from: !pickInView && sheet == toPick.map(TournamentSheet.round) ? AnyHashable("floating") : AnyHashable(sheet), zoom)
         }
+        .offersReminders($offerReminders)
         .fullScreenCover(isPresented: $showBracket) { BracketView(store: store).grows(from: BracketView.source, zoom) }
         .saveFailure(store, active: sheet == nil)
         .sensoryFeedback(.success, trigger: store.saved)
@@ -176,6 +179,11 @@ private struct TournamentPage: View {
         if let joinError { Section { Text(joinError).foregroundStyle(.danger) } }
     }
 
+    private func sheetClosed() {
+        if store.saved != settled { offerReminders = reminders.canOffer }
+        settled = store.saved
+    }
+
     private func join() async {
         joining = true
         joinError = nil
@@ -183,6 +191,7 @@ private struct TournamentPage: View {
             try await TournamentDetail.join(tournament.id)
             Analytics.track(.tournamentJoined(tournament))
             await store.reload()
+            offerReminders = reminders.canOffer
         } catch {
             joinError = dbError((error as? PostgrestError)?.message ?? errorText(error))
         }
