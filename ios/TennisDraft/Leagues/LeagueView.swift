@@ -105,7 +105,7 @@ struct LeagueView: View {
                     StandingRow(
                         rank: preSeason ? nil : ranks[member.id].map { String($0.rank) } ?? "–", id: member.id, name: member.name,
                         detail: member.id == league.ownerID ? String(localized: .leaguesOwner) : nil,
-                        points: preSeason ? nil : ranks[member.id]?.row.points ?? 0, mine: mine, place: league.name,
+                        points: preSeason ? nil : ranks[member.id]?.row.points ?? 0, mine: mine, deleted: member.isDeleted, place: league.name,
                         remove: owner && !mine ? { confirm = .remove(member) } : nil
                     )
                     .myRow(mine)

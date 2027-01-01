@@ -124,11 +124,25 @@ struct CategoryChip: View {
 
     var body: some View {
         let test = tournament.test
-        Text(test ? String(localized: .tournamentsTest) : tournament.category.label)
-            .font(.text(12, relativeTo: .footnote).weight(.bold)).textCase(.uppercase).lineLimit(1)
-            .foregroundStyle(test ? .white : .ballInk)
+        Text(test ? String(localized: .tournamentsTest) : tournament.category.label).mark(test ? nil : tournament.category.color)
+    }
+}
+
+/// How many tournaments of a category a month has: "6 ATP 250". Only a Grand Slam has its colour: the row is the court's.
+struct CategoryCount: View {
+    let category: Category
+    let count: Int
+
+    var body: some View { Text(verbatim: "\(count) \(category.label)").mark(category == .grandSlam ? category.color : nil) }
+}
+
+private extension Text {
+    /// A small label on a card: dark ink on a colour, or white on what is under it, deeper.
+    func mark(_ color: Color?) -> some View {
+        font(.text(12, relativeTo: .footnote).weight(.bold)).textCase(.uppercase).lineLimit(1)
+            .foregroundStyle(color == nil ? .white : .ballInk)
             .padding(.horizontal, 7).padding(.vertical, 3)
-            .background(test ? .black.opacity(0.3) : tournament.category.color, in: .rect(cornerRadius: 7, style: .continuous))
+            .background(color ?? .black.opacity(0.3), in: .rect(cornerRadius: 7, style: .continuous))
             .fixedSize()
     }
 }

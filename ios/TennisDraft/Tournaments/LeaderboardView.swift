@@ -319,6 +319,9 @@ private struct EntryPicksView: View {
                     }
                 }
             }
+            if let id = entry.userID, id != myID, !entry.deleted {
+                Section { NavigationLink(value: PlayerPage(id: id, name: entry.name, place: detail.tournament.title)) { Text(.playerSee(name: name)).chevron() } }
+            }
         }
         .pageTitle(name)
         .toolbar {

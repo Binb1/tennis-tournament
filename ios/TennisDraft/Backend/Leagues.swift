@@ -17,6 +17,7 @@ nonisolated struct League: Decodable, Hashable, Identifiable, Sendable {
         let userID: UUID
         let profile: Profile?
         var id: UUID { userID }
+        var isDeleted: Bool { profile?.deletedAt != nil }
         /// The website's `displayName`.
         var name: String { profile.flatMap { $0.deletedAt == nil ? $0.username : nil } ?? String(localized: .commonDeletedUser) }
 

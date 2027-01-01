@@ -23,4 +23,13 @@ struct SeasonTests {
         #expect(ranked.map(\.rank) == [1, 1, 3, 4])
         #expect(ranked.map(\.tied) == [true, true, false, false])
     }
+
+    /// The same rule as the website (src/components/season/season.ts currentSeason).
+    @Test func aPastYearNeverComesBack() {
+        #expect(Tour.current([(2026, true), (2026, false), (2027, false)], today: 2027) == 2027) // one of 2026 was left open
+        #expect(Tour.current([(2026, true), (2027, false)], today: 2026) == 2027) // this one is over
+        #expect(Tour.current([(2026, true), (2026, false), (2027, false)], today: 2026) == 2026)
+        #expect(Tour.current([(2026, true)], today: 2027) == 2026)
+        #expect(Tour.current([], today: 2027) == 2027)
+    }
 }

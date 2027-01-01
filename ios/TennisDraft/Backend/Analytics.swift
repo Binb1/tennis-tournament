@@ -13,6 +13,8 @@ enum Analytics {
         case leagueJoined(via: String)
         /// The contact address: "email" written to, or "copy".
         case sponsorContactClicked(via: String)
+        /// Only in the app: "See the globe" of the profile.
+        case globeOpened
         /// Only in the app: the Slam whose icon the player chose.
         case appIconChanged(court: Theme.ID)
         /// Only in the app: the pick reminder. The answer is "allowed", "denied" or "not_now".
@@ -20,12 +22,18 @@ enum Analytics {
         case reminderPromptAnswered(String)
         case reminderToggled(on: Bool)
         case reminderOpened(tournament: UUID)
-        /// Only in the app: the first launch (`IntroView`). Its pages are "pick", "once", "win" and "reminders"; it ends with the
+        /// Only in the app: the first launch (`IntroView`). Its pages are "pick", "once", "win", "season" and "reminders"; it ends with the
         /// answer to the reminder, or "already_answered" when iOS had it before.
         case onboardingStarted
         case onboardingPageSeen(String)
         case onboardingSkipped(page: String)
         case onboardingFinished(reminders: String)
+        /// Only in the app: a stop of my season, from the "globe", the "arrows", the "year" or what is "next".
+        case seasonStopChosen(via: String)
+        /// Only in the app: the tournament to try in How to play (`TryIt`). Started is the first player chosen.
+        case tryStarted
+        case tryRoundPlayed(round: String, won: Bool)
+        case tryFinished(champion: Bool, points: Int)
 
         var name: String {
             switch self {
@@ -35,6 +43,7 @@ enum Analytics {
             case .leagueCreated: "league_created"
             case .leagueJoined: "league_joined"
             case .sponsorContactClicked: "sponsor_contact_clicked"
+            case .globeOpened: "globe_opened"
             case .appIconChanged: "app_icon_changed"
             case .reminderPromptShown: "reminder_prompt_shown"
             case .reminderPromptAnswered: "reminder_prompt_answered"
@@ -44,19 +53,25 @@ enum Analytics {
             case .onboardingPageSeen: "onboarding_page_seen"
             case .onboardingSkipped: "onboarding_skipped"
             case .onboardingFinished: "onboarding_finished"
+            case .seasonStopChosen: "season_stop_chosen"
+            case .tryStarted: "try_started"
+            case .tryRoundPlayed: "try_round_played"
+            case .tryFinished: "try_finished"
             }
         }
 
         var properties: [String: Any] {
             switch self {
-            case .signedUp, .leagueCreated, .reminderPromptShown, .onboardingStarted: [:]
-            case .leagueJoined(let via), .sponsorContactClicked(let via): ["via": via]
+            case .signedUp, .leagueCreated, .globeOpened, .reminderPromptShown, .onboardingStarted, .tryStarted: [:]
+            case .leagueJoined(let via), .sponsorContactClicked(let via), .seasonStopChosen(let via): ["via": via]
             case .appIconChanged(let court): ["court": court.rawValue]
             case .reminderPromptAnswered(let answer): ["answer": answer]
             case .reminderToggled(let on): ["on": on]
             case .reminderOpened(let id): ["tournament_id": id.uuidString.lowercased()]
             case .onboardingPageSeen(let page), .onboardingSkipped(let page): ["page": page]
             case .onboardingFinished(let reminders): ["reminders": reminders]
+            case .tryRoundPlayed(let round, let won): ["round_name": round, "won": won]
+            case .tryFinished(let champion, let points): ["result": champion ? "champion" : "out", "points": points]
             case .tournamentJoined(let t): ["tournament_id": t.id.uuidString.lowercased(), "tournament_name": t.name, "category": t.category.rawValue]
             case .pickMade(let t, let round, let isChange): ["tournament_id": t.id.uuidString.lowercased(), "round_name": round.name, "is_change": isChange]
             }

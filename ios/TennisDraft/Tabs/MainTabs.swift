@@ -1,8 +1,13 @@
 import SwiftUI
 
+extension EnvironmentValues {
+    /// Goes to another tab: the season from the profile, the profile from my row in a ranking.
+    @Entry var openTab: (MainTabs.Page) -> Void = { _ in }
+}
+
 /// Signed in: the five tabs, one navigation stack each.
 struct MainTabs: View {
-    private enum Page { case tournaments, live, season, leagues, profile }
+    enum Page { case tournaments, live, season, leagues, profile }
 
     let profile: Profile
     @State private var seasonStore: SeasonStore
@@ -22,28 +27,25 @@ struct MainTabs: View {
         TabView(selection: Binding { page } set: { if $0 == page { showLargeTitle() }; page = $0 }) {
             Tab(.shellNavTournaments, systemImage: "trophy", value: .tournaments) {
                 CourtStack {
-                    TournamentsView(userID: profile.id, linked: $linkedTournament).trackScreen("tournaments")
+                    TournamentsView(userID: profile.id, linked: $linkedTournament).trackScreen("tournaments").opensPlayers()
                 }
             }
             Tab(.shellNavLive, systemImage: "dot.radiowaves.left.and.right", value: .live) {
-                CourtStack { LiveView(userID: profile.id).trackScreen("live") }
+                CourtStack { LiveView(userID: profile.id).trackScreen("live").opensPlayers() }
             }
             Tab(.shellNavSeason, systemImage: "list.number", value: .season) {
-                CourtStack { SeasonView(store: seasonStore).trackScreen("season") }
+                CourtStack { SeasonView(store: seasonStore).trackScreen("season").opensPlayers() }
             }
             Tab(.shellNavLeagues, systemImage: "person.2", value: .leagues) {
-                CourtStack { LeaguesView(store: seasonStore, form: $leagueForm).trackScreen("leagues") }
+                CourtStack { LeaguesView(store: seasonStore, form: $leagueForm).trackScreen("leagues").opensPlayers() }
             }
             Tab(.shellNavProfile, systemImage: "person", value: .profile) {
-                CourtStack {
-                    ProfileView(profile: profile, seasons: seasonStore)
-                        .navigationDestination(for: OpenedTournament.self) { TournamentView(opened: $0, userID: profile.id) }
-                        .trackScreen("profile")
-                }
+                CourtStack { ProfileView(profile: profile, seasons: seasonStore).trackScreen("profile").opensPlayers() }
             }
         }
         .tint(.ball)
         .environment(seasonStore)
+        .environment(\.openTab) { page = $0 }
         .onChange(of: scenePhase) { if scenePhase == .active { Task { await seasonStore.refresh() } } }
         .task(id: scenePhase) { if scenePhase == .active { await reminders.refresh() } }
         .onChange(of: pendingLink, initial: true) { openLink() }
