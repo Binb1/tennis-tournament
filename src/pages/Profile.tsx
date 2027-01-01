@@ -290,7 +290,7 @@ function MyTournament({ row, me, last, points, winner }: { row: Tournament; me?:
   return (
     <li>
       <Link to={`/tournois/${row.id}`} className="flex items-center gap-3 px-3 py-4 hover:bg-white/5 lg:gap-4 lg:px-5">
-        <Arena t={drawn} crowd={crowdOf(drawn)} px={[120, 150]} className="-my-1 w-[30vw] max-w-[120px] lg:w-[150px] lg:max-w-none" />
+        <Arena t={drawn} crowd={crowdOf(drawn)} px={[120, 150]} leans className="-my-1 w-[30vw] max-w-[120px] lg:w-[150px] lg:max-w-none" />
         <span className="min-w-0 flex-1">
           <span className="block text-[1.0625rem] leading-snug font-semibold">{row.name}</span>
           <span className="type-text block text-chalk/85">
