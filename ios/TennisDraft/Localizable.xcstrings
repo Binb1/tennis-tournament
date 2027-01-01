@@ -8993,6 +8993,29 @@
         }
       }
     },
+    "tournaments.joinedCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inscrit à %(count)lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(count)lld joined"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inscrito en %(count)lld"
+          }
+        }
+      }
+    },
     "tournaments.leftToPick": {
       "extractionState": "manual",
       "localizations": {

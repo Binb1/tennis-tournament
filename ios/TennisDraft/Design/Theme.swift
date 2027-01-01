@@ -64,6 +64,19 @@ struct Theme: Identifiable {
 }
 
 extension CourtPart {
+    /// The court whose colours its cards wear.
+    var theme: Theme {
+        switch self {
+        case .australia: Theme[.ao]
+        case .sunshine: Theme[.hardNavy]
+        case .clay: Theme[.clay]
+        case .grass: Theme[.wimbledon]
+        case .summer: Theme[.usopen]
+        case .asia: Theme[.shanghai]
+        case .indoor: Theme[.paris]
+        }
+    }
+
     /// The website's `--court-…` (src/index.css), and as the other courts, deeper at night. White words stand out on all of them.
     func color(_ scheme: ColorScheme) -> Color {
         let hex: UInt32 = switch self {

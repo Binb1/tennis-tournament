@@ -77,12 +77,10 @@ struct TournamentsView: View {
         ForEach(months.filter { $0.start <= nextMonth }, id: \.start) { month in
             Section { cards(month.list, list, now: now) } header: { CourtHeader(month.title) }
         }
-        ForEach(folded(months.filter { $0.start > nextMonth }), id: \.first?.start) { group in
-            if let month = group.first, openMonths.contains(month.start) {
-                Section { cards(month.list, list, now: now) } header: { fold(month).font(.title3.bold()).padding(.bottom, -Space.row) }
-            } else {
-                Section { ForEach(group, id: \.start) { fold($0) } }
-            }
+        let later = months.filter { $0.start > nextMonth }
+        if !later.isEmpty {
+            // One row of the page: a month that opens moves the others, and never remakes them.
+            Section { VStack(spacing: Space.header) { ForEach(later, id: \.start) { row($0, list, now: now) } }.onCourtRow() }
         }
         if list.tournaments.contains(where: { $0.status == .finished }) {
             Section { NavigationLink(value: Past.all) { Text(.tournamentsPast).chevron() } }
@@ -97,24 +95,11 @@ struct TournamentsView: View {
         tournaments.sorted { ($0.startsAt ?? .distantFuture) < ($1.startsAt ?? .distantFuture) }
     }
 
-    /// The name of a later month, which opens and closes it.
-    private func fold(_ month: Month) -> some View {
-        DisclosureGroup(isExpanded: Binding { openMonths.contains(month.start) } set: { open in
+    /// A later month, which opens into its cards.
+    private func row(_ month: Month, _ list: TournamentList, now: Date) -> some View {
+        MonthRow(title: month.title, tournaments: month.list, joined: month.list.count { list.mine[$0.id] != nil }, open: Binding { openMonths.contains(month.start) } set: { open in
             if open { openMonths.insert(month.start) } else { openMonths.remove(month.start) }
-        }) {} label: {
-            LabeledContent { Text(month.list.count, format: .number).foregroundStyle(.quiet) } label: { Text(month.title) }
-        }
-    }
-
-    /// An open month alone, the closed ones between two of them together: they share a card.
-    private func folded(_ months: [Month]) -> [[Month]] {
-        months.reduce(into: []) { groups, month in
-            if !openMonths.contains(month.start), let last = groups.last?.last, !openMonths.contains(last.start) {
-                groups[groups.count - 1].append(month)
-            } else {
-                groups.append([month])
-            }
-        }
+        }) { cards(month.list, list, now: now) }
     }
 
     /// Rounds I still have to pick for, soonest lock first. Before the draw is out there is nobody to pick yet.
