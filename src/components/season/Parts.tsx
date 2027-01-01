@@ -40,7 +40,7 @@ type ArenaProps = {
   px: [number, number]
   /** Seen from above, one in a list leans to the right, a big one a little to the left, as in the app. */
   leans?: boolean
-  /** Its crowd moves a little. Not where it is tiny, nor once it is over. In 3D only at night: by day nobody stands yet. */
+  /** Its crowd moves a little. Not where it is tiny, nor once it is over. */
   alive?: boolean
   /** Its width. The height follows. */
   className: string
@@ -67,7 +67,7 @@ export function Arena({ t, crowd = "day", px: [phone, computer], leans = false, 
           draggable={false}
           className="h-auto w-full"
         />
-        {alive && (flat || crowd === "full") && <People key={t.name} files={crowdFiles(t, crowd, leans, phone > 200).join(" ")} />}
+        {alive && <People key={t.name} files={crowdFiles(t, crowd, leans, phone > 200).join(" ")} />}
       </span>
     )
   }
