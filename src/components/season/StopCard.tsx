@@ -5,7 +5,7 @@ import { ErrorBox } from "@/components/court/AppShell"
 import { Flag } from "@/components/court/PlayerLabel"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { Arena, Badge, Ball, Name, OnNow } from "@/components/season/Parts"
-import { playsOf } from "@/components/season/plays"
+import { playOf } from "@/components/season/plays"
 import { cardOf, crowdOf, dayAndMonth, isOn, pathOf } from "@/components/season/season"
 import type { Step, Stop } from "@/components/season/tour"
 import { roundName, roundShort, t as text } from "@/lib/i18n"
@@ -16,7 +16,8 @@ import { cn } from "@/lib/utils"
 /** The chosen stop of my season: its stadium, my run there round after round, and what there is to do. */
 export function StopCard({ stop, now, joining }: { stop: Stop; now: number; joining: Joining }) {
   const { t, run, row } = stop
-  const play = playsOf([stop], now).find((p) => p.moment === "pick")
+  const current = playOf(stop, now)
+  const play = current?.moment === "pick" && current
   const bonus = bonusPoints(t.category)
   return (
     <article key={t.id} className="card animate-arrive p-4 lg:p-5" style={cardOf(t)}>

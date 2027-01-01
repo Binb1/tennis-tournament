@@ -1,4 +1,4 @@
-import { isOn, isThisWeek, seasonTournament, whenWords, type Facts, type SeasonTournament } from "@/components/season/season"
+import { isOn, seasonTournament, type Facts, type SeasonTournament } from "@/components/season/season"
 import { roundPoints, roundsOfDraw } from "@/lib/scoring"
 import type { Round } from "@/lib/supabase"
 
@@ -6,7 +6,7 @@ import type { Round } from "@/lib/supabase"
 export type Play = {
   t: SeasonTournament
   /**
-   * `join`: sign-ups are open and the draw is out. `next`: nothing to do yet, it comes next. `pick`: I must pick. `live`: the round of my player is on. `picked`: my player waits for his match.
+   * `join`: sign-ups are open and the draw is out. `next`: no draw yet, it comes next. `pick`: I must pick. `live`: the round of my player is on. `picked`: my player waits for his match.
    * `won`: he went through, the next round is not open yet. `waiting`: nothing to say but that I am still in.
    */
   moment: "join" | "next" | "pick" | "live" | "picked" | "won" | "waiting"
@@ -29,13 +29,13 @@ const pickable = ({ row, rounds }: Facts, now: number): Round | undefined => {
   return open && (row.status === "live" || open.idx === 1) ? open : undefined
 }
 
-function playOf(facts: Facts & { drawn: boolean }, now: number): Play | undefined {
+export function playOf(facts: Facts & { drawn: boolean }, now: number): Play | undefined {
   const { row, me, last, drawn } = facts
   if (row.status !== "live" && row.status !== "registration") return
   const t = seasonTournament(facts, now)
   const pointsOf = (idx: number) => roundPoints(row.category, idx, roundsOfDraw(row.draw_size))
   if (me && !me.alive) return
-  if (!me) return row.status === "registration" && drawn ? { t, moment: "join", left: 0, stake: 0 } : undefined
+  if (!me) return t.joinable && (drawn || row.status === "live") ? { t, moment: "join", left: 0, stake: 0 } : undefined
 
   const open = pickable(facts, now)
   // The round of my last pick is locked: his match is on, or over.
@@ -54,40 +54,46 @@ function playOf(facts: Facts & { drawn: boolean }, now: number): Play | undefine
   if (row.status === "live") return { ...base, round: win && mine?.round, win, moment: win ? "won" : "waiting" }
 }
 
-/**
- * What to do now, as in the app: the picks to make, soonest lock first. With none, the tournaments I play, then the ones to
- * join, else the one that comes next.
- */
-export function playsOf(all: (Facts & { drawn: boolean })[], now: number): Play[] {
-  const plays = all.flatMap((facts) => playOf(facts, now) ?? [])
-  const picks = plays.filter((p) => p.moment === "pick").sort((a, b) => a.left - b.left)
-  if (picks.length) return picks
-  const of = (test: (p: Play) => boolean) => plays.filter(test)
-  const playing = of((p) => p.moment !== "join")
-  const toJoin = of((p) => p.moment === "join")
-  return [...playing, ...(toJoin.length ? toJoin : nextOf(all, plays, now))]
+const DAY = 24 * 3600e3
+/** How long before its first tournament a week shows up: long enough to sign up, whatever day I come by. */
+const AHEAD = 7 * DAY
+
+/** The number of the week of a day. A week of tennis goes from Sunday to Saturday: some tournaments start the day before the others. */
+function weekNumber(ms: number) {
+  const day = new Date(ms)
+  return Math.floor((Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / DAY + 4) / 7)
 }
 
-const DAYS = 24 * 3600e3
+/** `ahead`: 0 is this week, 1 the next one. */
+export type Week = { ahead: number; plays: Play[] }
 
 /**
- * What I play this week when there are two or more: what is on, and what starts within two days of the first of them. What starts later
- * waits its turn. The picks to make first, soonest lock first.
+ * Everything I play or can join, week by week: this one, then each one that starts soon, whole. With nothing to pick and nothing
+ * soon, the next week there is, however far. In a week the picks to make come first, soonest lock first.
  */
-export function weekOf(all: (Facts & { drawn: boolean })[], now: number): Play[] {
-  const plays = all.flatMap((facts) => (facts.me?.alive ? (playOf(facts, now) ?? nextOf([facts], [], now)) : [])).filter((p) => isThisWeek(p.t, now))
-  const starts = (p: Play) => p.t.start?.getTime() ?? now
-  const first = Math.min(...plays.map(starts))
-  const week = plays.filter((p) => isOn(p.t) || starts(p) - first < 2 * DAYS)
-  if (week.length < 2) return []
-  return week.sort((a, b) => Number(b.moment === "pick") - Number(a.moment === "pick") || (a.left || Infinity) - (b.left || Infinity) || starts(a) - starts(b))
+export function weeksOf(all: (Facts & { drawn: boolean })[], now: number): Week[] {
+  const today = weekNumber(now)
+  const weeks = new Map<number, Play[]>()
+  for (const facts of all) {
+    const play = playOf(facts, now) ?? comingOf(facts, now)
+    if (!play) continue
+    const { start } = play.t
+    const ahead = isOn(play.t) || !start ? 0 : Math.max(0, weekNumber(start.getTime()) - today)
+    weeks.set(ahead, [...(weeks.get(ahead) ?? []), play])
+  }
+  const list = [...weeks].map(([ahead, plays]) => ({ ahead, plays })).sort((a, b) => a.ahead - b.ahead)
+  const picks = (week: Week) => week.plays.some((p) => p.moment === "pick")
+  const soon = (week: Week) => !week.ahead || picks(week) || week.plays.some((p) => p.t.start!.getTime() - now < AHEAD)
+  const coming = (week: Week) => week.plays.some((p) => !isOn(p.t))
+  const next = list.some(picks) || list.some((week) => soon(week) && coming(week)) ? undefined : list.find(coming)
+  return list
+    .filter((week) => soon(week) || week === next)
+    .map((week) => ({ ...week, plays: week.plays.sort((a, b) => Number(b.moment === "pick") - Number(a.moment === "pick") || (a.left || Infinity) - (b.left || Infinity) || 0) }))
 }
 
-/** What comes next: my next tournament, else the next one. Nothing when it is there already, with my pick. */
-function nextOf(all: Facts[], plays: Play[], now: number): Play[] {
-  const coming = all
-    .filter(({ row }) => row.status === "registration" && row.starts_at && whenWords(new Date(row.starts_at), now))
-    .sort((a, b) => a.row.starts_at!.localeCompare(b.row.starts_at!) || a.row.name.localeCompare(b.row.name))
-  const next = coming.find((facts) => facts.me) ?? coming[0]
-  return !next || plays.some((p) => p.t.id === next.row.id) ? [] : [{ t: seasonTournament(next, now), moment: "next", left: 0, stake: 0 }]
+/** Nothing to do in it yet but to join: its draw is not out. */
+function comingOf(facts: Facts, now: number): Play | undefined {
+  const { row, me } = facts
+  if (row.status !== "registration" || !row.starts_at || (me && !me.alive)) return
+  return { t: seasonTournament(facts, now), moment: "next", left: 0, stake: 0 }
 }
