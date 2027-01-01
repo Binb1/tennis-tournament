@@ -5,35 +5,19 @@ Run: uv run --with numpy --with pillow ios/scripts/flats.py <folder> [<key> ...]
 import pathlib, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
+from pictures import APP, SHARP, save, save_crowd, small, small_map
 
 SOURCE = pathlib.Path(sys.argv[1])
-APP = pathlib.Path(__file__).parents[1] / "TennisDraft/Tournaments"
 # Their width, the pixels of a metre in the source, and their turn in degrees.
 LARGE, ROW = (1400, 35, 82), (640, 17.5, 108)
 
 
 def reduced(key):
-    """The four files, each reduced once from its source. The standing people show for two seconds only: they weigh less than the others,
-    and there is nothing where nobody is, but for a margin around each one. Answers the weight."""
-    def small(name, width, how=Image.Resampling.LANCZOS):
-        picture = Image.open(SOURCE / f"{key}-{name}.webp")
-        return picture.convert("RGB" if name == "map" else "RGBA").resize((width, round(width * picture.height / picture.width)), how)
-
-    def save(picture, name, **how):
-        file = APP / "Stadiums" / f"{key}-{name}.webp"
-        picture.save(file, method=6, **how)
-        return file.stat().st_size
-
-    sharp = dict(quality=92, alpha_quality=100, use_sharp_yuv=True)
-    map = small("map", LARGE[0], Image.Resampling.NEAREST)  # its colours are numbers
-    people = map.getchannel("B").point(lambda blue: 255 * (blue > 25)).filter(ImageFilter.MaxFilter(13))
-    up = small("up", LARGE[0])
-    up = Image.composite(up, Image.new("RGBA", up.size), people)
-    return sum((
-        save(small("large", LARGE[0]), "large", **sharp), save(small("row", ROW[0]), "row", **sharp),
-        save(up, "up", **sharp | dict(quality=60)), save(map, "map", lossless=True, quality=100, exact=True),
-    ))
+    """The four files, each reduced once from its source. Answers the weight."""
+    large, row = (small(SOURCE / f"{key}-{name}.webp", width) for name, (width, *_) in dict(large=LARGE, row=ROW).items())
+    ups = {f"{key}-up": small(SOURCE / f"{key}-up.webp", LARGE[0])}
+    return save(large, f"{key}-large", **SHARP) + save(row, f"{key}-row", **SHARP) + save_crowd(small_map(SOURCE / f"{key}-map.webp", LARGE[0]), ups, key)
 
 
 def measured(key, name, metre):

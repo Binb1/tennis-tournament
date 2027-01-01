@@ -112,8 +112,8 @@ extension CardFacts {
 // MARK: - The mood of its stadium
 
 struct ArenaMood: Hashable {
-    /// The crowd is there, in the light: it is being played, or I won it.
-    var full: Bool
+    /// It is being played: a stadium in 3D is under its floodlights. By day the rest of the time, as on the website.
+    var night: Bool
     /// The lights are down: I am out, or it is finished.
     var dark: Bool
 
@@ -121,12 +121,12 @@ struct ArenaMood: Hashable {
 
     /// As last seen on this phone: a card that comes on screen starts from there, and moves to how it is now.
     static func seen(_ id: UUID) -> ArenaMood? {
-        (UserDefaults.standard.dictionary(forKey: key)?[id.uuidString] as? Int).map { ArenaMood(full: $0 & 1 > 0, dark: $0 & 2 > 0) }
+        (UserDefaults.standard.dictionary(forKey: key)?[id.uuidString] as? Int).map { ArenaMood(night: $0 & 1 > 0, dark: $0 & 2 > 0) }
     }
 
     func remember(_ id: UUID) {
         var all = UserDefaults.standard.dictionary(forKey: Self.key) ?? [:]
-        let value = (full ? 1 : 0) + (dark ? 2 : 0)
+        let value = (night ? 1 : 0) + (dark ? 2 : 0)
         if all[id.uuidString] as? Int == value { return }
         all[id.uuidString] = value
         UserDefaults.standard.set(all, forKey: Self.key)
@@ -135,7 +135,7 @@ struct ArenaMood: Hashable {
 
 extension TournamentList {
     func mood(of tournament: Tournament) -> ArenaMood {
-        let me = mine[tournament.id], finished = tournament.status == .finished
-        return ArenaMood(full: isLive(tournament) || finished && me?.alive == true, dark: me.map { !$0.alive } ?? finished)
+        let me = mine[tournament.id]
+        return ArenaMood(night: isLive(tournament), dark: me.map { !$0.alive } ?? (tournament.status == .finished))
     }
 }

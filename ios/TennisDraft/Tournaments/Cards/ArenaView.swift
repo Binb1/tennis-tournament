@@ -26,13 +26,12 @@ struct ArenaPlace: Equatable {
 }
 
 extension ArenaPicture {
-    /// The whole picture of a flat stadium, as large as in its place, in whole pixels; nil for the others.
-    init?(flat place: ArenaPlace, scale: Double) {
-        guard let flat = place.arena.flat else { return nil }
-        let box = place.degrees == ArenaFlat.row ? flat.row : flat.large
+    /// The whole picture of the stadium, as large as in its place, in whole pixels.
+    init(_ place: ArenaPlace, night: Bool, scale: Double) {
+        let box = place.arena.box(place.degrees)
         func whole(_ length: Double) -> Double { (length * place.points * scale).rounded() / scale }
         let part = CGRect(x: box.minX * place.points, y: box.minY * place.points, width: whole(box.width), height: whole(box.height))
-        self.init(arena: place.arena, points: place.points, degrees: place.degrees, part: part, scale: scale)
+        self.init(arena: place.arena, night: night && place.arena.photo != nil, points: place.points, degrees: place.degrees, part: part, scale: scale)
     }
 }
 
@@ -102,31 +101,22 @@ struct ArenaView: View {
     let place: ArenaPlace
     /// Moved to another place for now: the same picture, never made again.
     var from: ArenaPlace?
-    /// It is being played: in a photo, now and then a wave goes round.
-    var full = false
+    let mood: ArenaMood
     @Environment(\.displayScale) private var scale
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { card in
-            let part = part, centre = centre(place, card.size.width), start = from.map { self.centre($0, card.size.width) } ?? centre
-            let court = UnitPoint(x: -part.minX / part.width, y: -part.minY / part.height)
-            ZStack {
-                if place.arena.flat != nil, place.degrees == ArenaFlat.large {
-                    StandingCrowd(picture: picture(.stadium, part))
-                } else {
-                    ArenaLayer(picture: picture(.stadium, part))
-                }
-                if let photo = place.arena.photo, full, !reduceMotion {
-                    let floor = UnitPoint(x: court.x + (photo.court.x - 0.5) * place.points / part.width, y: court.y + (photo.court.y - photo.height / 2) * place.points / part.height)
-                    Wave(picture: picture(.standing, part), centre: floor)
-                }
-            }
-            .frame(width: part.width, height: part.height)
-            .scaleEffect((from?.points ?? place.points) / place.points, anchor: court)
-            .rotationEffect(.degrees((from?.degrees ?? place.degrees) - place.degrees), anchor: court)
-            .position(x: whole(start.x + part.minX) + part.width / 2, y: whole(start.y + part.minY) + part.height / 2)
+            let picture = ArenaPicture(place, night: mood.night, scale: scale), part = picture.part
+            let centre = centre(place, card.size.width), start = from.map { self.centre($0, card.size.width) } ?? centre
+            let middle = UnitPoint(x: -part.minX / part.width, y: -part.minY / part.height)
+            // Beside the words it is small: its crowd stays still.
+            ZStack { if place.fromMiddle { StandingCrowd(picture: picture) } else { ArenaLayer(picture: picture) } }
+                .frame(width: part.width, height: part.height)
+                .scaleEffect((from?.points ?? place.points) / place.points, anchor: middle)
+                .rotationEffect(.degrees((from?.degrees ?? place.degrees) - place.degrees), anchor: middle)
+                .position(x: whole(start.x + part.minX) + part.width / 2, y: whole(start.y + part.minY) + part.height / 2)
         }
+        .colorMultiply(place.arena.light(mood))
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -135,40 +125,27 @@ struct ArenaView: View {
         CGPoint(x: place.fromMiddle ? width / 2 : width - place.x, y: place.y)
     }
 
-    private func picture(_ layer: ArenaPicture.Layer, _ part: CGRect) -> ArenaPicture {
-        ArenaPicture(arena: place.arena, layer: layer, points: place.points, degrees: place.degrees, part: part, scale: scale)
-    }
-
     /// Pictures start on a whole pixel and are never resized, to stay sharp.
     private func whole(_ length: Double) -> Double { (length * scale).rounded() / scale }
-
-    /// What there is to draw.
-    private var part: CGRect {
-        if let flat = ArenaPicture(flat: place, scale: scale) { return flat.part }
-        let reach = place.reach, edge = 10 + 0.05 * place.points
-        let size = CGSize(width: whole(reach.width + edge), height: whole(reach.height + edge))
-        return CGRect(x: -size.width, y: -size.height, width: 2 * size.width, height: 2 * size.height)
-    }
 }
 
-/// A picture, or nothing for the moment it takes to draw it.
+/// A picture, or nothing for the moment it takes to make it. When night falls or day comes, one fades into the other.
 private struct ArenaLayer: View {
     let picture: ArenaPicture
     @State private var drawn: UIImage?
 
     var body: some View {
         let image = ArenaPictures.ready(picture) ?? drawn
-        ZStack { if let image { Image(uiImage: image).resizable().transition(.opacity) } }
+        ZStack { if let image { Image(uiImage: image).resizable().id(ObjectIdentifier(image)).transition(.opacity) } }
             .task(id: picture) {
-                guard ArenaPictures.ready(picture) == nil else { return }
                 let image = await ArenaPictures.image(picture)
-                // A flat one comes at once: its card is fading over it.
-                withAnimation(picture.arena.flat == nil ? .arrive : nil) { drawn = image }
+                // The first one comes at once: its card is fading over it.
+                withAnimation(drawn == nil ? nil : .arrive) { drawn = image }
             }
     }
 }
 
-/// A large flat stadium, where one person in five stands up for two seconds, each at their own time (Crowd.metal). Out of sight, or with
+/// A large stadium, where one person in five stands up for two seconds, each at their own time (Crowd.metal). Out of sight, or with
 /// Reduce Motion, they all sit and nothing is kept for them.
 private struct StandingCrowd: View {
     let picture: ArenaPicture
@@ -200,67 +177,17 @@ private struct StandingCrowd: View {
     }
 }
 
-/// Now and then, a wave goes round the bowl. Out of sight, nobody stands up.
-private struct Wave: View {
-    let picture: ArenaPicture
-    /// The court, which it goes around.
-    let centre: UnitPoint
-    /// How far it is; nil between two.
-    @State private var turn: Double?
-    @State private var onScreen = false
-    @Environment(\.scenePhase) private var scenePhase
-
-    var body: some View {
-        let screen = UIScreen.main.bounds
-        ZStack {
-            if let turn { ArenaLayer(picture: picture).mask { Crest(centre: centre).rotationEffect(.degrees(360 * turn), anchor: centre) } }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onGeometryChange(for: Bool.self) { $0.frame(in: .global).intersects(screen) } action: { onScreen = $0 }
-        .task(id: onScreen && scenePhase == .active) {
-            turn = nil
-            guard onScreen, scenePhase == .active else { return }
-            try? await Task.sleep(for: .seconds(2.5))
-            while !Task.isCancelled {
-                _ = await ArenaPictures.image(picture)
-                turn = 0
-                withAnimation(.linear(duration: 4)) { turn = 1 }
-                try? await Task.sleep(for: .seconds(4))
-                turn = nil
-                try? await Task.sleep(for: .seconds(.random(in: 7...12)))
-            }
-        }
-    }
-}
-
-/// The part of the bowl on its feet: a soft slice of the circle, starting out of sight of its own end.
-private struct Crest: View {
-    let centre: UnitPoint
-
-    var body: some View {
-        GeometryReader { box in
-            let side = 2 * hypot(box.size.width, box.size.height)
-            AngularGradient(stops: [
-                .init(color: .clear, location: 0), .init(color: .white, location: 0.05), .init(color: .white, location: 0.09), .init(color: .clear, location: 0.15), .init(color: .clear, location: 1),
-            ], center: .center)
-            .frame(width: side, height: side)
-            .position(x: box.size.width * centre.x, y: box.size.height * centre.y)
-        }
-    }
-}
-
 /// The arena as the small picture of a row.
 struct ArenaEmblem: View {
     let tournament: Tournament
-    var dark = false
+    let mood: ArenaMood
 
     var body: some View {
         let arena = Arena(tournament)
         // A photo, or the picture of the rows: the box of what the eye sees, in the units of the arena.
         let seen = arena.flat?.seen ?? CGRect(x: -0.5, y: -(arena.photo?.height ?? 1) / 2, width: 1, height: arena.photo?.height ?? 1)
         let points = arena.flat == nil ? 66 : min(62 / seen.width, 54 / seen.height)
-        ArenaView(place: ArenaPlace(arena: arena, points: points, degrees: arena.flat == nil ? 0 : ArenaFlat.row, x: 31 + seen.midX * points, y: -seen.minY * points))
-            .colorMultiply(arena.light(dark: dark))
+        ArenaView(place: ArenaPlace(arena: arena, points: points, degrees: arena.flat == nil ? 0 : ArenaFlat.row, x: 31 + seen.midX * points, y: -seen.minY * points), mood: mood)
             .frame(width: 62, height: seen.height * points)
     }
 }
