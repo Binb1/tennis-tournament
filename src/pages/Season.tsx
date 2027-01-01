@@ -7,7 +7,7 @@ import { Globe, type Pin } from "@/components/season/globe/Globe"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { FirstServe, MyPlace } from "@/components/season/MyPlace"
 import { Arena, Badge, Block, Choice } from "@/components/season/Parts"
-import { playsOf } from "@/components/season/plays"
+import { playOf } from "@/components/season/plays"
 import { isOn, isOver, pathOf, whenWords, currentSeason } from "@/components/season/season"
 import { SeasonTitle } from "@/components/season/SeasonTitle"
 import { StopCard } from "@/components/season/StopCard"
@@ -67,7 +67,7 @@ function MySeason({ stops, now, title, joining, children }: { stops: Stop[]; now
   const [pick, setPick] = useState<string | null>(null)
   const mine = stops.filter((s) => s.me)
   // Where I am now: what waits for me, else what I still play, else what comes next; then the same with the tournaments of others.
-  const waiting = mine.find((s) => playsOf([s], now)[0]?.moment === "pick")
+  const waiting = mine.find((s) => playOf(s, now)?.moment === "pick")
   const today = waiting ?? [mine.filter((s) => s.me!.alive), stops].flatMap((list) => list.find((s) => isOn(s.t)) ?? list.find((s) => !isOver(s.t)) ?? [])[0] ?? mine.at(-1) ?? stops.at(-1)!
   const chosen = stops.find((s) => s.t.id === pick) ?? today
 

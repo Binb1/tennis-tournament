@@ -5,7 +5,7 @@ import { Calendar } from "@/components/season/Calendar"
 import { Lines, ThisWeek } from "@/components/season/Lines"
 import { MonthList } from "@/components/season/MonthList"
 import { MySeason, type Standing } from "@/components/season/MySeason"
-import { playsOf, weekOf } from "@/components/season/plays"
+import { weeksOf } from "@/components/season/plays"
 import { currentSeason, isOn, type SeasonTournament } from "@/components/season/season"
 import { ToDo } from "@/components/season/ToDo"
 import { stopsOf, useTour } from "@/components/season/tour"
@@ -63,15 +63,13 @@ export default function Tournaments() {
     const all = stops.flatMap((s) => (s.t.mark ? [] : s.t))
     const tests = stops.flatMap((s) => (s.t.mark ? s.t : []))
     const facts = stops.filter((s) => !s.row.test)
-    const week = weekOf(facts, now)
-    const plays = playsOf(facts, now)
-    const shownAbove = new Set([...week, ...plays].map((p) => p.t.id))
-
+    const weeks = weeksOf(facts, now)
+    const shownAbove = new Set(weeks.flatMap((week) => week.plays.map((p) => p.t.id)))
     const shown = all.filter(inSeason)
 
     return (
       <>
-        <ToDo week={week} plays={plays} now={now} joining={joining} />
+        <ToDo weeks={weeks} now={now} joining={joining} />
         <ThisWeek all={all.filter((x) => !shownAbove.has(x.id))} now={now} />
         <MySeason all={shown} year={year} now={now} me={ranking && standingOf(ranking, year, uid)} />
         {shown.length > 0 && (

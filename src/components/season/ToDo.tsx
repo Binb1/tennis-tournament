@@ -5,7 +5,7 @@ import { Link } from "react-router-dom"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { flatOf, in3D } from "@/components/season/arenas"
 import { Arena, Badge, Block, Dot, Name } from "@/components/season/Parts"
-import type { Play } from "@/components/season/plays"
+import type { Play, Week } from "@/components/season/plays"
 import { cardOf, crowdOf, entriesText, isMasters, isSlam, pathOf, whenWords, wholeDay } from "@/components/season/season"
 import { ErrorBox } from "@/components/court/AppShell"
 import { Flag } from "@/components/court/PlayerLabel"
@@ -17,33 +17,30 @@ import { cn } from "@/lib/utils"
 const isAhead = ({ moment }: Play) => moment === "join" || moment === "next"
 const canSignUp = (play: Play) => isAhead(play) && !play.t.joined
 
-/**
- * What to do now: the `week` side by side when I play or can join several tournaments; then what is left of my plays, and the
- * tournaments to join, or the next one.
- */
-export function ToDo({ week, plays, now, joining }: { week: Play[]; plays: Play[]; now: number; joining: Joining }) {
-  const rest = plays.filter((p) => !week.some((w) => w.t.id === p.t.id))
-  return (
-    <>
-      {week.length > 0 && <SideBySide title={text(week.some((p) => p.t.joined) ? "tour.yourWeek" : "tournaments.joinOpen")} plays={week} now={now} joining={joining} />}
-      <Plays plays={rest.filter((p) => !isAhead(p))} now={now} joining={joining} />
-      <Plays plays={rest.filter(isAhead)} now={now} joining={joining} />
-    </>
-  )
+/** Something to do in it. */
+const isOpen = (play: Play) => play.moment === "pick" || canSignUp(play)
+
+/** What to do now, week by week: this one, then the one that comes, so that nobody forgets to sign up. */
+export function ToDo({ weeks, now, joining }: { weeks: Week[]; now: number; joining: Joining }) {
+  // Only one card of the page has the main action.
+  const main = weeks.flatMap((week) => week.plays).find(isOpen)
+  return weeks.map(({ ahead, plays }, i) => {
+    const title = !i && ahead < 2 ? undefined : ahead === 1 ? text("tour.nextWeek") : plays.length > 1 ? text("tour.ahead") : undefined
+    return <Plays key={ahead} title={title} plays={plays} main={main} now={now} joining={joining} />
+  })
 }
 
 /** One play alone: the big card when there is something to do, else the low one. Several: side by side. */
-function Plays({ plays, now, joining }: { plays: Play[]; now: number; joining: Joining }) {
-  if (!plays.length) return null
+function Plays({ title, plays, main, now, joining }: { title?: string; plays: Play[]; main?: Play; now: number; joining: Joining }) {
   const [play] = plays
+  if (plays.length > 1)
+    return <SideBySide title={title ?? text(plays.some((p) => p.t.joined) ? "tour.yourWeek" : "tournaments.joinOpen")} plays={plays} main={main} now={now} joining={joining} />
   const titles: Partial<Record<Play["moment"], string>> = { pick: text("tournaments.toDo"), join: text("tournaments.joinOpen"), next: text("tournaments.next") }
   const big = play.moment in titles
-  const title = titles[play.moment] ?? (plays.some((p) => p.player || p.win) ? text("tournaments.yourPicks", { count: plays.length }) : text("tournaments.onNow"))
-  if (plays.length > 1) return <SideBySide title={title} plays={plays} now={now} joining={joining} />
   return (
-    <Block title={title} over={big}>
+    <Block title={title ?? titles[play.moment] ?? (play.player || play.win ? text("tournaments.yourPicks", { count: 1 }) : text("tournaments.onNow"))} over={big}>
       <div className="animate-arrive">
-        {big ? <BigCard play={play} now={now} joining={joining} /> : <LowCard play={play} />}
+        {big ? <BigCard play={play} main={play === main} now={now} joining={joining} /> : <LowCard play={play} />}
         <Failed play={play} joining={joining} />
       </div>
     </Block>
@@ -53,10 +50,9 @@ function Plays({ plays, now, joining }: { plays: Play[]; now: number; joining: J
 const Failed = ({ play, joining }: { play: Play; joining: Joining }) =>
   joining.failed?.id === play.t.id && <div className="mt-2"><ErrorBox message={joining.failed.message} /></div>
 
-/** Two or three to a row on a computer, one under the other on a phone. Only the first one with something to do has the main action of the page. */
-function SideBySide({ title, plays, now, joining }: { title: string; plays: Play[]; now: number; joining: Joining }) {
+/** Two or three to a row on a computer, one under the other on a phone. */
+function SideBySide({ title, plays, main, now, joining }: { title: string; plays: Play[]; main?: Play; now: number; joining: Joining }) {
   const three = plays.length === 3 || plays.length > 4
-  const main = plays.find((p) => p.moment === "pick" || canSignUp(p))
   return (
     <Block title={title} over>
       <ul className={cn("animate-arrive grid gap-x-5 gap-y-16", three ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
@@ -75,6 +71,8 @@ function SideBySide({ title, plays, now, joining }: { title: string; plays: Play
 function WeekCard({ play, first, main, small, now, joining }: { play: Play; first: boolean; main: boolean; small: boolean; now: number; joining: Joining }) {
   const { t, moment, round, player, country, left, stake, win } = play
   const ahead = isAhead(play)
+  // Nothing once it has started: I can still join some.
+  const starts = ahead && t.start && whenWords(t.start, now)
   const [big, rest] = leftParts(left)
   const actions: Partial<Record<Play["moment"], string>> = { pick: text("tournaments.pickPlayer"), picked: text("tournaments.changePlayer"), live: text("tour.follow") }
   const notes: Partial<Record<Play["moment"], string>> = {
@@ -114,12 +112,12 @@ function WeekCard({ play, first, main, small, now, joining }: { play: Play; firs
               </span>
             </State>
           )}
-          {ahead && t.start && (
+          {starts && (
             <State label={text("tournaments.starts")}>
-              <span className="type-title">{whenWords(t.start, now)}</span>
+              <span className="type-title">{starts}</span>
             </State>
           )}
-          {!player && !ahead && moment !== "pick" && <p className="type-name flex min-h-19 items-center">{t.state}</p>}
+          {!player && !starts && moment !== "pick" && <p className="type-name flex min-h-19 items-center">{t.state}</p>}
           {canSignUp(play) ? (
             <JoinButton t={t} joining={joining} className={button} />
           ) : (
@@ -158,7 +156,7 @@ function startParts(start: Date, now: number) {
 }
 
 /** The big card: what happens now, the time left, the main action, beside the stadium. A picture stands over its edges; a drawing stays in it. */
-function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joining }) {
+function BigCard({ play, main, now, joining }: { play: Play; main: boolean; now: number; joining: Joining }) {
   const { t, moment, round, left, win } = play
   const ahead = isAhead(play)
   const starts = ahead && t.start && startParts(t.start, now)
@@ -198,9 +196,9 @@ function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joi
         )}
         {moment === "next" && <p className="type-text mt-3">{text(t.joined ? "tournaments.nextIn" : "tournaments.nextJoin")}</p>}
         {ahead ? !t.joined && (
-          <JoinButton t={t} joining={joining} className="btn btn-chalk pointer-events-auto mt-4 min-h-[52px] w-full" />
+          <JoinButton t={t} joining={joining} className={cn("btn pointer-events-auto mt-4 min-h-[52px] w-full", main && "btn-chalk")} />
         ) : (
-          <Link className="btn btn-chalk pointer-events-auto mt-3 min-h-[52px] w-full lg:mt-5" to={pathOf(t)}>
+          <Link className={cn("btn pointer-events-auto mt-3 min-h-[52px] w-full lg:mt-5", main && "btn-chalk")} to={pathOf(t)}>
             {text("tournaments.pickPlayer")}
           </Link>
         )}
