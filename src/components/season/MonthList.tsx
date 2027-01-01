@@ -155,7 +155,7 @@ function Card({ t, now, joining, whole }: { t: SeasonTournament; now: number; jo
         </div>
         {big ? (
           <span className="pointer-events-none max-lg:order-first max-lg:w-full">
-            <Arena t={t} crowd={crowd} px={[360, 460]} className={cn("-mx-2 -mt-[4.5rem] -mb-1 md:mx-auto md:max-w-[520px] lg:-my-16", slam ? "lg:w-[460px]" : "lg:w-[400px]")} />
+            <Arena t={t} crowd={crowd} px={[360, 460]} alive={!over} className={cn("-mx-2 -mt-[4.5rem] -mb-1 md:mx-auto md:max-w-[520px] lg:-my-16", slam ? "lg:w-[460px]" : "lg:w-[400px]")} />
           </span>
         ) : (
           <Arena t={t} crowd={crowd} px={[160, 220]} leans className={cn("-my-4 -mr-1.5 lg:max-w-none @max-[14rem]:hidden", masters ? "w-[36vw] max-w-[180px] lg:-my-7 lg:w-[200px]" : "w-[30vw] max-w-[140px] lg:w-[150px]")} />

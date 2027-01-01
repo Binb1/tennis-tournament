@@ -1,15 +1,15 @@
 import { bowl, levels, WALL, type Seat } from "@/components/court/bowl"
 import { STADIUMS } from "@/components/court/stadiums"
-import { luckOf, paintGround } from "@/components/home/ground"
+import { luckOf, paintGround, paintMarks } from "@/components/home/ground"
 import { BACK, LENGTH, type Plan } from "@/components/home/plan"
+import { surfaceOf } from "@/components/home/surface"
 import { GROUNDS, surfaceKind } from "@/components/season/arenas"
 import { mix } from "@/components/season/surface"
 import type { ThemeId } from "@/lib/theme"
 
 /**
  * The stadium of the home page, painted once: thousands of people in the colours of the tournament, brighter near the court, and
- * soft shadows. What moves are more pictures of the same people, put over it: `cheer`, all of them in lighter colours, and
- * `sparks`, a few of them.
+ * soft shadows. What moves are more pictures, put over it: each of `risen` has a few of the same people, standing.
  */
 
 type Ctx = CanvasRenderingContext2D
@@ -35,9 +35,11 @@ function crowdOf(theme: ThemeId): [number, string][] {
 
 /** Steps of light on the people: one fill for each colour in each light. */
 const STEPS = 8
+/** How many of the people are in one picture of those who stand. */
+const SHARE = 0.05
 
 /** `dpr`: pixels in one px. */
-export function paint(still: Ctx, cheer: Ctx, sparks: Ctx[], plan: Plan, theme: ThemeId, dpr: number) {
+export function paint(still: Ctx, risen: Ctx[], plan: Plan, theme: ThemeId, dpr: number) {
   const { stand, unit, width, height } = plan
   const { outline, seats } = bowl(stand)
   const tiers = levels(stand.tiers)
@@ -45,7 +47,7 @@ export function paint(still: Ctx, cheer: Ctx, sparks: Ctx[], plan: Plan, theme: 
   const colors = STADIUMS[theme].colors
   const px = 1 / unit
 
-  for (const ctx of [still, cheer, ...sparks]) ctx.setTransform(unit * dpr, 0, 0, unit * dpr, (width / 2) * dpr, (height / 2) * dpr)
+  for (const ctx of [still, ...risen]) ctx.setTransform(unit * dpr, 0, 0, unit * dpr, (width / 2) * dpr, (height / 2) * dpr)
   const fill = (d: string, color: string) => {
     still.fillStyle = color
     still.fill(new Path2D(d), "evenodd")
@@ -55,16 +57,18 @@ export function paint(still: Ctx, cheer: Ctx, sparks: Ctx[], plan: Plan, theme: 
     still.lineWidth = thick * px
     still.stroke(new Path2D(d))
   }
-  /** Only the blurred shadow of all but a shape, in px: what makes it is far outside (Safari has no blur filter). */
+  /** Only the blurred shadow of all but a shape, in px: what makes it is outside, at the left (Safari has no blur filter). */
+  const large = Math.max(width, height) // it is as wide as 1.5 of these, and goes 2 away: nothing of it is ever seen
   const shadowIn = (d: string, alpha: number, dx: number, dy: number, blur: number) => {
-    const away = 9000
+    const away = 2 * large * dpr
+    const half = 0.75 * large * px
     still.save()
     still.shadowColor = `rgb(0 0 0 / ${alpha})`
     still.shadowBlur = blur * dpr
     still.shadowOffsetX = dx * dpr + away
     still.shadowOffsetY = dy * dpr
     still.translate((-away / dpr) * px, 0)
-    fill(`M-9999-9999H9999V9999H-9999Z${d}`, "#000")
+    fill(`M${-half} ${-half}H${half}V${half}H${-half}Z${d}`, "#000")
     still.restore()
   }
 
@@ -113,8 +117,12 @@ export function paint(still: Ctx, cheer: Ctx, sparks: Ctx[], plan: Plan, theme: 
   groups.forEach((steps, kind) => {
     const [, color] = wear[kind]
     steps.forEach((some, step) => people(still, some, mix(unlit, color, step / STEPS)))
-    people(cheer, steps.flat(), mix(color, WHITE, 0.3))
-    sparks.forEach((ctx, i) => people(ctx, steps.flat().filter((one) => one.luck >= i * 0.03 && one.luck < (i + 1) * 0.03), mix(color, WHITE, 0.45)))
+  })
+  // Who stands is a little larger, nearer to us, with a shadow, and keeps the same colours.
+  risen.forEach((ctx, i) => {
+    const these = (some: Seat[]) => some.filter((one) => one.luck >= i * SHARE && one.luck < (i + 1) * SHARE).map((one) => ({ ...one, r: one.r * 1.2 }))
+    for (const some of groups.flat()) people(ctx, these(some), mix(unlit, "#000000", 0.35), 1.6, 2.8)
+    groups.forEach((steps, kind) => steps.forEach((some, step) => people(ctx, these(some), mix(unlit, wear[kind][1], (step * 0.88) / STEPS), 0, -1.2)))
   })
   // The thin wall in front of the upper tiers, over the people.
   tiers.slice(1).forEach((tier) => stroke(outline(tier.first - 7), mix("#a9b6cf", colors.seats, 0.45), 1.8))
@@ -125,14 +133,21 @@ export function paint(still: Ctx, cheer: Ctx, sparks: Ctx[], plan: Plan, theme: 
   fill(wall, ground.wall)
   stroke(wall, mix(ground.wall, WHITE, 0.5), 1.2)
   still.clip(new Path2D(outline(0)))
-  still.save()
-  still.scale(px, px)
-  if (plan.upright) still.rotate(Math.PI / 2)
-  still.save()
   const metre = plan.long / LENGTH
-  still.scale(metre, metre)
-  paintGround(still, surfaceKind(theme), { court: ground.court, surround: ground.surround }, plan.wide / 2 / metre, 22)
-  still.restore()
+  const kind = surfaceKind(theme)
+  const surface = surfaceOf(still.canvas.width, still.canvas.height, metre * dpr, plan.upright, kind, ground)
+  if (surface) {
+    still.save()
+    still.resetTransform()
+    still.drawImage(surface.canvas, 0, 0)
+    still.restore()
+    surface.free()
+  }
+  still.save()
+  still.scale(px * metre, px * metre)
+  if (plan.upright) still.rotate(Math.PI / 2)
+  if (!surface) paintGround(still, kind, ground, plan.wide / 2 / metre, 22)
+  paintMarks(still, kind, ground.court)
   still.restore()
   shadowIn(outline(0), 0.42, 7, 11, 22)
   still.scale(px, px)

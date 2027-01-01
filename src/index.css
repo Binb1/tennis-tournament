@@ -691,16 +691,16 @@
   }
 }
 
-/* A few phones in the crowd of the home page. */
-@keyframes phones {
-  from { opacity: 0; }
-  to { opacity: 0.8; }
+/* Some people of the home page's crowd stand up for a while, then sit down. */
+@keyframes stand {
+  0%, 52%, 100% { opacity: 0; }
+  10%, 38% { opacity: 1; }
 }
-@utility animate-phones {
-  animation: phones 2.4s ease-in-out infinite alternate;
+@utility animate-stand {
+  opacity: 0;
+  animation: stand 7s ease-in-out infinite;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
-    opacity: 0.4;
   }
 }
 
