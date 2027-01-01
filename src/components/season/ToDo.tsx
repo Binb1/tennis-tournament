@@ -7,10 +7,8 @@ import { hasPicture } from "@/components/season/arenas"
 import { Arena, Badge, Block, Dot, Name } from "@/components/season/Parts"
 import type { Play } from "@/components/season/plays"
 import { cardOf, crowdOf, isMasters, isOn, isSlam, pathOf, shortDate, whenWords, wholeDay } from "@/components/season/season"
-import { BallBurst } from "@/components/motion/Animations"
 import { ErrorBox } from "@/components/court/AppShell"
 import { roundName, roundShort, t as text } from "@/lib/i18n"
-import { Once } from "@/lib/seen"
 import { formatLeft } from "@/lib/time"
 import { cn } from "@/lib/utils"
 
@@ -79,7 +77,7 @@ function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joi
         alive={isOn(t)}
         className={cn("-mx-3 -mt-20 mb-1 md:mx-auto md:max-w-[520px] short:mx-auto short:-mt-24 short:max-w-[240px] lg:mx-0 lg:min-w-0 lg:flex-1", hasPicture(t) ? "lg:-mt-24 lg:-mr-4 lg:-mb-8 lg:max-w-[580px]" : "lg:my-0 lg:max-w-[440px]")}
       />
-      <div className="pointer-events-none relative isolate lg:w-[380px] lg:shrink-0">
+      <div className="pointer-events-none relative lg:w-[380px] lg:shrink-0">
         <h3>
           <Name className="type-title short:[--size:1.875rem] lg:[--size:3rem]">{t.name}</Name>
         </h3>
@@ -137,7 +135,7 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
   return (
       <div className="card press p-4 lg:flex lg:items-center lg:gap-8 lg:px-6" style={cardOf(t)}>
         <Link className="cover" to={pathOf(t)} aria-label={t.name} />
-        <div className="pointer-events-none relative isolate flex min-h-20 flex-1 items-center gap-4 lg:gap-6">
+        <div className="pointer-events-none relative flex min-h-20 flex-1 items-center gap-4 lg:gap-6">
           {round && (
             <p className="type-name w-11 shrink-0 text-center lg:text-4xl">
               <span aria-hidden="true">{roundShort(round.name)}</span>
@@ -165,12 +163,9 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
 function Win({ win, className }: { win: Play["win"]; className: string }) {
   if (!win) return null
   return (
-    <p className={cn("type-text relative", className)}>
+    <p className={cn("type-text", className)}>
       <Check className="mr-2 inline size-4 align-[-2px]" strokeWidth={3} aria-hidden="true" />
       {text("tournaments.playerWon", { player: win.player, points: win.points })}
-      <Once id={win.id}>
-        <BallBurst className="top-0 left-1" />
-      </Once>
     </p>
   )
 }

@@ -18,7 +18,7 @@ export type Play = {
   /** Points of the round. */
   stake: number
   /** My player won his last round: who, for how much, and the key of that moment. */
-  win?: { player: string; points: number; id: string }
+  win?: { player: string; points: number }
 }
 
 /** Picks are open during registration (round 1 only) and live. */
@@ -41,7 +41,7 @@ function playOf(facts: Facts & { drawn: boolean }, now: number): Play | undefine
   const mine = last && { round: { idx: last.roundIdx, name: last.roundName }, player: last.player, stake: pointsOf(last.roundIdx) }
   const base = { t, left: 0, stake: 0 }
 
-  const win = locked?.result === "won" ? { player: locked.player, points: pointsOf(locked.roundIdx), id: `won:card:${me.entry_id}:${locked.roundId}` } : undefined
+  const win = locked?.result === "won" ? { player: locked.player, points: pointsOf(locked.roundIdx) } : undefined
   if (open && drawn) {
     const player = last?.picked[open.id]
     const next = { t, round: open, player, left: Date.parse(open.locks_at) - now, stake: pointsOf(open.idx), win }
