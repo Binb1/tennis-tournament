@@ -415,10 +415,14 @@ private struct TourDemo: View {
     }
 
     var body: some View {
-        ZStack {
+        GeometryReader { space in
+            // Apple's credit needs a ball of a certain size: on a small iPhone the whole picture is made at that size, then reduced.
+            let scale = min(1, space.size.height / 260)
             if near {
                 // Reduce Motion: the whole route at once, seen from Europe.
                 GlobeView(pins: Self.pins, route: Self.pins.map(\.id), done: reduceMotion ? Self.pins.count : stop, chosen: reduceMotion ? nil : Self.pins[stop].id, draws: true)
+                    .frame(width: space.size.width / scale, height: space.size.height / scale)
+                    .scaleEffect(scale, anchor: .topLeading)
                     .transition(.opacity)
             }
         }
