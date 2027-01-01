@@ -3,6 +3,7 @@ import SwiftUI
 /// The stadium of a tournament, seen from above: its colours, the shape of its floor, its stands and its roof. Every
 /// tournament has its own: those we know are in `known`, the others follow a rule that always gives them the same.
 /// (The shapes are ours, not surveys. The database does not say the surface: it comes from the table.)
+/// The Grand Slams and the Masters 1000 show their real stadium instead: `photo`.
 nonisolated struct Arena: Hashable {
     enum Roof { case none, ring, sides }
 
@@ -10,6 +11,12 @@ nonisolated struct Arena: Hashable {
     let pit: StadiumLook.Pit
     let tiers: [StadiumLook.Tier]
     var roof = Roof.none
+
+    /// Its real stadium in 3D, for the courts that have one.
+    var photo: ArenaPhoto? { ArenaPhoto.all[court] }
+
+    /// Its lights: down when I am out of the tournament, or when it is over. A photo is darker than a drawing, it loses less.
+    func light(dark: Bool, drawn: Double) -> Color { Color(white: !dark ? 1 : photo == nil ? drawn : 0.7) }
 
     /// The same for every stadium: with more rows, it is a bigger one.
     static let scale = 0.86
@@ -22,6 +29,18 @@ nonisolated struct Arena: Hashable {
         let depth = 13 + tiers.reduce(0) { $0 + Double($1.rows) * 8.8 + 3 } + walk * Double(tiers.count - 1) + Bowl.rim
         return CGSize(width: 117 + depth * Self.scale, height: 248 + depth * Self.scale)
     }
+}
+
+/// The pictures of a real stadium: under its floodlights, and only its crowd, standing up, for the wave. Its measures are for a
+/// stadium 1 wide; `all` has them, and ios/scripts/stadiums.py writes it.
+nonisolated struct ArenaPhoto: Hashable {
+    let height: Double
+    /// Halfway up its walls and roofs, from the top: spires do not count.
+    let middle: Double
+    /// The centre of its court, from its top left corner.
+    let court: CGPoint
+    /// The whole picture, air included.
+    let picture: CGRect
 }
 
 // MARK: - Which one

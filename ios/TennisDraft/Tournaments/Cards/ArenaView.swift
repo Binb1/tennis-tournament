@@ -6,7 +6,7 @@ import SwiftUI
 struct ArenaPlace: Equatable {
     let arena: Arena
     let points, degrees: Double
-    /// The centre of the court: from the right edge of the card (or from its middle), and from its top.
+    /// The centre of the court, or of the photo: from the right edge of the card (or from its middle), and from its top.
     let x: Double
     var y: Double
     var fromMiddle = false
@@ -14,7 +14,13 @@ struct ArenaPlace: Equatable {
     /// What the turned arena takes, on each side of its centre.
     var reach: CGSize { Self.reach(arena, points, degrees) }
 
+    /// The same on a larger card.
+    func grown(_ by: Double) -> ArenaPlace {
+        ArenaPlace(arena: arena, points: points * by, degrees: degrees, x: x * by, y: y * by, fromMiddle: fromMiddle)
+    }
+
     static func reach(_ arena: Arena, _ points: Double, _ degrees: Double) -> CGSize {
+        if let photo = arena.photo { return CGSize(width: points / 2, height: photo.height * points / 2) }
         let turn = degrees * .pi / 180, half = arena.half
         // A little less than the box: the corners are never square to it.
         return CGSize(
@@ -47,9 +53,14 @@ extension ArenaPlace {
         if size == .live { return live(tournament) }
         let slam = tournament.category == .grandSlam
         // Over the words, in the middle: a Grand Slam, and the next pick.
-        if slam || size == .hero { return middle(Arena(tournament), length: slam ? 236 : 224) }
+        if slam || size == .hero { return middle(Arena(tournament), length: slam ? 236 : 224, photo: slam ? 276 : 262) }
         // Beside them, halfway up the card, and as large on every card. They all lie the same way, as seen from the same plane.
-        let arena = Arena(tournament), seen = seen(arena), points = min(width / seen.width, height / seen.height)
+        let arena = Arena(tournament)
+        if let photo = arena.photo {
+            let points = min(width, height / photo.height)
+            return ArenaPlace(arena: arena, points: points, degrees: 0, x: air + width / 2, y: cardHeight / 2 + (photo.height / 2 - photo.middle) * points)
+        }
+        let seen = seen(arena), points = min(width / seen.width, height / seen.height)
         return ArenaPlace(arena: arena, points: points, degrees: turn, x: air + seen.maxX * points, y: cardHeight / 2 - seen.midY * points)
     }
 
@@ -72,17 +83,20 @@ extension ArenaPlace {
 
     /// As wide as the card, whatever the tournament and the phone.
     static func live(_ tournament: Tournament) -> ArenaPlace {
-        middle(Arena(tournament), length: 0.93 * (UIScreen.main.bounds.width - 2 * Space.card))
+        let wide = 0.93 * (UIScreen.main.bounds.width - 2 * Space.card)
+        return middle(Arena(tournament), length: wide, photo: wide)
     }
 
     /// At the top of the page, in the units of a card: whole, under the status bar.
     static func page(_ tournament: Tournament) -> ArenaPlace {
-        var place = middle(Arena(tournament), length: 216)
+        var place = middle(Arena(tournament), length: 216, photo: 256)
         place.y = 56 + place.reach.height
         return place
     }
 
-    private static func middle(_ arena: Arena, length: Double) -> ArenaPlace {
+    /// A photo is wider: seen from the side, its corners are empty.
+    private static func middle(_ arena: Arena, length: Double, photo: Double) -> ArenaPlace {
+        if arena.photo != nil { return ArenaPlace(arena: arena, points: photo, degrees: 0, x: 0, y: reach(arena, photo, 0).height - 34, fromMiddle: true) }
         let points = length / 2 / arena.half.height
         return ArenaPlace(arena: arena, points: points, degrees: 82, x: 0, y: reach(arena, points, 82).height - 34, fromMiddle: true)
     }
@@ -98,6 +112,8 @@ struct ArenaView: View {
     /// It is being played: everyone is there, in the light, and now and then a wave goes round.
     var full = false
     @Environment(\.cardScheme) private var scheme
+    @Environment(\.displayScale) private var scale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { card in
@@ -105,12 +121,20 @@ struct ArenaView: View {
             let court = UnitPoint(x: -part.minX / part.width, y: -part.minY / part.height)
             ZStack {
                 ArenaLayer(picture: picture(.stadium, part))
-                Crowd(picture: { picture($0, part) }, full: full)
+                if let photo = place.arena.photo {
+                    // The crowd is already in it.
+                    if full, !reduceMotion {
+                        let floor = UnitPoint(x: court.x + (photo.court.x - 0.5) * place.points / part.width, y: court.y + (photo.court.y - photo.height / 2) * place.points / part.height)
+                        Wave(picture: picture(.standing, part), centre: floor)
+                    }
+                } else {
+                    Crowd(picture: { picture($0, part) }, full: full)
+                }
             }
             .frame(width: part.width, height: part.height)
             .scaleEffect((from?.points ?? place.points) / place.points, anchor: court)
             .rotationEffect(.degrees((from?.degrees ?? place.degrees) - place.degrees), anchor: court)
-            .position(x: start.x + part.midX, y: start.y + part.midY)
+            .position(x: whole(start.x + part.minX) + part.width / 2, y: whole(start.y + part.minY) + part.height / 2)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -121,15 +145,22 @@ struct ArenaView: View {
     }
 
     private func picture(_ layer: ArenaPicture.Layer, _ part: CGRect) -> ArenaPicture {
-        ArenaPicture(arena: place.arena, night: scheme == .dark, layer: layer, points: place.points, degrees: place.degrees, part: part)
+        ArenaPicture(arena: place.arena, night: scheme == .dark && place.arena.photo == nil, layer: layer, points: place.points, degrees: place.degrees, part: part, scale: scale)
     }
+
+    /// Pictures start on a whole pixel and are never resized, to stay sharp.
+    private func whole(_ length: Double) -> Double { (length * scale).rounded() / scale }
 
     /// What there is to draw.
     private var part: CGRect {
-        let reach = place.reach, half = (place.arena.half.width + place.arena.half.height) * place.points, edge = 10 + 24 * place.points
-        var box = CGRect(x: -min(half, reach.width * 1.12) - edge, y: -min(half, reach.height * 1.12) - edge, width: 0, height: 0)
-        box.size = CGSize(width: -2 * box.minX, height: -2 * box.minY)
-        return box.integral
+        var reach = place.reach, edge = 10 + 0.05 * place.points
+        if place.arena.photo == nil {
+            let half = (place.arena.half.width + place.arena.half.height) * place.points
+            reach = CGSize(width: min(half, reach.width * 1.12), height: min(half, reach.height * 1.12))
+            edge = 10 + 24 * place.points
+        }
+        let size = CGSize(width: whole(reach.width + edge), height: whole(reach.height + edge))
+        return CGRect(x: -size.width, y: -size.height, width: 2 * size.width, height: 2 * size.height)
     }
 }
 
@@ -169,6 +200,8 @@ private struct Crowd: View {
 /// Now and then, a wave goes round the bowl. Out of sight, nobody stands up.
 private struct Wave: View {
     let picture: ArenaPicture
+    /// The court, which it goes around.
+    var centre = UnitPoint.center
     /// How far it is; nil between two.
     @State private var turn: Double?
     @State private var onScreen = false
@@ -177,7 +210,7 @@ private struct Wave: View {
     var body: some View {
         let screen = UIScreen.main.bounds
         ZStack {
-            if let turn { ArenaLayer(picture: picture).mask { Crest().rotationEffect(.degrees(360 * turn)) } }
+            if let turn { ArenaLayer(picture: picture).mask { Crest(centre: centre).rotationEffect(.degrees(360 * turn), anchor: centre) } }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onGeometryChange(for: Bool.self) { $0.frame(in: .global).intersects(screen) } action: { onScreen = $0 }
@@ -199,6 +232,8 @@ private struct Wave: View {
 
 /// The part of the bowl on its feet: a soft slice of the circle, starting out of sight of its own end.
 private struct Crest: View {
+    let centre: UnitPoint
+
     var body: some View {
         GeometryReader { box in
             let side = 2 * hypot(box.size.width, box.size.height)
@@ -206,7 +241,7 @@ private struct Crest: View {
                 .init(color: .clear, location: 0), .init(color: .white, location: 0.05), .init(color: .white, location: 0.09), .init(color: .clear, location: 0.15), .init(color: .clear, location: 1),
             ], center: .center)
             .frame(width: side, height: side)
-            .position(x: box.size.width / 2, y: box.size.height / 2)
+            .position(x: box.size.width * centre.x, y: box.size.height * centre.y)
         }
     }
 }
@@ -237,9 +272,10 @@ struct ArenaEmblem: View {
     var dark = false
 
     var body: some View {
-        let arena = Arena(tournament), degrees = 72.0, reach = ArenaPlace.reach(arena, 1, degrees)
-        ArenaView(place: ArenaPlace(arena: arena, points: 0.098, degrees: degrees, x: 0, y: reach.height * 0.098, fromMiddle: true))
-            .colorMultiply(Color(white: dark ? 0.62 : 1))
-            .frame(width: 62, height: 2 * reach.height * 0.098)
+        let arena = Arena(tournament), photo = arena.photo != nil
+        let points = photo ? 66 : 0.098, degrees = photo ? 0.0 : 72, reach = ArenaPlace.reach(arena, points, degrees)
+        ArenaView(place: ArenaPlace(arena: arena, points: points, degrees: degrees, x: 0, y: reach.height, fromMiddle: true))
+            .colorMultiply(arena.light(dark: dark, drawn: 0.62))
+            .frame(width: 62, height: 2 * reach.height)
     }
 }
