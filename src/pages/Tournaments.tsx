@@ -5,9 +5,8 @@ import { Calendar } from "@/components/season/Calendar"
 import { Lines, ThisWeek } from "@/components/season/Lines"
 import { MonthList } from "@/components/season/MonthList"
 import { MySeason, type Standing } from "@/components/season/MySeason"
-import { Choice } from "@/components/season/Parts"
 import { playsOf, weekOf } from "@/components/season/plays"
-import { yearsOf } from "@/components/season/season"
+import { currentSeason, isOn, type SeasonTournament } from "@/components/season/season"
 import { ToDo } from "@/components/season/ToDo"
 import { stopsOf, useTour } from "@/components/season/tour"
 import { Year } from "@/components/season/Year"
@@ -35,7 +34,6 @@ export default function Tournaments() {
   const uid = useAuth().session!.user.id
   const now = useNow(30_000)
   const { data, error, retry, joining } = useTour(uid, now)
-  const [chosenYear, setChosenYear] = useState<number | null>(null)
   // What I unfolded in the year stays so when I change view: a month of the list, the past of the calendar.
   const [month, setMonth] = useState<string | null>(null)
   const [past, setPast] = useState(false)
@@ -56,7 +54,11 @@ export default function Tournaments() {
   function content({ calendar, me }: NonNullable<typeof data>) {
     const { rows, ranking } = calendar
     if (!rows.length) return <p className="py-8 text-center text-chalk/85">{t("tournaments.empty")}</p>
-    const stops = stopsOf(calendar, me, now)
+    const every = stopsOf(calendar, me, now)
+    // One season only: the past ones are in my season and my profile. What has no date yet goes with it, and what is on always shows.
+    const year = currentSeason(every.flatMap((s) => (s.t.mark ? [] : s.t)), now)
+    const inSeason = (x: SeasonTournament) => !x.start || x.start.getFullYear() === year
+    const stops = every.filter((s) => inSeason(s.t) || isOn(s.t))
     // Tests and drafts, only there for the admins, never count as the others: they have their own lines, last.
     const all = stops.flatMap((s) => (s.t.mark ? [] : s.t))
     const tests = stops.flatMap((s) => (s.t.mark ? s.t : []))
@@ -65,20 +67,13 @@ export default function Tournaments() {
     const plays = playsOf(facts, now)
     const shownAbove = new Set([...week, ...plays].map((p) => p.t.id))
 
-    // The calendar holds several seasons: one at a time.
-    const { years, current } = yearsOf(all)
-    const year = chosenYear ?? current
-    // Undated tournaments stay with the default season.
-    const shown = all.filter((x) => (x.start ? x.start.getFullYear() === year : year === current))
+    const shown = all.filter(inSeason)
 
-    const chips = years.length > 1 && (
-      <Choice label={t("tournaments.season")} value={year} onChange={setChosenYear} options={years.map((y) => ({ value: y, name: y }))} />
-    )
     return (
       <>
         <ToDo week={week} plays={plays} now={now} joining={joining} />
         <ThisWeek all={all.filter((x) => !shownAbove.has(x.id))} now={now} />
-        <MySeason all={shown} year={year} now={now} me={ranking && standingOf(ranking, year, uid)} years={chips} />
+        <MySeason all={shown} year={year} now={now} me={ranking && standingOf(ranking, year, uid)} />
         {shown.length > 0 && (
           <Year>
             {(view) =>

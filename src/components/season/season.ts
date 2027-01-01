@@ -143,14 +143,16 @@ export const spoken = (t: SeasonTournament) =>
 export const crowdOf = (t: SeasonTournament): Crowd => (isOn(t) ? "full" : "day")
 
 /**
- * The seasons of a calendar, and the one to show: the one still being played (its earliest tournament not finished yet), so the
- * new season shows up once the last one is over. Nothing to come: the last one.
+ * The season to show: the one of this year, or the next one as soon as this one is over. A past year never comes back, even if one
+ * of its tournaments was left open. Nothing to come: the last one.
  */
-export function yearsOf(all: SeasonTournament[]) {
+export function currentSeason(all: SeasonTournament[], now: number) {
+  const today = new Date(now).getFullYear()
   const yearOf = (list: SeasonTournament[]) => list.flatMap((t) => t.start?.getFullYear() ?? [])
-  const years = [...new Set(yearOf(all))].sort((a, b) => a - b)
-  const upcoming = yearOf(all.filter((t) => !isOver(t)))
-  return { years, current: upcoming.length ? Math.min(...upcoming) : (years.at(-1) ?? new Date().getFullYear()) }
+  const open = yearOf(all.filter((t) => !isOver(t))).filter((year) => year >= today)
+  if (open.length) return Math.min(...open)
+  const years = yearOf(all)
+  return years.length ? Math.max(...years) : today
 }
 
 /* ---------- months ---------- */

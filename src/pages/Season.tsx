@@ -8,7 +8,7 @@ import { JoinButton, type Joining } from "@/components/season/Join"
 import { FirstServe, MyPlace } from "@/components/season/MyPlace"
 import { Arena, Badge, Block, Choice } from "@/components/season/Parts"
 import { playsOf } from "@/components/season/plays"
-import { isOn, isOver, pathOf, whenWords, yearsOf } from "@/components/season/season"
+import { isOn, isOver, pathOf, whenWords, currentSeason } from "@/components/season/season"
 import { SeasonTitle } from "@/components/season/SeasonTitle"
 import { StopCard } from "@/components/season/StopCard"
 import { stopsOf, useTour, type Stop } from "@/components/season/tour"
@@ -31,7 +31,7 @@ export default function Season() {
 
   // Tests and drafts, only there for the admins, and what has no date yet, are not on the map of the year.
   const all = useMemo(() => (data ? stopsOf(data.calendar, data.me, now).filter((s) => !s.t.mark && s.t.start) : []), [data, now])
-  const { current } = yearsOf(all.map((s) => s.t))
+  const current = currentSeason(all.map((s) => s.t), now)
   const yearOf = (s: Stop) => s.t.start!.getFullYear()
   const years = [...new Set([current, ...all.filter((s) => s.me).map(yearOf)])].sort((a, b) => a - b)
   const year = chosenYear ?? current

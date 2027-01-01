@@ -5,11 +5,11 @@ import { Link, useNavigate } from "react-router-dom"
 import { AppShell, Box, CenteredTitle, ChalkButton, ErrorBox, Loading, TextTabs, TintButton } from "@/components/court/AppShell"
 import { Block } from "@/components/season/Parts"
 import { MostPicked, Numbers, placesOf, Stadiums, stillIn } from "@/components/season/Person"
-import { yearsOf } from "@/components/season/season"
+import { currentSeason } from "@/components/season/season"
 import { stopsOf, useTour, type Stop } from "@/components/season/tour"
 import { useAuth } from "@/lib/auth"
 import { dbError, t } from "@/lib/i18n"
-import { rankSeason } from "@/lib/season"
+import { isPreSeason, rankSeason } from "@/lib/season"
 import { displayName, supabase } from "@/lib/supabase"
 import { useNow } from "@/lib/time"
 import { cn } from "@/lib/utils"
@@ -156,20 +156,20 @@ export default function Profile() {
 
   function season({ calendar, me }: NonNullable<typeof data>) {
     const all = stopsOf(calendar, me, now).filter((s) => !s.t.mark && s.t.start)
-    const { current } = yearsOf(all.map((s) => s.t))
+    const current = currentSeason(all.map((s) => s.t), now)
     const yearOf = (s: Stop) => s.t.start!.getFullYear()
     const years = [...new Set([current, ...all.filter((s) => s.me).map(yearOf)])].sort((a, b) => b - a)
     const year = chosen ?? current
     const stops = all.filter((s) => yearOf(s) === year)
     const ranked = rankSeason((calendar.ranking ?? []).filter((r) => r.season === year))
-    const rank = ranked.find((r) => r.user_id === uid && r.tournaments_played > 0)
+    const rank = ranked.find((r) => r.user_id === uid)
     const live = stillIn(stops)
     return (
       <>
         {years.length > 1 && (
           <TextTabs label={t("tournaments.season")} value={String(year)} onChange={(y) => setChosen(Number(y))} options={years.map((y) => [String(y), String(y)])} className="-mt-4 mb-4" />
         )}
-        {/* Before the season there is nothing to put beside the stadiums: they take the whole width. */}
+        {/* A past season I did not play has no numbers: the stadiums take the whole width. */}
         <div className={cn("grid gap-x-8", rank && "lg:grid-cols-2")}>
           {rank && (
             <div className="min-w-0">
@@ -181,7 +181,7 @@ export default function Profile() {
                   </Link>
                 }
               >
-                <Numbers rank={rank} players={ranked.length}>
+                <Numbers rank={rank} players={ranked.length} preSeason={isPreSeason(ranked, year)}>
                   {live.length > 0 && (
                     <p className="type-text flex items-center gap-2 px-4 py-3.5">
                       <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" />

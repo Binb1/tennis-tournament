@@ -118,8 +118,8 @@ export function MostPicked({ stops }: { stops: Stop[] }) {
   )
 }
 
-/** A season in numbers: the place and the points, then what they are made of. `children`: more lines. */
-export function Numbers({ rank: r, players, children }: { rank: Ranked; players: number; children?: ReactNode }) {
+/** A season in numbers: the place and the points, then what they are made of. All at 0, and no place, before the season. `children`: more lines. */
+export function Numbers({ rank: r, players, preSeason, children }: { rank: Ranked; players: number; preSeason: boolean; children?: ReactNode }) {
   const bonus = r.winner_bonus + r.champion_bonus
   const cells = [
     [t("profile.played"), r.tournaments_played, 0],
@@ -130,7 +130,7 @@ export function Numbers({ rank: r, players, children }: { rank: Ranked; players:
   return (
     <Box className="hairlines">
       <div className="px-4 pt-6 pb-5">
-        <MyFigures me={r} players={players} pointsNote={bonus > 0 ? t("profile.bonus", { n: bonus }) : undefined} />
+        <MyFigures me={r} players={players} preSeason={preSeason} pointsNote={bonus > 0 ? t("profile.bonus", { n: bonus }) : undefined} />
       </div>
       <div className="grid grid-cols-2 gap-x-1 gap-y-4 px-2 py-5 text-[0.875rem] leading-[1.125rem] font-medium min-[375px]:grid-cols-4 lg:px-3">
         {cells.map(([label, value, points]) => (

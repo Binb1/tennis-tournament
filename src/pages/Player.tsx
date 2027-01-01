@@ -7,11 +7,11 @@ import { Figure } from "@/components/court/Ranking"
 import { SocialLinks } from "@/components/court/Socials"
 import { Block } from "@/components/season/Parts"
 import { MostPicked, Numbers, placesOf, Stadiums, stillIn } from "@/components/season/Person"
-import { bright, isOver, yearsOf } from "@/components/season/season"
+import { bright, isOver, currentSeason } from "@/components/season/season"
 import { fetchPerson, stopsOf, useTour, type Person, type Stop } from "@/components/season/tour"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
-import { rankOrdinal, rankSeason } from "@/lib/season"
+import { isPreSeason, rankOrdinal, rankSeason } from "@/lib/season"
 import { displayName, supabase, type Profile } from "@/lib/supabase"
 import { useNow } from "@/lib/time"
 import { cn } from "@/lib/utils"
@@ -80,20 +80,21 @@ function Player({ id, uid }: { id: string; uid: string }) {
   const name = displayName(them.profile)
   const seasonOf = (person: Person) => stopsOf(data.calendar, person, now).filter((s) => !s.t.mark && s.t.start)
   const all = seasonOf(them.person)
-  const { current } = yearsOf(all.map((s) => s.t))
+  const current = currentSeason(all.map((s) => s.t), now)
   const yearOf = (s: Stop) => s.t.start!.getFullYear()
   const years = [...new Set([current, ...all.filter((s) => s.run).map(yearOf)])].sort((a, b) => b - a)
   const year = chosen ?? current
   const stops = all.filter((s) => yearOf(s) === year)
   const mine = seasonOf(data.me).filter((s) => yearOf(s) === year)
   const ranked = rankSeason((data.calendar.ranking ?? []).filter((r) => r.season === year))
-  const rank = ranked.find((r) => r.user_id === id && r.tournaments_played > 0)
+  const rank = ranked.find((r) => r.user_id === id)
+  const preSeason = isPreSeason(ranked, year)
   const live = stillIn(stops)
   return (
     <AppShell wide="page">
       {back}
       <CenteredTitle title={name}>
-        <p>{rank ? t("player.rankOf", { rank: rankOrdinal(rank.rank) }) : t("player.ready")}</p>
+        <p>{rank && !preSeason ? t("player.rankOf", { rank: rankOrdinal(rank.rank) }) : t("player.ready")}</p>
         {live.length > 0 && <p>{t("player.stillIn", { places: placesOf(live) })}</p>}
         <div className="flex justify-center">
           <SocialLinks p={them.profile} />
@@ -104,7 +105,7 @@ function Player({ id, uid }: { id: string; uid: string }) {
         <div className="min-w-0">
           {rank && (
             <Block title={t("season.title", { year })}>
-              <Numbers rank={rank} players={ranked.length} />
+              <Numbers rank={rank} players={ranked.length} preSeason={preSeason} />
             </Block>
           )}
           <Versus key={year} mine={mine} theirs={stops} name={name} />
