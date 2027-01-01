@@ -1,4 +1,5 @@
 import { STADIUMS, type Side, type Tier } from "@/components/court/stadiums"
+import flat from "@/components/season/flat.json"
 import type { Surface } from "@/components/season/surface"
 import type { Category } from "@/lib/scoring"
 import type { ThemeId } from "@/lib/theme"
@@ -87,12 +88,9 @@ const THEMED: Record<ThemeId, Look> = {
   paris: { court: "paris", pit: { height: 390, corner: 150, facets: "round" }, tiers: [{ rows: 3, aisle: 84 }, { rows: 5, aisle: 84, sides: horseshoe }] },
 }
 
-/**
- * Those that have pictures of their real stadium; the others have its drawing. To add one: its files (tools/stadiums.py), and its
- * theme here.
- */
+/** Those that have 3D pictures of their real stadium. To add one: its files (tools/stadiums.py), and its theme here. */
 export const PICTURES = ["ao", "clay", "wimbledon", "usopen", "indianwells", "miami", "montecarlo", "madrid", "rome", "canada", "cincinnati", "shanghai", "paris"]
-export const hasPicture = (t: Place) => !!t.theme && PICTURES.includes(t.theme)
+export const in3D = (t: Place) => !!t.theme && PICTURES.includes(t.theme)
 
 /** The ATP 500 and the ATP 250, by a word of their name. The first one found counts. */
 const KNOWN: Record<string, Look> = {
@@ -149,10 +147,17 @@ const KNOWN: Record<string, Look> = {
 
 /* ---------- which one ---------- */
 
+const keyOf = (name: string) => Object.keys(KNOWN).find((key) => name.toLowerCase().includes(key))
+
 export function lookOf({ name, theme, category }: Place): Look {
-  const words = name.toLowerCase()
-  const key = Object.keys(KNOWN).find((k) => words.includes(k))
-  return THEMED[theme as ThemeId] ?? (key ? KNOWN[key] : other(words, category))
+  const key = keyOf(name)
+  return THEMED[theme as ThemeId] ?? (key ? KNOWN[key] : other(name.toLowerCase(), category))
+}
+
+/** The name of its files, when it has pictures of its real stadium from above (tools/flat.py). Without any picture: a drawing. */
+export function flatOf({ name, theme }: Place) {
+  const file = keyOf(name)?.replaceAll(" ", "-")
+  return !theme && file && flat.includes(file) ? file : undefined
 }
 
 /** Not in the table: a hard court, and stands that depend only on its name, without the year. */
