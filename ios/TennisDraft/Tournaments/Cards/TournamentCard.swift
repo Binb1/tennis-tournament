@@ -29,8 +29,7 @@ struct TournamentCard: View {
                 CardSurface(shape: .card, light: Color(white: mood.dark ? 0.56 : 1))
                     .overlay(alignment: .top) {
                         if shown {
-                            ArenaView(place: place, full: mood.full)
-                                .colorMultiply(place.arena.light(dark: mood.dark))
+                            ArenaView(place: place, mood: mood)
                                 .scaleEffect(pressed ? 1.04 : 1, anchor: place.fromMiddle ? .center : .trailing)
                         }
                     }
@@ -46,7 +45,8 @@ struct TournamentCard: View {
             .onChange(of: facts.mood) { look() }
             // The picture of its page is made under the finger, to be there when the page opens.
             .onChange(of: pressed) {
-                guard pressed, let large = ArenaPicture(flat: .page(facts.tournament).grown(ArenaScene.grow(UIScreen.main.bounds.width)), scale: scale) else { return }
+                guard pressed else { return }
+                let large = ArenaPicture(.page(facts.tournament).grown(ArenaScene.grow(UIScreen.main.bounds.width)), night: facts.mood.night, scale: scale)
                 Task { await ArenaPictures.image(large) }
             }
             .environment(\.theme, facts.tournament.court)
@@ -92,7 +92,7 @@ struct TournamentCard: View {
     private var line: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
         return layout {
-            if facts.isLive, facts.mood.full, !facts.mood.dark { OnNow() }
+            if facts.isLive, !facts.mood.dark { OnNow() }
             if facts.player == nil { CategoryChip(tournament: facts.tournament) }
             if typeSize.isAccessibilitySize {
                 if let line = facts.lines.first { line.fixedSize(horizontal: false, vertical: true) }

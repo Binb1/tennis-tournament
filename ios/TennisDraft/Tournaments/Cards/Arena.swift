@@ -9,19 +9,20 @@ nonisolated struct Arena: Hashable {
 
     var photo: ArenaPhoto? { flat == nil ? ArenaPhoto.all[court] : nil }
 
-    /// Its lights: down when I am out of the tournament, or when it is over. A photo is darker, it loses less.
-    func light(dark: Bool) -> Color { Color(white: !dark ? 1 : flat == nil ? 0.7 : 0.58) }
+    /// Its lights: down when I am out of the tournament, or when it is over. A photo at night is darker, it loses less.
+    func light(_ mood: ArenaMood) -> Color { Color(white: !mood.dark ? 1 : photo != nil && mood.night ? 0.7 : 0.58) }
+
+    /// Its whole picture, air included, from the centre of the stadium, in its own units.
+    func box(_ degrees: Double) -> CGRect { photo?.picture ?? (degrees == ArenaFlat.row ? flat?.row : flat?.large) ?? .zero }
 }
 
-/// The pictures of a real stadium: under its floodlights, and only its crowd, standing up, for the wave. Its measures are for a
-/// stadium 1 wide; `all` has them, and ios/scripts/stadiums.py writes it.
+/// The pictures of a real stadium, under its floodlights and by day, shown as they are. Its measures are for a stadium 1 wide; `all` has
+/// them, and ios/scripts/stadiums.py writes it.
 nonisolated struct ArenaPhoto: Hashable {
     let height: Double
     /// Halfway up its walls and roofs, from the top: spires do not count.
     let middle: Double
-    /// The centre of its court, from its top left corner.
-    let court: CGPoint
-    /// The whole picture, air included.
+    /// The whole picture, air included, from the centre of the stadium.
     let picture: CGRect
 }
 

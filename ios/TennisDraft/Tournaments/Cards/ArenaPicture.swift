@@ -5,18 +5,24 @@ import UIKit
 
 /// A picture of an arena, made from its files once on another thread, then only moved. Cards ask for what they show and no more.
 nonisolated struct ArenaPicture: Hashable {
-    enum Layer { case stadium, standing }
-
     let arena: Arena
-    var layer = Layer.stadium
+    /// Under its floodlights. A flat one is the same by day.
+    let night: Bool
     /// The size: the width of a photo, or a metre of a flat one; and the turn of a flat one.
     let points, degrees: Double
-    /// The part to show, from the centre of the stadium.
+    /// Where it goes, from the centre of the stadium: in whole pixels.
     let part: CGRect
     /// The pixels of a point on this screen.
     let scale: Double
 
     var pixels: (width: Int, height: Int) { (Int((part.width * scale).rounded()), Int((part.height * scale).rounded())) }
+
+    /// Everyone sitting, everyone standing, and who sits where: the same frame for the three.
+    var files: (sitting: String, standing: String, map: String) {
+        if let flat = arena.flat { return ("\(flat.key)-\(degrees == ArenaFlat.row ? "row" : "large")", "\(flat.key)-up", "\(flat.key)-map") }
+        let look = "\(arena.court.rawValue)-\(night ? "live" : "day")"
+        return (look, "\(look)-up", "\(arena.court.rawValue)-map")
+    }
 }
 
 /// The finished pictures, 96 MB at most. The system empties it when memory is short.
@@ -39,40 +45,17 @@ nonisolated struct ArenaPicture: Hashable {
     private static func key(_ picture: ArenaPicture) -> NSString { "\(picture.hashValue)" as NSString }
 }
 
-/// On the card, of all that is drawn next. The sun is at the top left.
-private nonisolated func shadow(_ points: Double, in c: CGContext) {
-    c.setShadow(offset: CGSize(width: 5 * points + 1, height: 16 * points + 1.5), blur: 20 * points + 2, color: CGColor(gray: 0, alpha: 0.5))
-}
-
 private actor ArenaPress {
     /// Reduced once, to the very pixels it is shown on.
     func make(_ picture: ArenaPicture) -> UIImage {
-        if let photo = picture.arena.photo { return self.photo(picture, photo) }
-        guard let flat = picture.arena.flat,
-              let small = file("\(flat.key)-\(picture.degrees == ArenaFlat.row ? "row" : "large")")?.reduced(width: picture.pixels.width, height: picture.pixels.height) else { return UIImage() }
+        guard let small = file(picture.files.sitting)?.reduced(width: picture.pixels.width, height: picture.pixels.height) else { return UIImage() }
         return UIImage(cgImage: small, scale: picture.scale, orientation: .up)
-    }
-
-    /// With a shadow.
-    private func photo(_ picture: ArenaPicture, _ photo: ArenaPhoto) -> UIImage {
-        // In pixels, around the centre of the stadium.
-        let unit = picture.points * picture.scale, box = photo.picture
-        let x = (-picture.part.minX * picture.scale + (box.minX - 0.5) * unit).rounded(), y = (-picture.part.minY * picture.scale + (box.minY - photo.height / 2) * unit).rounded()
-        guard let small = file("\(picture.arena.court.rawValue)-\(picture.layer == .standing ? "wave" : "live")")?.reduced(width: Int((box.width * unit).rounded()), height: Int((box.height * unit).rounded())) else { return UIImage() }
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = picture.scale
-        format.opaque = false
-        format.preferredRange = .standard
-        return UIGraphicsImageRenderer(size: picture.part.size, format: format).image { context in
-            if picture.layer != .standing { shadow(picture.points / 640, in: context.cgContext) }
-            UIImage(cgImage: small, scale: picture.scale, orientation: .up).draw(at: CGPoint(x: x / picture.scale, y: y / picture.scale))
-        }
     }
 
     /// Everyone standing and, under it, who is at each pixel: in one image, a shader takes only one. The numbers of the map are never mixed.
     func crowd(_ picture: ArenaPicture) -> UIImage? {
-        let (width, height) = picture.pixels
-        guard let flat = picture.arena.flat, let up = file("\(flat.key)-up")?.reduced(width: width, height: height), let map = file("\(flat.key)-map"),
+        let (width, height) = picture.pixels, files = picture.files
+        guard let up = file(files.standing)?.reduced(width: width, height: height), let map = file(files.map),
               let space = CGColorSpace(name: CGColorSpace.sRGB),
               let c = CGContext(data: nil, width: width, height: 2 * height, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         c.interpolationQuality = .none

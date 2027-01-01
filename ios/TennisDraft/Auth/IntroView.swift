@@ -251,7 +251,7 @@ private struct IntroPage<Visual: View>: View {
         ZStack {
             if stage.words != nil {
                 let place = ArenaPlace(arena: Arena(court: stage.slam), points: stage.height / 0.79, degrees: 0, x: 0, y: stage.height / 2, fromMiddle: true)
-                ArenaView(place: place, full: true)
+                ArenaView(place: place, mood: ArenaMood(night: false, dark: false))
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if !opening.leaving { opening.land(in: $0) } }
             }
         }

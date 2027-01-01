@@ -55,7 +55,7 @@ struct ArenaScene: Equatable {
             place.y += place.over
             return place
         }
-        mood = opened.mood ?? ArenaMood(full: tournament.status == .live, dark: tournament.status == .finished)
+        mood = opened.mood ?? ArenaMood(night: tournament.status == .live, dark: tournament.status == .finished)
     }
 
     /// The height of the bars it is made for, and how much wider than a card the page is.
@@ -79,9 +79,8 @@ struct ArenaHeader: View {
             let grow = ArenaScene.grow(page.size.width)
             var place = scene.place
             if bar > 0 { place.y += (bar - ArenaScene.bars) / grow }
-            return ArenaView(place: place.grown(grow), from: landed || reduceMotion ? nil : scene.card?.grown(grow), full: scene.mood.full)
+            return ArenaView(place: place.grown(grow), from: landed || reduceMotion ? nil : scene.card?.grown(grow), mood: scene.mood)
                 .frame(height: 300 * grow)
-                .colorMultiply(place.arena.light(dark: scene.mood.dark))
                 .onAppear { land() }
                 // On the way back it goes to its card first: there is only one of it while the page fades.
                 .background { Leaving(leaves: leave, stays: land) }

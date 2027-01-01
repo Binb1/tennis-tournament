@@ -34,10 +34,12 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`. To see the 
   styles, Big Shoulders with `.display(size)` for titles and numbers; both scale with the player's text size).
 - `TennisDraft/Tournaments/Cards`: the cards of tournaments, in the lists and in the Live tab. `Arena` is the table that gives each
   tournament its court and its stadium, by its theme or by a word of its name: add a tournament there, else it gets a plain hard court (Stockholm's).
-  The Grand Slams and the Masters 1000 show their real stadium in 3D (`ArenaPhoto`), the ATP 500 and ATP 250 theirs from straight above (`ArenaFlat`).
-  Their pictures are in `Tournaments/Stadiums`, and their measures in `ArenaPhotos` and `ArenaFlats`: to replace them, run `ios/scripts/stadiums.py` or `ios/scripts/flats.py` on
+  The Grand Slams and the Masters 1000 show their real stadium in 3D (`ArenaPhoto`): at night while the tournament is being played, by day the rest of the time.
+  The ATP 500 and ATP 250 show theirs from straight above (`ArenaFlat`). When a stadium is large, people in its stands stand up and sit down (`StandingCrowd`).
+  The pictures are in `Tournaments/Stadiums`: everyone sitting (`<court>-live` at night and `<court>-day`; `-large` and `-row` for the flat ones), everyone standing (`-up`), and who sits
+  where (`-map`, whose colours are numbers: never compress it with loss). Their measures are in `ArenaPhotos` and `ArenaFlats`. To replace them, run `ios/scripts/stadiums.py` or `ios/scripts/flats.py` on
   the folder of the large ones. `ArenaPicture` reduces a picture once to the pixels of the screen and keeps it, `ArenaView`
-  places it and has its crowd, `ArenaHeader` is the same stadium at the top of the tournament's page, `CardFacts` is what a
+  places it and moves its crowd, `ArenaHeader` is the same stadium at the top of the tournament's page, `CardFacts` is what a
   card says, `TournamentCard` the card, and `CardParts` its ground (the pane of every other page too), its texts and how it is pressed.
 - `TennisDraft/Tournaments/CourtCard.swift`: what is under the tabs of a tournament. `HalfCourt` is a card drawn as half a court, for my
   pick (`PickCourt`) and for a place in the ranking (`RankCourt`); `StepRow` is a round of a run, `LockLine` the time left.
