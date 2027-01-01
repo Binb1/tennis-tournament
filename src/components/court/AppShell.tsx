@@ -99,7 +99,7 @@ export function SiteHeader({ children, action }: { children?: ReactNode; action?
 
 export function SiteFooter({ className }: { className?: string }) {
   return (
-    <footer className={cn("flex h-16 items-center justify-center gap-3 border-t border-white/15 min-[360px]:gap-4", className)}>
+    <footer className={cn("flex min-h-16 flex-wrap items-center justify-center gap-x-3 border-t border-white/15 py-3 min-[360px]:gap-x-4", className)}>
       <Logo className="h-7 w-auto opacity-60 max-[359px]:h-5" />
       <Link to="/regles" className="text-action text-[14px]">
         {t("shell.rules")}
@@ -110,6 +110,10 @@ export function SiteFooter({ className }: { className?: string }) {
       <Link to="/sponsoring" className="text-action text-[14px]">
         {t("shell.sponsors")}
       </Link>
+      {/* The outlines of some stadiums come from their maps. */}
+      <a href="https://www.openstreetmap.org/copyright" className="w-full text-center text-[12px] text-chalk/75 hover:underline">
+        © OpenStreetMap contributors
+      </a>
     </footer>
   )
 }
