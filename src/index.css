@@ -691,6 +691,19 @@
   }
 }
 
+/* A few phones in the crowd of the home page. */
+@keyframes phones {
+  from { opacity: 0; }
+  to { opacity: 0.8; }
+}
+@utility animate-phones {
+  animation: phones 2.4s ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
 /* Content that arrives: it fades in and rises a little. */
 @keyframes arrive {
   from { opacity: 0; translate: 0 10px; }
