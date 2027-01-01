@@ -18,8 +18,8 @@ type Wall = {
   round: boolean
 }
 
-/** `o`: how far from the pit. `person`: 0 to 6, index in the crowd's colours (see PEOPLE). `ux`/`uy`: away from the centre. `turn`: 0 to 1 around the bowl. */
-export type Seat = { x: number; y: number; o: number; r: number; person: number; ux: number; uy: number; turn: number; luck: number }
+/** `o`: how far from the pit. `person`: 0 to 6, index in the crowd's colours (see PEOPLE). */
+export type Seat = { x: number; y: number; o: number; r: number; person: number; luck: number }
 
 /** Share of each kind of people: cream, ink, the three shirts of the tournament, pale grey, yellow. */
 const PEOPLE = [0.5, 0.13, 0.12, 0.08, 0.06, 0.07, 0.04]
@@ -31,24 +31,9 @@ export const STAIR = 7
 export const RIM = 18
 /** Thickness of the courtside wall, then the first row. */
 export const WALL = 9
-const FIRST_ROW = WALL + 4
+export const FIRST_ROW = WALL + 4
 
 const SIDES: [Side, Side][] = [["t", "tr"], ["r", "br"], ["b", "bl"], ["l", "tl"]]
-
-/** The same stadium for phones: a third of the rows, thin walkways. */
-export function lighter({ pit, tiers }: Stand): Stand {
-  const walk = tiers.length > 2 ? 9 : 14
-  return {
-    pit,
-    tiers: tiers.map((tier, i) => ({
-      ...tier,
-      rows: Math.max(2, Math.round(tier.rows / 3)),
-      walk: i ? walk : 0,
-      sides: tier.upright ?? tier.sides,
-      ends: (tier.ends ?? 0) / 2,
-    })),
-  }
-}
 
 /** Each tier with the distances from the pit where it starts (its walkway), has its first row, and ends. */
 export function levels(tiers: Tier[]) {
@@ -61,11 +46,6 @@ export function levels(tiers: Tier[]) {
   })
 }
 type Level = ReturnType<typeof levels>[number]
-
-/** Depth of the stands on one side, rim included. */
-export function depth(tiers: Tier[], side: Side) {
-  return Math.max(...levels(tiers).map((l) => (!l.sides || l.sides.includes(side) ? l.end : 0))) + RIM
-}
 
 function wallsOf({ w, h, corner, facets }: Stand["pit"]): Wall[] {
   const turn = facets === "round" ? 0 : Math.PI / 2 / (facets + 1) // angle between two walls
@@ -152,7 +132,6 @@ export function bowl({ pit, tiers }: Stand) {
   const whole = runsOf(walls, { rows: 0, aisle: 0 })[0]
   const random = seeded(4)
   const seats: Seat[] = []
-  const bounds = { left: 0, right: 0, top: 0, bottom: 0 }
   /** The points of its outer edge. */
   const edge: Point[] = []
 
@@ -160,14 +139,8 @@ export function bowl({ pit, tiers }: Stand) {
     const { walkway, first, end } = level
     const runs = runsOf(walls, level)
     const from = i ? first - 3 : first - 4 // the seats' floor starts just before the first row
-    const areas = (a: number, b: number, grow = 0) => (grow ? runsOf(walls, level, grow) : runs).map((run) => area(run, a - grow, b + grow)).join("")
-    for (const [x, y] of runsOf(walls, level, RIM).flatMap((run) => line(run, end + RIM))) {
-      edge.push([x, y])
-      bounds.left = Math.min(bounds.left, x)
-      bounds.right = Math.max(bounds.right, x)
-      bounds.top = Math.min(bounds.top, y)
-      bounds.bottom = Math.max(bounds.bottom, y)
-    }
+    const areas = (a: number, b: number) => runs.map((run) => area(run, a, b)).join("")
+    edge.push(...runsOf(walls, level, RIM).flatMap((run) => line(run, end + RIM)))
     let stairs = ""
     let doors = ""
     for (const run of runs) {
@@ -185,7 +158,7 @@ export function bowl({ pit, tiers }: Stand) {
         }
       })
     }
-    return { floor: areas(walkway - 6, end), seats: areas(from, end), ribs: areas(walkway, end, RIM / 2), stairs, doors }
+    return { floor: areas(walkway - 6, end), seats: areas(from, end), stairs, doors }
   })
 
   /** Fills one block. `left`/`right`: its two stairs; `door`: the middle of the door on that row, if any. */
@@ -206,34 +179,19 @@ export function bowl({ pit, tiers }: Stand) {
         const p = wall.at(d, o)
         const x = p[0] + random() * 1.1 - 0.55
         const y = p[1] + random() * 1.1 - 0.55
-        const far = Math.hypot(x, y)
         seats.push({
           x,
           y,
           o,
           r: (DOT / 2) * [0.92, 1, 1.06][Math.floor(random() * 3)],
           person: pick(random()),
-          ux: x / far,
-          uy: y / far,
-          turn: turnAt(x, y),
           luck: random(),
         })
       }
     }
   }
 
-  return { bounds, edge, tiers: drawn, seats, boards: walls.map(boardsOf).join(""), outline: (o: number) => `${path(line(whole, o))}Z` }
-}
-
-/** The advertising boards of a wall: dashes that never go over a corner. */
-function boardsOf({ at, half }: Wall) {
-  const o = WALL / 2
-  const count = Math.round((2 * half(o)) / 46)
-  const step = (2 * half(o)) / count
-  return Array.from({ length: count }, (_, i) => {
-    const middle = (i + 0.5) * step - half(o)
-    return path([at(middle - 9, o), at(middle, o), at(middle + 9, o)])
-  }).join("")
+  return { edge, tiers: drawn, seats, outline: (o: number) => `${path(line(whole, o))}Z` }
 }
 
 /** Cuts a stretch in blocks: `stair(i, o)` is where the i-th stair is, `o` away from the pit. */
@@ -249,11 +207,6 @@ function blocksOf({ wall, start, end }: Stretch, { aisle, corner, first, end: la
     return start(from) + ((end(from) - start(from)) * i) / count
   }
   return { count, stair }
-}
-
-/** Where a point is around the bowl, 0 to 1 clockwise from the right. Flattened, so the wave goes round at an even speed. */
-export function turnAt(x: number, y: number) {
-  return (Math.atan2(y / 0.78, x) / (2 * Math.PI) + 1) % 1
 }
 
 function pick(luck: number) {
