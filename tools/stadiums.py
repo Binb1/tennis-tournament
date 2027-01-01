@@ -1,7 +1,7 @@
 # /// script
 # dependencies = ["pillow"]
 # ///
-"""Makes the stadium pictures of the site, in public/stadiums/, from the big ones that come out of the 3D work.
+"""Makes the stadium pictures of the site, in public/stadiums/, from the big ones of tools/stadiums-3d.
 
     uv run tools/stadiums.py <folder of the big pictures>             all of them
     uv run tools/stadiums.py <folder of the big pictures> rome paris  only these
@@ -47,8 +47,9 @@ def made(theme, name, width, how=Image.Resampling.LANCZOS):
 
 
 for theme in sys.argv[2:] or THEMES:
-    if not (source / f"{STADIUMS.get(theme, theme)}-day-up.png").exists():
-        print(theme, "has no pictures yet")
+    missing = [f for f in (*PICTURES.values(), "map") if not (source / f"{STADIUMS.get(theme, theme)}-{f}.png").exists()]
+    if missing:
+        print(theme, "still needs", *missing)
         continue
     for name, file in PICTURES.items():
         for width, quality in WIDTHS.items():
