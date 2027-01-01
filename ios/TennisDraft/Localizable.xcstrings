@@ -3625,6 +3625,29 @@
         }
       }
     },
+    "player.level": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(count)lld à égalité"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(count)lld level"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(count)lld empatados"
+          }
+        }
+      }
+    },
     "player.more": {
       "extractionState": "manual",
       "localizations": {
@@ -3694,6 +3717,29 @@
         }
       }
     },
+    "player.neverBoth": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous n'avez pas encore fini le même tournoi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have not finished the same tournament yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no habéis terminado el mismo torneo."
+          }
+        }
+      }
+    },
     "player.noStadium": {
       "extractionState": "manual",
       "localizations": {
@@ -3736,6 +3782,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ningún torneo próximo."
+          }
+        }
+      }
+    },
+    "player.notFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce joueur n'existe pas."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This player does not exist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este jugador no existe."
           }
         }
       }
@@ -3786,6 +3855,111 @@
         }
       }
     },
+    "player.pointsBoth": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Points dans le tournoi que vous avez fini tous les deux"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Points dans les %(count)lld tournois que vous avez finis tous les deux"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Points in the tournament you both finished"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Points in the %(count)lld tournaments you both finished"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Puntos en el torneo que ambos terminasteis"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Puntos en los %(count)lld torneos que ambos terminasteis"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "player.rankOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(rank)@ de la saison"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(rank)@ of the season"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(rank)@ de la temporada"
+          }
+        }
+      }
+    },
+    "player.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt pour la saison"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready for the season"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo para la temporada"
+          }
+        }
+      }
+    },
     "player.report": {
       "extractionState": "manual",
       "localizations": {
@@ -3805,6 +3979,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Denunciar a este jugador"
+          }
+        }
+      }
+    },
+    "player.secret": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le choix de quelqu'un d'autre apparaît une fois le tour verrouillé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You see someone else's pick once its round is locked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La elección de otra persona aparece cuando se cierra la ronda."
+          }
+        }
+      }
+    },
+    "player.see": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir la saison de %(name)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See %(name)@'s season"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver la temporada de %(name)@"
           }
         }
       }
@@ -3855,6 +4075,29 @@
         }
       }
     },
+    "player.theyBetter": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ a fait mieux"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ did better"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(name)@ lo hizo mejor"
+          }
+        }
+      }
+    },
     "player.wonOf": {
       "extractionState": "manual",
       "localizations": {
@@ -3874,6 +4117,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "%(won)@ de %(count)lld ganados"
+          }
+        }
+      }
+    },
+    "player.youBetter": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as fait mieux"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You did better"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo hiciste mejor"
+          }
+        }
+      }
+    },
+    "player.youTwo": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous deux"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You two"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vosotros dos"
           }
         }
       }
@@ -7560,6 +7849,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ver menos"
+          }
+        }
+      }
+    },
+    "tour.you": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tú"
           }
         }
       }

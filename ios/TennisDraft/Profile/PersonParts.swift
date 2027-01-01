@@ -129,11 +129,13 @@ struct Stadiums: View {
 /// A stadium on a small card: where it is, how far I went there and what it gave, or the day it starts.
 private struct StadiumTile: View {
     let stop: Stop
+    /// The same line for a long name, written smaller: the cards of a row are as tall as each other.
+    @ScaledMetric(relativeTo: .headline) private var nameHeight = 26
 
     var body: some View {
         VStack(spacing: 2) {
-            ArenaEmblem(tournament: stop.tournament, size: CGSize(width: 92, height: 76)).padding(.bottom, 4)
-            Text(stop.place).font(.display(21, relativeTo: .headline)).textCase(.uppercase).minimumScaleFactor(0.6)
+            StadiumPicture(tournament: stop.tournament, size: CGSize(width: 92, height: 76)).padding(.bottom, 4)
+            Text(stop.place).font(.display(21, relativeTo: .headline)).textCase(.uppercase).minimumScaleFactor(0.6).frame(height: nameHeight)
             line.font(.subheadline).minimumScaleFactor(0.7)
         }
         .lineLimit(1)
@@ -166,6 +168,24 @@ private struct StadiumTile: View {
         let day = stop.tournament.startsAt?.formatted(.dateTime.day().month(.wide))
         let reached = stop.run.flatMap { run in run.won ? String(localized: .tournamentsStateWinner) : run.steps.last.map { roundName($0.round) } }
         return [stop.tournament.shortName, day, reached, stop.run.map { String(localized: .stakePts(n: "\($0.points)")) }].compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+/// The stadium of a tournament, still, as large as it fits in a box.
+private struct StadiumPicture: View {
+    let tournament: Tournament
+    let size: CGSize
+
+    var body: some View {
+        let arena = Arena(tournament), height = arena.photo?.height ?? 1
+        // A photo, or the picture of the rows: the box of what the eye sees, in the units of the arena.
+        let seen = arena.flat?.seen ?? CGRect(x: -0.5, y: -height / 2, width: 1, height: height)
+        let points = min(size.width / seen.width, size.height / seen.height)
+        ArenaView(place: ArenaPlace(
+            arena: arena, points: points, degrees: arena.flat == nil ? 0 : ArenaFlat.row,
+            x: size.width / 2 + seen.midX * points, y: size.height / 2 - seen.midY * points
+        ))
+        .frame(width: size.width, height: size.height)
     }
 }
 

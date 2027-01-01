@@ -27,20 +27,20 @@ struct MainTabs: View {
         TabView(selection: Binding { page } set: { if $0 == page { showLargeTitle() }; page = $0 }) {
             Tab(.shellNavTournaments, systemImage: "trophy", value: .tournaments) {
                 CourtStack {
-                    TournamentsView(userID: profile.id, linked: $linkedTournament).trackScreen("tournaments")
+                    TournamentsView(userID: profile.id, linked: $linkedTournament).trackScreen("tournaments").opensPlayers()
                 }
             }
             Tab(.shellNavLive, systemImage: "dot.radiowaves.left.and.right", value: .live) {
-                CourtStack { LiveView(userID: profile.id).trackScreen("live") }
+                CourtStack { LiveView(userID: profile.id).trackScreen("live").opensPlayers() }
             }
             Tab(.shellNavSeason, systemImage: "list.number", value: .season) {
-                CourtStack { SeasonView(store: seasonStore).trackScreen("season") }
+                CourtStack { SeasonView(store: seasonStore).trackScreen("season").opensPlayers() }
             }
             Tab(.shellNavLeagues, systemImage: "person.2", value: .leagues) {
-                CourtStack { LeaguesView(store: seasonStore, form: $leagueForm).trackScreen("leagues") }
+                CourtStack { LeaguesView(store: seasonStore, form: $leagueForm).trackScreen("leagues").opensPlayers() }
             }
             Tab(.shellNavProfile, systemImage: "person", value: .profile) {
-                CourtStack { ProfileView(profile: profile, seasons: seasonStore).trackScreen("profile") }
+                CourtStack { ProfileView(profile: profile, seasons: seasonStore).trackScreen("profile").opensPlayers() }
             }
         }
         .tint(.ball)

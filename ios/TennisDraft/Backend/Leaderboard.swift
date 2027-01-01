@@ -17,6 +17,8 @@ struct Leaderboard {
         let picks: [UUID: UUID]
         let waived: Set<UUID>
         let champion: UUID?
+        /// The account is gone: there is no page to open.
+        var deleted = false
     }
 
     /// An entry and its place. Entries with the same standing share a rank.
@@ -85,7 +87,7 @@ struct Leaderboard {
                 name: row.profiles.flatMap { $0.deleted_at == nil ? $0.username : nil } ?? String(localized: .commonDeletedUser),
                 alive: status[row.id]?.alive ?? true, survived: status[row.id]?.rounds_survived ?? 0,
                 eliminatedRound: status[row.id]?.eliminated_round,
-                picks: pickOf[row.id] ?? [:], waived: waived[row.id] ?? [], champion: champion[row.id]
+                picks: pickOf[row.id] ?? [:], waived: waived[row.id] ?? [], champion: champion[row.id], deleted: row.profiles?.deleted_at != nil
             )
         }
         .sorted {
