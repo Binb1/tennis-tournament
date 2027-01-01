@@ -7,7 +7,7 @@
 --       Everyone:     insert into push_allowed (everyone) values (true);
 --       Stop all:     delete from push_allowed;
 --   * The Edge Function send-reminders sends them. Cron wakes it every 10 minutes, only when a reminder is due.
--- All three tables hang on auth.users: deleting the account (0024) deletes its rows.
+-- A deleted account gets nothing more, and its rows go with its login.
 
 -- ============ Tables: nobody reads or writes them directly ============
 create table push_devices (
@@ -96,6 +96,7 @@ language sql stable set search_path = public as $$
   select s.user_id, r.id, r.tournament_id, r.tournament_name, r.name, r.locks_at
   from firm r
   join entry_status s on s.tournament_id = r.tournament_id and s.alive
+  join profiles player on player.id = s.user_id and player.deleted_at is null
   join phone on phone.user_id = s.user_id
   -- Local times of the phone.
   cross join lateral (select now() at time zone phone.time_zone as now,
