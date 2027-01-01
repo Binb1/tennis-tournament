@@ -187,7 +187,7 @@ private extension View {
     }
 }
 
-private struct AppIconImage: View {
+struct AppIconImage: View {
     let slam: Theme.ID
     let size: CGFloat
 
@@ -246,9 +246,9 @@ private struct AppIconView: View {
     }
 }
 
-private extension Theme.ID {
+extension Theme.ID {
     /// Roland-Garros is the app's main icon, which has no name for iOS.
-    var iconName: String? { self == .clay ? nil : "AppIcon-\(rawValue)" }
+    fileprivate var iconName: String? { self == .clay ? nil : "AppIcon-\(rawValue)" }
     /// The icon on the home screen.
     static var chosenIcon: Theme.ID { ThemeStore.slams.first { $0.id.iconName == UIApplication.shared.alternateIconName }?.id ?? .clay }
 
