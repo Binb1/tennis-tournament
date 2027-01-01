@@ -59,10 +59,10 @@
 .mo-bounce { animation: mo-bounce var(--beat) infinite; }
 .mo-bounce > svg { animation: mo-turn calc(var(--beat) * 2.6) linear infinite; }
 @keyframes mo-bounce {
-  0%, 100% { transform: scale(1.14, 0.84); }
-  5% { transform: scale(0.97, 1.04); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  0%, 100% { transform: scale(1.07, 0.92); }
+  5% { transform: scale(0.985, 1.02); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
   50% { transform: translateY(calc(var(--high) * -1)); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
-  95% { transform: scale(0.97, 1.04); }
+  95% { transform: scale(0.985, 1.02); }
 }
 @keyframes mo-bounce-shadow {
   0%, 5%, 95%, 100% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
