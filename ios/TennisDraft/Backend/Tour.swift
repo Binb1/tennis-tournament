@@ -7,13 +7,18 @@ struct Tour {
     let list: TournamentList
     /// The tournaments of every year that count, in order: no test, no draft, none without a date.
     let stops: [Stop]
-    /// The season to show: the one of this year, or the next one as soon as this one is over. A past year never comes back, even if one
-    /// of its tournaments was left open. Nothing to come: the last one.
+    /// The season to show.
     let current: Int
     /// The current year and those they played in, newest first.
     let years: [Int]
 
     func stops(of year: Int) -> [Stop] { stops.filter { $0.year == year } }
+
+    /// The season of this year, or the next one as soon as this one is over. A past year never comes back, even if one of its
+    /// tournaments was left open. Nothing to come: the last one.
+    nonisolated static func current(_ tournaments: [(year: Int, over: Bool)], today: Int) -> Int {
+        tournaments.filter { !$0.over && $0.year >= today }.map(\.year).min() ?? tournaments.map(\.year).max() ?? today
+    }
 }
 
 /// A tournament of the year, as someone plays it.
@@ -122,8 +127,7 @@ extension Tour {
                     part: CourtPart(tournament), ground: CourtPart(groundOf: tournament), run: run
                 )
             }
-        let today = Calendar.utc.component(.year, from: now)
-        let current = stops.filter { !$0.isOver && $0.year >= today }.map(\.year).min() ?? stops.last?.year ?? today
+        let current = Self.current(stops.map { ($0.year, $0.isOver) }, today: Calendar.utc.component(.year, from: now))
         self.current = current
         years = Set(stops.filter { $0.entry != nil }.map(\.year) + [current]).sorted(by: >)
     }
