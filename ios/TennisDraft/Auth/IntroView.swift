@@ -1,17 +1,18 @@
 import SwiftUI
 
-/// The first launch on a phone: the game in three pages, then the pick reminder. Each page has the stadium and the court of a Slam.
+/// The first launch on a phone: the game in three pages, the season on its globe, then the pick reminder. The others have the
+/// stadium of a Slam, and each page its court.
 struct IntroView: View {
-    private enum Page: String { case pick, once, win, reminders }
+    private enum Page: String { case pick, once, win, season, reminders }
 
     /// Once the last page has been seen, this never comes back.
     private static let seenKey = "intro-seen"
     static var isDue: Bool { !UserDefaults.standard.bool(forKey: seenKey) }
 
     let done: () -> Void
-    /// The Slams in the order of the calendar, from the next one: the first is the stadium of the opening.
+    /// The Slams in the order of the calendar, from the next one, which comes back at the end: the first is the stadium of the opening.
     private let slams: [Theme.ID]
-    @State private var pages: [Page] = [.pick, .once, .win, .reminders]
+    @State private var pages: [Page] = [.pick, .once, .win, .season, .reminders]
     @State private var current: Int? = 0
     @State private var scroll = Scroll()
     @State private var asking = false
@@ -23,7 +24,7 @@ struct IntroView: View {
 
     init(from slam: Theme.ID, done: @escaping () -> Void) {
         let all = ThemeStore.slams.map(\.id), first = all.firstIndex(of: slam) ?? 0
-        slams = Array(all[first...] + all[..<first])
+        slams = all[first...] + all[..<first] + [slam]
         self.done = done
     }
 
@@ -113,6 +114,10 @@ struct IntroView: View {
                     } beside: {
                         Text(.onboardingPointsFor).font(.footnote).fixedSize(horizontal: false, vertical: true)
                     }
+                }
+            case .season:
+                IntroPage(title: .onboardingSeasonTitle, text: .onboardingSeasonText, stage: stage, tour: TourDemo(near: abs(index - place) < 2, shown: index == place)) {
+                    SurfaceLegend().padding(.horizontal, Space.card).padding(.vertical, Space.row).pane()
                 }
             case .reminders:
                 IntroPage(title: .reminderTitle, text: .onboardingReminderText, stage: stage) {
@@ -212,6 +217,8 @@ private struct WordsHeight: PreferenceKey {
 private struct IntroPage<Visual: View>: View {
     let title, text: LocalizedStringResource
     let stage: Stage
+    /// In the place of the stadium.
+    var tour: TourDemo?
     @ViewBuilder let visual: Visual
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(Opening.self) private var opening
@@ -249,7 +256,9 @@ private struct IntroPage<Visual: View>: View {
 
     private var stadium: some View {
         ZStack {
-            if stage.words != nil {
+            if let tour {
+                tour
+            } else if stage.words != nil {
                 let place = ArenaPlace(arena: Arena(court: stage.slam), points: stage.height / 0.79, degrees: 0, x: 0, y: stage.height / 2, fromMiddle: true)
                 ArenaView(place: place, full: true)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if !opening.leaving { opening.land(in: $0) } }
@@ -305,7 +314,7 @@ private struct Floors: View {
 
     var body: some View {
         ZStack {
-            ForEach(Array(slams.enumerated()), id: \.element) { place, slam in
+            ForEach(Array(slams.enumerated()), id: \.offset) { place, slam in
                 if place < drawn || scroll.at > Double(place - 1) {
                     Court().environment(\.theme, Theme[slam]).opacity(place == 0 ? 1 : min(1, max(0, scroll.at - Double(place - 1))))
                 }
@@ -386,6 +395,37 @@ private struct RunRow: View {
         .opacity(out ? 0.75 : 1)
         .padding(.horizontal, Space.card).padding(.vertical, Space.row)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The Season page playing by itself: a route through the biggest tournaments of the year, in the order of the calendar.
+private struct TourDemo: View {
+    /// The next page or this one: the map is made ahead, and only then.
+    let near: Bool
+    let shown: Bool
+    @State private var stop = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let pins: [GlobePin] = ([.ao, .indianwells, .miami, .montecarlo, .madrid, .rome, .clay, .wimbledon, .usopen, .shanghai, .paris] as [Theme.ID]).compactMap { court in
+        let tournament = Tournament(
+            id: UUID(), name: "", tour: "", drawSize: 128, status: .finished, startsAt: nil, theme: court.rawValue,
+            lateJoin: false, test: false, category: .masters1000, country: nil, players: []
+        )
+        return Place.of(tournament, name: "").map { GlobePin(id: tournament.id, point: $0, name: $0.name, tournament: tournament, kind: .done) }
+    }
+
+    var body: some View {
+        ZStack {
+            if near {
+                // Reduce Motion: the whole route at once, seen from Europe.
+                GlobeView(pins: Self.pins, route: Self.pins.map(\.id), done: reduceMotion ? Self.pins.count : stop, chosen: reduceMotion ? nil : Self.pins[stop].id, draws: true)
+                    .transition(.opacity)
+            }
+        }
+        .task(id: shown) {
+            guard shown, !reduceMotion else { return }
+            while (try? await Task.sleep(for: .seconds(2.2))) != nil { stop = (stop + 1) % Self.pins.count }
+        }
     }
 }
 

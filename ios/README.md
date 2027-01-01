@@ -25,6 +25,8 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`. To see the 
 - `TennisDraft/Backend`: Supabase client and public keys, `Session` (who is signed in), analytics, the models and
   reads (`Tournament`, `TournamentDetail`), the pick rules (`PickRules`, which only explain: the database decides), the
   draw as a bracket (`Bracket`), what a tournament's page shows and saves (`TournamentStore`), scoring, flags, and `Offline` (reads fall back on their last answer when the network fails; writes never do).
+- `TennisDraft/Season`: the Season tab, my season (`MySeasonView`) and the ranking. `GlobeView` is Apple's satellite map cut to the ball: the camera, the
+  route and the stops are worked out by us (`Lens`). The day and the night on it are the real ones, as Apple draws them.
 - `TennisDraft/Design`: `Theme` (the courts: the 13 of the biggest tournaments and seven for all the others; read with `@Environment(\.theme)`), `CourtFloor`
   (the one background of every screen: change it there), `CourtArt` (the wash of a court's colours, on the pages under a grain and on the cards without; the tiles come from `ios/scripts/grains.py`), `Court` (what puts it behind a page; `CourtStack`, a navigation stack on it; `CourtList`, a list of glass cards; `CourtPage`, a page
   with a header on the court and, if needed, tabs that stay under the bar; `Daylight`, the player's light or dark mode: it paints the court, the rest of the app is always dark), `CourtPrint` (the small court of the settings), `Glass` (cards, buttons, chips, tabs, and the three movements of the app: `.arrive`, `.move`, `.press`), `Space` (the few sizes every screen shares), `ThemeStore` (which court to paint), shared components.

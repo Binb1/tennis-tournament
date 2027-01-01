@@ -20,12 +20,14 @@ enum Analytics {
         case reminderPromptAnswered(String)
         case reminderToggled(on: Bool)
         case reminderOpened(tournament: UUID)
-        /// Only in the app: the first launch (`IntroView`). Its pages are "pick", "once", "win" and "reminders"; it ends with the
+        /// Only in the app: the first launch (`IntroView`). Its pages are "pick", "once", "win", "season" and "reminders"; it ends with the
         /// answer to the reminder, or "already_answered" when iOS had it before.
         case onboardingStarted
         case onboardingPageSeen(String)
         case onboardingSkipped(page: String)
         case onboardingFinished(reminders: String)
+        /// Only in the app: a stop of my season, from the "globe", the "arrows", the "year" or what is "next".
+        case seasonStopChosen(via: String)
 
         var name: String {
             switch self {
@@ -44,13 +46,14 @@ enum Analytics {
             case .onboardingPageSeen: "onboarding_page_seen"
             case .onboardingSkipped: "onboarding_skipped"
             case .onboardingFinished: "onboarding_finished"
+            case .seasonStopChosen: "season_stop_chosen"
             }
         }
 
         var properties: [String: Any] {
             switch self {
             case .signedUp, .leagueCreated, .reminderPromptShown, .onboardingStarted: [:]
-            case .leagueJoined(let via), .sponsorContactClicked(let via): ["via": via]
+            case .leagueJoined(let via), .sponsorContactClicked(let via), .seasonStopChosen(let via): ["via": via]
             case .appIconChanged(let court): ["court": court.rawValue]
             case .reminderPromptAnswered(let answer): ["answer": answer]
             case .reminderToggled(let on): ["on": on]
