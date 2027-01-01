@@ -45,6 +45,7 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
   Settings, where the small pictures are the `AppIconPreview-*` images.
 - `TennisDraft/Auth`, `TennisDraft/Tabs`, `TennisDraft/Tournaments`: the screens. A tournament's page
   wears its own court, by day or by night after the system's light and dark.
+- `TennisDraft/Backend/Reminders.swift`: the pick reminder (push). The server side is `supabase/migrations/0025_reminders.sql` and `supabase/functions/send-reminders`.
 - `TennisDraft/Localizable.xcstrings`: French (source), English, Spanish. Keys are the website's:
   `login.email` is `Text(.loginEmail)`. Copy strings from the website with
   `node ios/scripts/strings.mjs login.email login.password`.
