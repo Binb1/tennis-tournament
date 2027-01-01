@@ -9,7 +9,7 @@ import type { ThemeId } from "@/lib/theme"
 
 /**
  * The stadium of the home page, painted once: thousands of people in the colours of the tournament, brighter near the court, and
- * soft shadows. What moves are more pictures, put over it: each of `risen` has a few of the same people, standing.
+ * soft shadows. It says who sits where: those who stand up are drawn over it (crowd.ts).
  */
 
 type Ctx = CanvasRenderingContext2D
@@ -35,11 +35,12 @@ function crowdOf(theme: ThemeId): [number, string][] {
 
 /** Steps of light on the people: one fill for each colour in each light. */
 const STEPS = 8
-/** How many of the people are in one picture of those who stand. */
-const SHARE = 0.05
+
+/** Someone in the stands, in px from the middle of the window. */
+export type Person = { x: number; y: number; r: number; luck: number; color: string }
 
 /** `dpr`: pixels in one px. */
-export function paint(still: Ctx, risen: Ctx[], plan: Plan, theme: ThemeId, dpr: number) {
+export function paint(still: Ctx, plan: Plan, theme: ThemeId, dpr: number): Person[] {
   const { stand, unit, width, height } = plan
   const { outline, seats } = bowl(stand)
   const tiers = levels(stand.tiers)
@@ -47,7 +48,7 @@ export function paint(still: Ctx, risen: Ctx[], plan: Plan, theme: ThemeId, dpr:
   const colors = STADIUMS[theme].colors
   const px = 1 / unit
 
-  for (const ctx of [still, ...risen]) ctx.setTransform(unit * dpr, 0, 0, unit * dpr, (width / 2) * dpr, (height / 2) * dpr)
+  still.setTransform(unit * dpr, 0, 0, unit * dpr, (width / 2) * dpr, (height / 2) * dpr)
   const fill = (d: string, color: string) => {
     still.fillStyle = color
     still.fill(new Path2D(d), "evenodd")
@@ -118,12 +119,6 @@ export function paint(still: Ctx, risen: Ctx[], plan: Plan, theme: ThemeId, dpr:
     const [, color] = wear[kind]
     steps.forEach((some, step) => people(still, some, mix(unlit, color, step / STEPS)))
   })
-  // Who stands is a little larger, nearer to us, with a shadow, and keeps the same colours.
-  risen.forEach((ctx, i) => {
-    const these = (some: Seat[]) => some.filter((one) => one.luck >= i * SHARE && one.luck < (i + 1) * SHARE).map((one) => ({ ...one, r: one.r * 1.2 }))
-    for (const some of groups.flat()) people(ctx, these(some), mix(unlit, "#000000", 0.35), 1.6, 2.8)
-    groups.forEach((steps, kind) => steps.forEach((some, step) => people(ctx, these(some), mix(unlit, wear[kind][1], (step * 0.88) / STEPS), 0, -1.2)))
-  })
   // The thin wall in front of the upper tiers, over the people.
   tiers.slice(1).forEach((tier) => stroke(outline(tier.first - 7), mix("#a9b6cf", colors.seats, 0.45), 1.8))
 
@@ -152,6 +147,9 @@ export function paint(still: Ctx, risen: Ctx[], plan: Plan, theme: ThemeId, dpr:
   still.scale(px, px)
   if (plan.upright) still.rotate(Math.PI / 2)
   if (!surface) paintLines(still, plan)
+  return groups.flatMap((steps, kind) =>
+    steps.flatMap((some, step) => some.map(({ x, y, r, luck }) => ({ x: x * unit, y: y * unit, r: r * unit, luck, color: mix(unlit, wear[kind][1], step / STEPS) }))),
+  )
 }
 
 /** The lines and the net. On a phone the words are across the service boxes: the line between them is left out. */

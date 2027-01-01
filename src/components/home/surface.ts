@@ -121,7 +121,8 @@ void main() {
 }`
 
 const KINDS: Surface[] = ["hard", "clay", "grass"]
-const rgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number]
+/** "#0072b8" in numbers from 0 to 1. */
+export const rgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number]
 
 /** `metre`: pixels in one. Nothing without WebGL: the plain floor (ground.ts) is there for that. */
 export function surfaceOf(width: number, height: number, metre: number, upright: boolean, kind: Surface, colors: { court: string; surround: string }) {
