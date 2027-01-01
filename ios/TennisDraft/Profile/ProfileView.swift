@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Profile tab (src/pages/Profile.tsx): who I am, my seasons, my tournaments. Settings are one tap away.
+/// The Profile tab (src/pages/Profile.tsx): who I am, then a season of mine in numbers and in stadiums. Settings are one tap away.
 struct ProfileView: View {
     /// The way to the settings. (A link that holds its view would lose them when a page opens from there.)
     private enum Page { case settings }
@@ -8,6 +8,9 @@ struct ProfileView: View {
     let profile: Profile
     let seasons: SeasonStore
     @State private var store: ProfileStore
+    @State private var chosen: Int?
+    @Namespace private var zoom
+    @Environment(\.openTab) private var openTab
 
     init(profile: Profile, seasons: SeasonStore) {
         self.profile = profile
@@ -16,17 +19,14 @@ struct ProfileView: View {
     }
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 30)) { context in
-            CourtPage {
-                header
-            } content: {
-                OfflineNote(since: [store.offlineSince, seasons.seasonOffline].compactMap { $0 }.min())
-                if let error = store.error { ErrorRow(message: error) { await store.load() } }
-                season
-                if let list = store.list { tournaments(list, now: context.date) } else if store.error == nil { LoadingView() }
-            }
+        CourtPage {
+            PageHeader(title: profile.username) { SocialLinks(x: store.xHandle, instagram: store.instagramHandle) }
+        } content: {
+            OfflineNote(since: [store.offlineSince, seasons.seasonOffline, seasons.tourOffline].compactMap { $0 }.min())
+            if let error = seasons.tourError ?? store.error { ErrorRow(message: error) { await load() } }
+            if let tour = seasons.tour { season(of: tour) } else if seasons.tourError == nil { LoadingView() }
         }
-        .animation(.arrive, value: store.list == nil)
+        .animation(.arrive, value: seasons.tour == nil)
         .barTitle(profile.username)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -34,74 +34,39 @@ struct ProfileView: View {
             }
         }
         .navigationDestination(for: Page.self) { _ in SettingsView(store: store) }
+        .opensTournaments(userID: profile.id, zoom: zoom)
         .seasonPages()
-        .refreshable { await store.load(); await seasons.loadSeason(refresh: true) }
+        .refreshable { await load() }
         .task { await seasons.loadSeason() }
+        .task { await seasons.loadTour() }
         .task { await store.load() }
     }
 
-    // MARK: The top of the page
-
-    /// My name and my links.
-    private var header: some View {
-        PageHeader(title: profile.username) {
-            if store.xHandle != nil || store.instagramHandle != nil {
-                AdaptiveStack(spacing: 8) {
-                    if let x = store.xHandle { social("X", x, "https://x.com/\(x)") }
-                    if let instagram = store.instagramHandle { social("Instagram", instagram, "https://instagram.com/\(instagram)") }
-                }
-            }
-        }
+    private func load() async {
+        async let socials: Void = store.load()
+        async let tour: Void = seasons.loadTour(refresh: true)
+        async let season: Void = seasons.loadSeason(refresh: true)
+        _ = await (socials, tour, season)
     }
 
-    @ViewBuilder private func social(_ network: String, _ handle: String, _ address: String) -> some View {
-        if let url = URL(string: address) {
-            Link(destination: url) { Text(verbatim: "\(network) @\(handle)").chip().contentShape(.rect.inset(by: -7)) }.buttonStyle(.pressable)
-        }
-    }
-
-    // MARK: Seasons
-
-    /// My place in each season already started, newest first.
-    private var mySeasons: [(year: Int, me: Ranked, players: Int)] {
-        guard let data = seasons.season else { return [] }
-        return data.seasons.filter { !data.isPreSeason($0) }.compactMap { year in
-            let everyone = data.everyone[year] ?? []
-            return everyone.first { $0.id == profile.id }.map { (year, $0, everyone.count) }
-        }
-    }
-
-    /// The figures of the season being played, or of the last one, then a line for each season before it.
-    @ViewBuilder private var season: some View {
-        let mine = mySeasons
-        if let (year, me, players) = mine.first {
+    @ViewBuilder private func season(of tour: Tour) -> some View {
+        let year = chosen ?? tour.current, stops = tour.stops(of: year), ranking = seasons.season?.everyone[year] ?? []
+        YearTabs(years: tour.years, year: Binding { year } set: { chosen = $0 })
+        if let me = ranking.first(where: { $0.id == profile.id && $0.row.tournamentsPlayed > 0 }) {
             Section {
-                MyFigures(me: me, count: players)
-                AdaptiveStack(alignment: .top, spacing: 8) {
-                    BigFigure(value: me.row.tournamentsPlayed, label: String(localized: .profilePlayed), size: 40)
-                    BigFigure(value: me.row.roundsWon, label: String(localized: .profileRoundsWon), size: 40)
-                    BigFigure(value: me.row.tournamentsWon, label: String(localized: .profileWon), size: 40)
-                    BigFigure(value: me.row.championsPredicted, label: String(localized: .profileChampions), size: 40)
-                }
-                ForEach(mine.dropFirst(), id: \.year) { year, me, players in
-                    Text(.profilePastSeason(year: "\(year)", rank: rankOrdinal(me.rank), count: "\(players)", points: "\(me.row.points)"))
-                        .font(.subheadline).foregroundStyle(.quiet)
-                }
+                SeasonNumbers(me: me, players: ranking.count)
+                let live = stops.filter(\.stillIn).map(\.place)
+                if !live.isEmpty { Text(.playerStillIn(places: live.formatted(.list(type: .and)))).font(.subheadline) }
             } header: {
-                CourtHeader(String(localized: .profileMySeason(year: "\(year)")))
+                AsideHeader(title: String(localized: .profileMySeason(year: "\(year)"))) {
+                    Button { seasons.year = year; openTab(.season) } label: { Text(.playerGlobe).chip().contentShape(.rect.inset(by: -7)) }.buttonStyle(.pressable)
+                }
             }
         }
-    }
-
-    // MARK: Tournaments
-
-    @ViewBuilder private func tournaments(_ list: TournamentList, now: Date) -> some View {
-        let mine = list.tournaments.filter { list.mine[$0.id] != nil }
-        Section {
-            if mine.isEmpty { Text(.profileEmpty) }
-            ForEach(mine) { TournamentRow(tournament: $0, list: list, now: now, points: store.points[$0.id]) }
-        } header: {
-            CourtHeader(.profileMyTournaments)
+        Stadiums(stops: stops, mine: true, zoom: zoom).id(year)
+        if !stops.contains(where: { $0.entry != nil }) {
+            Section { Button(.profileSeeTournaments) { openTab(.tournaments) }.buttonStyle(.secondary).onCourtRow() }
         }
+        MostPicked(stops: stops)
     }
 }

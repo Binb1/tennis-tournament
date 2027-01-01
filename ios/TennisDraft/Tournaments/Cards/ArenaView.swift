@@ -249,18 +249,20 @@ private struct Crest: View {
     }
 }
 
-/// The arena as the small picture of a row.
+/// The arena alone, as large as it fits in a box: the picture of a small card.
 struct ArenaEmblem: View {
     let tournament: Tournament
-    var dark = false
+    let size: CGSize
 
     var body: some View {
-        let arena = Arena(tournament)
+        let arena = Arena(tournament), height = arena.photo?.height ?? 1
         // A photo, or the picture of the rows: the box of what the eye sees, in the units of the arena.
-        let seen = arena.flat?.seen ?? CGRect(x: -0.5, y: -(arena.photo?.height ?? 1) / 2, width: 1, height: arena.photo?.height ?? 1)
-        let points = arena.flat == nil ? 66 : min(62 / seen.width, 54 / seen.height)
-        ArenaView(place: ArenaPlace(arena: arena, points: points, degrees: arena.flat == nil ? 0 : ArenaFlat.row, x: 31 + seen.midX * points, y: -seen.minY * points))
-            .colorMultiply(arena.light(dark: dark))
-            .frame(width: 62, height: seen.height * points)
+        let seen = arena.flat?.seen ?? CGRect(x: -0.5, y: -height / 2, width: 1, height: height)
+        let points = min(size.width / seen.width, size.height / seen.height)
+        ArenaView(place: ArenaPlace(
+            arena: arena, points: points, degrees: arena.flat == nil ? 0 : ArenaFlat.row,
+            x: size.width / 2 + seen.midX * points, y: size.height / 2 - seen.midY * points
+        ))
+        .frame(width: size.width, height: size.height)
     }
 }

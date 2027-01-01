@@ -1,8 +1,13 @@
 import SwiftUI
 
+extension EnvironmentValues {
+    /// Goes to another tab: the season from the profile, the profile from my row in a ranking.
+    @Entry var openTab: (MainTabs.Page) -> Void = { _ in }
+}
+
 /// Signed in: the five tabs, one navigation stack each.
 struct MainTabs: View {
-    private enum Page { case tournaments, live, season, leagues, profile }
+    enum Page { case tournaments, live, season, leagues, profile }
 
     let profile: Profile
     @State private var seasonStore: SeasonStore
@@ -35,15 +40,12 @@ struct MainTabs: View {
                 CourtStack { LeaguesView(store: seasonStore, form: $leagueForm).trackScreen("leagues") }
             }
             Tab(.shellNavProfile, systemImage: "person", value: .profile) {
-                CourtStack {
-                    ProfileView(profile: profile, seasons: seasonStore)
-                        .navigationDestination(for: OpenedTournament.self) { TournamentView(opened: $0, userID: profile.id) }
-                        .trackScreen("profile")
-                }
+                CourtStack { ProfileView(profile: profile, seasons: seasonStore).trackScreen("profile") }
             }
         }
         .tint(.ball)
         .environment(seasonStore)
+        .environment(\.openTab) { page = $0 }
         .onChange(of: scenePhase) { if scenePhase == .active { Task { await seasonStore.refresh() } } }
         .task(id: scenePhase) { if scenePhase == .active { await reminders.refresh() } }
         .onChange(of: pendingLink, initial: true) { openLink() }

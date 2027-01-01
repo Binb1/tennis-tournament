@@ -36,11 +36,19 @@ extension TournamentDetail.MyPick {
 
 /// A player's flag on a disc of glass; a "?" until he is known.
 struct FlagDisc: View {
-    let player: Player?
-    var size: CGFloat = 42
+    private let sign: String
+    private let size: CGFloat
+
+    init(player: Player?, size: CGFloat = 42) { self.init(country: player?.country, name: player?.name ?? "?", size: size) }
+
+    /// Without a flag: the first letter of the name.
+    init(country: String?, name: String, size: CGFloat = 42) {
+        sign = Flag.emoji(country) ?? String(name.prefix(1))
+        self.size = size
+    }
 
     var body: some View {
-        Text(verbatim: player.map { $0.flag ?? String($0.name.prefix(1)) } ?? "?")
+        Text(verbatim: sign)
             .font(.custom("Archivo", fixedSize: size * 0.5).weight(.semibold))
             .foregroundStyle(.quiet)
             .frame(width: size, height: size)

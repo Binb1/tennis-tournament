@@ -3556,6 +3556,52 @@
         }
       }
     },
+    "player.coming": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À venir %(count)lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coming up %(count)lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos %(count)lld"
+          }
+        }
+      }
+    },
+    "player.globe": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir le globe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the globe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver el globo"
+          }
+        }
+      }
+    },
     "player.hidden": {
       "extractionState": "manual",
       "localizations": {
@@ -3602,6 +3648,144 @@
         }
       }
     },
+    "player.mostPicked": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joueurs les plus choisis"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most picked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jugadores más elegidos"
+          }
+        }
+      }
+    },
+    "player.myStadiums": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes stades"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My stadiums"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis estadios"
+          }
+        }
+      }
+    },
+    "player.noStadium": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun stade pour l'instant. Le premier arrive avec le premier tournoi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No stadium yet. The first one arrives with the first tournament."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía ningún estadio. El primero llega con el primer torneo."
+          }
+        }
+      }
+    },
+    "player.noneAhead": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun tournoi à venir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tournament coming up."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún torneo próximo."
+          }
+        }
+      }
+    },
+    "player.played": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joués %(count)lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Played %(count)lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jugados %(count)lld"
+          }
+        }
+      }
+    },
+    "player.playedOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(count)lld sur %(total)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(count)lld of %(total)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(count)lld de %(total)@"
+          }
+        }
+      }
+    },
     "player.report": {
       "extractionState": "manual",
       "localizations": {
@@ -3621,6 +3805,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Denunciar a este jugador"
+          }
+        }
+      }
+    },
+    "player.stadiums": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses stades"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stadiums"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus estadios"
+          }
+        }
+      }
+    },
+    "player.stillIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore en vie : %(places)@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still in: %(places)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue en juego: %(places)@"
+          }
+        }
+      }
+    },
+    "player.wonOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(won)@ gagnés sur %(count)lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(won)@ of %(count)lld won"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(won)@ de %(count)lld ganados"
           }
         }
       }
@@ -4108,6 +4361,29 @@
         }
       }
     },
+    "profile.bonus": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dont %(n)@ de bonus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "incl. %(n)@ bonus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%(n)@ de bonus incluidos"
+          }
+        }
+      }
+    },
     "profile.cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -4269,29 +4545,6 @@
         }
       }
     },
-    "profile.empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun tournoi pour l'instant."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No tournaments yet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todavía no hay torneos."
-          }
-        }
-      }
-    },
     "profile.mySeason": {
       "extractionState": "manual",
       "localizations": {
@@ -4311,29 +4564,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mi temporada %(year)@"
-          }
-        }
-      }
-    },
-    "profile.myTournaments": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mes tournois"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "My tournaments"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mis torneos"
           }
         }
       }
@@ -4384,29 +4614,6 @@
         }
       }
     },
-    "profile.pastSeason": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saison %(year)@ · %(rank)@ sur %(count)@ · %(points)@ pts"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Season %(year)@ · %(rank)@ of %(count)@ · %(points)@ pts"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temporada %(year)@ · %(rank)@ de %(count)@ · %(points)@ pts"
-          }
-        }
-      }
-    },
     "profile.played": {
       "extractionState": "manual",
       "localizations": {
@@ -4426,6 +4633,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Torneos jugados"
+          }
+        }
+      }
+    },
+    "profile.plusPts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%(n)@ pts"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%(n)@ pts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%(n)@ pts"
           }
         }
       }
@@ -4518,6 +4748,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guardar"
+          }
+        }
+      }
+    },
+    "profile.seeTournaments": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir les tournois"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See tournaments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver los torneos"
           }
         }
       }
@@ -7265,6 +7518,52 @@
         }
       }
     },
+    "tour.showAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout voir (%(count)lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all %(count)lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver todo (%(count)lld)"
+          }
+        }
+      }
+    },
+    "tour.showLess": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir moins"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show fewer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver menos"
+          }
+        }
+      }
+    },
     "tournament.alive": {
       "extractionState": "manual",
       "localizations": {
@@ -9104,29 +9403,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sin elección al cierre"
-          }
-        }
-      }
-    },
-    "tournaments.noPickYet": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas encore de choix · %(round)@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No pick yet · %(round)@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún sin elección · %(round)@"
           }
         }
       }

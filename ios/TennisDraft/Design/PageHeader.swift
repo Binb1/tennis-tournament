@@ -41,6 +41,8 @@ extension PageHeader where Content == EmptyView {
 struct BigFigure: View {
     let value: Int
     let label: String
+    /// What it gave, under the label: "+30 pts".
+    var note: String?
     var size: CGFloat = 80
     /// "4th" for a rank.
     var format: (Int) -> String = { $0.formatted(.number) }
@@ -55,13 +57,17 @@ struct BigFigure: View {
                 .contentTransition(reduceMotion ? .identity : .numericText(value: Double(shown)))
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
-            Text(label).font(size < 60 ? .caption : .subheadline).foregroundStyle(.quiet).multilineTextAlignment(.center)
+            Group {
+                Text(label).foregroundStyle(.quiet)
+                if let note { Text(note).fontWeight(.semibold) }
+            }
+            .font(size < 60 ? .caption : .subheadline).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .onChange(of: value, initial: true) {
             withAnimation(reduceMotion ? nil : .smooth(duration: 0.7)) { shown = value }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(format(value)) \(label)"))
+        .accessibilityLabel(Text(verbatim: [format(value), label, note].compactMap { $0 }.joined(separator: " ")))
     }
 }
