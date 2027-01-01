@@ -17,8 +17,11 @@ import { fetchSeasons, isPreSeason, rankSeason, type EntryPoints, type SeasonRow
 import { displayName, fetchLastPicks, hasDraw, supabase, type EntryStatus, type LastPick, type Round, type WithDraw } from "@/lib/supabase"
 import { useNow } from "@/lib/time"
 
+/** With how many of us play it. */
+type Row = WithDraw & { entries: { count: number }[] }
+
 type Data = {
-  rows: WithDraw[]
+  rows: Row[]
   /** Where I stand, by tournament. */
   mine: Record<string, EntryStatus>
   /** Every round not locked yet, in order. */
@@ -39,7 +42,7 @@ async function fetchMine(uid: string) {
 async function load(uid: string): Promise<Data> {
   const mine = fetchMine(uid)
   const [rows, rounds, points, seasons, entries, lastPicks] = await Promise.all([
-    supabase.from("tournaments").select("*, players(count)").order("starts_at").order("name"),
+    supabase.from("tournaments").select("*, players(count), entries(count)").order("starts_at").order("name"),
     supabase.from("rounds").select("*").gt("locks_at", new Date().toISOString()).order("idx"),
     supabase.from("season_entry_points").select("entry_id, points").eq("user_id", uid),
     fetchSeasons().catch(() => undefined),
@@ -49,7 +52,7 @@ async function load(uid: string): Promise<Data> {
   const error = rows.error ?? rounds.error
   if (error) throw new Error(error.message)
   return {
-    rows: rows.data as WithDraw[],
+    rows: rows.data as Row[],
     mine: Object.fromEntries(entries.map((s) => [s.tournament_id, s])),
     rounds: rounds.data as Round[],
     lastPicks,
@@ -100,7 +103,7 @@ export default function Tournaments() {
       if (failed) return setJoining({ failed: { id: tour.id, message: failed } })
       // Who just joined is in, with no pick: nothing to ask the site.
       const me: EntryStatus = { entry_id: "", tournament_id: tour.id, user_id: uid, alive: true, eliminated_round: null, rounds_survived: 0 }
-      setData((d) => d && { ...d, mine: { ...d.mine, [tour.id]: me } })
+      setData((d) => d && { ...d, mine: { ...d.mine, [tour.id]: me }, rows: d.rows.map((x) => (x.id === tour.id ? { ...x, entries: [{ count: (x.entries[0]?.count ?? 0) + 1 }] } : x)) })
       setJoining({})
       requestAnimationFrame(() => (card?.isConnected ? card : document.querySelector("main"))?.querySelector<HTMLElement>("li a, a")?.focus({ preventScroll: true }))
     } catch (err) {
@@ -131,7 +134,7 @@ export default function Tournaments() {
     if (!rows.length) return <p className="py-8 text-center text-chalk/85">{t("tournaments.empty")}</p>
     const facts = rows.map((row) => {
       const me = mine[row.id]
-      return { row, me, last: me && lastPicks[me.entry_id], points: me && points[me.entry_id], rounds: rounds.filter((r) => r.tournament_id === row.id), drawn: hasDraw(row) }
+      return { row, entries: row.entries[0]?.count, me, last: me && lastPicks[me.entry_id], points: me && points[me.entry_id], rounds: rounds.filter((r) => r.tournament_id === row.id), drawn: hasDraw(row) }
     })
     const everything = facts.map((f) => seasonTournament(f, now))
     // Tests and drafts, only there for the admins, never count as the others: they have their own lines, last.

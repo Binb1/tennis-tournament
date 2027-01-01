@@ -16,9 +16,9 @@ void main() {
   vec3 seat = texture2D(map, uv).rgb;
   if (seat.b < .1) discard;
   float who = luck(vec2(seat.r, floor(seat.g * 64.)));
-  // Each one has a turn of 5 to 9 seconds, and stands in one out of five.
+  // Each one has a turn of 5 to 9 seconds, and stands in two out of five.
   float turns = time / (5. + 4. * who) + who * 17., turn = fract(turns) * (5. + 4. * who);
-  float up = step(luck(vec2(who, floor(turns))), .22) * bump(0., .5, 1.6, 2.4, turn);
+  float up = step(luck(vec2(who, floor(turns))), .4) * bump(0., .3, 1.7, 2.1, turn);
   gl_FragColor = vec4(mix(texture2D(sitting, uv).rgb, texture2D(standing, uv - vec2(0., (1. - up) * .002)).rgb, up) * up, up);
 }`
 /** Pictures in a second: enough for people, and light for the battery. */
@@ -77,7 +77,7 @@ function texture({ gl }: Painter, image: ImageBitmap, filter: number) {
 }
 
 /** `canvas`: over the picture of the stadium, in the same box. `files`: sitting, standing, map. Answers how to stop. */
-export function applaud(canvas: HTMLCanvasElement, files: string[]) {
+export function liven(canvas: HTMLCanvasElement, files: string[]) {
   const view = canvas.getContext("2d")
   const paint = painter()
   let textures: WebGLTexture[] = []
@@ -96,7 +96,7 @@ export function applaud(canvas: HTMLCanvasElement, files: string[]) {
     // As many pixels as on the screen, never more than the picture has.
     const width = Math.min(size.width, Math.round(canvas.clientWidth * devicePixelRatio))
     const height = Math.round((width * size.height) / size.width)
-    if (canvas.width !== width) Object.assign(canvas, { width, height })
+    if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
     // Shared by all the stadiums of the page.
     if (gl.canvas.width !== width || gl.canvas.height !== height) Object.assign(gl.canvas, { width, height })
     gl.viewport(0, 0, width, height)

@@ -41,7 +41,7 @@ export function HomeStadium({ upright, children }: { upright: boolean; children:
 }
 
 /** Of those who stand: how long their turn is, and where it begins, in seconds. Never together twice. */
-const TURNS = [[5.3, 1], [6.7, 4], [7.9, 2.5], [9.1, 7]]
+const TURNS = [[5.3, 1], [5.9, 3.4], [6.7, 4], [7.3, 0.6], [7.9, 2.5], [8.7, 7]]
 
 function Picture({ plan }: { plan: Plan }) {
   const theme = useTheme()

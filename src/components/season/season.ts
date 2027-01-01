@@ -31,6 +31,8 @@ export type SeasonTournament = {
   state: string
   out: boolean
   won: boolean
+  /** How many of us play it. */
+  entries: number
   /** What it gave me so far. */
   points?: number
 }
@@ -38,6 +40,7 @@ export type SeasonTournament = {
 /** What the site knows about a tournament and me. */
 export type Facts = {
   row: Tournament
+  entries?: number
   me?: EntryStatus
   last?: LastPick
   points?: number
@@ -45,7 +48,7 @@ export type Facts = {
   rounds: Round[]
 }
 
-export function seasonTournament({ row, me, last, points, rounds }: Facts, now: number): SeasonTournament {
+export function seasonTournament({ row, entries = 0, me, last, points, rounds }: Facts, now: number): SeasonTournament {
   const theme = row.theme ?? null
   const start = row.starts_at ? new Date(row.starts_at) : undefined
   const name = start && row.name.endsWith(` ${start.getFullYear()}`) ? row.name.slice(0, -5) : row.name
@@ -70,6 +73,7 @@ export function seasonTournament({ row, me, last, points, rounds }: Facts, now: 
     out: !!me && !me.alive,
     // Still in after the final (migration 0017).
     won: !!me?.alive && row.status === "finished",
+    entries,
     points,
   }
 }
@@ -116,6 +120,8 @@ export const isOver = (t: SeasonTournament) => t.status === "finished"
 export const isThisWeek = (t: SeasonTournament, now: number) =>
   isOn(t) || (t.status === "registration" && !!t.start && t.start.getTime() - now < 7 * 24 * 3600e3)
 
+/** "12 players". Nothing before the first one. */
+export const entriesText = (t: SeasonTournament) => t.entries > 0 && text("tournament.entries", { count: t.entries })
 export const pointsText = (count: number) => text("tournaments.points", { count })
 
 /** All about it in one sentence, for a screen reader. */
@@ -127,6 +133,7 @@ export const spoken = (t: SeasonTournament) =>
     t.start ? dayAndMonth(t.start) : text("common.dateTbd"),
     isOn(t) && text("tournaments.onNow"),
     t.state,
+    entriesText(t),
     t.points !== undefined && pointsText(t.points),
   ]
     .filter(Boolean)

@@ -2,7 +2,7 @@ import { useSyncExternalStore, type ReactNode } from "react"
 import { ArrowRight } from "lucide-react"
 import { Link } from "react-router-dom"
 
-import { SiteFooter, SiteHeader } from "@/components/court/AppShell"
+import { SiteHeader } from "@/components/court/AppShell"
 import { Wordmark } from "@/components/court/Wordmark"
 import { HomeStadium } from "@/components/home/HomeStadium"
 import { BACK } from "@/components/home/plan"
@@ -11,8 +11,8 @@ import { t } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 /**
- * Landing: inside the tournament's stadium, seen from above, and everything there is to say is on its court. Header, whole court
- * and footer fit in the window, without scrolling.
+ * Landing: inside the tournament's stadium, seen from above, and everything there is to say is on its court. Header and whole
+ * court fit in the window, without scrolling.
  *
  * Wide screens: the court in landscape.
  *   ┌───────┬────────┬────────┬───────┐
@@ -35,7 +35,6 @@ export default function Landing() {
       <main className="flex flex-1">
         <HomeStadium upright={!wide}>{wide ? <WideCourt /> : <UprightCourt />}</HomeStadium>
       </main>
-      <SiteFooter className={cn("border-0", !wide && "h-12")} />
     </div>
   )
 }

@@ -6,7 +6,7 @@ import { Link } from "react-router-dom"
 import { ErrorBox } from "@/components/court/AppShell"
 import { JoinButton, type Joining } from "@/components/season/Join"
 import { Arena, Badge, LevelCount, MonthCourt, Name, OnNow } from "@/components/season/Parts"
-import { cardOf, countCategories, crowdOf, isMasters, isOn, isOver, isSlam, isThisWeek, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, spoken, whenWords, type Month, type SeasonTournament } from "@/components/season/season"
+import { cardOf, countCategories, crowdOf, entriesText, isMasters, isOn, isOver, isSlam, isThisWeek, mineIn, monthKey, monthsOf, pathOf, pointsText, shortMonth, spoken, whenWords, type Month, type SeasonTournament } from "@/components/season/season"
 import { t as text } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -131,7 +131,7 @@ function Card({ t, now, joining, whole }: { t: SeasonTournament; now: number; jo
   const crowd = crowdOf(t)
   const when = t.start && !on && !over ? whenWords(t.start, now) : undefined
   const state = t.joined || over ? t.state : undefined
-  const facts = t.joinable && on ? "" : [state, when].filter(Boolean).join(" · ") || t.state
+  const facts = (t.joinable && on ? [entriesText(t)] : [state ?? (when ? "" : t.state), when, entriesText(t)]).filter(Boolean).join(" · ")
   return (
     <li className={cn("@container flex flex-col", big && "mt-14 lg:my-10 lg:last:mb-2", whole && "lg:col-span-2")}>
       <div
@@ -158,7 +158,7 @@ function Card({ t, now, joining, whole }: { t: SeasonTournament; now: number; jo
             <Arena t={t} crowd={crowd} px={[360, 460]} alive={!over} className={cn("-mx-2 -mt-[4.5rem] -mb-1 md:mx-auto md:max-w-[520px] lg:-my-16", slam ? "lg:w-[460px]" : "lg:w-[400px]")} />
           </span>
         ) : (
-          <Arena t={t} crowd={crowd} px={[160, 220]} leans className={cn("-my-4 -mr-1.5 lg:max-w-none @max-[14rem]:hidden", masters ? "w-[36vw] max-w-[180px] lg:-my-7 lg:w-[200px]" : "w-[30vw] max-w-[140px] lg:w-[150px]")} />
+          <Arena t={t} crowd={crowd} px={[160, 220]} leans alive={!over} className={cn("-my-4 -mr-1.5 lg:max-w-none @max-[14rem]:hidden", masters ? "w-[36vw] max-w-[180px] lg:-my-7 lg:w-[200px]" : "w-[30vw] max-w-[140px] lg:w-[150px]")} />
         )}
       </div>
       {joining.failed?.id === t.id && <div className="mt-2"><ErrorBox message={joining.failed.message} /></div>}

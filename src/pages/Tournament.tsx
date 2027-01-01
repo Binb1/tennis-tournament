@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react"
 import { AppShell, ChalkButton, ErrorBox, Loading, Note } from "@/components/court/AppShell"
 import { lookOf, surfaceKind } from "@/components/season/arenas"
 import { Arena, Name } from "@/components/season/Parts"
-import { crowdOf, isOver, seasonTournament, whenWords, type SeasonTournament } from "@/components/season/season"
+import { crowdOf, entriesText, isOver, seasonTournament, whenWords, type SeasonTournament } from "@/components/season/season"
 import { Board } from "@/components/tournament/Board"
 import { derive, load, type Data } from "@/components/tournament/data"
 import { Draw } from "@/components/tournament/Draw"
@@ -106,7 +106,7 @@ function TournamentView({ id }: { id: string }) {
   }
 
   const tn = data.t
-  const tour = seasonTournament({ row: tn, me: d.myStatus ?? undefined, rounds: data.rounds }, now)
+  const tour = seasonTournament({ row: tn, entries: data.entries.length, me: d.myStatus ?? undefined, rounds: data.rounds }, now)
 
   const openPlanner = () => {
     setParams({ remplir: "1" })
@@ -185,7 +185,7 @@ function Status({ tour, drawn, begun, now }: { tour: SeasonTournament; drawn: bo
   return (
     <p className="capsule max-w-full px-3.5 py-1.5 text-center text-[0.9375rem] whitespace-normal">
       {on && <LiveDot className="mr-0.5 size-2" />}
-      <span>{[tour.mark !== words && tour.mark, words, formatDate(tour.start?.toISOString() ?? null)].filter(Boolean).join(" · ")}</span>
+      <span>{[tour.mark !== words && tour.mark, words, formatDate(tour.start?.toISOString() ?? null), entriesText(tour)].filter(Boolean).join(" · ")}</span>
     </p>
   )
 }

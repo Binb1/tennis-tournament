@@ -25,6 +25,7 @@ export function MySeason({ all, year, now, me, years }: { all: SeasonTournament[
         {me && (
           <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3">
             <p className="type-name @max-[17rem]:[--size:1.375rem]">{pointsText(me.points)}</p>
+            {!me.rank && <p className="type-text ml-auto">{text("tournament.entries", { count: me.players })}</p>}
             {me.rank && (
               <p className="ml-auto flex flex-wrap items-baseline justify-end gap-x-1.5">
                 <span className="type-name @max-[17rem]:[--size:1.375rem]">{rankOrdinal(me.rank)}</span>{" "}

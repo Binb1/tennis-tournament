@@ -126,6 +126,7 @@ export default function Season() {
                 <LeagueScope scope={scope} className="min-h-11 max-w-[62%] text-[15px]" />
               </div>
               <div className="type-text mt-3 space-y-2 text-chalk/85">
+                {preSeason && ranked.length > 0 && <p className="text-white">{t("tournament.entries", { count: ranked.length })}</p>}
                 {opensAt && !left && <p>{t("season.startsOn", { year: season, date: formatDate(opensAt) })}</p>}
                 {resetAt && new Date(resetAt).getFullYear() === season && <p>{t("season.resetNote", { date: formatDate(resetAt) })}</p>}
                 <p className="max-lg:hidden">{t("season.intro")}</p>
