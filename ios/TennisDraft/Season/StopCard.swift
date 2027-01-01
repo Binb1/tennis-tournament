@@ -19,7 +19,7 @@ struct StopCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .background {
-                CardSurface(shape: .card).overlay(alignment: .top) { ArenaView(place: place, full: mood.full).colorMultiply(place.arena.light(dark: mood.dark)) }
+                CardSurface(shape: .card).overlay(alignment: .top) { ArenaView(place: place, mood: mood) }
             }
             .padding(.top, place.over)
             .foregroundStyle(.white)

@@ -147,7 +147,7 @@ struct MySeasonView: View {
             ForEach(all ? sorted : Array(sorted.prefix(Self.short))) { stop in
                 NavigationLink(value: OpenedTournament(tournament: stop.tournament, mood: list.mood(of: stop.tournament))) {
                     HStack(spacing: Space.item) {
-                        ArenaEmblem(tournament: stop.tournament)
+                        StadiumPicture(tournament: stop.tournament, size: CGSize(width: 62, height: 52))
                         line(stop) { Text(StopCard.state(of: stop)).lineLimit(2).minimumScaleFactor(0.8) }
                         Text("\(Text(stop.run?.points ?? 0, format: .number).font(.headline).foregroundStyle(.white)) \(Text(.seasonPts))")
                             .font(.subheadline).monospacedDigit().foregroundStyle(.quiet).layoutPriority(1)

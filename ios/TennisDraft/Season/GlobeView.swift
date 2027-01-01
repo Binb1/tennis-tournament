@@ -370,7 +370,7 @@ private struct Spot: View {
                                 .padding(.horizontal, 9).padding(.vertical, 3)
                                 .background(.white, in: .rect(cornerRadius: 9, style: .continuous))
                         }
-                        ArenaEmblem(tournament: pin.tournament)
+                        StadiumPicture(tournament: pin.tournament, size: CGSize(width: 64, height: 54))
                     }
                     .scaleEffect(chosen ? 1 : 0.76, anchor: .bottom)
                     .fixedSize()

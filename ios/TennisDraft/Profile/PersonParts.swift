@@ -173,24 +173,6 @@ private struct StadiumTile: View {
     }
 }
 
-/// The stadium of a tournament, still, as large as it fits in a box.
-private struct StadiumPicture: View {
-    let tournament: Tournament
-    let size: CGSize
-
-    var body: some View {
-        let arena = Arena(tournament), height = arena.photo?.height ?? 1
-        // A photo, or the picture of the rows: the box of what the eye sees, in the units of the arena.
-        let seen = arena.flat?.seen ?? CGRect(x: -0.5, y: -height / 2, width: 1, height: height)
-        let points = min(size.width / seen.width, size.height / seen.height)
-        ArenaView(place: ArenaPlace(
-            arena: arena, points: points, degrees: arena.flat == nil ? 0 : ArenaFlat.row,
-            x: size.width / 2 + seen.midX * points, y: size.height / 2 - seen.midY * points
-        ))
-        .frame(width: size.width, height: size.height)
-    }
-}
-
 // MARK: - The players
 
 /// The players someone picks the most, and how often they won for them. Nothing when everyone was picked once.

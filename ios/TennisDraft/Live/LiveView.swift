@@ -136,7 +136,7 @@ private struct LiveCard: View {
         .background {
             ZStack {
                 CardSurface(shape: .card, light: Color(white: isOut ? 0.56 : 1))
-                ArenaView(place: place, full: true).colorMultiply(place.arena.light(dark: isOut))
+                ArenaView(place: place, mood: ArenaMood(night: true, dark: isOut))
             }
         }
         .padding(.top, place.over)
