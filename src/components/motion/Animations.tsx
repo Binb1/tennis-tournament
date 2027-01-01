@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react"
 
 import { Ball, BouncingBall } from "@/components/motion/Ball"
-import { Trophy, type Metal, type Shape } from "@/components/motion/Trophy"
+import { Trophy, type Metal } from "@/components/motion/Trophy"
 import { t } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import "@/components/motion/motion.css"
@@ -51,22 +51,16 @@ export function ClimbArrow() {
   )
 }
 
-/** As in a real final: the cup for the winner, a plate for the next ones. */
-const PRIZE: Record<number, [Metal, Shape, string]> = { 1: ["gold", "urn", "h-24"], 2: ["silver", "plate", "h-14"], 3: ["bronze", "plate", "h-14"] }
+const METAL: Record<number, Metal> = { 1: "gold", 2: "silver", 3: "bronze" }
 
-function Prize({ rank }: { rank: number }) {
-  const [metal, shape, height] = PRIZE[rank]
-  return <Trophy metal={metal} shape={shape} className={height} />
-}
-
-/** The top 3 of the season: a trophy on each step. `ranks`: with ties (1, 1, 3), it follows the rank. */
+/** The top 3 of the season: a cup on each step. `ranks`: with ties (1, 1, 3), the metal follows the rank. */
 export function Podium({ names, ranks, className }: { names: string[]; ranks: number[]; className?: string }) {
   return (
     <div className={cn("mo-podium grid grid-cols-3 items-end gap-2", className)}>
       {[1, 0, 2].map((i) => (
         <div key={i} className="flex min-w-0 flex-col items-center" style={{ "--wait": `${0.24 - i * 0.12}s` } as CSSProperties}>
           <span className="type-text mb-1.5 w-full truncate text-center">{names[i]}</span>
-          <Prize rank={ranks[i]} />
+          <Trophy metal={METAL[ranks[i]]} level="masters1000" className={i ? "h-14" : "h-19"} />
           <div className="type-name flex w-full items-start justify-center rounded-t-xl bg-(--tone) pt-2.5 tabular-nums" style={{ height: [84, 60, 42][i] }}>
             {ranks[i]}
           </div>

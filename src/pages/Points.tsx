@@ -4,7 +4,7 @@ import { Link } from "react-router-dom"
 import { AppShell, Box, PageTitle, TextTabs } from "@/components/court/AppShell"
 import { WonDraw } from "@/components/motion/Animations"
 import { Ball } from "@/components/motion/Ball"
-import { Trophy, type Metal, type Shape } from "@/components/motion/Trophy"
+import { Trophy, type Metal } from "@/components/motion/Trophy"
 import { useAuth } from "@/lib/auth"
 import { t, type MsgKey } from "@/lib/i18n"
 import { CATEGORIES, bonusPoints, roundWeight, type Category } from "@/lib/scoring"
@@ -15,8 +15,8 @@ const FROM_END: MsgKey[] = ["points.end0", "points.end1", "points.end2", "points
 /** Typical draw per category: 28/32 for 250 and 500, 96/128 for Masters and Slams. */
 const ROUNDS: Record<Category, number> = { atp250: 5, atp500: 5, masters1000: 7, grand_slam: 7 }
 const TOP = roundWeight(0) * CATEGORIES[CATEGORIES.length - 1].mult
-/** The trophy of each category: its metal, its kind and its height. */
-const CUP: Record<Category, [Metal, Shape, string]> = { atp250: ["bronze", "plate", "h-10"], atp500: ["silver", "vase", "h-13"], masters1000: ["gold", "bowl", "h-13"], grand_slam: ["gold", "urn", "h-22"] }
+/** The cup of each category: its metal and its height. */
+const CUP: Record<Category, [Metal, string]> = { atp250: ["bronze", "h-12"], atp500: ["silver", "h-14.5"], masters1000: ["gold", "h-17"], grand_slam: ["gold", "h-22"] }
 
 /** Scoring in pictures: few words, the numbers from lib/scoring.ts. Public like the rules. */
 export default function Points() {
@@ -77,7 +77,7 @@ export default function Points() {
           <Box className="grid flex-1 grid-cols-4 content-center gap-2 px-3 py-6">
             {CATEGORIES.map((x) => (
               <div key={x.id} className="flex flex-col items-center text-center">
-                <div className="flex h-22 items-end">
+                <div className="flex h-22 items-end max-[360px]:[zoom:0.88]">
                   <Cup category={x.id} />
                 </div>
                 <span className="type-title mt-3 tabular-nums">×{x.mult}</span>
@@ -147,8 +147,8 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 }
 
 function Cup({ category }: { category: Category }) {
-  const [metal, shape, height] = CUP[category]
-  return <Trophy metal={metal} shape={shape} className={height} />
+  const [metal, height] = CUP[category]
+  return <Trophy metal={metal} level={category} className={height} />
 }
 
 function Bonus({ art, title, text }: { art: ReactNode; title: string; text: string }) {
