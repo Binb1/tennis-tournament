@@ -25,8 +25,12 @@ final class Reminders: NSObject, UIApplicationDelegate, UNUserNotificationCenter
     /// At launch and on coming back to the app: the permission, the time zone or the token may have changed.
     func refresh() async {
         if let answer: Bool = try? await supabase.rpc("reminders_open").execute().value { open = answer }
-        permission = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        await readPermission()
         if open, isOn { UIApplication.shared.registerForRemoteNotifications() }
+    }
+
+    func readPermission() async {
+        permission = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
     }
 
     func offered() {

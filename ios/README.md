@@ -18,7 +18,7 @@ The crowd of the stadiums is a Metal shader (`Crowd.metal`). If the build asks f
 
 The app talks to the live database: sign in and read, but do not create test data.
 
-To see a language, add the launch argument `-AppleLanguages "(fr)"`.
+To see a language, add the launch argument `-AppleLanguages "(fr)"`. To see the first-launch pages again, add `-intro-seen NO`.
 
 ## Where things are
 
@@ -45,6 +45,7 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`.
   Settings, where the small pictures are the `AppIconPreview-*` images.
 - `TennisDraft/Auth`, `TennisDraft/Tabs`, `TennisDraft/Tournaments`: the screens. A tournament's page
   wears its own court, by day or by night after the system's light and dark.
+- `TennisDraft/Auth/IntroView.swift`: the first launch, once per phone: the rules in three pages, then the pick reminder.
 - `TennisDraft/Backend/Reminders.swift`: the pick reminder (push). The server side is `supabase/migrations/0025_reminders.sql` and `supabase/functions/send-reminders`.
 - `TennisDraft/Localizable.xcstrings`: French (source), English, Spanish. Keys are the website's:
   `login.email` is `Text(.loginEmail)`. Copy strings from the website with
