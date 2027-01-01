@@ -10,7 +10,7 @@ const POSTHOG_KEY = Deno.env.get("POSTHOG_KEY") ?? "phc_m9SW5gFFF2HzYcL2YPdBz7bh
 const POSTHOG_HOST = "https://eu.i.posthog.com"
 
 export type Alert = {
-  kind: "missing_id" | "missing_draw" | "id_proposal" | "id_written" | "sync_failed" | "budget" | "crashed"
+  kind: "missing_id" | "missing_draw" | "id_proposal" | "id_written" | "sync_failed" | "budget" | "crashed" | "reminders_failed"
   problem: string
   tournament_id?: string
 }
