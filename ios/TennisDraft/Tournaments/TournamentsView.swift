@@ -9,6 +9,8 @@ struct TournamentsView: View {
     /// The tournament of a link of the website, to open once the list is there.
     @Binding var linked: UUID?
     @State private var opened: Tournament?
+    /// Goes up with each link: its page starts afresh on My picks, even when it was already open.
+    @State private var links = 0
     @State private var list: TournamentList?
     @State private var openMonths: Set<Date> = []
     @State private var error: String?
@@ -31,7 +33,7 @@ struct TournamentsView: View {
         .pageTitle(.tournamentsTitle, large: true)
         .navigationDestination(for: Past.self) { _ in if let list { PastTournamentsView(list: list, zoom: zoom) } }
         .opensTournaments(userID: userID, zoom: zoom)
-        .navigationDestination(item: $opened) { TournamentView(opened: OpenedTournament(tournament: $0, mood: list?.mood(of: $0)), userID: userID) }
+        .navigationDestination(item: $opened) { TournamentView(opened: OpenedTournament(tournament: $0, mood: list?.mood(of: $0)), userID: userID).id(links) }
         .refreshable { await load() }
         // On opening, and on coming back to the app: a round may have locked and the next one opened.
         .task(id: scenePhase) { if scenePhase == .active { await load() } }
@@ -41,6 +43,7 @@ struct TournamentsView: View {
     private func openLinked() {
         guard let linked, let tournament = list?.tournaments.first(where: { $0.id == linked }) else { return }
         opened = tournament
+        links += 1
         self.linked = nil
     }
 

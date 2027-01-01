@@ -23,8 +23,11 @@ import category from "@/locales/category"
 import time from "@/locales/time"
 import leagues from "@/locales/leagues"
 import sponsor from "@/locales/sponsor"
+import tour from "@/locales/tour"
+import player from "@/locales/player"
+import game from "@/locales/game"
 
-const all = { round, errors, lang, tournament, bracket, match, stake, landing, login, welcome, rules, points, auth, common, tournaments, season, profile, shell, socials, theme, category, time, leagues, sponsor }
+const all = { round, errors, lang, tournament, bracket, match, stake, landing, login, welcome, rules, points, auth, common, tournaments, season, profile, shell, socials, theme, category, time, leagues, sponsor, tour, player, game }
 
 type All = typeof all
 export type Messages = { [N in keyof All]: All[N]["fr"] }

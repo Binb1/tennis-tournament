@@ -10,6 +10,7 @@ struct MainTabs: View {
     @State private var leagueForm: LeagueForm?
     @State private var linkedTournament: UUID?
     @AppStorage(WebLink.pendingKey) private var pendingLink: URL?
+    @Environment(Reminders.self) private var reminders
     @Environment(\.scenePhase) private var scenePhase
 
     init(profile: Profile) {
@@ -44,6 +45,7 @@ struct MainTabs: View {
         .tint(.ball)
         .environment(seasonStore)
         .onChange(of: scenePhase) { if scenePhase == .active { Task { await seasonStore.refresh() } } }
+        .task(id: scenePhase) { if scenePhase == .active { await reminders.refresh() } }
         .onChange(of: pendingLink, initial: true) { openLink() }
     }
 

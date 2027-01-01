@@ -111,7 +111,8 @@ Five screens cover the whole player experience.
      - Per round, the players still in: advanced in green, lost struck through, not played yet neutral.
      - Optional later: a "live" dot on players currently on court.
 4. **Join:** one button on the tournament page while in registration. Joining creates the entry.
-5. **Profile:** username, my tournaments history.
+5. **My season:** the tour on a globe with my route, my year point by point, my results, what comes next; the ranking is its second tab.
+6. **Profile:** my season in numbers, my stadiums. Every name in a ranking leads to the same page about that player, compared with me.
 
 ## Admin screens & flows
 

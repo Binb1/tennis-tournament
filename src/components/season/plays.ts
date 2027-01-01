@@ -1,4 +1,4 @@
-import { seasonTournament, whenWords, type Facts, type SeasonTournament } from "@/components/season/season"
+import { isOn, isThisWeek, seasonTournament, whenWords, type Facts, type SeasonTournament } from "@/components/season/season"
 import { roundPoints, roundsOfDraw } from "@/lib/scoring"
 import type { Round } from "@/lib/supabase"
 
@@ -13,6 +13,8 @@ export type Play = {
   /** The round to pick, or of my pick. */
   round?: { idx: number; name: string }
   player?: string
+  /** Known for the player of my last pick. */
+  country?: string | null
   /** Time left to pick, or to change, in ms. */
   left: number
   /** Points of the round. */
@@ -38,13 +40,13 @@ function playOf(facts: Facts & { drawn: boolean }, now: number): Play | undefine
   const open = pickable(facts, now)
   // The round of my last pick is locked: his match is on, or over.
   const locked = last && (!open || last.roundIdx < open.idx) ? last : undefined
-  const mine = last && { round: { idx: last.roundIdx, name: last.roundName }, player: last.player, stake: pointsOf(last.roundIdx) }
+  const mine = last && { round: { idx: last.roundIdx, name: last.roundName }, player: last.player, country: last.country, stake: pointsOf(last.roundIdx) }
   const base = { t, left: 0, stake: 0 }
 
   const win = locked?.result === "won" ? { player: locked.player, points: pointsOf(locked.roundIdx) } : undefined
   if (open && drawn) {
     const player = last?.picked[open.id]
-    const next = { t, round: open, player, left: Date.parse(open.locks_at) - now, stake: pointsOf(open.idx), win }
+    const next = { t, round: open, player, country: last?.roundId === open.id ? last.country : undefined, left: Date.parse(open.locks_at) - now, stake: pointsOf(open.idx), win }
     if (!player) return { ...next, moment: "pick" }
     if (!locked || locked.result) return { ...next, moment: "picked" }
   }
@@ -64,6 +66,21 @@ export function playsOf(all: (Facts & { drawn: boolean })[], now: number): Play[
   const playing = of((p) => p.moment !== "join")
   const toJoin = of((p) => p.moment === "join")
   return [...playing, ...(toJoin.length ? toJoin : nextOf(all, plays, now))]
+}
+
+const DAYS = 24 * 3600e3
+
+/**
+ * What I play this week when there are two or more: what is on, and what starts within two days of the first of them. What starts later
+ * waits its turn. The picks to make first, soonest lock first.
+ */
+export function weekOf(all: (Facts & { drawn: boolean })[], now: number): Play[] {
+  const plays = all.flatMap((facts) => (facts.me?.alive ? (playOf(facts, now) ?? nextOf([facts], [], now)) : [])).filter((p) => isThisWeek(p.t, now))
+  const starts = (p: Play) => p.t.start?.getTime() ?? now
+  const first = Math.min(...plays.map(starts))
+  const week = plays.filter((p) => isOn(p.t) || starts(p) - first < 2 * DAYS)
+  if (week.length < 2) return []
+  return week.sort((a, b) => Number(b.moment === "pick") - Number(a.moment === "pick") || (a.left || Infinity) - (b.left || Infinity) || starts(a) - starts(b))
 }
 
 /** What comes next: my next tournament, else the next one. Nothing when it is there already, with my pick. */

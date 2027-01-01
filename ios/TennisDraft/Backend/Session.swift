@@ -1,5 +1,6 @@
 import Foundation
 import Supabase
+import UIKit
 
 /// Who is signed in. RootView shows the screen for `state`.
 @Observable
@@ -23,6 +24,7 @@ final class Session {
             switch event {
             case .signedOut:
                 Offline.clear()
+                UIApplication.shared.unregisterForRemoteNotifications()
                 Analytics.reset()
                 userID = nil
                 state = .signedOut
@@ -46,6 +48,7 @@ final class Session {
     }
 
     func signOut() async {
+        await Reminders.stop() // while the player is still signed in
         // This device only: the player stays signed in on the website.
         // Offline, the call fails but the local session is already gone.
         try? await supabase.auth.signOut(scope: .local)

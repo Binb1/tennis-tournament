@@ -1,24 +1,18 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { Check } from "lucide-react"
+import { useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 
-import { AppShell, Box, CenteredTitle, ChalkButton, Empty, ErrorBox, Loading, ResultTag, Tag, TintButton } from "@/components/court/AppShell"
-import { Flag } from "@/components/court/PlayerLabel"
-import { Figure, MyFigures } from "@/components/court/Ranking"
-import { Arena, Block } from "@/components/season/Parts"
-import { crowdOf, dayAndMonth, seasonTournament } from "@/components/season/season"
+import { AppShell, Box, CenteredTitle, ChalkButton, ErrorBox, Loading, TextTabs, TintButton } from "@/components/court/AppShell"
+import { Block } from "@/components/season/Parts"
+import { MostPicked, Numbers, placesOf, Stadiums, stillIn } from "@/components/season/Person"
+import { yearsOf } from "@/components/season/season"
+import { stopsOf, useTour, type Stop } from "@/components/season/tour"
 import { useAuth } from "@/lib/auth"
-import { dbError, roundName, t } from "@/lib/i18n"
-import { categoryOf } from "@/lib/scoring"
-import {
-  displayName,
-  fetchLastPicks,
-  fetchWinners,
-  supabase,
-  type EntryStatus,
-  type LastPick,
-  type Tournament,
-} from "@/lib/supabase"
-import { fetchSeasons, isPreSeason, rankOrdinal, rankSeason, seasonsOf, type EntryPoints, type Ranked } from "@/lib/season"
+import { dbError, t } from "@/lib/i18n"
+import { rankSeason } from "@/lib/season"
+import { displayName, supabase } from "@/lib/supabase"
+import { useNow } from "@/lib/time"
+import { cn } from "@/lib/utils"
 import { HandleField, SocialLinks, parseSocials } from "@/components/court/Socials"
 
 /** Public X / Instagram handles: shown as links, editable in place. */
@@ -88,64 +82,17 @@ function SocialsEditor() {
   )
 }
 
-type Row = { id: string; tournaments: Tournament | null }
-
+/** My season in numbers and my stadiums; then my account. */
 export default function Profile() {
   const { session, profile } = useAuth()
   const navigate = useNavigate()
-  const [rows, setRows] = useState<Row[] | null>(null)
-  const [statuses, setStatuses] = useState<Record<string, EntryStatus>>({})
-  const [winners, setWinners] = useState<Set<string>>(new Set())
-  const [lastPicks, setLastPicks] = useState<Record<string, LastPick>>({})
-  const [error, setError] = useState<string | null>(null)
+  const uid = session!.user.id
+  const now = useNow(30_000)
+  const { data, error, retry } = useTour(uid, now)
+  const [chosen, setChosen] = useState<number | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
-
-  const [season, setSeason] = useState<{ mine: Ranked[]; players: Record<number, number> } | null>(null)
-  const [entryPoints, setEntryPoints] = useState<Record<string, EntryPoints>>({})
-
-  // My place in every season (the ranking needs everyone's totals) and the points of each of my tournaments.
-  useEffect(() => {
-    const uid = session!.user.id
-    Promise.all([fetchSeasons(), supabase.from("season_entry_points").select("*").eq("user_id", uid)])
-      .then(([{ rows: all }, ep]) => {
-        if (ep.error) throw new Error(ep.error.message)
-        const mine: Ranked[] = []
-        const players: Record<number, number> = {}
-        // A season not started yet is everyone at 0: no place to show until its first tournament.
-        for (const s of seasonsOf(all).filter((s) => !isPreSeason(all, s))) {
-          const ranked = rankSeason(all.filter((r) => r.season === s))
-          players[s] = ranked.length
-          const me = ranked.find((r) => r.user_id === uid)
-          if (me) mine.push(me)
-        }
-        setSeason({ mine, players })
-        setEntryPoints(Object.fromEntries((ep.data as EntryPoints[]).map((x) => [x.entry_id, x])))
-      })
-      .catch((err: Error) => setError(err.message))
-  }, [session])
-
-  useEffect(() => {
-    const uid = session!.user.id
-    Promise.all([
-      supabase.from("entries").select("id, tournaments(*)").eq("user_id", uid).order("joined_at", { ascending: false }),
-      supabase.from("entry_status").select("*").eq("user_id", uid),
-    ]).then(async ([e, s]) => {
-      if (e.error || s.error) return setError((e.error ?? s.error)!.message)
-      const rows = e.data as unknown as Row[]
-      const finished = rows.filter((r) => r.tournaments?.status === "finished").map((r) => r.tournaments!.id)
-      try {
-        const [w, p] = await Promise.all([fetchWinners(finished), fetchLastPicks(s.data as EntryStatus[])])
-        setWinners(w)
-        setLastPicks(p)
-      } catch (err) {
-        return setError((err as Error).message)
-      }
-      setRows(rows)
-      setStatuses(Object.fromEntries((s.data as EntryStatus[]).map((x) => [x.entry_id, x])))
-    })
-  }, [session])
 
   async function signOut() {
     await supabase.auth.signOut()
@@ -171,46 +118,20 @@ export default function Profile() {
         <SocialsEditor />
       </CenteredTitle>
 
-      {/* On a computer: my season and the settings at the left, my tournaments at the right. */}
-      <div className="grid gap-x-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-        <div className="min-w-0">{season && season.mine.length > 0 && <MySeasons mine={season.mine} players={season.players} />}</div>
+      {error && <ErrorBox message={error} onRetry={retry} />}
+      {!data && !error && <Loading />}
+      {data && season(data)}
 
-        <div className="min-w-0 lg:row-span-2">
-          <Block title={t("profile.myTournaments")}>
-            {error && <ErrorBox message={error} />}
-            {!rows && !error && <Loading />}
-            {rows && rows.length === 0 && (
-              <Empty>
-                {t("profile.empty")}{" "}
-                <Link to="/tournois" className="text-action">
-                  {t("profile.seeTournaments")}
-                </Link>
-              </Empty>
-            )}
-            {rows && rows.length > 0 && (
-              <ul className="card hairlines overflow-clip">
-                {rows.map(
-                  (r) =>
-                    r.tournaments && (
-                      <MyTournament key={r.id} row={r.tournaments} me={statuses[r.id]} last={lastPicks[r.id]} points={entryPoints[r.id]?.points} winner={winners.has(r.id)} />
-                    ),
-                )}
-              </ul>
-            )}
-          </Block>
+      <div className="mx-auto mt-2 max-w-[600px] border-t border-white/15 pt-6">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          <TintButton onClick={signOut}>{t("profile.signOut")}</TintButton>
+          {!confirming && (
+            <button onClick={() => setConfirming(true)} className="text-action">
+              {t("profile.deleteAccount")}
+            </button>
+          )}
         </div>
-
-        <div className="min-w-0 max-lg:mt-4">
-          <TintButton onClick={signOut} className="w-full">
-            {t("profile.signOut")}
-          </TintButton>
-          {!confirming ? (
-            <p className="mt-4 text-center">
-              <button onClick={() => setConfirming(true)} className="text-action">
-                {t("profile.deleteAccount")}
-              </button>
-            </p>
-          ) : (
+        {confirming && (
             <Box className="mt-6 p-4 lg:p-6">
               <p className="type-head">{t("profile.deleteTitle")}</p>
               <p className="type-text mt-2 text-chalk/90">{t("profile.deleteText", { name: t("common.deletedUser") })}</p>
@@ -228,108 +149,60 @@ export default function Profile() {
                 </button>
               </div>
             </Box>
-          )}
-        </div>
+        )}
       </div>
     </AppShell>
   )
-}
 
-/** My season: the current one in big numbers, past ones as one line each. */
-function MySeasons({ mine, players }: { mine: Ranked[]; players: Record<number, number> }) {
-  const [cur, ...past] = mine
-  const bonus = cur.winner_bonus + cur.champion_bonus
-  const figures: [string, number, number][] = [
-    [t("profile.played"), cur.tournaments_played, 0],
-    [t("profile.roundsWon"), cur.rounds_won, cur.round_points],
-    [t("profile.won"), cur.tournaments_won, cur.winner_bonus],
-    [t("profile.champions"), cur.champions_predicted, cur.champion_bonus],
-  ]
-  return (
-    <Block
-      title={t("profile.mySeason", { year: cur.season })}
-      aside={
-        <Link to="/saison" className="text-action -my-2.5">
-          {t("profile.ranking")}
-        </Link>
-      }
-    >
-      <Box className="hairlines">
-        <div className="px-4 pt-6 pb-5">
-          <MyFigures me={cur} players={players[cur.season]} pointsNote={bonus > 0 ? t("profile.bonus", { n: bonus }) : undefined} />
-        </div>
-        <div className="grid grid-cols-2 gap-x-1 gap-y-4 px-2 py-5 min-[375px]:grid-cols-4 lg:px-3 text-[0.875rem] leading-[1.125rem] font-medium">
-          {figures.map(([label, value, points]) => (
-            <Figure
-              key={label}
-              size="2.875rem"
-              chars={2}
-              value={value}
-              label={
-                <>
-                  {label}
-                  {points > 0 && <span className="block font-semibold text-white">{t("profile.plusPts", { n: points })}</span>}
-                </>
-              }
-            />
-          ))}
-        </div>
-        {past.map((s) => (
-          <p key={s.season} className="type-text px-4 py-3.5 text-chalk/85 tabular-nums">
-            {t("profile.pastSeason", { year: s.season, rank: rankOrdinal(s.rank), count: players[s.season], points: s.points })}
-          </p>
-        ))}
-      </Box>
-    </Block>
-  )
-}
-
-/** One of my tournaments: its stadium, and where I stand. */
-function MyTournament({ row, me, last, points, winner }: { row: Tournament; me?: EntryStatus; last?: LastPick; points?: number; winner: boolean }) {
-  const drawn = seasonTournament({ row, me, last, points, rounds: [] }, 0)
-  return (
-    <li>
-      <Link to={`/tournois/${row.id}`} className="flex items-center gap-3 px-3 py-4 hover:bg-white/5 lg:gap-4 lg:px-5">
-        <Arena t={drawn} crowd={crowdOf(drawn)} px={[120, 150]} leans className="-my-1 w-[30vw] max-w-[120px] lg:w-[150px] lg:max-w-none" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[1.0625rem] leading-snug font-semibold">{row.name}</span>
-          <span className="type-text block text-chalk/85">
-            <Flag code={row.country} className="mr-1.5" />
-            {drawn.start ? dayAndMonth(drawn.start) : t("common.dateTbd")} · {categoryOf(row.category).label}
-          </span>
-          {last && (
-            <span className="type-text mt-1 flex flex-wrap items-center gap-x-2">
-              <span className="text-chalk/85">{t("profile.yourPick", { round: roundName(last.roundName) })}</span>
-              <span className="inline-flex items-center gap-1.5 font-semibold">
-                <Flag code={last.country} />
-                {last.player}
-              </span>
-              {/* Beaten, and so out: said once, on the next line. */}
-              {(me?.alive || last.result !== "lost") && <ResultTag result={last.result} />}
-            </span>
+  function season({ calendar, me }: NonNullable<typeof data>) {
+    const all = stopsOf(calendar, me, now).filter((s) => !s.t.mark && s.t.start)
+    const { current } = yearsOf(all.map((s) => s.t))
+    const yearOf = (s: Stop) => s.t.start!.getFullYear()
+    const years = [...new Set([current, ...all.filter((s) => s.me).map(yearOf)])].sort((a, b) => b - a)
+    const year = chosen ?? current
+    const stops = all.filter((s) => yearOf(s) === year)
+    const ranked = rankSeason((calendar.ranking ?? []).filter((r) => r.season === year))
+    const rank = ranked.find((r) => r.user_id === uid && r.tournaments_played > 0)
+    const live = stillIn(stops)
+    return (
+      <>
+        {years.length > 1 && (
+          <TextTabs label={t("tournaments.season")} value={String(year)} onChange={(y) => setChosen(Number(y))} options={years.map((y) => [String(y), String(y)])} className="-mt-4 mb-4" />
+        )}
+        {/* Before the season there is nothing to put beside the stadiums: they take the whole width. */}
+        <div className={cn("grid gap-x-8", rank && "lg:grid-cols-2")}>
+          {rank && (
+            <div className="min-w-0">
+              <Block
+                title={t("profile.mySeason", { year })}
+                aside={
+                  <Link to="/saison" className="text-action -my-2.5">
+                    {t("player.globe")}
+                  </Link>
+                }
+              >
+                <Numbers rank={rank} players={ranked.length}>
+                  {live.length > 0 && (
+                    <p className="type-text flex items-center gap-2 px-4 py-3.5">
+                      <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" />
+                      {t("player.stillIn", { places: placesOf(live) })}
+                    </p>
+                  )}
+                </Numbers>
+              </Block>
+              <MostPicked stops={stops} />
+            </div>
           )}
-          <span className="type-text mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            {me ? <MyState status={row.status} me={me} winner={winner} /> : <Tag tone="neutral">{t("profile.joined")}</Tag>}
-            <span className="text-chalk/85">
-              {points !== undefined && (
-                <span className="font-semibold text-white">
-                  {points} {t("season.pts")}
-                </span>
-              )}
-              {points !== undefined && !!me?.rounds_survived && " · "}
-              {!!me?.rounds_survived && t("profile.roundsPassed", { count: me.rounds_survived })}
-            </span>
-          </span>
-        </span>
-      </Link>
-    </li>
-  )
-}
-
-/** `winner`: see fetchWinners (alive after the final). */
-function MyState({ status, me, winner }: { status: Tournament["status"]; me: EntryStatus; winner: boolean }) {
-  if (status === "registration") return <Tag tone="alive">{t("tournaments.stateJoined")}</Tag>
-  if (status === "finished" && winner) return <Tag tone="win">{t("tournaments.stateWinner")}</Tag>
-  if (!me.alive) return <Tag tone="out">{t("tournaments.stateOut")}</Tag>
-  return <Tag tone="alive">{t("tournaments.stateAlive")}</Tag>
+          <div className="min-w-0">
+            <Stadiums key={year} stops={stops} mine wide={!rank} />
+            {!stops.some((s) => s.me) && (
+              <Link to="/tournois" className="text-action -mt-4">
+                {t("profile.seeTournaments")}
+              </Link>
+            )}
+          </div>
+        </div>
+      </>
+    )
+  }
 }

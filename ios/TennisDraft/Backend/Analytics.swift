@@ -15,6 +15,17 @@ enum Analytics {
         case sponsorContactClicked(via: String)
         /// Only in the app: the Slam whose icon the player chose.
         case appIconChanged(court: Theme.ID)
+        /// Only in the app: the pick reminder. The answer is "allowed", "denied" or "not_now".
+        case reminderPromptShown
+        case reminderPromptAnswered(String)
+        case reminderToggled(on: Bool)
+        case reminderOpened(tournament: UUID)
+        /// Only in the app: the first launch (`IntroView`). Its pages are "pick", "once", "win" and "reminders"; it ends with the
+        /// answer to the reminder, or "already_answered" when iOS had it before.
+        case onboardingStarted
+        case onboardingPageSeen(String)
+        case onboardingSkipped(page: String)
+        case onboardingFinished(reminders: String)
 
         var name: String {
             switch self {
@@ -25,14 +36,27 @@ enum Analytics {
             case .leagueJoined: "league_joined"
             case .sponsorContactClicked: "sponsor_contact_clicked"
             case .appIconChanged: "app_icon_changed"
+            case .reminderPromptShown: "reminder_prompt_shown"
+            case .reminderPromptAnswered: "reminder_prompt_answered"
+            case .reminderToggled: "reminder_toggled"
+            case .reminderOpened: "reminder_opened"
+            case .onboardingStarted: "onboarding_started"
+            case .onboardingPageSeen: "onboarding_page_seen"
+            case .onboardingSkipped: "onboarding_skipped"
+            case .onboardingFinished: "onboarding_finished"
             }
         }
 
         var properties: [String: Any] {
             switch self {
-            case .signedUp, .leagueCreated: [:]
+            case .signedUp, .leagueCreated, .reminderPromptShown, .onboardingStarted: [:]
             case .leagueJoined(let via), .sponsorContactClicked(let via): ["via": via]
             case .appIconChanged(let court): ["court": court.rawValue]
+            case .reminderPromptAnswered(let answer): ["answer": answer]
+            case .reminderToggled(let on): ["on": on]
+            case .reminderOpened(let id): ["tournament_id": id.uuidString.lowercased()]
+            case .onboardingPageSeen(let page), .onboardingSkipped(let page): ["page": page]
+            case .onboardingFinished(let reminders): ["reminders": reminders]
             case .tournamentJoined(let t): ["tournament_id": t.id.uuidString.lowercased(), "tournament_name": t.name, "category": t.category.rawValue]
             case .pickMade(let t, let round, let isChange): ["tournament_id": t.id.uuidString.lowercased(), "round_name": round.name, "is_change": isChange]
             }

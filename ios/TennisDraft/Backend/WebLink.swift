@@ -18,6 +18,8 @@ nonisolated enum WebLink: Equatable {
         }
     }
 
+    static func url(tournament id: UUID) -> URL { Backend.website.appending(path: "tournois/\(id.uuidString.lowercased())") }
+
     /// Where the last link opened is kept until its screen can show it: a signed-out player signs in first.
     static let pendingKey = "pending-link"
 }

@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct TennisDraftApp: App {
+    @UIApplicationDelegateAdaptor private var reminders: Reminders
     @State private var session = Session()
     @State private var themes = ThemeStore()
     @State private var blocked = BlockedPlayers()
@@ -17,7 +18,7 @@ struct TennisDraftApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .opening(ready: session.state != .loading)
+                .opening(ready: session.state != .loading || IntroView.isDue)
                 .environment(session)
                 .environment(themes)
                 .environment(blocked)
@@ -39,8 +40,24 @@ struct TennisDraftApp: App {
 /// The screen for who is signed in.
 private struct RootView: View {
     @Environment(Session.self) private var session
+    @Environment(ThemeStore.self) private var themes
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var intro = IntroView.isDue
 
     var body: some View {
+        ZStack {
+            // Not before the end of the introduction: a link waiting for its screen opens there.
+            if intro {
+                IntroView(from: themes.slam ?? ThemeStore.nextSlam()) { withAnimation(.smooth(duration: 0.45)) { intro = false } }
+                    .zIndex(1)
+                    .transition(.opacity.combined(with: .scale(reduceMotion ? 1 : 1.1)))
+            } else {
+                screen.transition(.identity)
+            }
+        }
+    }
+
+    @ViewBuilder private var screen: some View {
         switch session.state {
         case .loading:
             Court()

@@ -1,12 +1,19 @@
 import SwiftUI
 
 /// How the app opens, on a cold start only: the stadium fills up and does a wave while the app loads underneath.
-/// Signed out, the camera then pulls back to the stadium of the welcome screen; signed in, the app fades in.
+/// Signed out, the camera then pulls back to the stadium of the welcome screen; on a first launch, to the first one of `IntroView`;
+/// signed in, the app fades in.
 @Observable
 final class Opening {
     fileprivate(set) var done = false
+    /// The camera pulls back: what is underneath comes in with the same movement.
+    fileprivate(set) var leaving = false
     /// Where the welcome screen has its own stadium.
     var landing: CGRect?
+    /// It is another picture of the stadium: the opening's fades into it.
+    fileprivate var fades = false
+
+    func land(in picture: CGRect) { (landing, fades) = (picture.insetBy(dx: picture.width * 0.24, dy: 0), true) }
 }
 
 extension View {
@@ -35,7 +42,7 @@ private struct OpeningView: View {
     @State private var appeared = false
     @State private var played = false
     @State private var settled = false
-    @State private var leaving = false
+    private var leaving: Bool { opening.leaving }
     /// Where the stadium goes as the opening leaves; nil: it fades out.
     @State private var landing: CGRect?
     private let start = Date(timeIntervalSinceReferenceDate: 0) // on `clock`
@@ -50,7 +57,7 @@ private struct OpeningView: View {
                 .frame(width: size.width, height: size.height)
                 .scaleEffect(landing.map { $0.width / size.width } ?? (leaving && !reduceMotion ? 1.1 : 1))
                 .position(landing.map { CGPoint(x: $0.midX, y: $0.midY) } ?? CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2))
-                .opacity(!appeared || (leaving && landing == nil) ? 0 : 1)
+                .opacity(!appeared || (leaving && (landing == nil || opening.fades)) ? 0 : 1)
         }
         // From the launch screen's green, the ground of the clay stadium, to this court's ground.
         .background { StadiumLook[appeared ? theme.id : .clay].ground.opacity(leaving ? 0 : 1) }
@@ -79,6 +86,6 @@ private struct OpeningView: View {
     private func leave() {
         guard !leaving else { return }
         landing = reduceMotion ? nil : opening.landing
-        withAnimation(.smooth(duration: 0.4)) { leaving = true } completion: { opening.done = true }
+        withAnimation(.smooth(duration: 0.4)) { opening.leaving = true } completion: { opening.done = true }
     }
 }
