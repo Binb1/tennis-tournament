@@ -4,7 +4,7 @@ import { Link } from "react-router-dom"
 import { AppShell, Empty, ErrorBox, FindMe, Loading, PageTitle, SearchInput, TextTabs } from "@/components/court/AppShell"
 import { LeagueScope, useLeagueScope } from "@/components/court/LeagueScope"
 import { Figure, MyFigures, RankRow } from "@/components/court/Ranking"
-import { ClimbArrow, PixelPodium } from "@/components/pixel/Animations"
+import { ClimbArrow, Podium } from "@/components/motion/Animations"
 import { widthOf } from "@/components/season/season"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
@@ -145,10 +145,10 @@ export default function Season() {
         {rows && (
           <div className="min-w-0">
             {ranked.length >= 3 && !preSeason && (
-              <PixelPodium
+              <Podium
                 className="mx-auto mb-6 max-w-[30rem]"
-                names={[displayName(ranked[0]), displayName(ranked[1]), displayName(ranked[2])]}
-                ranks={[ranked[0].rank, ranked[1].rank, ranked[2].rank]}
+                names={ranked.slice(0, 3).map(displayName)}
+                ranks={ranked.slice(0, 3).map((r) => r.rank)}
               />
             )}
             {ranked.length === 0 ? (

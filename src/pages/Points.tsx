@@ -2,8 +2,9 @@ import { useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 
 import { AppShell, Box, PageTitle, TextTabs } from "@/components/court/AppShell"
-import { PixelSvg, Sprite } from "@/components/pixel/Sprite"
-import { BALL, PLAYER_CHEER, QUESTION_BALL, TROPHY } from "@/components/pixel/sprites"
+import { WonDraw } from "@/components/motion/Animations"
+import { Ball } from "@/components/motion/Ball"
+import { Trophy, type Metal, type Shape } from "@/components/motion/Trophy"
 import { useAuth } from "@/lib/auth"
 import { t, type MsgKey } from "@/lib/i18n"
 import { CATEGORIES, bonusPoints, roundWeight, type Category } from "@/lib/scoring"
@@ -14,8 +15,8 @@ const FROM_END: MsgKey[] = ["points.end0", "points.end1", "points.end2", "points
 /** Typical draw per category: 28/32 for 250 and 500, 96/128 for Masters and Slams. */
 const ROUNDS: Record<Category, number> = { atp250: 5, atp500: 5, masters1000: 7, grand_slam: 7 }
 const TOP = roundWeight(0) * CATEGORIES[CATEGORIES.length - 1].mult
-/** Cup metal by category: bronze, silver, gold, ball. */
-const METAL: Record<Category, string> = { atp250: "#c0763b", atp500: "#c9ccd1", masters1000: "#e9b949", grand_slam: "var(--color-ball)" }
+/** The cup of each category: its metal, its shape and its width. */
+const CUP: Record<Category, [Metal, Shape, string]> = { atp250: ["bronze", "bowl", "w-8"], atp500: ["silver", "goblet", "w-9"], masters1000: ["gold", "cup", "w-10"], grand_slam: ["gold", "grand", "w-13"] }
 
 /** Scoring in pictures: few words, the numbers from lib/scoring.ts. Public like the rules. */
 export default function Points() {
@@ -51,11 +52,7 @@ export default function Points() {
                 const pts = roundWeight(left) * c.mult
                 return (
                   <div key={left} className="flex min-w-0 flex-1 flex-col items-center justify-end self-stretch">
-                    {left === 0 && (
-                      <PixelSvg w={4} h={4} className="mb-1 w-3">
-                        <Sprite rows={BALL} className="px-hop" />
-                      </PixelSvg>
-                    )}
+                    {left === 0 && <Ball key={cat} className="mo-drop mb-1 w-4" />}
                     <span className="mb-1 font-num text-base leading-none tabular-nums">{pts}</span>
                     <span
                       className="block w-full rounded-[5px] bg-white/85 transition-[height] duration-500 motion-reduce:transition-none"
@@ -80,10 +77,8 @@ export default function Points() {
           <Box className="grid flex-1 grid-cols-4 content-center gap-2 px-3 py-6">
             {CATEGORIES.map((x, i) => (
               <div key={x.id} className="flex flex-col items-center text-center">
-                <div className="flex h-14 items-end">
-                  <PixelSvg w={9} h={10} style={{ width: 20 + i * 10 } as CSSProperties}>
-                    <Sprite rows={TROPHY} style={{ "--px-metal": METAL[x.id] } as CSSProperties} />
-                  </PixelSvg>
+                <div className="flex h-14 items-end" style={{ "--wait": `${i * 0.15}s` } as CSSProperties}>
+                  <Cup category={x.id} />
                 </div>
                 <span className="type-title mt-3 tabular-nums">×{x.mult}</span>
                 <span className="mt-1 text-[14px] leading-tight font-medium text-chalk/85">{x.label}</span>
@@ -96,19 +91,16 @@ export default function Points() {
         <Step n={3} title={t("points.step3")}>
           <div className="grid flex-1 grid-cols-2 gap-3 lg:gap-4">
             <Bonus
-              art={
-                <PixelSvg w={15} h={14} className="w-12">
-                  <Sprite rows={PLAYER_CHEER} className="px-hop" />
-                </PixelSvg>
-              }
+              art={<WonDraw />}
               title={t("points.lastStandingTitle")}
               text={t("points.lastStandingText")}
             />
             <Bonus
               art={
-                <PixelSvg w={9} h={9} className="w-10">
-                  <Sprite rows={QUESTION_BALL} className="px-hop" style={{ "--delay": "0.4s" } as CSSProperties} />
-                </PixelSvg>
+                <span className="mo-stand" style={{ "--size": "46px" } as CSSProperties}>
+                  <span className="mo-shadow" />
+                  <Ball print="?" className="mo-rock" />
+                </span>
               }
               title={t("points.championTitle")}
               text={t("points.championText")}
@@ -154,6 +146,11 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   )
 }
 
+function Cup({ category }: { category: Category }) {
+  const [metal, shape, width] = CUP[category]
+  return <Trophy metal={metal} shape={shape} className={width} />
+}
+
 function Bonus({ art, title, text }: { art: ReactNode; title: string; text: string }) {
   return (
     <Box className="flex flex-col items-center px-3 py-5 text-center lg:px-5">
@@ -171,9 +168,7 @@ function Compare({ label, pts, balls, big = false }: { label: string; pts: numbe
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap gap-1">
           {Array.from({ length: balls }, (_, i) => (
-            <PixelSvg key={i} w={4} h={4} className={big ? "w-6" : "w-3"}>
-              <Sprite rows={BALL} />
-            </PixelSvg>
+            <Ball key={i} className={big ? "w-7" : "w-3.5"} />
           ))}
         </div>
         <span className="type-text">{label}</span>

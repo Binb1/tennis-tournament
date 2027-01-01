@@ -4,7 +4,6 @@ import { AuthProvider, Protected } from "@/lib/auth"
 import { useLang } from "@/lib/i18n"
 import AdminHome from "@/pages/admin/AdminHome"
 import AdminTournament from "@/pages/admin/AdminTournament"
-import AnimationExamples from "@/pages/AnimationExamples"
 import JoinLeague from "@/pages/JoinLeague"
 import Landing from "@/pages/Landing"
 import LeaguePage from "@/pages/League"
@@ -42,7 +41,6 @@ export default function App() {
         <Route path="/profil" element={<Protected><Profile /></Protected>} />
         <Route path="/admin" element={<Protected admin><AdminHome /></Protected>} />
         <Route path="/admin/tournois/:id" element={<Protected admin><AdminTournament /></Protected>} />
-        <Route path="/animation-examples" element={<AnimationExamples />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AuthProvider>

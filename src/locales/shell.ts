@@ -1,6 +1,6 @@
 import { ns } from "@/locales/ns"
 
-/** App frame and shared building blocks (components/court/AppShell.tsx, pixel loader). */
+/** App frame and shared building blocks (components/court/AppShell.tsx, the loader). */
 export default ns(
   {
     navTournaments: "Tournois",

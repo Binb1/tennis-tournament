@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react"
 import { Box, ChalkButton, Note, Tag, TextTabs } from "@/components/court/AppShell"
 import { StakeCard } from "@/components/court/PointsStake"
 import { Flag, formatMatchTime } from "@/components/court/PlayerLabel"
-import { PixelNetFault, PixelWin } from "@/components/pixel/Animations"
+import { PickMoment } from "@/components/motion/Animations"
 import { CHIP_LABEL, openRoundsOf, roundAt, shortName, type Data, type Derived, type TrailStep } from "@/components/tournament/data"
 import { MyBracket } from "@/components/tournament/MyBracket"
 import { BigWord, FlagDisc, HalfCourt, LiveDot, LockLine, Message, Part, Sheet, Statement } from "@/components/tournament/Parts"
@@ -327,8 +327,8 @@ function RunList({
 }
 
 /**
- * My pick's result, played once per device in the place of its word: the player jumps for a win, the ball clips the net
- * for a loss. Its room is always kept, so the row does not move.
+ * My pick's result, played once per device in the place of its word: the ball goes over the net for a win, into it for
+ * a loss. Its room is always kept, so the row does not move.
  */
 function ResultMoment({ id, result, word }: { id: string; result: "won" | "lost"; word: ReactNode }) {
   const [playing, setPlaying] = useState(() => readSeen(id) == null && !lessMotion())
@@ -342,7 +342,7 @@ function ResultMoment({ id, result, word }: { id: string; result: "won" | "lost"
       <span className={cn("block transition-opacity duration-300", playing && "opacity-0")}>{word}</span>
       {playing && (
         <span aria-hidden="true" className="absolute inset-0 flex items-center justify-end">
-          {result === "won" ? <PixelWin className="w-14 shrink-0" /> : <PixelNetFault className="w-14 shrink-0" />}
+          <PickMoment result={result} />
         </span>
       )}
     </span>

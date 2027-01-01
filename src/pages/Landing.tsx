@@ -129,8 +129,8 @@ function Zone({ className, children, role }: { className?: string; children: Rea
 
 function Title({ className }: { className?: string }) {
   return (
-    <h1 className={cn("animate-rise px-serve", className)} style={{ animationDelay: "200ms" }}>
-      <Wordmark className="h-auto w-full" ballClassName="px-serve-ball" />
+    <h1 className={cn("animate-rise mo-serve", className)} style={{ animationDelay: "200ms" }}>
+      <Wordmark className="h-auto w-full" ballClassName="mo-serve-ball" />
     </h1>
   )
 }
