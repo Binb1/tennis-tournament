@@ -110,7 +110,7 @@ struct MySeasonView: View {
                 ForEach(around) { entry in
                     StandingRow(
                         rank: String(entry.rank), digits: String(ranked.last?.rank ?? 1).count, id: entry.id, name: entry.row.name,
-                        points: entry.row.points, mine: entry.id == userID, place: String(localized: .seasonTitle(year: String(entry.row.season)))
+                        points: entry.row.points, mine: entry.id == userID, deleted: entry.row.deletedAt != nil, place: String(localized: .seasonTitle(year: String(entry.row.season)))
                     )
                     .myRow(entry.id == userID)
                 }

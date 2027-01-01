@@ -59,7 +59,7 @@ struct ProfileView: View {
                 if !live.isEmpty { Text(.playerStillIn(places: live.formatted(.list(type: .and)))).font(.subheadline) }
             } header: {
                 AsideHeader(title: String(localized: .profileMySeason(year: "\(year)"))) {
-                    Button { seasons.year = year; openTab(.season) } label: { Text(.playerGlobe).chip().contentShape(.rect.inset(by: -7)) }.buttonStyle(.pressable)
+                    Button { Analytics.track(.globeOpened); seasons.year = year; openTab(.season) } label: { Text(.playerGlobe).chip().contentShape(.rect.inset(by: -7)) }.buttonStyle(.pressable)
                 }
             }
         }

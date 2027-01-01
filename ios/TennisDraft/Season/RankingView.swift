@@ -46,7 +46,7 @@ struct RankingView: View {
                 // Before the first tournament everyone is at 0: no ranks and no points yet.
                 StandingRow(
                     rank: preSeason ? nil : String(entry.rank), digits: String(ranked.last?.rank ?? 1).count, id: entry.id, name: entry.row.name, detail: detail(entry.row),
-                    points: preSeason ? nil : entry.row.points, mine: entry.id == store.userID, place: String(localized: .seasonTitle(year: String(season)))
+                    points: preSeason ? nil : entry.row.points, mine: entry.id == store.userID, deleted: entry.row.deletedAt != nil, place: String(localized: .seasonTitle(year: String(season)))
                 )
                 .myRow(entry.id == store.userID)
             }
