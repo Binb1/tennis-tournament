@@ -22,13 +22,13 @@ export function Figure({ value, label, chars, size }: { value: ReactNode; label:
   )
 }
 
-/** My place in a ranking and my points, side by side: the top of the season, of a league and of the profile. */
-export function MyFigures({ me, players, pointsNote }: { me: Ranked; players: number; pointsNote?: string }) {
-  const rank = rankOrdinal(me.rank)
+/** My place in a ranking and my points, side by side: the top of the season, of a league and of the profile. `preSeason`: no place yet. */
+export function MyFigures({ me, players, preSeason = false, pointsNote }: { me: Ranked; players: number; preSeason?: boolean; pointsNote?: string }) {
+  const rank = preSeason ? "–" : rankOrdinal(me.rank)
   const chars = Math.max(3, rank.length, String(me.points).length)
   return (
     <div className="type-text flex gap-4">
-      <Figure size="5.75rem" chars={chars} value={rank} label={[t("season.outOf", { count: players }), me.tied && t("season.tied")].filter(Boolean).join(" · ")} />
+      <Figure size="5.75rem" chars={chars} value={rank} label={[t("season.outOf", { count: players }), !preSeason && me.tied && t("season.tied")].filter(Boolean).join(" · ")} />
       <Figure size="5.75rem" chars={chars} value={me.points} label={[t("season.points"), pointsNote].filter(Boolean).join(" · ")} />
     </div>
   )

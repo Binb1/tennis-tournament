@@ -5,6 +5,7 @@ export default ns(
   {
     mySeason: "Ma saison",
     yourWeek: "Ta semaine",
+    nextWeek: "La semaine prochaine",
     yourPlayer: "Ton joueur",
     onCourt: "Sur le court",
     see: "Voir le tournoi",
@@ -47,6 +48,7 @@ export default ns(
   {
     mySeason: "My season",
     yourWeek: "Your week",
+    nextWeek: "Next week",
     yourPlayer: "Your player",
     onCourt: "On court",
     see: "See the tournament",
@@ -89,6 +91,7 @@ export default ns(
   {
     mySeason: "Mi temporada",
     yourWeek: "Tu semana",
+    nextWeek: "La próxima semana",
     yourPlayer: "Tu jugador",
     onCourt: "En pista",
     see: "Ver el torneo",
@@ -131,6 +134,7 @@ export default ns(
   {
     mySeason: "La mia stagione",
     yourWeek: "La tua settimana",
+    nextWeek: "La prossima settimana",
     yourPlayer: "Il tuo giocatore",
     onCourt: "In campo",
     see: "Vedi il torneo",
@@ -173,6 +177,7 @@ export default ns(
   {
     mySeason: "我的赛季",
     yourWeek: "你的本周",
+    nextWeek: "下周",
     yourPlayer: "你的球员",
     onCourt: "比赛中",
     see: "查看赛事",
