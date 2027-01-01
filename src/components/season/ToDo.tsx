@@ -6,7 +6,7 @@ import { JoinButton, type Joining } from "@/components/season/Join"
 import { flatOf, in3D } from "@/components/season/arenas"
 import { Arena, Badge, Block, Dot, Name } from "@/components/season/Parts"
 import type { Play } from "@/components/season/plays"
-import { cardOf, crowdOf, isMasters, isSlam, pathOf, shortDate, whenWords, wholeDay } from "@/components/season/season"
+import { cardOf, crowdOf, entriesText, isMasters, isSlam, pathOf, shortDate, whenWords, wholeDay } from "@/components/season/season"
 import { ErrorBox } from "@/components/court/AppShell"
 import { roundName, roundShort, t as text } from "@/lib/i18n"
 import { formatLeft } from "@/lib/time"
@@ -85,6 +85,7 @@ function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joi
           <Badge category={t.category} />
           {ahead ? t.start && wholeDay(t.start) : round && roundName(round.name)}
         </p>
+        {t.entries > 0 && <p className="type-text mt-2">{entriesText(t)}</p>}
         <Win win={win} className="mt-2" />
         {starts && <p className="type-text mt-3">{starts.lead}</p>}
         {starts && !small ? (
@@ -144,17 +145,20 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
           )}
           <div className="min-w-0 flex-1">
             {/* The text goes round the stadium. */}
-            <Arena t={t} crowd={crowdOf(t)} px={[160, 220]} leans className={cn("float-right -mt-7 -mr-3 ml-2 lg:hidden", major ? "w-[36vw] max-w-[190px]" : "w-[32vw] max-w-[160px]")} />
+            <Arena t={t} crowd={crowdOf(t)} px={[160, 220]} leans alive className={cn("float-right -mt-7 -mr-3 ml-2 lg:hidden", major ? "w-[36vw] max-w-[190px]" : "w-[32vw] max-w-[160px]")} />
             <h3>
               <Name className="type-name">{t.name}</Name>
             </h3>
-            <Badge category={t.category} className="mt-1.5" />
+            <p className="type-text mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Badge category={t.category} />
+              {entriesText(t)}
+            </p>
             <Win win={win} className="mt-1.5" />
             {lines[moment].map((line, i) => line && <p key={i} className={cn("type-text", !i && "mt-1.5")}>{line}</p>)}
           </div>
         </div>
         {button && <div className="mt-4 grid lg:mt-0 lg:ml-auto lg:block">{button}</div>}
-        <Arena t={t} crowd={crowdOf(t)} px={[160, 220]} leans className={cn("hidden lg:-my-9 lg:block", major ? "w-[230px]" : "w-[190px]")} />
+        <Arena t={t} crowd={crowdOf(t)} px={[160, 220]} leans alive className={cn("hidden lg:-my-9 lg:block", major ? "w-[230px]" : "w-[190px]")} />
       </div>
   )
 }

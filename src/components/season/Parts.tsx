@@ -25,6 +25,14 @@ function drawing(t: Place, crowd: Crowd, size: number, turn: number) {
 /** The picture for each mood. */
 const PICTURE_OF: Record<Crowd, string> = { full: "night", day: "day" }
 
+/** Those the crowd needs to move (stands.ts): everyone sitting, everyone standing, and who sits where. */
+function crowdFiles(t: Place, crowd: Crowd, leans: boolean, large: boolean) {
+  const flat = flatOf(t)
+  if (flat) return leans ? [`${flat}-row`, `${flat}-row-up`, `${flat}-row-map`] : [`${flat}-large`, `${flat}-up`, `${flat}-map`]
+  const [look, size] = [`${t.theme}-${PICTURE_OF[crowd]}`, large ? 1400 : 480]
+  return [`${look}-${size}`, `${look}-up-${size}`, `${t.theme}-map-${size}`]
+}
+
 type ArenaProps = {
   t: Place
   crowd?: Crowd
@@ -32,7 +40,7 @@ type ArenaProps = {
   px: [number, number]
   /** Seen from above, one in a list leans to the right, a big one a little to the left, as in the app. */
   leans?: boolean
-  /** Its crowd moves a little. Only for a big one: at night in 3D, always from above. */
+  /** Its crowd moves a little. Not where it is tiny, nor once it is over. In 3D only at night: by day nobody stands yet. */
   alive?: boolean
   /** Its width. The height follows. */
   className: string
@@ -59,7 +67,7 @@ export function Arena({ t, crowd = "day", px: [phone, computer], leans = false, 
           draggable={false}
           className="h-auto w-full"
         />
-        {alive && (flat || crowd === "full") && <Applause key={t.name} sitting={flat ? `${flat}-large` : `${t.theme}-night-1400`} name={flat ?? t.theme!} />}
+        {alive && (flat || crowd === "full") && <People key={t.name} files={crowdFiles(t, crowd, leans, phone > 200).join(" ")} />}
       </span>
     )
   }
@@ -72,24 +80,29 @@ export function Arena({ t, crowd = "day", px: [phone, computer], leans = false, 
   )
 }
 
-/** The crowd that moves, over the picture. It waits for the rest of the page. */
-function Applause({ sitting, name }: { sitting: string; name: string }) {
+/** The crowd that moves, over the picture. It waits for the rest of the page, and until the stadium is on the screen. */
+function People({ files }: { files: string }) {
   const start = useCallback(
     (canvas: HTMLCanvasElement) => {
       let stop: (() => void) | undefined
-      let gone = false
-      const timer = setTimeout(async () => {
-        if (lessMotion()) return
-        const { applaud } = await import("@/components/season/stands")
-        if (!gone) stop = applaud(canvas, [sitting, `${name}-up`, `${name}-map`].map((file) => `/stadiums/${file}.webp`))
-      }, 2000)
+      let timer = 0
+      const seen = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || lessMotion()) return
+        seen.disconnect()
+        timer = window.setTimeout(async () => {
+          const { liven } = await import("@/components/season/stands")
+          if (timer) stop = liven(canvas, files.split(" ").map((file) => `/stadiums/${file}.webp`))
+        }, 1000)
+      })
+      seen.observe(canvas)
       return () => {
-        gone = true
+        seen.disconnect()
         clearTimeout(timer)
+        timer = 0
         stop?.()
       }
     },
-    [sitting, name],
+    [files],
   )
   return <canvas ref={start} aria-hidden="true" className="absolute inset-0 size-full" />
 }

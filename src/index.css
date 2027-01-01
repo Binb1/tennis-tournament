@@ -693,8 +693,8 @@
 
 /* Some people of the home page's crowd stand up for a while, then sit down. */
 @keyframes stand {
-  0%, 52%, 100% { opacity: 0; }
-  10%, 38% { opacity: 1; }
+  0%, 42%, 100% { opacity: 0; translate: 0 2px; }
+  6%, 36% { opacity: 1; translate: 0; }
 }
 @utility animate-stand {
   opacity: 0;

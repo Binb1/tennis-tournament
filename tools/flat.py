@@ -5,8 +5,8 @@
 
     uv run tools/flat.py <folder> <folder> ...
 
-In the folders, for each stadium: <key>-large.png, <key>-row.png, <key>-up.png (as large, everyone standing) and <key>-map.png (who sits
-where: see stands.ts), the key being its word in KNOWN (arenas.ts), with dashes.
+In the folders, for each stadium: <key>-large.png, <key>-row.png, and for each of the two, everyone standing (<key>-up.png,
+<key>-row-up.png) and who sits where (<key>-map.png, <key>-row-map.png: see stands.ts), the key being its word in KNOWN (arenas.ts), with dashes.
 Nothing else to do: it also writes the list of those that have pictures, flat.json. The others keep their drawing.
 """
 import json
@@ -18,7 +18,7 @@ root = Path(__file__).parent.parent
 out = root / "public/stadiums"
 known = (root / "src/components/season/arenas.ts").read_text()
 # More than twice the size they have on the page, and their quality: the crowd and the court stay sharp.
-WIDTHS = {"large": (1400, 86), "row": (640, 84), "up": (1400, 76), "map": (1400, 100)}
+WIDTHS = {"large": (1400, 86), "row": (640, 84), "up": (1400, 76), "map": (1400, 100), "row-up": (640, 76), "row-map": (640, 100)}
 # How much of its picture a stadium fills at most: a square one is not bigger than a round one.
 FILLED = 0.6
 
@@ -52,7 +52,7 @@ for large in sorted(file for folder in sys.argv[1:] for file in Path(folder).glo
         print(key, "is not a word of KNOWN")
         continue
     for name, (width, quality) in WIDTHS.items():
-        made(files[name], files["row" if name == "row" else "large"], width).save(out / f"{key}-{name}.webp", quality=quality, lossless=name == "map", exact=name == "map", method=6)
+        made(files[name], files["row" if name.startswith("row") else "large"], width).save(out / f"{key}-{name}.webp", quality=quality, lossless=name.endswith("map"), exact=name.endswith("map"), method=6)
     print(key, *(f"{name} {(out / f'{key}-{name}.webp').stat().st_size // 1024} KB" for name in WIDTHS))
 
 keys = sorted(file.name.removesuffix("-row.webp") for file in out.glob("*-row.webp"))

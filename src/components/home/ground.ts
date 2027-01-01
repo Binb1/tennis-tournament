@@ -1,6 +1,6 @@
 import { mix, type Surface } from "@/components/season/surface"
 
-/** The floor of the home page's stadium: a plain one, where the real surface (surface.ts) cannot be made, and the marks of play. */
+/** The floor of the home page's stadium: a plain one, where the real surface (surface.ts) cannot be made. */
 
 type Ctx = CanvasRenderingContext2D
 type Colors = { court: string; surround: string }
@@ -68,37 +68,4 @@ export function paintGround(ctx: Ctx, kind: Surface, { court, surround }: Colors
   const stripe = LONG / 9
   for (let i = -20; i < 20; i += 2) box("rgb(0 0 0 / 0.13)", i * stripe, -far, stripe, 2 * far)
   sprinkle(ctx, 0.05, 5)
-}
-
-/** What balls and shoes leave, in metres from the centre of the court: most of it around the baselines. Grass keeps none. */
-export function paintMarks(ctx: Ctx, kind: Surface, court: string) {
-  if (kind === "grass") return
-  const luck = luckOf(7)
-  const bell = (middle: number, spread: number) => middle + (luck() + luck() + luck() + luck() - 2) * 1.73 * spread
-  const strew = (n: number, [x, deep]: [number, number], wide: number, long: [number, number], thick: [number, number], turn: number, color: string, force: number) => {
-    ctx.strokeStyle = color
-    for (let i = 0; i < n; i++) {
-      const [end, angle, half] = [luck() < 0.5 ? -1 : 1, bell(0, turn), luck(...long) / 2]
-      const [cx, cy, dx, dy] = [end * bell(x, deep), bell(0, wide), Math.cos(angle) * half, Math.sin(angle) * half]
-      ctx.globalAlpha = force * luck(0.35, 1)
-      ctx.lineWidth = luck(...thick)
-      ctx.beginPath()
-      ctx.moveTo(cx - dx, cy - dy)
-      ctx.lineTo(cx + dx, cy + dy)
-      ctx.stroke()
-    }
-  }
-  const dark = mix(court, "#000000", 0.55)
-  ctx.save()
-  ctx.lineCap = "round"
-  if (kind === "hard") {
-    strew(50, [5.6, 1.3], 2.3, [0.1, 0.24], [0.06, 0.09], 0.25, "#e0f2d6", 0.13)
-    strew(70, [10.6, 1], 2.5, [0.1, 0.24], [0.06, 0.09], 0.25, "#e0f2d6", 0.17)
-    strew(80, [12.7, 0.7], 2.3, [0.2, 0.6], [0.025, 0.05], 1.2, dark, 0.2)
-  } else {
-    strew(160, [12.5, 0.6], 2.8, [0.3, 0.95], [0.03, 0.08], 0.26, "#e6ad82", 0.2)
-    strew(110, [12.3, 0.7], 2.8, [0.2, 0.7], [0.025, 0.055], 0.45, dark, 0.2)
-    strew(60, [8, 2.4], 2.6, [0.1, 0.22], [0.05, 0.08], 0.3, dark, 0.22)
-  }
-  ctx.restore()
 }

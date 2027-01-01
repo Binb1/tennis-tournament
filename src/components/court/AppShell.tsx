@@ -96,9 +96,9 @@ export function SiteHeader({ children, action }: { children?: ReactNode; action?
   )
 }
 
-export function SiteFooter({ className }: { className?: string }) {
+function SiteFooter() {
   return (
-    <footer className={cn("flex h-16 items-center justify-center gap-3 border-t border-white/15 min-[360px]:gap-4", className)}>
+    <footer className="flex h-16 items-center justify-center gap-3 border-t border-white/15 min-[360px]:gap-4">
       <Logo className="h-7 w-auto opacity-60 max-[359px]:h-5" />
       <Link to="/regles" className="text-action text-[14px]">
         {t("shell.rules")}

@@ -8,8 +8,8 @@
 
 Then add the theme to PICTURES in src/components/season/arenas.ts.
 
-For each theme: night, full of people (it is on now); day, full. At night also "up", the same people
-standing, and "map", which says who sits where: the crowd that claps needs them (stands.ts).
+For each theme: night, full of people (it is on now); day, full; for both also "up", the same people
+standing. And "map", which says who sits where: the crowd that moves needs them (stands.ts).
 """
 import sys
 from pathlib import Path
@@ -18,16 +18,15 @@ from PIL import Image
 # The big pictures of the Grand Slams have the name of the stadium; the others have the name of the theme.
 STADIUMS = {"ao": "laver", "clay": "chatrier", "wimbledon": "centre", "usopen": "ashe"}
 THEMES = [*STADIUMS, "indianwells", "miami", "montecarlo", "madrid", "rome", "canada", "cincinnati", "shanghai", "paris"]
-PICTURES = {"night": "live-full", "day": "day-full"}
+PICTURES = {"night": "live-full", "day": "day-full", "night-up": "live-up", "day-up": "day-up"}
 WIDTHS = {480: 82, 1400: 88}  # and their quality: the big one is more than twice as wide as on a computer
-BIG = 1400
 
 source, out = Path(sys.argv[1]), Path(__file__).parent.parent / "public/stadiums"
 out.mkdir(exist_ok=True)
 
 
 def opened(theme, name):
-    return Image.open(source / f"{STADIUMS.get(theme, theme)}-{name}.webp").convert("RGBA")
+    return Image.open(source / f"{STADIUMS.get(theme, theme)}-{name}.png").convert("RGBA")
 
 
 def around(theme):
@@ -48,13 +47,13 @@ def made(theme, name, width, how=Image.Resampling.LANCZOS):
 
 
 for theme in sys.argv[2:] or THEMES:
-    if not (source / f"{STADIUMS.get(theme, theme)}-map.webp").exists():
+    if not (source / f"{STADIUMS.get(theme, theme)}-day-up.png").exists():
         print(theme, "has no pictures yet")
         continue
     for name, file in PICTURES.items():
         for width, quality in WIDTHS.items():
-            made(theme, file, width).save(out / f"{theme}-{name}-{width}.webp", quality=quality, method=6)
-    made(theme, "live-up", BIG).save(out / f"{theme}-up.webp", quality=78, method=6)
-    # Its colours are numbers: no mixing, no loss.
-    made(theme, "map", BIG, Image.Resampling.NEAREST).save(out / f"{theme}-map.webp", lossless=True, exact=True, method=6)
+            made(theme, file, width).save(out / f"{theme}-{name}-{width}.webp", quality=quality - 10 * name.endswith("up"), use_sharp_yuv=True, method=6)
+    for width in WIDTHS:
+        # Its colours are numbers: no mixing, no loss.
+        made(theme, "map", width, Image.Resampling.NEAREST).save(out / f"{theme}-map-{width}.webp", lossless=True, exact=True, method=6)
     print(theme, sum(f.stat().st_size for f in out.glob(f"{theme}-*")) // 1024, "KB")

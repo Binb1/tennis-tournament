@@ -1,6 +1,6 @@
 import { bowl, levels, WALL, type Seat } from "@/components/court/bowl"
 import { STADIUMS } from "@/components/court/stadiums"
-import { luckOf, paintGround, paintMarks } from "@/components/home/ground"
+import { luckOf, paintGround } from "@/components/home/ground"
 import { BACK, LENGTH, type Plan } from "@/components/home/plan"
 import { surfaceOf } from "@/components/home/surface"
 import { GROUNDS, surfaceKind } from "@/components/season/arenas"
@@ -147,12 +147,11 @@ export function paint(still: Ctx, risen: Ctx[], plan: Plan, theme: ThemeId, dpr:
   still.scale(px * metre, px * metre)
   if (plan.upright) still.rotate(Math.PI / 2)
   if (!surface) paintGround(still, kind, ground, plan.wide / 2 / metre, 22)
-  paintMarks(still, kind, ground.court)
   still.restore()
   shadowIn(outline(0), 0.42, 7, 11, 22)
   still.scale(px, px)
   if (plan.upright) still.rotate(Math.PI / 2)
-  paintLines(still, plan)
+  if (!surface) paintLines(still, plan)
 }
 
 /** The lines and the net. On a phone the words are across the service boxes: the line between them is left out. */
