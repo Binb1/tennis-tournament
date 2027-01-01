@@ -7,7 +7,8 @@
 /* ------------------------------------------------------------------
    Tennis Draft: the look of the iPhone app (Theme.swift, CourtArt.swift, Glass.swift). Fonts are loaded in index.html.
    ------------------------------------------------------------------ */
-@theme {
+/* static: always in the page, also the ones that only our own CSS uses. */
+@theme static {
   /* The colours of a court, here Roland-Garros: the others are below. */
   --color-clay: #bf4a22;        /* the court */
   --color-clay-deep: #a43c19;   /* round it */
@@ -687,6 +688,19 @@
   animation: breathe 0.9s ease-in-out infinite alternate;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+  }
+}
+
+/* A few phones in the crowd of the home page. */
+@keyframes phones {
+  from { opacity: 0; }
+  to { opacity: 0.8; }
+}
+@utility animate-phones {
+  animation: phones 2.4s ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0.4;
   }
 }
 

@@ -3,13 +3,12 @@ import { Link, NavLink } from "react-router-dom"
 import { CircleAlert, Eye, EyeOff, ListOrdered, Search, Shield, Trophy, User, Users, type LucideIcon } from "lucide-react"
 
 import { LangSwitch } from "@/components/court/LangSwitch"
-import { PixelLoader } from "@/components/pixel/Animations"
 import { Logo } from "@/components/court/Logo"
 import { SurfaceMenu } from "@/components/court/SurfacePicker"
+import { Loader } from "@/components/motion/Animations"
 import { useAuth } from "@/lib/auth"
 import { t } from "@/lib/i18n"
 import { cn, smooth } from "@/lib/utils"
-import "@/components/pixel/pixel.css"
 
 /** What every page is made of: the look of the iPhone app. The looks themselves are in index.css. */
 
@@ -267,7 +266,7 @@ export function FindMe({ onFind }: { onFind: () => void }) {
 }
 
 export function Loading({ label = t("shell.loading") }: { label?: string }) {
-  return <PixelLoader label={label} />
+  return <Loader label={label} />
 }
 
 /** A note, on a darker ground. `todo`: something to do or a warning, darker still, with an icon and bold text. */

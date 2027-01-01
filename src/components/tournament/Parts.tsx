@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type Reac
 import { Check, Minus, X } from "lucide-react"
 
 import { Box } from "@/components/court/AppShell"
-import { BallBoyRun } from "@/components/pixel/Animations"
+import { LastHour } from "@/components/motion/Animations"
 import { CHIP_LABEL, shortName, type ChipState } from "@/components/tournament/data"
 import { flagEmoji } from "@/lib/flags"
 import { locale, roundName, roundShort, t } from "@/lib/i18n"
@@ -88,7 +88,7 @@ export function LiveDot({ className }: { className?: string }) {
 const inTwo = (left: string) => /^(<?\d+(?:\s?\D+?(?=\s?\d))?)\s?(.*)$/.exec(left)?.slice(1) ?? [left, ""]
 
 /**
- * When a round locks: the day, and the time left in big figures (live seconds in the last hour, with the ball boy).
+ * When a round locks: the day, and the time left in big figures (live seconds in the last hour, over a ball that bounces along the line of the hour).
  * `points`: for winning it, when they are not said beside. `planned`: a later round follows the order of play, its lock is only
  * an estimate until then. `toDo`: I have no pick yet, the time is yellow.
  */
@@ -113,7 +113,7 @@ export function LockLine({ round, points, planned = false, toDo = false }: { rou
           {small && <span className="ml-1.5 text-[min(1.5rem,6.5vw)] leading-none">{small}</span>}
         </p>
       </div>
-      {!planned && left > 0 && left < 3_600_000 && <BallBoyRun className="-mb-2" />}
+      {!planned && left > 0 && left < 3_600_000 && <LastHour left={left} className="mt-1" />}
     </div>
   )
 }

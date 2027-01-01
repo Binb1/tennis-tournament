@@ -1,7 +1,7 @@
 import { useCallback, type CSSProperties, type ReactNode } from "react"
 
 import { arena, type Crowd } from "@/components/season/arena"
-import { hasPicture, type Place } from "@/components/season/arenas"
+import { flatOf, in3D, type Place } from "@/components/season/arenas"
 import type { SeasonTournament } from "@/components/season/season"
 import { MiniCourt } from "@/components/court/SurfacePicker"
 import type { Court } from "@/components/season/places"
@@ -30,7 +30,7 @@ type ArenaProps = {
   crowd?: Crowd
   /** About how wide it is, in px, on a phone and on a computer: for the right file. */
   px: [number, number]
-  /** A drawing in a list leans to the right, a big one a little to the left, as in the app. */
+  /** Seen from above, one in a list leans to the right, a big one a little to the left, as in the app. */
   leans?: boolean
   /** Its crowd claps now and then. Only for a big one, at night. */
   alive?: boolean
@@ -41,22 +41,25 @@ type ArenaProps = {
 /** The stadium of a tournament, lying on its card like an object: its picture, or its drawing (then the shadow goes over the box). */
 export function Arena({ t, crowd = "day", px: [phone, computer], leans = false, alive = false, className }: ArenaProps) {
   const box = cn("pointer-events-none relative block shrink-0 select-none", className)
-  if (hasPicture(t)) {
+  const real = in3D(t)
+  const flat = flatOf(t)
+  if (real || flat) {
     const file = (width: number) => `/stadiums/${t.theme}-${PICTURE_OF[crowd]}-${width}.webp`
+    const files = real
+      ? { sizes: `(min-width: 1024px) ${computer}px, ${phone}px`, srcSet: `${file(480)} 480w, ${file(1200)} 1200w`, src: file(480) }
+      : { src: `/stadiums/${flat}-${leans ? "row" : "large"}.webp` } // the same by day and at night
     return (
       <span className={box}>
         <img
           loading="lazy"
-          sizes={`(min-width: 1024px) ${computer}px, ${phone}px`}
-          srcSet={`${file(480)} 480w, ${file(1200)} 1200w`}
-          src={file(480)}
+          {...files}
           width={1200}
           height={960}
           alt=""
           draggable={false}
           className="h-auto w-full"
         />
-        {alive && <Applause key={t.theme} theme={t.theme!} />}
+        {alive && real && <Applause key={t.theme} theme={t.theme!} />}
       </span>
     )
   }

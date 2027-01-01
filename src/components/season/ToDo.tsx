@@ -3,14 +3,12 @@ import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 
 import { JoinButton, type Joining } from "@/components/season/Join"
-import { hasPicture } from "@/components/season/arenas"
+import { flatOf, in3D } from "@/components/season/arenas"
 import { Arena, Badge, Block, Dot, Name } from "@/components/season/Parts"
 import type { Play } from "@/components/season/plays"
 import { cardOf, crowdOf, isMasters, isOn, isSlam, pathOf, shortDate, whenWords, wholeDay } from "@/components/season/season"
-import { BallConfetti } from "@/components/pixel/Animations"
 import { ErrorBox } from "@/components/court/AppShell"
 import { roundName, roundShort, t as text } from "@/lib/i18n"
-import { Once } from "@/lib/seen"
 import { formatLeft } from "@/lib/time"
 import { cn } from "@/lib/utils"
 
@@ -63,7 +61,7 @@ function startParts(start: Date, now: number) {
   return { lead: `${text("tournaments.starts")} ${lead}`, big, small }
 }
 
-/** The big card: what happens now, the time left, the main action, beside the stadium. A real one stands over its edges; a drawing stays in it. */
+/** The big card: what happens now, the time left, the main action, beside the stadium. A picture stands over its edges; a drawing stays in it. */
 function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joining }) {
   const { t, moment, round, left, win } = play
   const ahead = isAhead(play)
@@ -77,7 +75,7 @@ function BigCard({ play, now, joining }: { play: Play; now: number; joining: Joi
         crowd="full"
         px={[360, 600]}
         alive={isOn(t)}
-        className={cn("-mx-3 -mt-20 mb-1 md:mx-auto md:max-w-[520px] short:mx-auto short:-mt-24 short:max-w-[240px] lg:mx-0 lg:min-w-0 lg:flex-1", hasPicture(t) ? "lg:-mt-24 lg:-mr-4 lg:-mb-8 lg:max-w-[580px]" : "lg:my-0 lg:max-w-[440px]")}
+        className={cn("-mx-3 -mt-20 mb-1 md:mx-auto md:max-w-[520px] short:mx-auto short:-mt-24 short:max-w-[240px] lg:mx-0 lg:min-w-0 lg:flex-1", in3D(t) || flatOf(t) ? "lg:-mt-24 lg:-mr-4 lg:-mb-8 lg:max-w-[580px]" : "lg:my-0 lg:max-w-[440px]")}
       />
       <div className="pointer-events-none relative lg:w-[380px] lg:shrink-0">
         <h3>
@@ -161,16 +159,13 @@ function LowCard({ play, first, joining }: { play: Play; first: boolean; joining
   )
 }
 
-/** My player went through. The first time this device shows it: confetti. */
+/** My player went through. The first time this device shows it: balls in the air, behind the words. */
 function Win({ win, className }: { win: Play["win"]; className: string }) {
   if (!win) return null
   return (
-    <p className={cn("type-text relative", className)}>
+    <p className={cn("type-text", className)}>
       <Check className="mr-2 inline size-4 align-[-2px]" strokeWidth={3} aria-hidden="true" />
       {text("tournaments.playerWon", { player: win.player, points: win.points })}
-      <Once id={win.id}>
-        <BallConfetti className="absolute -top-16 left-0 w-24" />
-      </Once>
     </p>
   )
 }

@@ -58,7 +58,7 @@ export function RankRow({
   return (
     <li
       id={mine ? ME_ROW : undefined}
-      className={cn("flex min-h-[4.25rem] scroll-mt-24 items-center gap-4 px-4 py-3 lg:px-6", mine && "row-mine", climb > 0 && "px-climb relative z-10")}
+      className={cn("flex min-h-[4.25rem] scroll-mt-24 items-center gap-4 px-4 py-3 lg:px-6", mine && "row-mine", climb > 0 && "mo-climb relative z-10")}
       style={climb > 0 ? ({ "--from": `${Math.min(climb, 6) * 68}px` } as CSSProperties) : undefined}
     >
       {rank !== undefined && (

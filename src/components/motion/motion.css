@@ -1,0 +1,316 @@
+/*
+ * The tennis animations (src/components/motion). What flies follows gravity: it slows down on its way up, and speeds up on
+ * its way down, the two halves of one parabola: cubic-bezier(.333, .667, .667, 1), then cubic-bezier(.333, 0, .667, .333).
+ * (Written out each time: a var() is ignored in the easing of a keyframe.) What goes across does it at an even speed.
+ */
+
+/* ---- The ball: flat as in the logo, its seam, then one darker crescent, which does not turn with it ---- */
+.mo-ball {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  overflow: clip;
+  border-radius: 50%;
+  background-color: var(--felt, var(--color-ball));
+}
+.mo-ball > svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+}
+.mo-ball text {
+  fill: var(--color-ink);
+  stroke: none;
+  font: 800 27px var(--font-display);
+}
+.mo-ball::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(100% 100% at 41% 41%, transparent 54%, rgb(70 60 0 / 0.2) 55%);
+}
+@keyframes mo-turn {
+  to { transform: rotate(var(--turn, 360deg)); }
+}
+
+/* ---- A ball on the ground, and one that bounces. --size, --high, --beat ---- */
+.mo-stand {
+  position: relative;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+}
+.mo-shadow {
+  position: absolute;
+  bottom: calc(var(--size) * -0.09);
+  left: 5%;
+  width: 90%;
+  height: calc(var(--size) * 0.18);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.24);
+}
+.mo-bounce {
+  transform-origin: 50% 100%;
+}
+.mo-shadow:has(+ .mo-bounce) { animation: mo-bounce-shadow var(--beat) infinite; }
+.mo-bounce { animation: mo-bounce var(--beat) infinite; }
+.mo-bounce > svg { animation: mo-turn calc(var(--beat) * 2.6) linear infinite; }
+@keyframes mo-bounce {
+  0%, 100% { transform: scale(1.07, 0.92); }
+  5% { transform: scale(0.985, 1.02); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  50% { transform: translateY(calc(var(--high) * -1)); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+  95% { transform: scale(0.985, 1.02); }
+}
+@keyframes mo-bounce-shadow {
+  0%, 5%, 95%, 100% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  50% { transform: scale(0.55); opacity: 0.5; animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+}
+
+/* ---- Loading: the ball on a line of the court ---- */
+.mo-loader {
+  --size: 24px;
+  --high: 42px;
+  --beat: 0.85s;
+  display: flex;
+  width: 72px;
+  height: 72px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border-bottom: 2px solid;
+  border-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85) 25% 75%, transparent) 1;
+}
+
+/* ---- A pick is played: 56 x 40, a line of the court from above. Higher is bigger, with its shadow further away ---- */
+.mo-call {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 40px;
+  flex-shrink: 0;
+  overflow: clip;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--color-clay) 24px, #fff 24px 31px, var(--color-clay-deep) 31px);
+}
+/* --in: where it lands. */
+.mo-in { --in: 21px; }
+.mo-out { --in: 38px; }
+.mo-mark {
+  position: absolute;
+  top: 15px;
+  left: var(--in);
+  width: 14px;
+  height: 9px;
+  border-radius: 50%;
+  rotate: -28deg;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 1.2px #fff;
+  animation: mo-mark 2s backwards;
+}
+.mo-way {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 13px;
+  animation: mo-way 2s both;
+}
+.mo-under {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.22);
+  animation: mo-under 2s both;
+}
+.mo-way > .mo-ball { animation: mo-high 2s both; }
+.mo-way svg { animation: mo-turn 2s linear both; }
+/* It comes from the left, lands, and goes out at the top. */
+@keyframes mo-way {
+  0% { transform: translate(-22px, 30px); animation-timing-function: linear; }
+  34%, 36% { transform: translate(var(--in), 13px); animation-timing-function: linear; }
+  66%, 100% { transform: translate(calc(var(--in) + 22px), -26px); }
+}
+@keyframes mo-high {
+  0% { transform: scale(1.7); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+  33% { transform: none; }
+  35% { transform: scale(0.86); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  60%, 100% { transform: scale(1.5); }
+}
+@keyframes mo-under {
+  0% { transform: translate(8px, 11px); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+  35% { transform: scale(0.84); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  60%, 100% { transform: translate(8px, 11px); }
+}
+@keyframes mo-mark {
+  0%, 35% { opacity: 0; }
+  36%, 100% { opacity: 1; }
+}
+
+/* ---- The last hour before a lock: a line of the court as long as the hour, the ball bounces along it, as before a serve ---- */
+.mo-hour {
+  --size: 14px;
+  --high: 11px;
+  --beat: 1s;
+  position: relative;
+  height: 30px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.2) calc(var(--gone) * 100%), rgb(255 255 255 / 0.7) 0) 0 100% / 100% 1.5px no-repeat;
+}
+.mo-hour::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1.5px;
+  height: 9px;
+  background: rgb(255 255 255 / 0.7);
+}
+.mo-hour > .mo-stand {
+  position: absolute;
+  bottom: 1.5px;
+  left: calc(var(--gone) * (100% - var(--size)));
+}
+/* The last ten minutes: lower and quicker. */
+.mo-hurry {
+  --high: 6px;
+  --beat: 0.5s;
+}
+
+/* ---- The podium comes out of the ground, the winner last ---- */
+.mo-podium { overflow-y: clip; }
+.mo-podium > * { animation: mo-podium 0.9s var(--wait) var(--ease-serve) backwards; }
+@keyframes mo-podium {
+  from { transform: translateY(100%); }
+}
+
+/* ---- A rank that went up ---- */
+.mo-up {
+  display: block;
+  width: 12px;
+  height: 12px;
+  overflow: clip;
+}
+/* Two arrows, one under the other: the second takes the place of the first. */
+.mo-up > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  animation: mo-up 2.2s infinite cubic-bezier(0.6, 0, 0.2, 1);
+}
+@keyframes mo-up {
+  0%, 55% { transform: none; }
+  100% { transform: translateY(-16px); }
+}
+/* My row slides up to its new place. */
+.mo-climb { animation: mo-climb 0.9s 0.3s var(--ease-serve) both; }
+@keyframes mo-climb {
+  from { transform: translateY(var(--from)); }
+}
+
+/* ---- Points: the ball falls on the bar of the final ---- */
+.mo-drop { animation: mo-drop 1.3s 0.15s both; }
+@keyframes mo-drop {
+  0% { transform: translateY(-46px); opacity: 0; animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+  12% { opacity: 1; }
+  38% { transform: none; animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  54% { transform: translateY(-13px); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+  70% { transform: none; animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  78% { transform: translateY(-3.5px); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+  86%, 100% { transform: none; }
+}
+
+/* ---- Points: round after round, up to the title ---- */
+.mo-draw {
+  position: relative;
+  display: block;
+  width: 84px;
+  height: 52px;
+}
+.mo-draw > svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--color-chalk);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.mo-draw path:first-child { opacity: 0.38; }
+.mo-draw path:last-child {
+  stroke-dasharray: 1 1;
+  animation: mo-draw-line 6s infinite;
+}
+.mo-draw > .mo-ball {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  offset-path: path("M3 19H19Q23 19 23 15V17Q23 13 27 13H41Q45 13 45 17V22Q45 26 49 26H74");
+  offset-rotate: 0deg;
+  offset-distance: 100%;
+  animation: mo-draw-ball 6s infinite;
+}
+.mo-draw > .mo-ball > svg { animation: mo-draw-turn 6s infinite; }
+
+@keyframes mo-draw-line {
+  0%, 6% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  42%, 93% { stroke-dashoffset: 0; opacity: 1; }
+  98%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes mo-draw-ball {
+  0%, 3% { offset-distance: 0%; opacity: 0; animation-timing-function: linear; }
+  6% { offset-distance: 0%; opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  42%, 93% { offset-distance: 100%; opacity: 1; }
+  98%, 100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes mo-draw-turn {
+  0%, 6% { transform: rotate(-570deg); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  42%, 100% { transform: none; }
+}
+
+/* ---- Points: the ball with a question rolls a little to and fro and comes to rest ---- */
+.mo-rock,
+.mo-shadow:has(+ .mo-rock) { animation: mo-rock 6s infinite ease-in-out; }
+.mo-rock > svg { animation: mo-rock-turn 6s infinite ease-in-out; }
+@keyframes mo-rock {
+  0%, 70%, 100% { transform: none; }
+  10% { transform: translateX(6px); }
+  26% { transform: translateX(-4.5px); }
+  41% { transform: translateX(2.5px); }
+  56% { transform: translateX(-1px); }
+}
+@keyframes mo-rock-turn {
+  0%, 70%, 100% { transform: none; }
+  10% { transform: rotate(15deg); }
+  26% { transform: rotate(-11deg); }
+  41% { transform: rotate(6deg); }
+  56% { transform: rotate(-2.5deg); }
+}
+
+/* ---- The logo: its ball bounces under the mouse or the finger ---- */
+.mo-serve-ball {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.mo-serve:hover .mo-serve-ball,
+.mo-serve:active .mo-serve-ball { animation: mo-serve 0.95s; }
+@keyframes mo-serve {
+  0%, 60%, 88%, 100% { transform: none; animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  5% { transform: scale(1.1, 0.86); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  31% { transform: translateY(-95%); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+  57% { transform: none; }
+  60% { transform: scale(1.1, 0.88); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  74% { transform: translateY(-24%); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+}
+
+/* Less movement: everything at rest, where it ends. What only passes is not there. */
+@media (prefers-reduced-motion: reduce) {
+  [class^="mo-"],
+  [class*=" mo-"],
+  :is([class^="mo-"], [class*=" mo-"]) * {
+    animation: none !important;
+  }
+  .mo-way { display: none; }
+}
