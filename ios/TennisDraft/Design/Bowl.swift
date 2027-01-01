@@ -5,7 +5,7 @@ import SwiftUI
 ///
 /// The pit, the floor inside the stands, is a ring of walls: four sides, and between them round or faceted corners. A place
 /// in the stands is given by its wall, `d` along it (0 in its middle) and `o` outwards from the pit.
-nonisolated struct Bowl {
+struct Bowl {
     struct Seat {
         let x, y, radius: Double
         /// Away from the centre.
@@ -36,8 +36,6 @@ nonisolated struct Bowl {
     /// Points of the screen in one unit.
     let scale: Double
     private(set) var bounds = CGRect.zero
-    /// The points of its outer edge.
-    private(set) var edge: [CGPoint] = []
     private(set) var tiers: [Tier] = []
     private(set) var seats: [Seat] = []
     private(set) var boards = Path()
@@ -46,26 +44,23 @@ nonisolated struct Bowl {
     /// The stadium with its shadow, and as much room on the other sides: in points of the screen.
     var board: CGRect { bounds.insetBy(dx: -23, dy: -23).applying(CGAffineTransform(scaleX: scale, y: scale)) }
 
-    @MainActor init(_ look: StadiumLook) { self.init(pit: look.pit, tiers: look.tiers) }
-
-    /// `scale`: nil makes the stands as deep as the screen allows; with a number, more rows make a bigger stadium.
-    init(pit: StadiumLook.Pit, tiers shape: [StadiumLook.Tier], scale wanted: Double? = nil) {
+    init(_ look: StadiumLook) {
         // Each tier: its walkway, its first row, and its end.
         var levels: [Level] = [], at = Self.wall + 4
-        for tier in shape {
-            let walk = levels.isEmpty ? 0.0 : shape.count > 2 ? 9 : 14
+        for tier in look.tiers {
+            let walk = levels.isEmpty ? 0.0 : look.tiers.count > 2 ? 9 : 14
             levels.append(Level(tier: tier, walkway: at, first: at + walk, end: at + walk + Double(tier.rows) * Self.row + 3))
             at = levels.last!.end
         }
 
         // The court keeps its size, and the stands take what is left on its sides.
         let court = Self.court, width = court.width + 2 * Self.gap
-        let depth = (levels.last { $0.tier.sides.contains(.left) } ?? levels[0]).end + Self.rim
-        scale = wanted ?? (Self.screen - 2 - width) / 2 / depth
+        let depth = levels.last { $0.tier.sides.contains(.left) }!.end + Self.rim
+        scale = (Self.screen - 2 - width) / 2 / depth
         // As rounded as the wide stadium, and enough room at both ends for the corners of the court.
-        let corner = min(80, 0.73 * pit.corner * width / pit.height)
+        let corner = min(80, 0.73 * look.pit.corner * width / look.pit.height)
         let end = max(14, 3 + corner - max(0, corner * corner - (corner - Self.gap) * (corner - Self.gap)).squareRoot())
-        walls = Wall.ring(width: width / scale, height: (court.height + 2 * end) / scale, corner: corner / scale, facets: pit.facets)
+        walls = Wall.ring(width: width / scale, height: (court.height + 2 * end) / scale, corner: corner / scale, facets: look.pit.facets)
 
         var random = Random()
         for (index, level) in levels.enumerated() { build(level, isFirst: index == 0, &random) }
@@ -98,9 +93,7 @@ nonisolated struct Bowl {
         }
         for run in self.runs(of: level.tier, grow: Self.rim / 2) { tier.ribs.addPath(run.area(level.walkway - Self.rim / 2, end + Self.rim / 2)) }
         for run in self.runs(of: level.tier, grow: Self.rim) {
-            let line = run.line(end + Self.rim)
-            edge += line
-            for point in line { bounds = bounds.union(CGRect(origin: point, size: .zero)) }
+            for point in run.line(end + Self.rim) { bounds = bounds.union(CGRect(origin: point, size: .zero)) }
         }
 
         for run in runs {
@@ -176,12 +169,12 @@ nonisolated struct Bowl {
     }
 }
 
-private nonisolated struct Level {
+private struct Level {
     let tier: StadiumLook.Tier
     let walkway, first, end: Double
 }
 
-private nonisolated struct Wall {
+private struct Wall {
     let side: StadiumLook.Side
     /// The middle of its foot, or the centre of a round corner.
     let centre: CGPoint
@@ -226,7 +219,7 @@ private nonisolated struct Wall {
 }
 
 /// A wall in a tier. A stand that stops has flat ends, whatever the row.
-private nonisolated struct Stretch {
+private struct Stretch {
     let wall: Wall
     var flatStart: Double?
     var flatEnd: Double?
@@ -242,7 +235,7 @@ private nonisolated struct Stretch {
 }
 
 /// Stands that touch, clockwise. `closed`: all around.
-private nonisolated struct Run {
+private struct Run {
     var stretches: [Stretch]
     let closed: Bool
 
@@ -268,7 +261,7 @@ private nonisolated struct Run {
 }
 
 /// Always the same numbers (mulberry32, as on the website): the same crowd every time.
-nonisolated struct Random {
+struct Random {
     private var seed: UInt32 = 4
 
     mutating func next() -> Double {
@@ -279,7 +272,7 @@ nonisolated struct Random {
     }
 }
 
-private nonisolated extension Path {
+private extension Path {
     mutating func addPolygon(_ points: [CGPoint]) {
         addLines(points)
         closeSubpath()

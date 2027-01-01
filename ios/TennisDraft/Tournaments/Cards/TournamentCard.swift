@@ -30,7 +30,7 @@ struct TournamentCard: View {
                     .overlay(alignment: .top) {
                         if shown {
                             ArenaView(place: place, full: mood.full)
-                                .colorMultiply(place.arena.light(dark: mood.dark, drawn: 0.56))
+                                .colorMultiply(place.arena.light(dark: mood.dark))
                                 .scaleEffect(pressed ? 1.04 : 1, anchor: place.fromMiddle ? .center : .trailing)
                         }
                     }

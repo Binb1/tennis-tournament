@@ -81,7 +81,7 @@ struct ArenaHeader: View {
             if bar > 0 { place.y += (bar - ArenaScene.bars) / grow }
             return ArenaView(place: place.grown(grow), from: landed || reduceMotion ? nil : scene.card?.grown(grow), full: scene.mood.full)
                 .frame(height: 300 * grow)
-                .colorMultiply(place.arena.light(dark: scene.mood.dark, drawn: 0.58))
+                .colorMultiply(place.arena.light(dark: scene.mood.dark))
                 .onAppear { land() }
                 // On the way back it goes to its card first: there is only one of it while the page fades.
                 .background { Leaving(leaves: leave, stays: land) }
