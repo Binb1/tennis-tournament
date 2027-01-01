@@ -327,7 +327,7 @@ function RunList({
 }
 
 /**
- * My pick's result, played once per device in the place of its word: the ball goes over the net for a win, into it for
+ * My pick's result, played once per device in the place of its word: the ball lands on the line for a win, past it for
  * a loss. Its room is always kept, so the row does not move.
  */
 function ResultMoment({ id, result, word }: { id: string; result: "won" | "lost"; word: ReactNode }) {

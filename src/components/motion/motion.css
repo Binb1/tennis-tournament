@@ -84,8 +84,8 @@
   border-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85) 25% 75%, transparent) 1;
 }
 
-/* ---- A pick is played: a court from above, 56 x 40. Higher is bigger, with its shadow further away ---- */
-.mo-play {
+/* ---- A pick is played: 56 x 40, a line of the court from above. Higher is bigger, with its shadow further away ---- */
+.mo-call {
   position: relative;
   display: block;
   width: 56px;
@@ -93,127 +93,60 @@
   flex-shrink: 0;
   overflow: clip;
   border-radius: 8px;
-  background: var(--color-clay);
+  background: linear-gradient(90deg, var(--color-clay) 24px, #fff 24px 31px, var(--color-clay-deep) 31px);
 }
-.mo-play > svg {
-  display: block;
-  fill: none;
-  stroke: #fff;
-}
-/* An arc drawn flat, until the ball bends it. */
-.mo-net {
-  transform: translate(28px, 20px) scaleX(0.04);
-  vector-effect: non-scaling-stroke;
+/* --in: where it lands. */
+.mo-in { --in: 21px; }
+.mo-out { --in: 38px; }
+.mo-mark {
+  position: absolute;
+  top: 15px;
+  left: var(--in);
+  width: 14px;
+  height: 9px;
+  border-radius: 50%;
+  rotate: -28deg;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 1.2px #fff;
+  animation: mo-mark 2s backwards;
 }
 .mo-way {
   position: absolute;
   top: 0;
   left: 0;
   display: block;
-  width: 11px;
+  width: 13px;
+  animation: mo-way 2s both;
 }
 .mo-under {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   background: rgb(0 0 0 / 0.22);
+  animation: mo-under 2s both;
 }
-/* At rest, where it ends. */
-.mo-won .mo-way { transform: translate(38px, 10.5px); }
-.mo-lost .mo-way { transform: translate(5px, 17.5px); }
-
-/* Won: over the net, in, and two small bounces. */
-.mo-won .mo-way { animation: mo-won 2s both; }
-.mo-won .mo-ball { animation: mo-won-high 2s both; }
-.mo-won .mo-under { animation: mo-won-under 2s both; }
-.mo-won .mo-ball > svg { animation: mo-turn 1.9s cubic-bezier(0.3, 0.6, 0.6, 1) both; --turn: 540deg; }
-@keyframes mo-won {
-  0% { transform: translate(-13px, 28px); animation-timing-function: linear; }
-  36% { transform: translate(31px, 13px); animation-timing-function: linear; }
-  60% { transform: translate(36px, 11.2px); animation-timing-function: linear; }
-  76% { transform: translate(37.5px, 10.7px); animation-timing-function: ease-out; }
-  90%, 100% { transform: translate(38px, 10.5px); }
+.mo-way > .mo-ball { animation: mo-high 2s both; }
+.mo-way svg { animation: mo-turn 2s linear both; }
+/* It comes from the left, lands, and goes out at the top. */
+@keyframes mo-way {
+  0% { transform: translate(-22px, 30px); animation-timing-function: linear; }
+  34%, 36% { transform: translate(var(--in), 13px); animation-timing-function: linear; }
+  66%, 100% { transform: translate(calc(var(--in) + 22px), -26px); }
 }
-@keyframes mo-won-high {
-  0% { transform: scale(1.25); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
-  18% { transform: scale(1.5); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
-  35% { transform: none; }
-  37% { transform: scale(0.86); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
-  48% { transform: scale(1.24); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
-  60% { transform: none; }
-  61.5% { transform: scale(0.95); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
-  68% { transform: scale(1.08); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
-  76%, 100% { transform: none; }
+@keyframes mo-high {
+  0% { transform: scale(1.7); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+  33% { transform: none; }
+  35% { transform: scale(0.86); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  60%, 100% { transform: scale(1.5); }
 }
-@keyframes mo-won-under {
-  0% { transform: translate(3px, 4px); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
-  18% { transform: translate(5px, 7px); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
-  36% { transform: scale(0.84); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
-  48% { transform: translate(2.5px, 3.5px); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
-  60% { transform: none; animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
-  68% { transform: translate(1px, 1.5px); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
-  76%, 100% { transform: none; }
+@keyframes mo-under {
+  0% { transform: translate(8px, 11px); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+  35% { transform: scale(0.84); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  60%, 100% { transform: translate(8px, 11px); }
 }
-
-/* Lost: the net gives, sends it back, and the ball rolls until it stops. */
-.mo-lost .mo-way { animation: mo-lost 2s both; }
-.mo-lost .mo-ball { animation: mo-lost-squash 2s both; }
-.mo-lost .mo-ball > svg { animation: mo-lost-turn 2s both; }
-.mo-lost .mo-net { animation: mo-net 2s both; }
-@keyframes mo-lost {
-  0% { transform: translate(-13px, 10px); animation-timing-function: linear; }
-  17% { transform: translate(16.5px, 14.2px); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
-  25% { transform: translate(23px, 14.8px); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7); }
-  30.5% { transform: translate(16.5px, 15.2px); animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1); }
-  90%, 100% { transform: translate(5px, 17.5px); }
-}
-@keyframes mo-lost-squash {
-  0% { transform: scale(1.25); animation-timing-function: linear; }
-  17% { transform: scale(1.1); }
-  24% { transform: scale(0.84, 1.14); }
-  31% { transform: scale(1.06, 0.98); }
-  38%, 100% { transform: none; }
-}
-@keyframes mo-lost-turn {
-  0% { transform: rotate(0); animation-timing-function: linear; }
-  17% { transform: rotate(200deg); animation-timing-function: ease-out; }
-  25% { transform: rotate(215deg); animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1); }
-  90%, 100% { transform: rotate(60deg); }
-}
-/* The net swings back past its place, less and less. */
-@keyframes mo-net {
-  0%, 17% { transform: translate(28px, 20px) scaleX(0.04); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
-  25% { transform: translate(28px, 20px) scaleX(0.95); animation-timing-function: ease-in-out; }
-  33% { transform: translate(28px, 20px) scaleX(-0.45); animation-timing-function: ease-in-out; }
-  41% { transform: translate(28px, 20px) scaleX(0.25); animation-timing-function: ease-in-out; }
-  49% { transform: translate(28px, 20px) scaleX(-0.1); animation-timing-function: ease-in-out; }
-  57%, 100% { transform: translate(28px, 20px) scaleX(0.04); }
-}
-
-/* ---- "X won": balls thrown up in the air ---- */
-.mo-burst {
-  position: absolute;
-  z-index: -1;
-  display: block;
-  pointer-events: none;
-}
-.mo-burst > span {
-  position: absolute;
-  display: block;
-  width: var(--size);
-  animation: mo-burst-x var(--time) var(--wait) linear both;
-}
-.mo-burst .mo-ball { animation: mo-burst-y var(--time) var(--wait) both; }
-.mo-burst svg { animation: mo-turn var(--time) var(--wait) linear both; }
-@keyframes mo-burst-x {
-  to { transform: translateX(var(--x)); }
-}
-@keyframes mo-burst-y {
-  0% { transform: scale(0.4); opacity: 0; animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
-  6% { opacity: 1; }
-  44% { transform: translateY(calc(var(--up) * -1)); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
-  82% { opacity: 1; }
-  100% { transform: translateY(calc(var(--up) * 0.62)); opacity: 0; }
+@keyframes mo-mark {
+  0%, 35% { opacity: 0; }
+  36%, 100% { opacity: 1; }
 }
 
 /* ---- The last hour before a lock: a line of the court as long as the hour, the ball bounces along it, as before a serve ---- */
@@ -379,5 +312,5 @@
   :is([class^="mo-"], [class*=" mo-"]) * {
     animation: none !important;
   }
-  .mo-burst { display: none; }
+  .mo-way { display: none; }
 }

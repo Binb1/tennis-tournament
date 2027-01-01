@@ -15,8 +15,8 @@ const FROM_END: MsgKey[] = ["points.end0", "points.end1", "points.end2", "points
 /** Typical draw per category: 28/32 for 250 and 500, 96/128 for Masters and Slams. */
 const ROUNDS: Record<Category, number> = { atp250: 5, atp500: 5, masters1000: 7, grand_slam: 7 }
 const TOP = roundWeight(0) * CATEGORIES[CATEGORIES.length - 1].mult
-/** The cup of each category: its metal, its shape and its width. */
-const CUP: Record<Category, [Metal, Shape, string]> = { atp250: ["bronze", "bowl", "w-8"], atp500: ["silver", "goblet", "w-9"], masters1000: ["gold", "cup", "w-10"], grand_slam: ["gold", "grand", "w-13"] }
+/** The trophy of each category: its metal, its kind and its height. */
+const CUP: Record<Category, [Metal, Shape, string]> = { atp250: ["bronze", "plate", "h-10"], atp500: ["silver", "vase", "h-13"], masters1000: ["gold", "bowl", "h-13"], grand_slam: ["gold", "urn", "h-22"] }
 
 /** Scoring in pictures: few words, the numbers from lib/scoring.ts. Public like the rules. */
 export default function Points() {
@@ -77,7 +77,7 @@ export default function Points() {
           <Box className="grid flex-1 grid-cols-4 content-center gap-2 px-3 py-6">
             {CATEGORIES.map((x) => (
               <div key={x.id} className="flex flex-col items-center text-center">
-                <div className="flex h-14 items-end">
+                <div className="flex h-22 items-end">
                   <Cup category={x.id} />
                 </div>
                 <span className="type-title mt-3 tabular-nums">×{x.mult}</span>
@@ -147,14 +147,14 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 }
 
 function Cup({ category }: { category: Category }) {
-  const [metal, shape, width] = CUP[category]
-  return <Trophy metal={metal} shape={shape} className={width} />
+  const [metal, shape, height] = CUP[category]
+  return <Trophy metal={metal} shape={shape} className={height} />
 }
 
 function Bonus({ art, title, text }: { art: ReactNode; title: string; text: string }) {
   return (
     <Box className="flex flex-col items-center px-3 py-5 text-center lg:px-5">
-      <div className="flex h-14 items-end">{art}</div>
+      <div className="flex h-22 items-end">{art}</div>
       <p className="type-head mt-4 text-[1.0625rem]/tight!">{title}</p>
       <p className="type-text mt-1.5 text-chalk/85">{text}</p>
     </Box>
