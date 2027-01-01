@@ -6,14 +6,14 @@ struct PixelResult: View {
     enum Kind: String { case won, lost }
 
     let kind: Kind
-    /// The pick this result is for: it plays once for each.
-    let id: String
+    /// The pick this result is for: it plays once for each. Without one it plays as it appears, without a haptic (`TryIt`).
+    let id: String?
     @State private var started: Date?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
     private var scene: Moment { kind == .won ? .win : .net }
-    private var seenKey: String { "pixel.\(kind.rawValue).\(id)" }
+    private var seenKey: String? { id.map { "pixel.\(kind.rawValue).\($0)" } }
 
     var body: some View {
         // Paused (no timer at all) while nothing moves.
@@ -23,17 +23,17 @@ struct PixelResult: View {
         }
         .frame(width: CGFloat(scene.width * Moment.unit), height: CGFloat(scene.height * Moment.unit))
         .accessibilityHidden(true) // the text beside it says the same
-        .sensoryFeedback(kind == .won ? .success : .warning, trigger: started)
+        .sensoryFeedback(trigger: started) { _, new in id == nil || new == nil ? nil : kind == .won ? .success : .warning }
         .task(id: scenePhase) {
-            guard scenePhase == .active, !reduceMotion, !UserDefaults.standard.bool(forKey: seenKey) else { return }
+            guard scenePhase == .active, !reduceMotion, seenKey.map({ !UserDefaults.standard.bool(forKey: $0) }) ?? true else { return }
             // Once the page has come: played on the way, it makes the movement of the page stutter.
-            try? await Task.sleep(for: .seconds(0.7))
+            try? await Task.sleep(for: .seconds(id == nil ? 0.1 : 0.7))
             if Task.isCancelled { return }
             started = .now
             // Played when it has run to its end: leaving the screen before shows it again.
             try? await Task.sleep(for: .seconds(scene.duration))
             if Task.isCancelled { return }
-            UserDefaults.standard.set(true, forKey: seenKey)
+            if let seenKey { UserDefaults.standard.set(true, forKey: seenKey) }
             started = nil
         }
     }

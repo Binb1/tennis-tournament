@@ -30,6 +30,10 @@ enum Analytics {
         case onboardingFinished(reminders: String)
         /// Only in the app: a stop of my season, from the "globe", the "arrows", the "year" or what is "next".
         case seasonStopChosen(via: String)
+        /// Only in the app: the tournament to try in How to play (`TryIt`). Started is the first player chosen.
+        case tryStarted
+        case tryRoundPlayed(round: String, won: Bool)
+        case tryFinished(champion: Bool, points: Int)
 
         var name: String {
             switch self {
@@ -50,12 +54,15 @@ enum Analytics {
             case .onboardingSkipped: "onboarding_skipped"
             case .onboardingFinished: "onboarding_finished"
             case .seasonStopChosen: "season_stop_chosen"
+            case .tryStarted: "try_started"
+            case .tryRoundPlayed: "try_round_played"
+            case .tryFinished: "try_finished"
             }
         }
 
         var properties: [String: Any] {
             switch self {
-            case .signedUp, .leagueCreated, .globeOpened, .reminderPromptShown, .onboardingStarted: [:]
+            case .signedUp, .leagueCreated, .globeOpened, .reminderPromptShown, .onboardingStarted, .tryStarted: [:]
             case .leagueJoined(let via), .sponsorContactClicked(let via), .seasonStopChosen(let via): ["via": via]
             case .appIconChanged(let court): ["court": court.rawValue]
             case .reminderPromptAnswered(let answer): ["answer": answer]
@@ -63,6 +70,8 @@ enum Analytics {
             case .reminderOpened(let id): ["tournament_id": id.uuidString.lowercased()]
             case .onboardingPageSeen(let page), .onboardingSkipped(let page): ["page": page]
             case .onboardingFinished(let reminders): ["reminders": reminders]
+            case .tryRoundPlayed(let round, let won): ["round_name": round, "won": won]
+            case .tryFinished(let champion, let points): ["result": champion ? "champion" : "out", "points": points]
             case .tournamentJoined(let t): ["tournament_id": t.id.uuidString.lowercased(), "tournament_name": t.name, "category": t.category.rawValue]
             case .pickMade(let t, let round, let isChange): ["tournament_id": t.id.uuidString.lowercased(), "round_name": round.name, "is_change": isChange]
             }

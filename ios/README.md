@@ -50,6 +50,7 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`. To see the 
 - `TennisDraft/Backend/Tour.swift`: the tour of a player, stop by stop (`Places` has where each tournament is and the colour of its part of the season). The Season and Profile tabs read mine from the `SeasonStore`;
   `Profile/PlayerView` reads another player's, and shares `Profile/PersonParts` with my profile. Only locked picks are read.
 - `TennisDraft/Auth/IntroView.swift`: the first launch, once per phone: the rules in three pages, then the pick reminder.
+- `TennisDraft/Season/RulesView.swift`: How to play. `TryIt` is the tournament to try, with made-up players: nothing is sent or saved.
 - `TennisDraft/Backend/Reminders.swift`: the pick reminder (push). The server side is `supabase/migrations/0025_reminders.sql` and `supabase/functions/send-reminders`.
 - `TennisDraft/Localizable.xcstrings`: French (source), English, Spanish. Keys are the website's:
   `login.email` is `Text(.loginEmail)`. Copy strings from the website with
