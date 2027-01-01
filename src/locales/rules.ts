@@ -3,11 +3,7 @@ import { ns } from "@/locales/ns"
 /** Game rules (pages/Rules): the reference text. */
 export default ns(
   {
-    eyebrow: "Comment ça marche",
-    title: "Règles du jeu",
     tagline: "Un joueur par tour. Il perd, tu sors.",
-    intro:
-      "À chaque tour d'un tournoi, choisis un joueur qui doit gagner son match. Tant que tes choix gagnent, tu restes en vie. Ceux encore en vie après la finale remportent le tournoi.",
     pickTitle: "Choisir",
     pick1: "Un joueur par tour, encore dans le tableau.",
     pick2: "Jamais deux fois le même joueur dans un tournoi.",
@@ -38,8 +34,7 @@ export default ns(
     reprieve2: "Il ne rapporte aucun point au classement de la saison.",
     seasonTitle: "Classement de la saison",
     season1:
-      "Chaque tour gagné rapporte des points, de plus en plus jusqu'à la finale, multipliés selon le tournoi (250, 500, Masters 1000, Grand Chelem). Bonus si tu gagnes le tournoi et pour le bon pronostic du vainqueur. {link}",
-    season1Link: "Le barème en images",
+      "Chaque tour gagné rapporte des points, de plus en plus jusqu'à la finale, multipliés selon le tournoi (250, 500, Masters 1000, Grand Chelem). Bonus si tu gagnes le tournoi et pour le bon pronostic du vainqueur.",
     season2: "Tous les tournois comptent, même ceux qui se jouent la même semaine.",
     season3: "À égalité de points : le plus de tournois joués, puis gagnés, puis le plus de tours gagnés.",
     season4: "Une saison = les tournois qui commencent dans l'année.",
@@ -47,11 +42,7 @@ export default ns(
     loginToPlay: "Se connecter pour jouer",
   },
   {
-    eyebrow: "How it works",
-    title: "Game rules",
     tagline: "One player per round. He loses, you're out.",
-    intro:
-      "In every round of a tournament, pick one player who has to win his match. As long as your picks keep winning, you're still alive. Whoever is still alive after the final wins the tournament.",
     pickTitle: "Picking",
     pick1: "One player per round, still in the draw.",
     pick2: "Never the same player twice in a tournament.",
@@ -82,8 +73,7 @@ export default ns(
     reprieve2: "It earns no points in the season ranking.",
     seasonTitle: "Season ranking",
     season1:
-      "Every round won earns points, more and more up to the final, multiplied by the tournament (250, 500, Masters 1000, Grand Slam). Bonuses for winning the tournament and for the right champion prediction. {link}",
-    season1Link: "Scoring in pictures",
+      "Every round won earns points, more and more up to the final, multiplied by the tournament (250, 500, Masters 1000, Grand Slam). Bonuses for winning the tournament and for the right champion prediction.",
     season2: "Every tournament counts, even ones played the same week.",
     season3: "Tied on points: most tournaments played, then won, then most rounds won.",
     season4: "A season = the tournaments that start in the calendar year.",
@@ -91,11 +81,7 @@ export default ns(
     loginToPlay: "Log in to play",
   },
   {
-    eyebrow: "Cómo funciona",
-    title: "Reglas del juego",
     tagline: "Un jugador por ronda. Si pierde, quedas fuera.",
-    intro:
-      "En cada ronda de un torneo, elige un jugador que tenga que ganar su partido. Mientras tus elecciones ganen, sigues vivo. Quienes sigan vivos tras la final ganan el torneo.",
     pickTitle: "Elegir",
     pick1: "Un jugador por ronda, que siga en el cuadro.",
     pick2: "Nunca el mismo jugador dos veces en un torneo.",
@@ -126,8 +112,7 @@ export default ns(
     reprieve2: "No suma ningún punto en la clasificación de la temporada.",
     seasonTitle: "Clasificación de la temporada",
     season1:
-      "Cada ronda ganada suma puntos, cada vez más hasta la final, multiplicados según el torneo (250, 500, Masters 1000, Grand Slam). Bonus si ganas el torneo y por acertar el pronóstico del campeón. {link}",
-    season1Link: "La puntuación en imágenes",
+      "Cada ronda ganada suma puntos, cada vez más hasta la final, multiplicados según el torneo (250, 500, Masters 1000, Grand Slam). Bonus si ganas el torneo y por acertar el pronóstico del campeón.",
     season2: "Todos los torneos cuentan, incluso los que se juegan la misma semana.",
     season3: "En caso de empate a puntos: más torneos jugados, luego ganados, luego más rondas ganadas.",
     season4: "Una temporada = los torneos que empiezan en el año.",
@@ -135,11 +120,7 @@ export default ns(
     loginToPlay: "Inicia sesión para jugar",
   },
   {
-    eyebrow: "Come funziona",
-    title: "Regole del gioco",
     tagline: "Un giocatore per turno. Se perde, sei fuori.",
-    intro:
-      "A ogni turno di un torneo, scegli un giocatore che deve vincere la sua partita. Finché le tue scelte vincono, resti in gioco. Chi è ancora in gioco dopo la finale vince il torneo.",
     pickTitle: "Scegliere",
     pick1: "Un giocatore per turno, ancora nel tabellone.",
     pick2: "Mai due volte lo stesso giocatore in un torneo.",
@@ -170,8 +151,7 @@ export default ns(
     reprieve2: "Non porta nessun punto nella classifica della stagione.",
     seasonTitle: "Classifica della stagione",
     season1:
-      "Ogni turno vinto porta punti, sempre di più fino alla finale, moltiplicati in base al torneo (250, 500, Masters 1000, Grande Slam). Bonus se vinci il torneo e se indovini il vincitore. {link}",
-    season1Link: "I punti spiegati con le immagini",
+      "Ogni turno vinto porta punti, sempre di più fino alla finale, moltiplicati in base al torneo (250, 500, Masters 1000, Grande Slam). Bonus se vinci il torneo e se indovini il vincitore.",
     season2: "Tutti i tornei contano, anche quelli giocati nella stessa settimana.",
     season3: "A parità di punti: più tornei giocati, poi vinti, poi più turni vinti.",
     season4: "Una stagione = i tornei che iniziano nell'anno.",
@@ -179,10 +159,7 @@ export default ns(
     loginToPlay: "Accedi per giocare",
   },
   {
-    eyebrow: "玩法",
-    title: "游戏规则",
     tagline: "每轮选一名球员。他输球，你出局。",
-    intro: "在赛事的每一轮，选择一名你认为会赢球的球员。只要你选的球员一直赢，你就继续存活。决赛结束后仍然存活的玩家赢得赛事。",
     pickTitle: "选人",
     pick1: "每轮选一名仍在签表中的球员。",
     pick2: "同一项赛事中，同一名球员不能选两次。",
@@ -209,8 +186,7 @@ export default ns(
     reprieve1: "“豁免”轮是指你没有选人但不会因此出局的一轮：你在赛事进行中加入，或管理员取消了你漏选的处罚。",
     reprieve2: "豁免轮不计入赛季积分。",
     seasonTitle: "赛季排名",
-    season1: "每赢一轮都能得分，越接近决赛分值越高，并按赛事级别加倍（250、500、1000 大师赛、大满贯）。赢得赛事和猜中冠军另有奖励。{link}",
-    season1Link: "图解积分规则",
+    season1: "每赢一轮都能得分，越接近决赛分值越高，并按赛事级别加倍（250、500、1000 大师赛、大满贯）。赢得赛事和猜中冠军另有奖励。",
     season2: "所有赛事都计入，包括同一周进行的赛事。",
     season3: "积分相同时：依次比较参加赛事数、赢得赛事数、赢下轮次数。",
     season4: "一个赛季 = 当年开赛的所有赛事。",
