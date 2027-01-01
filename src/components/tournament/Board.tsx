@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react"
 import { ArrowLeft } from "lucide-react"
+import { Link } from "react-router-dom"
 
 import { Box, ME_ROW, ResultTag, SearchInput, TintButton } from "@/components/court/AppShell"
 import { LeagueScope, useLeagueScope } from "@/components/court/LeagueScope"
 import { PlayerName } from "@/components/court/PlayerLabel"
+import { playerPath } from "@/components/court/Ranking"
 import { SocialIcons } from "@/components/court/Socials"
 import { CHIP_LABEL, derive, ordinal, roundAt, shortName, type ChipState, type Data, type Derived, type EntryRow } from "@/components/tournament/data"
 import { Bar, FlagDisc, HalfCourt, Message, Steps } from "@/components/tournament/Parts"
@@ -150,6 +152,7 @@ function Leaderboard({ data, d, uid, scope }: { data: Data; d: Derived; uid?: st
               {shown.map((r) => {
                 const on = open === r.e.id
                 const mine = r === shown.find((x) => x.e.id === me?.e.id)
+                const profile = mine ? undefined : playerPath(r.e.user_id, uid, r.e.profiles?.deleted_at)
                 return (
                   <li key={r.e.id} id={mine ? ME_ROW : undefined} className={cn("scroll-mt-24", mine && "row-mine")}>
                     {/* div role=button: the row holds social links, and <a> can't nest in <button>. */}
@@ -185,6 +188,11 @@ function Leaderboard({ data, d, uid, scope }: { data: Data; d: Derived; uid?: st
                         </p>
                       )}
                     </div>
+                    {on && profile && (
+                      <Link to={profile} className="text-action mx-4 mb-1 lg:mx-6">
+                        {t("player.see", { name: r.name })}
+                      </Link>
+                    )}
                   </li>
                 )
               })}

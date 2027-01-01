@@ -632,6 +632,15 @@
   --court-indoor: #33528f;
 }
 
+/* The globe of my season. The light round the ball and on it. */
+.globe-shade {
+  position: absolute; top: 0; left: 0; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.1), transparent 45%),
+    radial-gradient(circle closest-side, rgb(150 175 255 / 0) 70%, rgb(180 200 255 / 0.2) 88%, rgb(215 225 255 / 0.5) 100%);
+  box-shadow: 0 0 calc(var(--r, 300px) * 0.04) calc(var(--r, 300px) * 0.015) rgb(175 195 255 / 0.5), 0 0 calc(var(--r, 300px) * 0.14) calc(var(--r, 300px) * 0.05) rgb(110 145 255 / 0.3);
+}
+
 /* A low phone: the big stadium gets smaller, and the main action stays on the first screen. */
 @custom-variant short (@media (max-height: 700px) and (max-width: 1023px));
 

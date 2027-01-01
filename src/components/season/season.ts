@@ -142,6 +142,17 @@ export const spoken = (t: SeasonTournament) =>
 /** The mood of its stadium: at night, with everyone, while it is played; else by day. */
 export const crowdOf = (t: SeasonTournament): Crowd => (isOn(t) ? "full" : "day")
 
+/**
+ * The seasons of a calendar, and the one to show: the one still being played (its earliest tournament not finished yet), so the
+ * new season shows up once the last one is over. Nothing to come: the last one.
+ */
+export function yearsOf(all: SeasonTournament[]) {
+  const yearOf = (list: SeasonTournament[]) => list.flatMap((t) => t.start?.getFullYear() ?? [])
+  const years = [...new Set(yearOf(all))].sort((a, b) => a - b)
+  const upcoming = yearOf(all.filter((t) => !isOver(t)))
+  return { years, current: upcoming.length ? Math.min(...upcoming) : (years.at(-1) ?? new Date().getFullYear()) }
+}
+
 /* ---------- months ---------- */
 
 export type Month = {

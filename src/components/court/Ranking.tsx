@@ -1,4 +1,6 @@
+import { ChevronRight } from "lucide-react"
 import type { CSSProperties, ReactNode } from "react"
+import { Link } from "react-router-dom"
 
 import { ME_ROW } from "@/components/court/AppShell"
 import { t } from "@/lib/i18n"
@@ -34,7 +36,7 @@ export function MyFigures({ me, players, pointsNote }: { me: Ranked; players: nu
 
 /**
  * A row of a ranking: the place, the name with a quiet line under it, the points; `children` at its end. Before the season
- * there is no place and no points yet. `climb`: the row slides up from that many places below.
+ * there is no place and no points yet. `to`: the page of the player, for the whole row. `climb`: the row slides up from that many places below.
  */
 export function RankRow({
   rank,
@@ -43,6 +45,7 @@ export function RankRow({
   detail,
   points,
   mine,
+  to,
   climb = 0,
   children,
 }: {
@@ -52,13 +55,14 @@ export function RankRow({
   detail?: string
   points?: number
   mine: boolean
+  to?: string
   climb?: number
   children?: ReactNode
 }) {
   return (
     <li
       id={mine ? ME_ROW : undefined}
-      className={cn("flex min-h-[4.25rem] scroll-mt-24 items-center gap-4 px-4 py-3 lg:px-6", mine && "row-mine", climb > 0 && "mo-climb relative z-10")}
+      className={cn("relative flex min-h-[4.25rem] scroll-mt-24 items-center gap-4 px-4 py-3 lg:px-6", mine ? "row-mine" : to && "hover:bg-white/5", climb > 0 && "mo-climb z-10")}
       style={climb > 0 ? ({ "--from": `${Math.min(climb, 6) * 68}px` } as CSSProperties) : undefined}
     >
       {rank !== undefined && (
@@ -78,7 +82,13 @@ export function RankRow({
           <span className="text-[1.0625rem] font-semibold text-white">{points}</span> {t("season.pts")}
         </span>
       )}
-      {children}
+      {to && <ChevronRight className="-mr-1 size-5 shrink-0 text-chalk/85" aria-hidden="true" />}
+      {to && <Link to={to} className="cover" aria-label={t("player.see", { name })} />}
+      {/* Over the link. */}
+      {children && <span className="relative flex">{children}</span>}
     </li>
   )
 }
+
+/** The page of someone: mine is my profile, and a deleted account has none. */
+export const playerPath = (id: string | null | undefined, uid?: string, deleted?: string | null) => (!id || deleted ? undefined : id === uid ? "/profil" : `/joueurs/${id}`)

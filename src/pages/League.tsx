@@ -4,7 +4,7 @@ import { ArrowLeft, Copy, Pencil, Share2, X } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
 
 import { AppShell, Box, CenteredTitle, ChalkButton, Empty, ErrorBox, Field, Loading, TintButton } from "@/components/court/AppShell"
-import { MyFigures, RankRow } from "@/components/court/Ranking"
+import { MyFigures, playerPath, RankRow } from "@/components/court/Ranking"
 import { Block } from "@/components/season/Parts"
 import { useAuth } from "@/lib/auth"
 import { dbError, locale, t } from "@/lib/i18n"
@@ -90,7 +90,7 @@ export default function LeaguePage() {
           <Block
             title={t("leagues.standingsTitle", { year: season })}
             aside={
-              <Link to={`/saison?ligue=${league.id}`} className="text-action -my-2.5">
+              <Link to={`/saison/classement?ligue=${league.id}`} className="text-action -my-2.5">
                 {t("leagues.seeSeason")}
               </Link>
             }
@@ -107,6 +107,7 @@ export default function LeaguePage() {
                     detail={m.user_id === league.owner_id ? t("leagues.owner") : undefined}
                     points={preSeason ? undefined : (rankOf.get(m.user_id)?.points ?? 0)}
                     mine={mine}
+                    to={playerPath(m.user_id, uid, m.profiles?.deleted_at)}
                   >
                     {owner && !mine && (
                       <RemoveButton
