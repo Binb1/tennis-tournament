@@ -14,6 +14,11 @@ struct ArenaPlace: Equatable {
     /// What the turned arena takes, on each side of its centre.
     var reach: CGSize { Self.reach(arena, points, degrees) }
 
+    /// The same on a larger card.
+    func grown(_ by: Double) -> ArenaPlace {
+        ArenaPlace(arena: arena, points: points * by, degrees: degrees, x: x * by, y: y * by, fromMiddle: fromMiddle)
+    }
+
     static func reach(_ arena: Arena, _ points: Double, _ degrees: Double) -> CGSize {
         if let photo = arena.photo { return CGSize(width: points / 2, height: photo.height * points / 2) }
         let turn = degrees * .pi / 180, half = arena.half
@@ -106,9 +111,8 @@ struct ArenaView: View {
     var from: ArenaPlace?
     /// It is being played: everyone is there, in the light, and now and then a wave goes round.
     var full = false
-    /// Nobody stands up.
-    var still = false
     @Environment(\.cardScheme) private var scheme
+    @Environment(\.displayScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -116,22 +120,21 @@ struct ArenaView: View {
             let part = part, centre = centre(place, card.size.width), start = from.map { self.centre($0, card.size.width) } ?? centre
             let court = UnitPoint(x: -part.minX / part.width, y: -part.minY / part.height)
             ZStack {
+                ArenaLayer(picture: picture(.stadium, part))
                 if let photo = place.arena.photo {
-                    // By day until it is played, then by night.
-                    ArenaLayer(picture: picture(full ? .crowd : .stadium, part))
-                    if full, !still, !reduceMotion {
-                        let court = UnitPoint(x: 0.5 + (photo.court.x - 0.5) * place.points / part.width, y: 0.5 + (photo.court.y - photo.height / 2) * place.points / part.height)
-                        Wave(picture: picture(.standing, part), centre: court)
+                    // The crowd is already in it.
+                    if full, !reduceMotion {
+                        let floor = UnitPoint(x: court.x + (photo.court.x - 0.5) * place.points / part.width, y: court.y + (photo.court.y - photo.height / 2) * place.points / part.height)
+                        Wave(picture: picture(.standing, part), centre: floor)
                     }
                 } else {
-                    ArenaLayer(picture: picture(.stadium, part))
                     Crowd(picture: { picture($0, part) }, full: full)
                 }
             }
             .frame(width: part.width, height: part.height)
             .scaleEffect((from?.points ?? place.points) / place.points, anchor: court)
             .rotationEffect(.degrees((from?.degrees ?? place.degrees) - place.degrees), anchor: court)
-            .position(x: start.x + part.midX, y: start.y + part.midY)
+            .position(x: whole(start.x + part.minX) + part.width / 2, y: whole(start.y + part.minY) + part.height / 2)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -142,36 +145,37 @@ struct ArenaView: View {
     }
 
     private func picture(_ layer: ArenaPicture.Layer, _ part: CGRect) -> ArenaPicture {
-        ArenaPicture(arena: place.arena, night: scheme == .dark && place.arena.photo == nil, layer: layer, points: place.points, degrees: place.degrees, part: part)
+        ArenaPicture(arena: place.arena, night: scheme == .dark && place.arena.photo == nil, layer: layer, points: place.points, degrees: place.degrees, part: part, scale: scale)
     }
+
+    /// Pictures start on a whole pixel and are never resized, to stay sharp.
+    private func whole(_ length: Double) -> Double { (length * scale).rounded() / scale }
 
     /// What there is to draw.
     private var part: CGRect {
-        let reach = place.reach
-        if place.arena.photo != nil {
-            let edge = 10 + 0.05 * place.points
-            return CGRect(x: -reach.width, y: -reach.height, width: 2 * reach.width, height: 2 * reach.height).insetBy(dx: -edge, dy: -edge)
+        var reach = place.reach, edge = 10 + 0.05 * place.points
+        if place.arena.photo == nil {
+            let half = (place.arena.half.width + place.arena.half.height) * place.points
+            reach = CGSize(width: min(half, reach.width * 1.12), height: min(half, reach.height * 1.12))
+            edge = 10 + 24 * place.points
         }
-        let half = (place.arena.half.width + place.arena.half.height) * place.points, edge = 10 + 24 * place.points
-        var box = CGRect(x: -min(half, reach.width * 1.12) - edge, y: -min(half, reach.height * 1.12) - edge, width: 0, height: 0)
-        box.size = CGSize(width: -2 * box.minX, height: -2 * box.minY)
-        return box.integral
+        let size = CGSize(width: whole(reach.width + edge), height: whole(reach.height + edge))
+        return CGRect(x: -size.width, y: -size.height, width: 2 * size.width, height: 2 * size.height)
     }
 }
 
-/// A picture, or nothing for the moment it takes to draw it. The next one fades in over it, once it is ready.
+/// A picture, or nothing for the moment it takes to draw it.
 private struct ArenaLayer: View {
     let picture: ArenaPicture
     @State private var drawn: UIImage?
 
     var body: some View {
         let image = ArenaPictures.ready(picture) ?? drawn
-        ZStack { if let image { Image(uiImage: image).resizable().id(ObjectIdentifier(image)).transition(.opacity) } }
+        ZStack { if let image { Image(uiImage: image).resizable().transition(.opacity) } }
             .task(id: picture) {
-                if let image = ArenaPictures.ready(picture) { return drawn = image }
+                guard ArenaPictures.ready(picture) == nil else { return }
                 let image = await ArenaPictures.image(picture)
-                // From day to night, slowly.
-                withAnimation(drawn != nil && picture.arena.photo != nil ? .easeInOut(duration: 1.6) : .arrive) { drawn = image }
+                withAnimation(.arrive) { drawn = image }
             }
     }
 }
@@ -265,13 +269,13 @@ private nonisolated struct Slice: Shape {
 /// The arena as the small picture of a row.
 struct ArenaEmblem: View {
     let tournament: Tournament
-    let mood: ArenaMood
+    var dark = false
 
     var body: some View {
         let arena = Arena(tournament), photo = arena.photo != nil
         let points = photo ? 66 : 0.098, degrees = photo ? 0.0 : 72, reach = ArenaPlace.reach(arena, points, degrees)
-        ArenaView(place: ArenaPlace(arena: arena, points: points, degrees: degrees, x: 0, y: reach.height, fromMiddle: true), full: photo && mood.full, still: true)
-            .colorMultiply(Color(white: mood.dark ? 0.62 : 1))
+        ArenaView(place: ArenaPlace(arena: arena, points: points, degrees: degrees, x: 0, y: reach.height, fromMiddle: true))
+            .colorMultiply(arena.light(dark: dark, drawn: 0.62))
             .frame(width: 62, height: 2 * reach.height)
     }
 }

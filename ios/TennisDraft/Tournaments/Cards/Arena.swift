@@ -15,6 +15,9 @@ nonisolated struct Arena: Hashable {
     /// Its real stadium in 3D, for the courts that have one.
     var photo: ArenaPhoto? { ArenaPhoto.all[court] }
 
+    /// Its lights: down when I am out of the tournament, or when it is over. A photo is darker than a drawing, it loses less.
+    func light(dark: Bool, drawn: Double) -> Color { Color(white: !dark ? 1 : photo == nil ? drawn : 0.7) }
+
     /// The same for every stadium: with more rows, it is a bigger one.
     static let scale = 0.86
     /// The size of the court, 1 when it fills its bowl: there is real ground around it.
@@ -28,14 +31,16 @@ nonisolated struct Arena: Hashable {
     }
 }
 
-/// The pictures of a real stadium: by day until the tournament starts, by night while it is played, and only its crowd, standing
-/// up, for the wave. Its measures are for a stadium 1 wide; `all` has them, and ios/scripts/stadiums.py writes it.
+/// The pictures of a real stadium: under its floodlights, and only its crowd, standing up, for the wave. Its measures are for a
+/// stadium 1 wide; `all` has them, and ios/scripts/stadiums.py writes it.
 nonisolated struct ArenaPhoto: Hashable {
     let height: Double
     /// Halfway up its walls and roofs, from the top: spires do not count.
     let middle: Double
     /// The centre of its court, from its top left corner.
     let court: CGPoint
+    /// The whole picture, air included.
+    let picture: CGRect
 }
 
 // MARK: - Which one

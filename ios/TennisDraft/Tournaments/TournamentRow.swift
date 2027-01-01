@@ -55,7 +55,7 @@ struct TournamentRow: View {
         let mood = list.mood(of: tournament)
         NavigationLink(value: OpenedTournament(tournament: tournament, mood: mood)) {
             HStack(spacing: Space.item) {
-                ArenaEmblem(tournament: tournament, mood: mood)
+                ArenaEmblem(tournament: tournament, dark: mood.dark)
                 RowLabel(title: tournament.name, subtitle: list.myLine(in: tournament, now: now) ?? tournament.dates, value: value)
             }
         }

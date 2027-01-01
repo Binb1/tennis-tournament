@@ -75,13 +75,12 @@ struct ArenaHeader: View {
 
     var body: some View {
         GeometryReader { page in
-            let width = page.size.width, grow = width / (width - 2 * Space.card)
+            let width = page.size.width, grow = max(1, width / (width - 2 * Space.card))
             var place = scene.place
             if bar > 0 { place.y += (bar - ArenaScene.bars) / grow }
-            return ArenaView(place: place, from: landed || reduceMotion ? nil : scene.card, full: scene.mood.full)
-                .frame(width: width - 2 * Space.card, height: 300)
-                .scaleEffect(grow, anchor: .topLeading)
-                .colorMultiply(Color(white: scene.mood.dark ? 0.58 : 1))
+            return ArenaView(place: place.grown(grow), from: landed || reduceMotion ? nil : scene.card?.grown(grow), full: scene.mood.full)
+                .frame(height: 300 * grow)
+                .colorMultiply(place.arena.light(dark: scene.mood.dark, drawn: 0.58))
                 .onAppear { land() }
                 // On the way back it goes to its card first: there is only one of it while the page fades.
                 .background { Leaving(leaves: leave, stays: land) }

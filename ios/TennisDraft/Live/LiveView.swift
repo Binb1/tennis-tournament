@@ -114,7 +114,7 @@ private struct LiveCard: View {
     var body: some View {
         let playing = store.detail?.matches.contains { $0.status == .live } == true
         let isOut = store.detail.map { $0.me != nil && !$0.alive } == true
-        let place = ArenaPlace.live(tournament), light = Color(white: isOut ? 0.56 : 1)
+        let place = ArenaPlace.live(tournament)
         VStack(alignment: .leading, spacing: 3) {
             if let round = store.detail?.roundInPlay {
                 HStack(spacing: 7) {
@@ -135,8 +135,8 @@ private struct LiveCard: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background {
             ZStack {
-                CardSurface(shape: .card, light: light)
-                ArenaView(place: place, full: true).colorMultiply(light)
+                CardSurface(shape: .card, light: Color(white: isOut ? 0.56 : 1))
+                ArenaView(place: place, full: true).colorMultiply(place.arena.light(dark: isOut, drawn: 0.56))
             }
         }
         .padding(.top, place.over)
