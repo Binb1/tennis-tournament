@@ -55,16 +55,18 @@ export function paint(still: Ctx, cheer: Ctx, sparks: Ctx[], plan: Plan, theme: 
     still.lineWidth = thick * px
     still.stroke(new Path2D(d))
   }
-  /** Only the blurred shadow of all but a shape, in px: what makes it is far outside (Safari has no blur filter). */
+  /** Only the blurred shadow of all but a shape, in px: what makes it is outside, at the left (Safari has no blur filter). */
+  const large = Math.max(width, height) // it is as wide as 1.5 of these, and goes 2 away: nothing of it is ever seen
   const shadowIn = (d: string, alpha: number, dx: number, dy: number, blur: number) => {
-    const away = 9000
+    const away = 2 * large * dpr
+    const half = 0.75 * large * px
     still.save()
     still.shadowColor = `rgb(0 0 0 / ${alpha})`
     still.shadowBlur = blur * dpr
     still.shadowOffsetX = dx * dpr + away
     still.shadowOffsetY = dy * dpr
     still.translate((-away / dpr) * px, 0)
-    fill(`M-9999-9999H9999V9999H-9999Z${d}`, "#000")
+    fill(`M${-half} ${-half}H${half}V${half}H${-half}Z${d}`, "#000")
     still.restore()
   }
 
