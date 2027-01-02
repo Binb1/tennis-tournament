@@ -3418,6 +3418,167 @@
         }
       }
     },
+    "notifications.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La veille d'un tournoi, à la sortie du tableau, environ 3 heures avant un verrouillage s'il te manque un joueur, et quand ton joueur a joué. Jamais la nuit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The day before a tournament, when its draw is out, about 3 hours before a lock if you still need a player, and when yours has played. Never at night."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El día antes de un torneo, cuando sale el cuadro, unas 3 horas antes de un cierre si te falta un jugador, y cuando el tuyo ha jugado. Nunca de noche."
+          }
+        }
+      }
+    },
+    "notifications.join": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tournois à rejoindre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tournaments to join"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torneos por empezar"
+          }
+        }
+      }
+    },
+    "notifications.offer": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand un tournoi va commencer, quand il te manque un joueur et quand ton joueur a joué."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a tournament is about to start, when you still need a player, and when yours has played."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando un torneo va a empezar, cuando te falta un jugador y cuando el tuyo ha jugado."
+          }
+        }
+      }
+    },
+    "notifications.offerTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On te prévient"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We keep you posted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te avisamos"
+          }
+        }
+      }
+    },
+    "notifications.picks": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes choix"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My picks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis elecciones"
+          }
+        }
+      }
+    },
+    "notifications.results": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résultats"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Results"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultados"
+          }
+        }
+      }
+    },
+    "notifications.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificaciones"
+          }
+        }
+      }
+    },
     "onboarding.lock": {
       "extractionState": "manual",
       "localizations": {
@@ -3644,29 +3805,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Para la temporada y tus ligas entre amigos"
-          }
-        }
-      }
-    },
-    "onboarding.reminderText": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Environ 3 heures avant le verrouillage, seulement s'il te manque un joueur."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About 3 hours before the lock, only if you still need a player."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unas 3 horas antes del cierre, solo si te falta un jugador."
           }
         }
       }
@@ -5797,6 +5935,374 @@
           "stringUnit": {
             "state": "translated",
             "value": "Torneos ganados"
+          }
+        }
+      }
+    },
+    "push.draw": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : choisis ton joueur pour le 1er tour."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: pick your player for round 1."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: elige a tu jugador para la 1.ª ronda."
+          }
+        }
+      }
+    },
+    "push.drawTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tableau est sorti"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draw is out"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya está el cuadro"
+          }
+        }
+      }
+    },
+    "push.joinTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore le temps de t'inscrire"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still time to join"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún puedes apuntarte"
+          }
+        }
+      }
+    },
+    "push.out": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a perdu, ton parcours s'arrête là. On se retrouve au prochain tournoi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lost, so your run ends here. See you at the next tournament."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ha perdido y tu camino termina aquí. Nos vemos en el próximo torneo."
+          }
+        }
+      }
+    },
+    "push.outOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcours terminé : %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your run is over: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu camino termina en: %@."
+          }
+        }
+      }
+    },
+    "push.outPoints": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a perdu, ton parcours s'arrête là, avec %2$@ points."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ lost, so your run ends here, with %2$@ points."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ha perdido y tu camino termina aquí, con %2$@ puntos."
+          }
+        }
+      }
+    },
+    "push.results": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes résultats"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your results"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus resultados"
+          }
+        }
+      }
+    },
+    "push.still": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours en course : %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still in: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigues en juego en: %@."
+          }
+        }
+      }
+    },
+    "push.stillAndOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours en course : %1$@. Parcours terminé : %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still in: %1$@. Your run is over: %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigues en juego en: %1$@. Tu camino termina en: %2$@."
+          }
+        }
+      }
+    },
+    "push.through": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ passe, et toi aussi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is through, and so are you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pasa de ronda, y tú también."
+          }
+        }
+      }
+    },
+    "push.throughPick": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ passe, et toi aussi. Choisis ton joueur pour le prochain tour."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is through, and so are you. Now pick for the next round."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pasa de ronda, y tú también. Elige a tu jugador para la próxima."
+          }
+        }
+      }
+    },
+    "push.today": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : premiers matchs aujourd'hui. Inscris-toi avant %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: first matches today. Join before %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: primeros partidos hoy. Cierre de inscripciones: %2$@."
+          }
+        }
+      }
+    },
+    "push.todayLate": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : premiers matchs aujourd'hui. Inscris-toi avant %2$@ pour jouer dès le 1er tour."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: first matches today. Join before %2$@ to play from round 1."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: primeros partidos hoy. Cierre de la 1.ª ronda: %2$@."
+          }
+        }
+      }
+    },
+    "push.tomorrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : premiers matchs demain. Inscris-toi avant %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: first matches tomorrow. Join before %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: primeros partidos mañana. Cierre de inscripciones: %2$@."
+          }
+        }
+      }
+    },
+    "push.tomorrowLate": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : premiers matchs demain. Inscris-toi avant %2$@ pour jouer dès le 1er tour."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: first matches tomorrow. Join before %2$@ to play from round 1."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: primeros partidos mañana. Cierre de la 1.ª ronda: %2$@."
+          }
+        }
+      }
+    },
+    "push.won": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ gagne la finale, et toi le tournoi : %2$@ points."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wins the final, and you win the tournament: %2$@ points."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ gana la final y tú, el torneo: %2$@ puntos."
           }
         }
       }

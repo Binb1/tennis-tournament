@@ -14,6 +14,8 @@ struct MainTabs: View {
     @State private var page = Page.tournaments
     @State private var leagueForm: LeagueForm?
     @State private var linkedTournament: UUID?
+    /// Goes up to come back to the list of tournaments, whatever page was open over it.
+    @State private var listOpened = 0
     @AppStorage(WebLink.pendingKey) private var pendingLink: URL?
     @Environment(Reminders.self) private var reminders
     @Environment(\.scenePhase) private var scenePhase
@@ -29,6 +31,7 @@ struct MainTabs: View {
                 CourtStack {
                     TournamentsView(userID: profile.id, linked: $linkedTournament).trackScreen("tournaments").opensPlayers()
                 }
+                .id(listOpened)
             }
             Tab(.shellNavLive, systemImage: "dot.radiowaves.left.and.right", value: .live) {
                 CourtStack { LiveView(userID: profile.id).trackScreen("live").opensPlayers() }
@@ -73,6 +76,9 @@ struct MainTabs: View {
         case .tournament(let id):
             page = .tournaments
             linkedTournament = id
+        case .tournamentList:
+            page = .tournaments
+            listOpened += 1
         }
     }
 }

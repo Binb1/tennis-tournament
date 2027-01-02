@@ -53,9 +53,11 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`. To see the 
   wears its own court, by day or by night after the system's light and dark.
 - `TennisDraft/Backend/Tour.swift`: the tour of a player, stop by stop (`Places` has where each tournament is and the colour of its part of the season). The Season and Profile tabs read mine from the `SeasonStore`;
   `Profile/PlayerView` reads another player's, and shares `Profile/PersonParts` with my profile. Only locked picks are read.
-- `TennisDraft/Auth/IntroView.swift`: the first launch, once per phone: the rules in three pages, then the pick reminder.
+- `TennisDraft/Auth/IntroView.swift`: the first launch, once per phone: the rules in three pages, the season, then the notifications.
 - `TennisDraft/Season/RulesView.swift`: How to play. `TryIt` is the tournament to try, with made-up players: nothing is sent or saved.
-- `TennisDraft/Backend/Reminders.swift`: the pick reminder (push). The server side is `supabase/migrations/0025_reminders.sql` and `supabase/functions/send-reminders`.
+- `TennisDraft/Backend/Reminders.swift`: the notifications (push): a tournament to join, a draw that is out, a player to pick, a result. The server side is
+  `supabase/migrations/0026_notifications.sql` (who gets what, and when), over `0025_reminders.sql`, and `supabase/functions/send-reminders`, whose `message.ts` says which
+  sentence of the String Catalog (`push.*`, `reminder.today`, `reminder.tomorrow`) the phone shows. A build on a database without 0026 has the pick reminder only.
 - `TennisDraft/Localizable.xcstrings`: French (source), English, Spanish. Keys are the website's:
   `login.email` is `Text(.loginEmail)`. Copy strings from the website with
   `node ios/scripts/strings.mjs login.email login.password`.

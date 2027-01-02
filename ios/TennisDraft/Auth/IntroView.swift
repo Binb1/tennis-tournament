@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The first launch on a phone: the game in three pages, the season on its globe, then the pick reminder. The others have the
+/// The first launch on a phone: the game in three pages, the season on its globe, then the notifications. The others have the
 /// stadium of a Slam, and each page its court.
 struct IntroView: View {
     private enum Page: String { case pick, once, win, season, reminders }
@@ -127,7 +127,7 @@ struct IntroView: View {
                     }
                 }
             case .reminders:
-                IntroPage(title: .reminderTitle, text: .onboardingReminderText, stage: stage) {
+                IntroPage(title: .notificationsOfferTitle, text: .notificationsOffer, stage: stage) {
                     ReminderBanner(slam: slams[place], shown: index == place)
                 }
             }
@@ -473,7 +473,7 @@ private struct DemoCard: View {
     }
 }
 
-/// The reminder as iOS shows it, without the time of a real lock. It comes down when its page does.
+/// The pick reminder as iOS shows it, without the time of a real lock. It comes down when its page does.
 private struct ReminderBanner: View {
     let slam: Theme.ID
     let shown: Bool

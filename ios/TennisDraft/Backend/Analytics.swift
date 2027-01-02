@@ -17,11 +17,12 @@ enum Analytics {
         case globeOpened
         /// Only in the app: the Slam whose icon the player chose.
         case appIconChanged(court: Theme.ID)
-        /// Only in the app: the pick reminder. The answer is "allowed", "denied" or "not_now".
+        /// Only in the app: the notifications. The answer is "allowed", "denied" or "not_now"; the switch "join", "picks" or "results"; and what was
+        /// opened "join", "draw", "pick" or "result", without a tournament when it was about several.
         case reminderPromptShown
         case reminderPromptAnswered(String)
-        case reminderToggled(on: Bool)
-        case reminderOpened(tournament: UUID)
+        case reminderToggled(kind: String, on: Bool)
+        case reminderOpened(kind: String, tournament: UUID?)
         /// Only in the app: the first launch (`IntroView`). Its pages are "pick", "once", "win", "season" and "reminders"; it ends with the
         /// answer to the reminder, or "already_answered" when iOS had it before.
         case onboardingStarted
@@ -66,8 +67,8 @@ enum Analytics {
             case .leagueJoined(let via), .sponsorContactClicked(let via), .seasonStopChosen(let via): ["via": via]
             case .appIconChanged(let court): ["court": court.rawValue]
             case .reminderPromptAnswered(let answer): ["answer": answer]
-            case .reminderToggled(let on): ["on": on]
-            case .reminderOpened(let id): ["tournament_id": id.uuidString.lowercased()]
+            case .reminderToggled(let kind, let on): ["kind": kind, "on": on]
+            case .reminderOpened(let kind, let id): ["kind": kind].merging(id.map { ["tournament_id": $0.uuidString.lowercased()] } ?? [:]) { $1 }
             case .onboardingPageSeen(let page), .onboardingSkipped(let page): ["page": page]
             case .onboardingFinished(let reminders): ["reminders": reminders]
             case .tryRoundPlayed(let round, let won): ["round_name": round, "won": won]

@@ -11,14 +11,15 @@ struct WebLinkTests {
     }
 
     @Test func otherAddressesDoNot() throws {
-        for address in ["https://tennisdraft.com", "https://tennisdraft.com/tournois/x", "https://tennisdraft.com/ligues/x", "https://example.com/rejoindre/ABC234"] {
+        for address in ["https://tennisdraft.com", "https://tennisdraft.com/tournois/x", "https://example.com/tournois", "https://tennisdraft.com/ligues/x", "https://example.com/rejoindre/ABC234"] {
             #expect(WebLink(try #require(URL(string: address))) == nil)
         }
     }
 
-    /// A tapped reminder opens its tournament through such a link.
+    /// A tapped notification opens its tournament through such a link, or their list.
     @Test func tournamentLink() {
         let id = UUID()
         #expect(WebLink(WebLink.url(tournament: id)) == .tournament(id))
+        #expect(WebLink(WebLink.tournaments) == .tournamentList)
     }
 }
