@@ -13,7 +13,7 @@ struct TennisDraftApp: App {
     init() {
         Analytics.start()
         SystemText.useFonts()
-        UprightPictures.prepare(themes.current.id)
+        UprightStadiums.prepare(themes.current.id)
     }
 
     var body: some Scene {

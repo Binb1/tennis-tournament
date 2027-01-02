@@ -17,6 +17,7 @@ struct TournamentsView: View {
     @State private var offlineSince: Date?
     @Namespace private var zoom
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(Opening.self) private var opening
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
@@ -95,6 +96,7 @@ struct TournamentsView: View {
     private func load() async {
         do {
             let (loaded, since) = try await Offline.read { try await TournamentList.load(userID: userID) }
+            while opening.flying { try await Task.sleep(for: .milliseconds(20)) }
             list = loaded
             offlineSince = since
             error = nil

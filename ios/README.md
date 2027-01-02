@@ -32,9 +32,9 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`. To see the 
 - `TennisDraft/Design`: `Theme` (the courts: the 13 of the biggest tournaments and seven for all the others; read with `@Environment(\.theme)`), `CourtFloor`
   (the one background of every screen: change it there), `CourtArt` (the wash of a court's colours, on the pages under a grain and on the cards without; the tiles come from `ios/scripts/grains.py`), `Court` (what puts it behind a page; `CourtStack`, a navigation stack on it; `CourtList`, a list of glass cards; `CourtPage`, a page
   with a header on the court and, if needed, tabs that stay under the bar, or as high as the screen with `fits`; `Daylight`, the player's light or dark mode: it paints the court, the rest of the app is always dark), `CourtPrint` (the small court of the settings), `Glass` (cards, buttons, chips, tabs, and the three movements of the app: `.arrive`, `.move`, `.press`), `Space` (the few sizes every screen shares), `ThemeStore` (which court to paint), shared components.
-- `TennisDraft/Design`, the brand: `UprightStadium` (the stadium seen from straight above, of the opening and of the
-  welcome screen: one for each Grand Slam, `opening-*` in `Tournaments/Stadiums`, made by `ios/scripts/opening.py`; its crowd is `cheering` in `Crowd.metal`), `Opening` (on a
-  cold start it turns into place and everyone jumps up, then it becomes the welcome screen's), `Brand` (the logo), `Fonts` (Archivo behind `.headline`, `.body` and the other
+- `TennisDraft/Design`, the brand: `Opening` (on a cold start we dive into a full stadium until the lines of its court become the logo;
+  then the logo turns into its place on the welcome screen, or the app fades in), `UprightStadium` (that stadium, one for each Grand Slam, and its drawing in Metal, `Stadium.metal`: its stands
+  and its crowd are made in code, in metres, and only its court is a picture, `opening-*` in `Tournaments/Stadiums`, without its lines), `Brand` (the logo), `Fonts` (Archivo behind `.headline`, `.body` and the other
   styles, Big Shoulders with `.display(size)` for titles and numbers; both scale with the player's text size).
 - `TennisDraft/Tournaments/Cards`: the cards of tournaments, in the lists and in the Live tab. `Arena` is the table that gives each
   tournament its court and its stadium, by its theme or by a word of its name: add a tournament there, else it gets a plain hard court (Stockholm's).
