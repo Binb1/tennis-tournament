@@ -8603,29 +8603,6 @@
         }
       }
     },
-    "tour.following": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tournoi suivant"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next tournament"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Torneo siguiente"
-          }
-        }
-      }
-    },
     "tour.grass": {
       "extractionState": "manual",
       "localizations": {
@@ -8869,6 +8846,65 @@
         }
       }
     },
+    "tour.pointsAhead": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld point d'avance"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld points d'avance"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld point ahead"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld points ahead"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld punto de ventaja"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld puntos de ventaja"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "tour.pointsDetail": {
       "extractionState": "manual",
       "localizations": {
@@ -8947,29 +8983,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "tour.previous": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tournoi précédent"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Previous tournament"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Torneo anterior"
           }
         }
       }
@@ -9062,29 +9075,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ver menos"
-          }
-        }
-      }
-    },
-    "tour.stop": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Étape %(n)@ sur %(total)@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stop %(n)@ of your %(total)@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parada %(n)@ de %(total)@"
           }
         }
       }
@@ -10899,124 +10889,6 @@
         }
       }
     },
-    "tournaments.ahead": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld point devant %(name)@"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld points devant %(name)@"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld point ahead of %(name)@"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld points ahead of %(name)@"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld punto más que %(name)@"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld puntos más que %(name)@"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "tournaments.behind": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld point derrière %(name)@"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld points derrière %(name)@"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld point behind %(name)@"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld points behind %(name)@"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "A %(count)lld punto de %(name)@"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "A %(count)lld puntos de %(name)@"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "tournaments.empty": {
       "extractionState": "manual",
       "localizations": {
@@ -11128,29 +11000,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%(left)@ para elegir"
-          }
-        }
-      }
-    },
-    "tournaments.level": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À égalité avec %(name)@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Level with %(name)@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empatado con %(name)@"
           }
         }
       }
@@ -11289,65 +11138,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elige a tu jugador · %(round)@"
-          }
-        }
-      }
-    },
-    "tournaments.points": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld point"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld points"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld point"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld points"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld punto"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld puntos"
-                }
-              }
-            }
           }
         }
       }
@@ -11595,29 +11385,6 @@
         }
       }
     },
-    "tournaments.toDo": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À faire"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To do"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pendiente"
-          }
-        }
-      }
-    },
     "tournaments.toPlay": {
       "extractionState": "manual",
       "localizations": {
@@ -11673,29 +11440,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "tournaments.yourSeason": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ta saison"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your season"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu temporada"
           }
         }
       }

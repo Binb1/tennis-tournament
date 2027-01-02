@@ -61,7 +61,7 @@ enum CourtArt {
         case .grass: Image(decorative: "Background-grain-grass")
         }
         return page.wash(theme, scheme)
-            .overlay { tile.resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.43) }
+            .overlay { tile.resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.34) }
             .compositingGroup()
     }
 

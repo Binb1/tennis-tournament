@@ -26,13 +26,19 @@ struct ResultsView: View {
 
     // MARK: My place
 
-    /// With the one to catch and the one after me. Before my first match: how far it is.
+    /// With number 1, the one to catch and the one after me. Before my first match: how far it is.
     @ViewBuilder private func place(_ mine: [Stop]) -> some View {
         if let at = ranked.firstIndex(where: { $0.id == userID }), ranked[at].row.tournamentsPlayed > 0 {
             let me = ranked[at], next = ranked[..<at].last { $0.row.points > me.row.points }
             Section {
                 MyFigures(me: me, count: ranked.count)
-                if let next { row(next, detail: String(localized: .tourPointsToCatch(count: next.row.points - me.row.points))) } else { Text(.tourLeader).font(.headline) }
+                if let next {
+                    if ranked[0].id != next.id { row(ranked[0], detail: String(localized: .tourPointsToCatch(count: ranked[0].row.points - me.row.points))) }
+                    row(next, detail: String(localized: .tourPointsToCatch(count: next.row.points - me.row.points)))
+                } else {
+                    let ahead = ranked.first { $0.id != userID }.map { me.row.points - $0.row.points } ?? 0
+                    RowLabel(title: String(localized: .tourLeader), subtitle: ahead > 0 ? String(localized: .tourPointsAhead(count: ahead)) : nil)
+                }
                 if ranked.indices.contains(at + 1) { row(ranked[at + 1]) }
                 PointsDetail(row: me.row)
             }
@@ -41,7 +47,11 @@ struct ResultsView: View {
             Section {
                 if let when {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(.tourFirstMatch).font(.subheadline).foregroundStyle(.quiet)
+                        AdaptiveStack(spacing: Space.item) {
+                            Text(.tourFirstMatch).frame(maxWidth: .infinity, alignment: .leading)
+                            if !ranked.isEmpty { Text(.tournamentEntries(count: ranked.count)) }
+                        }
+                        .font(.subheadline).foregroundStyle(.quiet)
                         Text(when).font(.display(40, relativeTo: .title)).textCase(.uppercase)
                     }
                     .accessibilityElement(children: .combine)

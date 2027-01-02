@@ -67,12 +67,13 @@ struct GlobeView: View {
 
     // MARK: The camera
 
-    /// The whole globe is seen a little from above the middle latitudes: it does not show a pole. With no stop, Europe.
+    /// The whole globe is seen a little from above the middle latitudes: it does not show a pole. (A small one goes further, as the name
+    /// over the stop would leave it.) With no stop, Europe.
     private func goal(_ size: CGSize) -> Eye {
         let point = pins.first { $0.id == chosen }?.point
         let whole = Lens.whole(size)
         guard let point else { return Eye(latitude: 36, longitude: 8, zoom: whole) }
-        return Eye(latitude: close == nil ? max(-14, min(36, point.latitude)) : point.latitude, longitude: point.longitude, zoom: close?.rawValue ?? whole)
+        return Eye(latitude: close == nil ? max(-14, min(size.height < 260 ? 46 : 36, point.latitude)) : point.latitude, longitude: point.longitude, zoom: close?.rawValue ?? whole)
     }
 
     private func eye(_ size: CGSize) -> Eye { held ?? motion?.eye(at: .now) ?? goal(size) }
