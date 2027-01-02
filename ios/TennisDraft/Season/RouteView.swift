@@ -18,8 +18,8 @@ struct RouteView: View {
 
     var body: some View {
         let today = today
-        VStack(spacing: Space.item) {
-            Group { if under > 0 { globe(stops.first { $0.id == picked } ?? today) } else { Color.clear } }.frame(height: max(220, room - under - Space.item))
+        VStack(spacing: 0) { // less than 220, and Apple's credit goes; the map stops at the margin of a card over the words
+            Group { if under > 0 { globe(stops.first { $0.id == picked } ?? today) } else { Color.clear } }.frame(height: max(220, room - under))
             StopPicker(stops: stops, list: list, now: now, zoom: zoom, today: today, picked: picked, away: picked != nil || turned, choose: choose) {
                 withAnimation(.arrive) { (picked, turned) = (nil, false) }
             }
@@ -76,10 +76,11 @@ private struct StopPicker: View {
     @State private var passing: (id: UUID, from: String)?
     /// The cards move under the finger, or run on after it.
     @State private var swiped = false
+    @Environment(\.pageRoom) private var room
 
     var body: some View {
         let chosen = stops.first { $0.id == passing?.id ?? picked } ?? today
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: room < 460 ? 8 : Space.item) { // an iPhone SE
             HStack(spacing: Space.item) {
                 Text(SeasonLine.progress(stops)).font(.headline).accessibilityHidden(true) // the line says it
                 Spacer(minLength: 0)
@@ -90,10 +91,8 @@ private struct StopPicker: View {
             .lineLimit(1).minimumScaleFactor(0.7)
             SeasonLine(stops: stops, now: now, chosen: chosen.id, today: today.id) { pass($0, "line", chosen) } back: { passing = nil; back() }
             // As high as the chosen card: they all are, but when the words are very large.
-            StopCard(stop: chosen, list: list, now: now).hidden().padding(.horizontal, 2 * Space.card)
-                .overlay { row(chosen) }
-                .padding(.horizontal, -Space.card)
-                .padding(.top, 8)
+            StopCard(stop: chosen, list: list, now: now).hidden()
+                .overlay { row(chosen).padding(.horizontal, -Space.card) }
         }
         .sensoryFeedback(.selection, trigger: chosen.id)
         .task(id: passing?.id) {
@@ -107,7 +106,7 @@ private struct StopPicker: View {
 
     private func row(_ chosen: Stop) -> some View {
         ScrollView(.horizontal) {
-            LazyHStack(spacing: 10) {
+            LazyHStack(spacing: Space.card / 2) {
                 ForEach(stops) { stop in
                     StopCard(stop: stop, list: list, now: now)
                         .matchedTransitionSource(id: stop.id, in: zoom)
@@ -121,7 +120,7 @@ private struct StopPicker: View {
             }
             .scrollTargetLayout()
         }
-        .contentMargins(.horizontal, 2 * Space.card, for: .scrollContent)
+        .contentMargins(.horizontal, Space.card, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne)) // further, there is the line
         // Only what the finger does is a choice: on its way to another card, it chooses none of those it passes.
         .scrollPosition(id: Binding { chosen.id } set: { if let id = $0, swiped { pass(id, "swipe", chosen) } })
