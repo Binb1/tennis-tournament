@@ -50,7 +50,7 @@ struct IntroView: View {
                 .onScrollGeometryChange(for: Double.self) { $0.contentOffset.x / max(1, $0.containerSize.width) } action: { scroll.at = $1 }
                 .onScrollPhaseChange { scroll.still = $1 == .idle }
             }
-            controls.rising(3, opening.leaving)
+            controls.rising(3, opening.arrived)
         }
         .foregroundStyle(.white)
         .background { Floors(slams: slams, scroll: scroll, ready: opening.done) }
@@ -80,7 +80,7 @@ struct IntroView: View {
     // MARK: The pages
 
     @ViewBuilder private func page(_ page: Page, at place: Int, size: CGSize) -> some View {
-        let stage = Stage(slam: slams[place], size: size, words: words.count < pages.count ? nil : words.values.max(), arrived: place > 0 || opening.leaving)
+        let stage = Stage(slam: slams[place], size: size, words: words.count < pages.count ? nil : words.values.max(), arrived: place > 0 || opening.arrived)
         Group {
             switch page {
             case .pick:
@@ -228,7 +228,6 @@ private struct IntroPage<Visual: View>: View {
     var tour: TourDemo?
     @ViewBuilder let visual: Visual
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(Opening.self) private var opening
 
     var body: some View {
         let width = stage.size.width, still = reduceMotion
@@ -268,7 +267,6 @@ private struct IntroPage<Visual: View>: View {
             } else if stage.words != nil {
                 let place = ArenaPlace(arena: Arena(court: stage.slam), points: stage.height / 0.79, degrees: 0, x: 0, y: stage.height / 2, fromMiddle: true)
                 ArenaView(place: place, mood: ArenaMood(night: false, dark: false))
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if !opening.leaving { opening.land(in: $0) } }
             }
         }
         .frame(width: stage.size.width, height: stage.height)
@@ -290,24 +288,6 @@ private struct IntroPage<Visual: View>: View {
         }
         .padding(.horizontal, Space.card)
         .padding(.bottom, stage.small ? 8 : Space.card)
-    }
-}
-
-private extension View {
-    /// Comes up into its place as the opening leaves, one after the other.
-    func rising(_ order: Double, _ arrived: Bool) -> some View { modifier(Rising(order: order, arrived: arrived)) }
-}
-
-private struct Rising: ViewModifier {
-    let order: Double
-    let arrived: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(arrived ? 1 : 0)
-            .offset(y: arrived || reduceMotion ? 0 : 24)
-            .animation(.smooth(duration: 0.5).delay(0.08 * order), value: arrived)
     }
 }
 
