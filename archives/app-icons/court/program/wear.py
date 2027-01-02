@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 import mat
+from mat import INSET, corner
 from mat import T, P, D, G4, soft, hx, rgb, mask, grad, noise, grp, export, X, Y, CLOUD, SAND, SAND2, SPECK, PIT, blur, rnd, bend, passes, svg, lines
 step = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
 unit = lambda a: a / (a.std() * 3)
@@ -59,10 +60,12 @@ def floor(c, wear, night):
 def dust(c, wear): # what lies on the white lines
     w = POWER[wear]; kind = c["kind"]; col = {"clay": "#c2572f", "grass": "#7d9a4a", "hard": "#3c4a66"}[kind]; k = {"clay": .34, "grass": .26, "hard": .22}[kind]
     f = {"clay": step(.1, .8, .5 * FAR + .6 * FBM2 + .3 * CRUMB - .12) + .9 * SLIDE * CRUMBS, "grass": step(.35, .8, NEAR + .45 * FBM2 + .2 * CRUMB - .15), "hard": .9 * SCUFF * CRUMBS + .4 * SLIDE2 * CRUMBS}[kind]
-    a = np.clip(w * k * f, 0, .5) * mask(soft(G4[0] - 13, G4[1] - 13, G4[2] + 13, G4[3] + 13, D["r"] + 13))[..., 0]; return Image.fromarray(np.dstack([np.broadcast_to(hx(col), (2048, 2048, 3)), a * 255]).astype("uint8"), "RGBA")
+    a = np.clip(w * k * f, 0, .5) * mask(soft(G4[0] - 13, G4[1] - 13, G4[2] + 13, G4[3] + 13, corner(INSET - 13)))[..., 0]; return Image.fromarray(np.dstack([np.broadcast_to(hx(col), (2048, 2048, 3)), a * 255]).astype("uint8"), "RGBA")
 GLASSES = {"solid": lambda put, c: mat.layers(put, c, "solid"), "frame": lambda put, c: mat.layers(put, c, "frame")}
+GAP = 46 # how far the glass goes round the court, in icon pixels: under 40 it turns into a blurry line on a phone
 def rim(put, c):
-    x0, y0, x1, y1 = G4; put("lines", lines({**D, "lw": 26}, c["line"])); put("frame", f'<path fill-rule="evenodd" fill="#fff" d="{P(soft(x0 - 33, y0 - 33, x1 + 33, y1 + 33, 105))}{P(soft(x0 - 12, y0 - 12, x1 + 12, y1 + 12, 84))}"/>'); return [grp("lines", 1, .18, .55), grp("frame", .3, .45, .7)]
+    x0, y0, x1, y1 = G4; g = GAP; put("lines", lines({**D, "lw": 26}, c["line"])); put("frame", f'<path fill-rule="evenodd" fill="#fff" d="{P(soft(x0 - g, y0 - g, x1 + g, y1 + g, corner(INSET - g)))}{P(soft(x0 - 12, y0 - 12, x1 + 12, y1 + 12, corner(INSET - 12)))}"/>')
+    glass = grp("frame", 1, .42, .65); q = glass["layers"][0]; del q["opacity"]; q["opacity-specializations"] = [{"value": .36}, {"appearance": "dark", "value": .24}]; return [grp("lines", 1, .18, .3), glass]
 GLASSES["rim"] = rim
 NIGHT = {"usopen": ("#1d5a3c", "#0c2c1d")}
 def build(p, k, wear, glass):

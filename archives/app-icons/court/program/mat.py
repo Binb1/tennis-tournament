@@ -4,7 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from base import T, P, soft, svg, hx, rgb, mask, grad, noise, fog, grp, lines, marks, geo, export, X, Y, N2, CLOUD
-D = dict(half=1, tick=54, lane=.143, n=7, w=692, h=740, r=72, lw=26)
+INSET = 152 # from the edge of the icon to the middle of the outer line
+corner = lambda inset: 256 * (1 - inset / 512) # Apple's own corner (320 px once softened), made smaller with the shape: glass and court have the icon's shape
+D = dict(half=1, tick=54, lane=.143, n=7, w=1024 - 2 * INSET, h=1024 - 2 * INSET, r=corner(INSET), lw=26)
 R = np.random.default_rng(9); G4 = geo(D)
 FX, FY = np.meshgrid(np.fft.rfftfreq(2048), np.fft.fftfreq(2048))
 blur = lambda a, s: np.fft.irfft2(np.fft.rfft2(a) * np.exp(-2 * (np.pi * s) ** 2 * (FX ** 2 + FY ** 2)), (2048, 2048))

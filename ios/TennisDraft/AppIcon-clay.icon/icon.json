@@ -77,7 +77,7 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.55
+        "opacity": 0.3
       },
       "specular": true,
       "translucency": {
@@ -92,17 +92,25 @@
           "name": "frame",
           "image-name": "frame.svg",
           "glass": true,
-          "opacity": 0.3
+          "opacity-specializations": [
+            {
+              "value": 0.36
+            },
+            {
+              "appearance": "dark",
+              "value": 0.24
+            }
+          ]
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.7
+        "opacity": 0.65
       },
       "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.45
+        "value": 0.42
       }
     },
     {
