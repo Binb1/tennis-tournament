@@ -1,4 +1,4 @@
-"Thin glass edge, strong marks, a deep court. The look of the app is a: python bright.py <folder> clay,ao,usopen,grass a Default,Dark,TintedDark"
+"Glass edge, strong marks, a deep court. The look of the app is a: python bright.py <folder> clay,ao,usopen,grass a Default,Dark,TintedDark"
 import json, os, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -39,7 +39,7 @@ def floor(k, look, night):
 def dust(k): # a little of the terrain on the baseline only
     kind = T[k]["kind"]; col = {"clay": "#d0683c", "grass": "#93a655", "hard": "#4a5a7c"}[kind]
     f = {"clay": .40 * step(.3, .95, NEAR * .7 + .5 * FBM2 + .2 * CRUMB - .05) + .42 * SL * BROKEN, "grass": .36 * step(.35, .9, LINE + .4 * FBM2 + .2 * CRUMB - .15), "hard": .24 * SC * SMOOTH}[kind]
-    a = np.clip(f, 0, .45) * mask(soft(G4[0] - 13, G4[1] - 13, G4[2] + 13, G4[3] + 13, D["r"] + 13))[..., 0]; return Image.fromarray(np.dstack([np.broadcast_to(hx(col), (2048, 2048, 3)), a * 255]).astype("uint8"), "RGBA")
+    a = np.clip(f, 0, .45) * mask(soft(G4[0] - 13, G4[1] - 13, G4[2] + 13, G4[3] + 13, W.corner(W.INSET - 13)))[..., 0]; return Image.fromarray(np.dstack([np.broadcast_to(hx(col), (2048, 2048, 3)), a * 255]).astype("uint8"), "RGBA")
 def build(p, k, look):
     c = T[k]; os.makedirs(p + "/Assets", exist_ok=True); put = lambda n, b: open(f"{p}/Assets/{n}.svg", "w").write(svg(b)); G = W.rim(put, c)
     pic = lambda n, names: {"name": n, "layers": [{"name": n, **names, "glass": False, "position": {"scale": .5, "translation-in-points": [0, 0]}}], "shadow": {"kind": "none", "opacity": 0}, "specular": False, "translucency": {"enabled": False, "value": .5}}

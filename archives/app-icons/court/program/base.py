@@ -26,7 +26,8 @@ def marks(d):
     x0, y0, x1, y1 = geo(d); cx, cy = 512, (y0 + y1) / 2; up = d.get("up") or d.get("half"); L, W = (y1 - y0, x1 - x0) if up else (x1 - x0, y1 - y0)
     if d.get("half"): # net at the top, baseline at the bottom
         e = W / 2 - d.get("lane", 0) * W; s = y0 + d.get("serve", .539) * L; t = y0 - d.get("out", 0); k = d.get("tick", 0)
-        o = [((cx - e, t), (cx - e, y1)), ((cx + e, t), (cx + e, y1))] if d.get("lane") else []
+        c = d["r"] * 1.25; a = d.get("lane", 0) * W; b = c - c * (1 - max(1 - a / c, 0) ** 2.5) ** .4 # the side lines stop on the round corner
+        o = [((cx - e, t + b), (cx - e, y1 - b)), ((cx + e, t + b), (cx + e, y1 - b))] if d.get("lane") else []
         o += [((cx - e, s), (cx + e, s)), ((cx, t), (cx, s))] + ([((cx, y1 - k), (cx, y1))] if k else []); return o, ((x0 - d.get("over", 0), y0), (x1 + d.get("over", 0), y0))
     s = d.get("serve", .539) * L / 2; a = d.get("lane", 0) * W; e = W / 2 - a; f = (lambda u, v: (cx + v, cy + u)) if up else (lambda u, v: (cx + u, cy + v)); o = []
     if a: o += [(f(-L / 2, -e), f(L / 2, -e)), (f(-L / 2, e), f(L / 2, e))]
