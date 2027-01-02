@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A later month, closed: its name, how many tournaments of each category, and how many I joined, on the colour of the court it
-/// is mostly played on. A tap opens it into its cards.
+/// A month. Closed, it is a row: its name, how many tournaments of each category, and how many I joined, on the colour of the court
+/// it is mostly played on. A tap opens it: the row becomes the title of its cards, as `CourtHeader`, and a tap on it closes them.
 struct MonthRow<Cards: View>: View {
     let title: String
     let tournaments: [Tournament]
@@ -16,11 +16,14 @@ struct MonthRow<Cards: View>: View {
                     Text(title).font(.title3.bold()).frame(maxWidth: .infinity, alignment: .leading)
                     if joined > 0 { Text(.tournamentsJoinedCount(count: joined)).font(.subheadline).foregroundStyle(.quiet) }
                 }
-                Wrap(spacing: 6) {
-                    ForEach(Category.allCases, id: \.self) { category in
-                        let count = tournaments.count { $0.category == category && !$0.test }
-                        if count > 0 { CategoryCount(category: category, count: count) }
+                if !open {
+                    Wrap(spacing: 6) {
+                        ForEach(Category.allCases, id: \.self) { category in
+                            let count = tournaments.count { $0.category == category && !$0.test }
+                            if count > 0 { CategoryCount(category: category, count: count) }
+                        }
                     }
+                    .transition(.opacity)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -29,25 +32,30 @@ struct MonthRow<Cards: View>: View {
     }
 }
 
-/// The row is a card of its own, and what it opens comes under it.
+/// The card of the row fades under its words, which stay and move to the place of a title.
 private struct MonthStyle: DisclosureGroupStyle {
     let part: CourtPart
 
     func makeBody(configuration: Configuration) -> some View {
-        VStack(spacing: Space.item) {
+        let open = configuration.isExpanded
+        VStack(spacing: 0) {
             Button { withAnimation(.move) { configuration.isExpanded.toggle() } } label: {
                 HStack(spacing: Space.item) {
                     configuration.label.frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(.quiet)
-                        .rotationEffect(.degrees(configuration.isExpanded ? 180 : 0))
+                        .rotationEffect(.degrees(open ? 180 : 0))
                 }
+                .padding(.horizontal, open ? 4 : Space.card).padding(.vertical, open ? 0 : Space.row)
+                .frame(minHeight: 44)
+                .background { CardSurface(shape: .card).environment(\.theme, part.theme).opacity(open ? 0 : 1) }
+                .contentShape(.rect)
             }
+            .buttonStyle(.pressable)
             .accessibilityValue(Text(verbatim: "")) // the system says expanded or collapsed
-            .padding(.horizontal, Space.card).padding(.vertical, Space.row)
-            .pane()
-            .environment(\.theme, part.theme)
-            if configuration.isExpanded {
-                VStack(spacing: Space.item) { configuration.content }.padding(.bottom, Space.item).transition(.arrive)
+            .accessibilityAddTraits(open ? .isHeader : [])
+            if open {
+                // Under it, the air between two sections.
+                VStack(spacing: Space.item) { configuration.content }.padding(.bottom, 24 - Space.header).transition(.arrive)
             }
         }
     }
