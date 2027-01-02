@@ -2,31 +2,56 @@ import Supabase
 import SwiftUI
 import UserNotifications
 
-/// The pick reminder: a push about 3 hours before a round locks, for a player who has nobody for it. The server decides and
-/// sends (supabase/migrations/0025_reminders.sql); the app asks for permission, gives its token, and opens what is tapped.
-/// It is the app delegate because iOS gives the token to nobody else. SwiftUI puts it in the environment.
+/// The notifications: a tournament to join, a player to pick, a result. The server decides and sends
+/// (supabase/migrations/0026_notifications.sql); the app asks for permission, gives its token with what the player wants, and opens what is
+/// tapped. It is the app delegate because iOS gives the token to nobody else. SwiftUI puts it in the environment.
 @Observable
 final class Reminders: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    /// This player can get reminders. False too while the database knows nothing about them: the app then shows none of this.
+    /// The three switches of Settings.
+    enum Choice: String, CaseIterable {
+        case join, picks, results
+
+        /// The server's names.
+        fileprivate var kinds: [String] {
+            switch self {
+            case .join: ["join"]
+            case .picks: ["draw", "pick"]
+            case .results: ["result"]
+            }
+        }
+    }
+
+    /// This player can get notifications. False too while the database knows nothing about them: the app then shows none of this.
     private(set) var open = false
+    /// False while the database has migration 0025 only: there is the pick reminder, and nothing to choose.
+    private(set) var hasChoices = false
     private(set) var permission = UNAuthorizationStatus.notDetermined
-    /// The player's choice in Settings, on this phone.
-    private var wanted = UserDefaults.standard.object(forKey: "reminders") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(wanted, forKey: "reminders") }
+    /// What the player chose in Settings, on this phone. Everything at first, or nothing for who had turned the pick reminder off ("reminders").
+    private var wanted: Set<Choice> = {
+        if let saved = UserDefaults.standard.stringArray(forKey: "notifications") { return Set(saved.compactMap(Choice.init)) }
+        return UserDefaults.standard.object(forKey: "reminders") as? Bool == false ? [] : Set(Choice.allCases)
+    }() {
+        didSet { UserDefaults.standard.set(wanted.map(\.rawValue), forKey: "notifications") }
     }
 
     private static let tokenKey = "push-token"
     private static let offeredKey = "reminders-offered"
 
-    var isOn: Bool { permission == .authorized && wanted }
+    func isOn(_ choice: Choice) -> Bool { permission == .authorized && wanted.contains(choice) }
     /// Offered once, before iOS asks its own question.
     var canOffer: Bool { open && permission == .notDetermined && !UserDefaults.standard.bool(forKey: Self.offeredKey) }
 
     /// At launch and on coming back to the app: the permission, the time zone or the token may have changed.
     func refresh() async {
-        if let answer: Bool = try? await supabase.rpc("reminders_open").execute().value { open = answer }
+        do {
+            open = try await supabase.rpc("notifications_open").execute().value
+            hasChoices = true
+        } catch let error as PostgrestError where error.code == "PGRST202" { // no such function
+            hasChoices = false
+            if let answer: Bool = try? await supabase.rpc("reminders_open").execute().value { open = answer }
+        } catch {} // no network: as it was
         await readPermission()
-        if open, isOn { UIApplication.shared.registerForRemoteNotifications() }
+        if open, permission == .authorized, !wanted.isEmpty { UIApplication.shared.registerForRemoteNotifications() }
     }
 
     func readPermission() async {
@@ -45,14 +70,14 @@ final class Reminders: NSObject, UIApplicationDelegate, UNUserNotificationCenter
         await refresh()
     }
 
-    /// The toggle in Settings.
-    func turn(on: Bool) async {
-        wanted = on
-        Analytics.track(.reminderToggled(on: on))
-        if !on { await Self.stop() } else if permission == .notDetermined { await ask() } else { await refresh() }
+    /// A switch in Settings. The first one turned on brings the question of iOS, and the others with it.
+    func turn(_ choice: Choice, on: Bool) async {
+        if !hasChoices { wanted = on ? Set(Choice.allCases) : [] } else if on { wanted.insert(choice) } else { wanted.remove(choice) }
+        Analytics.track(.reminderToggled(kind: choice.rawValue, on: on))
+        if wanted.isEmpty { await Self.stop() } else if permission == .notDetermined { await ask() } else { await refresh() }
     }
 
-    /// This phone gets no more reminders. Without a network, iOS alone stops them, and Apple then tells the server.
+    /// This phone gets no more notifications. Without a network, iOS alone stops them, and Apple then tells the server.
     static func stop() async {
         UIApplication.shared.unregisterForRemoteNotifications()
         guard let token = UserDefaults.standard.string(forKey: tokenKey) else { return }
@@ -74,11 +99,18 @@ final class Reminders: NSObject, UIApplicationDelegate, UNUserNotificationCenter
         let token = data.map { String(format: "%02x", $0) }.joined()
         UserDefaults.standard.set(token, forKey: Self.tokenKey)
         Task {
-            _ = try? await supabase.rpc("register_push_device", params: [
-                "p_token": token, "p_environment": Self.environment,
-                "p_language": Locale.current.identifier(.bcp47), "p_time_zone": TimeZone.current.identifier,
-            ]).execute()
+            _ = try? await supabase.rpc("register_push_device", params: Phone(
+                p_token: token, p_environment: Self.environment,
+                p_language: Locale.current.identifier(.bcp47), p_time_zone: TimeZone.current.identifier,
+                p_wants: hasChoices ? wanted.flatMap(\.kinds) : nil
+            )).execute()
         }
+    }
+
+    /// What `register_push_device` takes. Without `p_wants`, which is then not sent at all, it is the function of migration 0025.
+    private nonisolated struct Phone: Encodable {
+        let p_token, p_environment, p_language, p_time_zone: String
+        let p_wants: [String]?
     }
 
     // With completion handlers, not `async`: that version answers iOS off the main thread, and the app crashes.
@@ -87,12 +119,12 @@ final class Reminders: NSObject, UIApplicationDelegate, UNUserNotificationCenter
         done([.banner, .list, .sound])
     }
 
-    /// A tap opens the tournament, the way a link of the website does.
+    /// A tap opens the tournament, the way a link of the website does, or the Tournaments tab when it is about several.
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
-        if let id = (response.notification.request.content.userInfo["tournament_id"] as? String).flatMap(UUID.init) {
-            Analytics.track(.reminderOpened(tournament: id))
-            UserDefaults.standard.set(WebLink.url(tournament: id), forKey: WebLink.pendingKey)
-        }
+        let info = response.notification.request.content.userInfo
+        let id = (info["tournament_id"] as? String).flatMap(UUID.init)
+        Analytics.track(.reminderOpened(kind: info["kind"] as? String ?? "pick", tournament: id))
+        UserDefaults.standard.set(id.map(WebLink.url(tournament:)) ?? WebLink.tournaments, forKey: WebLink.pendingKey)
         done()
     }
 
@@ -109,7 +141,7 @@ final class Reminders: NSObject, UIApplicationDelegate, UNUserNotificationCenter
 }
 
 extension View {
-    /// Explains the reminder, then iOS asks. "Not now" and the swipe down leave it to Settings.
+    /// Explains the notifications, then iOS asks. "Not now" and the swipe down leave it to Settings.
     func offersReminders(_ shown: Binding<Bool>) -> some View { modifier(RemindersOffer(shown: shown)) }
 }
 
@@ -122,9 +154,10 @@ private struct RemindersOffer: ViewModifier {
         content.sheet(isPresented: $shown) {
             if accepted { Task { await reminders.ask() } } else { Analytics.track(.reminderPromptAnswered("not_now")) }
         } content: {
-            ConfirmSheet(title: String(localized: .reminderTitle), message: String(localized: .reminderOffer), confirm: .reminderYes, cancel: .reminderNotNow) {
-                accepted = true
-            }
+            ConfirmSheet(
+                title: String(localized: reminders.hasChoices ? .notificationsOfferTitle : .reminderTitle),
+                message: String(localized: reminders.hasChoices ? .notificationsOffer : .reminderOffer), confirm: .reminderYes, cancel: .reminderNotNow
+            ) { accepted = true }
             .onAppear { reminders.offered() }
         }
     }

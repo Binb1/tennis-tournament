@@ -47,14 +47,20 @@ struct SettingsView: View {
             }
             if reminders.open {
                 Section {
-                    Toggle(.reminderTitle, isOn: Binding { reminders.isOn } set: { on in Task { await reminders.turn(on: on) } })
-                        .tint(.ball)
-                        .disabled(reminders.permission == .denied)
+                    if reminders.hasChoices {
+                        toggle(.notificationsJoin, .join)
+                        toggle(.notificationsPicks, .picks)
+                        toggle(.notificationsResults, .results)
+                    } else {
+                        toggle(.reminderTitle, .picks)
+                    }
                     if reminders.permission == .denied {
                         Button { openURL(URL(string: UIApplication.openNotificationSettingsURLString)!) } label: { Text(.reminderDenied).chevron() }
                     }
+                } header: {
+                    if reminders.hasChoices { CourtHeader(.notificationsTitle) }
                 } footer: {
-                    Text(.reminderHint)
+                    Text(reminders.hasChoices ? .notificationsHint : .reminderHint)
                 }
             }
             Section {
@@ -94,6 +100,12 @@ struct SettingsView: View {
             .grows(from: "delete", zoom)
         }
         .trackScreen("settings")
+    }
+
+    private func toggle(_ title: LocalizedStringResource, _ choice: Reminders.Choice) -> some View {
+        Toggle(title, isOn: Binding { reminders.isOn(choice) } set: { on in Task { await reminders.turn(choice, on: on) } })
+            .tint(.ball)
+            .disabled(reminders.permission == .denied)
     }
 
     /// The courts to choose from, each one painted: the whole app changes under the finger.
