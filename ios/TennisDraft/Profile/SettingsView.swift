@@ -187,7 +187,7 @@ struct AppIconImage: View {
 
 /// The four icons of the app, one per Slam. iOS keeps the choice, and tells the player itself that the icon has changed.
 private struct AppIconView: View {
-    @State private var current = UIApplication.shared.alternateIconName
+    @State private var current = Theme.ID.chosenIcon
     @State private var failed = false
 
     var body: some View {
@@ -195,7 +195,7 @@ private struct AppIconView: View {
             Section {
                 LazyVGrid(columns: [GridItem(spacing: Space.card), GridItem()], spacing: Space.card) {
                     ForEach(ThemeStore.slams.map(\.id), id: \.self) { slam in
-                        let chosen = current == slam.iconName
+                        let chosen = current == slam
                         Button { Task { await choose(slam) } } label: {
                             VStack(spacing: 14) {
                                 AppIconImage(slam: slam, size: 96).chosenTile(chosen, corner: 96 * 0.225)
@@ -221,7 +221,7 @@ private struct AppIconView: View {
     }
 
     private func choose(_ slam: Theme.ID) async {
-        guard current != slam.iconName else { return }
+        guard current != slam else { return }
         failed = false
         do {
             try await UIApplication.shared.setAlternateIconName(slam.iconName)
@@ -229,15 +229,15 @@ private struct AppIconView: View {
         } catch {
             failed = true
         }
-        current = UIApplication.shared.alternateIconName
+        current = .chosenIcon
     }
 }
 
 extension Theme.ID {
-    /// Roland-Garros is the app's main icon, which has no name for iOS.
-    fileprivate var iconName: String? { self == .clay ? nil : "AppIcon-\(rawValue)" }
-    /// The icon on the home screen.
-    static var chosenIcon: Theme.ID { ThemeStore.slams.first { $0.id.iconName == UIApplication.shared.alternateIconName }?.id ?? .clay }
+    /// The Australian Open is the app's main icon, which has no name for iOS.
+    fileprivate var iconName: String? { self == .ao ? nil : "AppIcon-\(rawValue)" }
+    /// The icon on the home screen: the main one too when iOS gives a name that the app no longer has.
+    static var chosenIcon: Theme.ID { ThemeStore.slams.first { $0.id.iconName == UIApplication.shared.alternateIconName }?.id ?? .ao }
 
     /// The official name of a Slam.
     var slamName: LocalizedStringResource {
