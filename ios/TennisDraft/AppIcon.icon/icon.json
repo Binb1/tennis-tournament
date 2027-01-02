@@ -2,48 +2,62 @@
   "fill-specializations": [
     {
       "value": {
-        "solid": "srgb:0.40000,0.21176,0.15686,1.00000"
+        "linear-gradient": [
+          "srgb:0.30196,0.73725,1.00000,1.00000",
+          "srgb:0.12941,0.59216,0.96863,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "solid": "srgb:0.14118,0.08627,0.09020,1.00000"
-      }
-    },
-    {
-      "appearance": "tinted",
-      "value": {
-        "solid": "srgb:0.04706,0.04706,0.05098,1.00000"
+        "linear-gradient": [
+          "srgb:0.13725,0.15294,0.18431,1.00000",
+          "srgb:0.05490,0.06275,0.07843,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
       }
     }
   ],
   "groups": [
     {
+      "name": "dust",
       "layers": [
         {
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.89412,0.90196,0.35294,1.00000"
-              }
-            },
-            {
-              "appearance": "tinted",
-              "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            }
-          ],
+          "name": "dust",
+          "image-name": "dust.png",
           "glass": false,
-          "image-name": "ball.svg",
-          "name": "ball"
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
         }
       ],
-      "name": "ball",
       "shadow": {
         "kind": "none",
-        "opacity": 0.5
+        "opacity": 0
       },
       "specular": false,
       "translucency": {
@@ -52,63 +66,72 @@
       }
     },
     {
+      "name": "lines",
       "layers": [
         {
-          "glass": false,
-          "image-name-specializations": [
-            {
-              "value": "court-light.svg"
-            },
-            {
-              "appearance": "dark",
-              "value": "court-dark.svg"
-            },
-            {
-              "appearance": "tinted",
-              "value": "court-tinted.svg"
-            }
-          ],
-          "name": "court"
-        },
-        {
-          "glass": false,
-          "image-name-specializations": [
-            {
-              "value": "crowd-light.svg"
-            },
-            {
-              "appearance": "dark",
-              "value": "crowd-dark.svg"
-            },
-            {
-              "appearance": "tinted",
-              "value": "crowd-tinted.svg"
-            }
-          ],
-          "name": "crowd"
-        },
-        {
-          "glass": false,
-          "image-name-specializations": [
-            {
-              "value": "stands-light.svg"
-            },
-            {
-              "appearance": "dark",
-              "value": "stands-dark.svg"
-            },
-            {
-              "appearance": "tinted",
-              "value": "stands-tinted.svg"
-            }
-          ],
-          "name": "stands"
+          "name": "lines",
+          "image-name": "lines.svg",
+          "glass": true,
+          "opacity": 1
         }
       ],
-      "name": "stadium",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.55
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.18
+      }
+    },
+    {
+      "name": "frame",
+      "layers": [
+        {
+          "name": "frame",
+          "image-name": "frame.svg",
+          "glass": true,
+          "opacity": 0.3
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.7
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.45
+      }
+    },
+    {
+      "name": "court",
+      "layers": [
+        {
+          "name": "court",
+          "image-name-specializations": [
+            {
+              "value": "day.png"
+            },
+            {
+              "appearance": "dark",
+              "value": "night.png"
+            }
+          ],
+          "glass": false,
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
       "shadow": {
         "kind": "none",
-        "opacity": 0.5
+        "opacity": 0
       },
       "specular": false,
       "translucency": {
