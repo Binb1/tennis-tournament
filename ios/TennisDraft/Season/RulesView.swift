@@ -1,17 +1,7 @@
 import SwiftUI
 
-/// How to play (src/pages/Rules.tsx): a tournament to try, the four things to know as pictures, then every rule.
+/// How to play (src/pages/Rules.tsx): a tournament to try, then the four things to know as pictures. Every rule is one tap away.
 struct RulesView: View {
-    private let rules: [(title: LocalizedStringResource, lines: [LocalizedStringResource])] = [
-        (.rulesPickTitle, [.rulesPick1, .rulesPick2, .rulesPick3, .rulesPick4]),
-        (.rulesLockTitle, [.rulesLock1, .rulesLock2, .rulesLock3, .rulesLock4]),
-        (.rulesOutTitle, [.rulesOut1, .rulesOut2, .rulesOut3, .rulesOut4]),
-        (.rulesWinTitle, [.rulesWin1, .rulesWin2]),
-        (.rulesChampionTitle, [.rulesChampion1, .rulesChampion2]),
-        (.rulesReprieveTitle, [.rulesReprieve1, .rulesReprieve2]),
-        (.rulesSeasonTitle, [.rulesSeason1, .rulesSeason2, .rulesSeason3, .rulesSeason4]),
-    ]
-
     var body: some View {
         CourtPage {
             PageHeader(title: String(localized: .gameTitle)) {
@@ -25,6 +15,29 @@ struct RulesView: View {
             Section { TryIt().onCourtRow() }
             Section { Facts().onCourtRow() } header: { CourtHeader(.gameFour) }
             Section {
+                NavigationLink(value: SeasonPage.everyRule) { Text(.gameEvery).chevron() }
+                NavigationLink(value: SeasonPage.points) { Text(.gameHowPoints).chevron() }
+            }
+        }
+        .barTitle(String(localized: .gameTitle))
+    }
+}
+
+/// Every rule, by subject.
+struct EveryRuleView: View {
+    private let rules: [(title: LocalizedStringResource, lines: [LocalizedStringResource])] = [
+        (.rulesPickTitle, [.rulesPick1, .rulesPick2, .rulesPick3, .rulesPick4]),
+        (.rulesLockTitle, [.rulesLock1, .rulesLock2, .rulesLock3, .rulesLock4]),
+        (.rulesOutTitle, [.rulesOut1, .rulesOut2, .rulesOut3, .rulesOut4]),
+        (.rulesWinTitle, [.rulesWin1, .rulesWin2]),
+        (.rulesChampionTitle, [.rulesChampion1, .rulesChampion2]),
+        (.rulesReprieveTitle, [.rulesReprieve1, .rulesReprieve2]),
+        (.rulesSeasonTitle, [.rulesSeason1, .rulesSeason2, .rulesSeason3, .rulesSeason4]),
+    ]
+
+    var body: some View {
+        CourtList {
+            Section {
                 ForEach(rules.indices, id: \.self) { rule in
                     DisclosureGroup {
                         ForEach(rules[rule].lines.indices, id: \.self) { Text(rules[rule].lines[$0]).foregroundStyle(.quiet) }
@@ -32,12 +45,9 @@ struct RulesView: View {
                         Text(rules[rule].title).font(.headline)
                     }
                 }
-            } header: {
-                CourtHeader(.gameEvery)
             }
-            Section { NavigationLink(value: SeasonPage.points) { Text(.gameHowPoints).chevron() } }
         }
-        .barTitle(String(localized: .gameTitle))
+        .pageTitle(.gameEvery)
     }
 }
 

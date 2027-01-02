@@ -14,6 +14,9 @@ final class SeasonStore {
     private(set) var leaguesOffline: Date?
     /// The year the Season tab shows, which the profile can choose too; nil: the current one.
     var year: Int?
+    /// The tab of the season, which the profile can choose too.
+    var tab = Tab.route
+    enum Tab { case route, results, ranking }
     /// The tournaments of the year and what I did in them.
     private(set) var tour: Tour?
     private(set) var tourError: String?

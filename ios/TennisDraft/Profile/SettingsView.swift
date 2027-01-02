@@ -25,6 +25,11 @@ struct SettingsView: View {
                 Text(.themeDynamicHint)
             }
             Section {
+                NavigationLink {
+                    SocialsForm(store: store)
+                } label: {
+                    Text(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials).chevron()
+                }
                 NavigationLink { AppIconView() } label: {
                     HStack(spacing: Space.item) {
                         Text(.settingsAppIcon).frame(maxWidth: .infinity, alignment: .leading)
@@ -32,16 +37,13 @@ struct SettingsView: View {
                     }
                     .chevron()
                 }
-                NavigationLink {
-                    SocialsForm(store: store)
-                } label: {
-                    Text(store.xHandle == nil && store.instagramHandle == nil ? .profileAddSocials : .profileEditSocials).chevron()
-                }
                 Button { openURL(URL(string: UIApplication.openSettingsURLString)!) } label: {
                     RowLabel(title: String(localized: .langLabel), value: language)
                 }
-            } footer: {
-                Text(.settingsLanguageHint)
+                .accessibilityHint(Text(.settingsLanguageHint))
+                if !blocked.names.isEmpty {
+                    NavigationLink { BlockedView() } label: { RowLabel(title: String(localized: .settingsBlocked), value: "\(blocked.names.count)").chevron() }
+                }
             }
             if reminders.open {
                 Section {
@@ -57,23 +59,8 @@ struct SettingsView: View {
             }
             Section {
                 NavigationLink(value: SeasonPage.rules) { Text(.gameTitle).chevron() }
-                NavigationLink(value: SeasonPage.points) { Text(.seasonHowToScore).chevron() }
                 NavigationLink { PrivacyView() } label: { Text(.loginPrivacyTitle).chevron() }
                 Button { draft = MailDraft(isContact: true) } label: { RowLabel(title: String(localized: .sponsorContactTitle), subtitle: Contact.email) }
-            }
-            if !blocked.names.isEmpty {
-                Section {
-                    ForEach(blocked.names.sorted { $0.value < $1.value }, id: \.key) { id, name in
-                        AdaptiveStack(spacing: Space.item) {
-                            Text(name).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
-                            Button(.settingsUnblock) { blocked.unblock(id) }
-                        }
-                    }
-                } header: {
-                    CourtHeader(.settingsBlocked)
-                } footer: {
-                    Text(.settingsBlockedHint)
-                }
             }
             if let deleteError { Section { Text(deleteError).foregroundStyle(.danger) } }
             Section {
@@ -310,6 +297,30 @@ private struct SocialsForm: View {
             }
             saving = false
         }
+    }
+}
+
+/// The players hidden on this phone.
+private struct BlockedView: View {
+    @Environment(BlockedPlayers.self) private var blocked
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        CourtList {
+            Section {
+                ForEach(blocked.names.sorted { $0.value < $1.value }, id: \.key) { id, name in
+                    AdaptiveStack(spacing: Space.item) {
+                        Text(name).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                        Button(.settingsUnblock) { blocked.unblock(id) }.buttonStyle(.plain).fontWeight(.semibold).frame(minHeight: 44)
+                    }
+                }
+            } footer: {
+                Text(.settingsBlockedHint)
+            }
+        }
+        .onChange(of: blocked.names.isEmpty) { dismiss() }
+        .pageTitle(.settingsBlocked)
+        .trackScreen("blocked")
     }
 }
 

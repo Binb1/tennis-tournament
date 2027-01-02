@@ -51,6 +51,8 @@ struct LeagueFormView: View {
                         .animation(.arrive, value: valid)
                         .onCourtRow()
                 }
+                // Without a league, the page under it has said so.
+                if case .create = form, store.leagues?.isEmpty == false { Section { Text(.leaguesIntro(max: String(League.maximum))).courtNote() } }
             }
             .sensoryFeedback(.error, trigger: error) { $1 != nil }
             .pageTitle(title)

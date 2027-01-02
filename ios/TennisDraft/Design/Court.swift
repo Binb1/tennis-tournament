@@ -26,6 +26,8 @@ struct CourtList<Content: View>: View {
 /// A page of cards with a header on the court, or under the stadium of its tournament, then tabs, which stay under the bar once
 /// the header has left. The bar then takes the name of the page (`barTitle`).
 struct CourtPage<Header: View, Tabs: View, Content: View>: View {
+    /// The content makes do with the height there is (`pageRoom`): the page does not scroll.
+    var fits = false
     @ViewBuilder let header: Header
     @ViewBuilder let tabs: Tabs
     @ViewBuilder let content: Content
@@ -50,9 +52,9 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
                         .background(alignment: .top) { if let arena { stadium(arena) } }
                     LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
                         Section {
-                            CourtSections { content }.padding(.top, Space.item)
+                            CourtSections { content }.padding(.top, fits ? 0 : Space.item)
                                 // As high as the screen: the tabs stay where they are over a short page too.
-                                .frame(minHeight: tabbed ? max(0, room - 44) : 0, alignment: .top)
+                                .frame(minHeight: tabbed && !fits ? max(0, room - 44) : 0, alignment: .top)
                         } header: {
                             tabs.frame(height: 44).padding(.horizontal, Space.card).background { if tabbed { Veil() } }
                         }
@@ -61,6 +63,7 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
                 }
             }
             .environment(\.pageScroll, PageScroll(proxy: page, pinned: scrolled))
+            .environment(\.pageRoom, max(0, room - headerHeight - 44 - CourtSections<Content>.end))
         }
         .scrollDismissesKeyboard(.immediately)
         .scrollEdgeEffectHidden(opaque && !scrolled, for: .top) // then a plain band, which would cut the stadium
@@ -68,7 +71,7 @@ struct CourtPage<Header: View, Tabs: View, Content: View>: View {
         .modifier(CourtStyle())
         .onCourt()
         .onScrollGeometryChange(for: CGSize.self) {
-            CGSize(width: $0.contentInsets.top, height: $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom)
+            CGSize(width: $0.contentInsets.top, height: $0.containerSize.height) // without its insets
         } action: { _, new in (bars, room) = (new.width, new.height) }
         .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > headerHeight - 46 } action: { _, new in
             withAnimation(.arrive) { scrolled = new }
@@ -123,6 +126,8 @@ private struct CourtStyle: ViewModifier {
 }
 
 private struct CourtSections<Content: View>: View {
+    /// Under the last card.
+    static var end: CGFloat { 28 }
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -133,7 +138,7 @@ private struct CourtSections<Content: View>: View {
                 .animation(.arrive, value: shown.map(\.id))
         }
         .padding(.horizontal, Space.card)
-        .padding(.bottom, 28)
+        .padding(.bottom, Self.end)
     }
 }
 
@@ -324,6 +329,8 @@ extension EnvironmentValues {
 
     /// The page this is on.
     @Entry fileprivate(set) var pageScroll: PageScroll?
+    /// The height between its tabs and the bottom bar, before it scrolls.
+    @Entry fileprivate(set) var pageRoom = 0.0
 
     @Entry fileprivate var barTitle = ""
 

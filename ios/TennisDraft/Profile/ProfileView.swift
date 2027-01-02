@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Profile tab (src/pages/Profile.tsx): who I am, then a season of mine in numbers and in stadiums. Settings are one tap away.
+/// The Profile tab (src/pages/Profile.tsx): who I am, then the stadiums of a season of mine. Its numbers are in the Season tab; settings are one tap away.
 struct ProfileView: View {
     /// The way to the settings. (A link that holds its view would lose them when a page opens from there.)
     private enum Page { case settings }
@@ -49,17 +49,28 @@ struct ProfileView: View {
         _ = await (socials, tour, season)
     }
 
+    private func open(_ tab: SeasonStore.Tab, _ year: Int) {
+        (seasons.tab, seasons.year) = (tab, year)
+        openTab(.season)
+    }
+
     @ViewBuilder private func season(of tour: Tour) -> some View {
         let year = chosen ?? tour.current, stops = tour.stops(of: year), ranking = seasons.season?.everyone[year] ?? []
         YearTabs(years: tour.years, year: Binding { year } set: { chosen = $0 })
         if let me = ranking.first(where: { $0.id == profile.id }) {
             Section {
-                SeasonNumbers(me: me, players: ranking.count, preSeason: seasons.season?.isPreSeason(year) ?? true)
-                let live = stops.filter(\.stillIn).map(\.place)
-                if !live.isEmpty { Text(.playerStillIn(places: live.formatted(.list(type: .and)))).font(.subheadline) }
+                let preSeason = seasons.season?.isPreSeason(year) ?? true, live = stops.filter(\.stillIn).map(\.place)
+                Button { open(.results, year) } label: {
+                    RowLabel(
+                        title: String(localized: preSeason ? .playerReady : .playerRankOf(rank: rankOrdinal(me.rank))),
+                        subtitle: live.isEmpty ? nil : String(localized: .playerStillIn(places: live.formatted(.list(type: .and)))),
+                        value: preSeason ? nil : String(localized: .stakePts(n: me.row.points.formatted(.number)))
+                    )
+                    .chevron()
+                }
             } header: {
                 AsideHeader(title: String(localized: .profileMySeason(year: "\(year)"))) {
-                    Button { Analytics.track(.globeOpened); seasons.year = year; openTab(.season) } label: { Text(.playerGlobe).chip().contentShape(.rect.inset(by: -7)) }.buttonStyle(.pressable)
+                    Button { Analytics.track(.globeOpened); open(.route, year) } label: { Text(.playerGlobe).chip().contentShape(.rect.inset(by: -7)) }.buttonStyle(.pressable)
                 }
             }
         }

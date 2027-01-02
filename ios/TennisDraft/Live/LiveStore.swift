@@ -58,6 +58,20 @@ extension TournamentList {
         tournament.status == .live || tournament.status == .registration && tournament.hasDraw && openRound[tournament.id].map { $0.idx > 1 } == true
     }
 
+    /// What is about to start: from 4 days before its first day on the calendar until it is live, mine first, then by start. One whose
+    /// sign-ups are still open once it has begun stays; one left open by mistake does not.
+    func startingSoon(now: Date, calendar: Calendar = .current) -> [Tournament] {
+        let today = calendar.startOfDay(for: now)
+        return tournaments.filter { tournament in
+            guard !tournament.test, tournament.status == .registration, !isLive(tournament), let start = tournament.startsAt else { return false }
+            return -14...4 ~= calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: start)).day ?? .max
+        }
+        .sorted { a, b in
+            let mine = (mine[a.id] != nil, mine[b.id] != nil)
+            return mine.0 != mine.1 ? mine.0 : (a.startsAt!, a.name) < (b.startsAt!, b.name)
+        }
+    }
+
     /// What comes next: my next tournament, else the next one, then the others that start on the same day.
     func next(after now: Date) -> [Tournament] {
         let coming = tournaments.filter { !$0.test && $0.status == .registration && !isLive($0) && $0.startsAt.flatMap { whenWords($0, now: now) } != nil }
