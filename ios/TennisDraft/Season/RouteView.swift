@@ -20,7 +20,7 @@ struct RouteView: View {
         let mine = stops.filter { $0.entry != nil }, today = today(mine), waiting = waiting
         let chosen = stops.first { $0.id == picked } ?? today
         VStack(spacing: Space.item) {
-            Group { if card > 0 { globe(chosen, waiting: waiting?.id) } else { Color.clear } }.frame(height: max(290, room - card - Space.item))
+            Group { if card > 0 { globe(chosen, waiting: waiting?.id) } else { Color.clear } }.frame(height: max(220, room - card - Space.item))
             VStack(spacing: 0) {
                 // Under the globe, which turns as they are tapped.
                 steps(mine, chosen, away: chosen.id != today.id || turned).sensoryFeedback(.selection, trigger: picked)
