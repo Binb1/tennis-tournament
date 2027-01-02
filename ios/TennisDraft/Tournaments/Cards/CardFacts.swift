@@ -56,6 +56,15 @@ struct CardFacts {
         }
     }
 
+    /// What there is to do, in a word or two.
+    var toDo: LocalizedStringResource? {
+        switch moment {
+        case .toPick: .pickPlayer
+        case .join: .tournamentsJoin
+        default: nil
+        }
+    }
+
     /// My player; or that there was none.
     var player: String? {
         switch moment {
@@ -102,9 +111,11 @@ extension CardFacts {
         }
         let tick = Text(Image(systemName: "checkmark.circle.fill")), word = String(localized: .tournamentsStateJoined)
         if isLive { return joined ? [Text(word), tick] : [] }
-        if let status { return [Text(status)] }
-        guard let when else { return [Text(joined ? word : String(localized: .commonDateTbd))] }
+        if toDo == nil, let status { return [Text(status)] }
+        // Sign-ups can still be open once it has begun.
+        guard let when else { return [Text(joined ? word : tournament.startsAt == nil ? String(localized: .commonDateTbd) : tournament.statusLabel)] }
         let short = Text(when.firstCapitalized)
+        if toDo != nil { return [short] }
         return joined ? [Text("\(word) · \(when)"), Text("\(tick) \(short)")] : [Text(.tournamentsStarts(when: when)), short]
     }
 }

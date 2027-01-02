@@ -15,6 +15,8 @@ enum Analytics {
         case sponsorContactClicked(via: String)
         /// Only in the app: "See the globe" of the profile.
         case globeOpened
+        /// Only in the app: "Your season" on the Tournaments tab.
+        case seasonCardOpened
         /// Only in the app: the Slam whose icon the player chose.
         case appIconChanged(court: Theme.ID)
         /// Only in the app: the pick reminder. The answer is "allowed", "denied" or "not_now".
@@ -44,6 +46,7 @@ enum Analytics {
             case .leagueJoined: "league_joined"
             case .sponsorContactClicked: "sponsor_contact_clicked"
             case .globeOpened: "globe_opened"
+            case .seasonCardOpened: "season_card_opened"
             case .appIconChanged: "app_icon_changed"
             case .reminderPromptShown: "reminder_prompt_shown"
             case .reminderPromptAnswered: "reminder_prompt_answered"
@@ -62,7 +65,7 @@ enum Analytics {
 
         var properties: [String: Any] {
             switch self {
-            case .signedUp, .leagueCreated, .globeOpened, .reminderPromptShown, .onboardingStarted, .tryStarted: [:]
+            case .signedUp, .leagueCreated, .globeOpened, .seasonCardOpened, .reminderPromptShown, .onboardingStarted, .tryStarted: [:]
             case .leagueJoined(let via), .sponsorContactClicked(let via), .seasonStopChosen(let via): ["via": via]
             case .appIconChanged(let court): ["court": court.rawValue]
             case .reminderPromptAnswered(let answer): ["answer": answer]

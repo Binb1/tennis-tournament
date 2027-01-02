@@ -48,25 +48,32 @@ nonisolated struct ArenaPicture: Hashable {
 private actor ArenaPress {
     /// Reduced once, to the very pixels it is shown on.
     func make(_ picture: ArenaPicture) -> UIImage {
-        guard let small = file(picture.files.sitting)?.reduced(width: picture.pixels.width, height: picture.pixels.height) else { return UIImage() }
+        guard let small = ArenaFiles.image(picture.files.sitting)?.reduced(width: picture.pixels.width, height: picture.pixels.height) else { return UIImage() }
         return UIImage(cgImage: small, scale: picture.scale, orientation: .up)
     }
 
-    /// Everyone standing and, under it, who is at each pixel: in one image, a shader takes only one. The numbers of the map are never mixed.
     func crowd(_ picture: ArenaPicture) -> UIImage? {
         let (width, height) = picture.pixels, files = picture.files
-        guard let up = file(files.standing)?.reduced(width: width, height: height), let map = file(files.map),
-              let space = CGColorSpace(name: CGColorSpace.sRGB),
-              let c = CGContext(data: nil, width: width, height: 2 * height, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        c.interpolationQuality = .none
-        c.draw(up, in: CGRect(x: 0, y: height, width: width, height: height))
-        c.draw(map, in: CGRect(x: 0, y: 0, width: width, height: height))
-        return c.makeImage().map { UIImage(cgImage: $0, scale: picture.scale, orientation: .up) }
+        guard let up = ArenaFiles.image(files.standing)?.reduced(width: width, height: height), let map = ArenaFiles.image(files.map) else { return nil }
+        return ArenaFiles.crowd(standing: up, map: map).map { UIImage(cgImage: $0, scale: picture.scale, orientation: .up) }
     }
+}
 
-    private func file(_ name: String) -> CGImage? {
+nonisolated enum ArenaFiles {
+    static func image(_ name: String) -> CGImage? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "webp"), let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         return CGImageSourceCreateImageAtIndex(source, 0, nil)
+    }
+
+    /// Everyone standing and, under it, who is at each pixel: in one image, a shader takes only one. The numbers of the map are never mixed.
+    static func crowd(standing: CGImage, map: CGImage) -> CGImage? {
+        let (width, height) = (standing.width, standing.height)
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let c = CGContext(data: nil, width: width, height: 2 * height, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        c.interpolationQuality = .none
+        c.draw(standing, in: CGRect(x: 0, y: height, width: width, height: height))
+        c.draw(map, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return c.makeImage()
     }
 }
 

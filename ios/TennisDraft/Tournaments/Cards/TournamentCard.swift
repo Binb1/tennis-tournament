@@ -88,12 +88,15 @@ struct TournamentCard: View {
         }
     }
 
-    /// One line: "On now" or the category, then my player, or when it starts.
+    /// One line: "On now", what there is to do, or the category; then my player, or when it starts.
     private var line: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+        let roomy = typeSize.isAccessibilitySize || facts.tournament.category == .grandSlam
         return layout {
             if facts.isLive, !facts.mood.dark { OnNow() }
-            if facts.player == nil { CategoryChip(tournament: facts.tournament) }
+            if let toDo = facts.toDo { YellowMark(words: toDo) }
+            // A small card has no room for the three.
+            if facts.player == nil, facts.toDo == nil || roomy { CategoryChip(tournament: facts.tournament) }
             if typeSize.isAccessibilitySize {
                 if let line = facts.lines.first { line.fixedSize(horizontal: false, vertical: true) }
             } else {
@@ -121,7 +124,6 @@ struct TournamentCard: View {
                 let left = timeToPick(round.locksAt.timeIntervalSince(facts.now))
                 figure(left.big, left.small).padding(.top, 8)
                 button(.pickPlayer, picks: true)
-                Text(.tournamentsNoPick).font(.footnote).frame(maxWidth: .infinity).multilineTextAlignment(.center).padding(.top, 8)
             } else {
                 if let start = facts.when.map(startWords) {
                     Text(start.lead).font(.headline).padding(.top, 12)

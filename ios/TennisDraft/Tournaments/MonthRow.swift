@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A month to come, closed: its name, how many tournaments of each category, and how many I joined, on the colour of the court it
+/// A later month, closed: its name, how many tournaments of each category, and how many I joined, on the colour of the court it
 /// is mostly played on. A tap opens it into its cards.
 struct MonthRow<Cards: View>: View {
     let title: String

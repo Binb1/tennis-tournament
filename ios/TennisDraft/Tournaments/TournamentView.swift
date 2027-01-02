@@ -132,10 +132,16 @@ private struct TournamentPage: View {
         PageHeader(title: tournament.shortName) {
             HStack(spacing: 7) {
                 if isLive { LiveDot() }
-                Text("\(state) · \(formatDate(tournament.startsAt))").minimumScaleFactor(0.8)
+                Text("\(state) · \(day)").minimumScaleFactor(0.8)
             }
             .chip()
         }
+    }
+
+    /// Its first day, with the year when it is not this one.
+    private var day: String {
+        guard let start = tournament.startsAt, Calendar.current.isDate(start, equalTo: store.now, toGranularity: .year) else { return formatDate(tournament.startsAt) }
+        return start.formatted(.dateTime.day().month(.wide))
     }
 
     /// "On now", or how far its first day is.

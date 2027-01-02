@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// The Live tab: each tournament being played as a big card of its court, over its matches of the day. With nothing live,
-/// the next tournament, and in how many days.
+/// The Live tab: each tournament being played as a big card of its court, over its matches of the day; then those that start within
+/// 4 days. With none of them, the next tournament, and in how many days.
 struct LiveView: View {
     @State private var store: LiveStore
     @State private var bracket: Bracket?
+    /// The tournaments whose matches of the day are all shown.
+    @State private var unfolded: Set<UUID> = []
     @Namespace private var zoom
     @Namespace private var brackets
     @Environment(\.scenePhase) private var scenePhase
@@ -58,19 +60,26 @@ struct LiveView: View {
                 if let error = page.error { ErrorRow(message: error) { await page.reload() } }
                 if let detail = page.detail { matches(detail, page: page, now: now) }
             }
+            if let list = store.list { soon(list.startingSoon(now: now), list, now: now) }
         }
         .pageTitle(.shellNavLive, large: true)
     }
 
-    /// A few matches, mine first: the whole draw is one tap away.
+    /// A few matches, mine first, then those being played. The others of the day, and the whole draw, are one tap away.
     @ViewBuilder private func matches(_ detail: TournamentDetail, page: TournamentStore, now: Date) -> some View {
         let matches = detail.matchesOfTheDay(now: now)
+        let few = max(3, matches.count(where: \.isMine)), all = unfolded.contains(page.tournament.id)
         if !matches.isEmpty {
             Section {
-                ForEach(matches.prefix(max(6, matches.count { $0.isMine || $0.match?.status == .live }))) { match in
+                ForEach(all ? matches : Array(matches.prefix(few))) { match in
                     MatchRow(match: match)
                         .overlay(alignment: .topTrailing) { if match.match?.status == .live { LiveDot() } }
                         .myRow(match.isMine)
+                }
+                if matches.count > few {
+                    Button { withAnimation(.move) { unfolded.formSymmetricDifference([page.tournament.id]) } } label: {
+                        Text(all ? .tourShowLess : .tourShowAll(count: matches.count)).fontWeight(.semibold)
+                    }
                 }
                 Button { bracket = Bracket(store: page) } label: { Text(.drawFull).fontWeight(.semibold).chevron() }.growsInto(page.tournament.id, brackets)
             }
@@ -81,10 +90,20 @@ struct LiveView: View {
         CardLink(opened: OpenedTournament(tournament: tournament, card: size, mood: store.list?.mood(of: tournament)), zoom: zoom, card: card).onCourtRow()
     }
 
+    // MARK: About to start
+
+    @ViewBuilder private func soon(_ tournaments: [Tournament], _ list: TournamentList, now: Date) -> some View {
+        if !tournaments.isEmpty {
+            Section {
+                ForEach(tournaments) { TournamentLink(tournament: $0, list: list, now: now, toPick: list.roundToPick(in: $0, now: now), zoom: zoom) }
+            } header: { CourtHeader(.liveSoon) }
+        }
+    }
+
     // MARK: Nothing live
 
     private func quiet(_ list: TournamentList, now: Date) -> some View {
-        let next = list.next(after: now)
+        let soon = list.startingSoon(now: now), next = soon.isEmpty ? list.next(after: now) : []
         return CourtPage {
             PageHeader(title: String(localized: .shellNavLive)) {
                 Text(.liveNone).font(.subheadline).foregroundStyle(.quiet).multilineTextAlignment(.center)
@@ -92,6 +111,7 @@ struct LiveView: View {
         } content: {
             OfflineNote(since: store.offlineSince)
             if let error = store.error { ErrorRow(message: error, retry: store.load) }
+            self.soon(soon, list, now: now)
             if !next.isEmpty {
                 Section {
                     ForEach(next) { TournamentLink(tournament: $0, list: list, now: now, hero: $0.id == next.first?.id, zoom: zoom) }
@@ -164,7 +184,8 @@ private struct LiveCard: View {
     }
 
     @ViewBuilder private func chips(_ detail: TournamentDetail) -> some View {
-        let open = store.openRounds.first
+        // Said once: the row of my player has it when it is for this round.
+        let open = store.openRounds.first, said = detail.me != nil && step(detail)?.round.id == open?.id
         if detail.me == nil {
             if tournament.canJoin(rounds: detail.rounds, now: store.now) {
                 Text(.tournamentJoin).chip(tint: .ball)
@@ -176,7 +197,7 @@ private struct LiveCard: View {
         } else if let open, detail.pick(in: open) == nil {
             Text(.pickPlayer).chip(tint: .ball)
         }
-        if let open {
+        if let open, !said {
             let left = formatLeft(open.locksAt.timeIntervalSince(now))
             Text("\(roundName(open.name)) · \(left)").rolling(left, down: true).chip()
         }
