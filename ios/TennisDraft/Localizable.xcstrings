@@ -5341,29 +5341,6 @@
         }
       }
     },
-    "profile.bonus": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "dont %(n)@ de bonus"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "incl. %(n)@ bonus"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%(n)@ de bonus incluidos"
-          }
-        }
-      }
-    },
     "profile.cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -6993,29 +6970,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ganar un torneo"
-          }
-        }
-      }
-    },
-    "season.howToScore": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comment marquer des points"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How to score points"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cómo sumar puntos"
           }
         }
       }
@@ -8800,52 +8754,6 @@
         }
       }
     },
-    "tour.mySeason": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ma saison"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "My season"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mi temporada"
-          }
-        }
-      }
-    },
-    "tour.noPick": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas de choix"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No pick"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin elección"
-          }
-        }
-      }
-    },
     "tour.noResults": {
       "extractionState": "manual",
       "localizations": {
@@ -8888,29 +8796,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Todavía no estás inscrito en ningún torneo. Únete a uno para empezar tu temporada."
-          }
-        }
-      }
-    },
-    "tour.onCourt": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sur le court"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On court"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En pista"
           }
         }
       }
@@ -8961,6 +8846,88 @@
         }
       }
     },
+    "tour.pointsDetail": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D'où viennent les points"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where the points come from"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De dónde vienen los puntos"
+          }
+        }
+      }
+    },
+    "tour.pointsToCatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld point à rattraper"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld points à rattraper"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld point to catch"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld points to catch"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld punto por recuperar"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld puntos por recuperar"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "tour.previous": {
       "extractionState": "manual",
       "localizations": {
@@ -9003,6 +8970,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resultados"
+          }
+        }
+      }
+    },
+    "tour.route": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcours"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta"
           }
         }
       }
@@ -9076,65 +9066,6 @@
         }
       }
     },
-    "tour.toCatch": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld point pour rattraper %(name)@"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld points pour rattraper %(name)@"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld point to catch %(name)@"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld points to catch %(name)@"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld punto para alcanzar a %(name)@"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%(count)lld puntos para alcanzar a %(name)@"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "tour.wholeCalendar": {
       "extractionState": "manual",
       "localizations": {
@@ -9154,29 +9085,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Todo el calendario"
-          }
-        }
-      }
-    },
-    "tour.worth": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "jusqu'à %(count)lld points"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "up to %(count)lld points"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "hasta %(count)lld puntos"
           }
         }
       }

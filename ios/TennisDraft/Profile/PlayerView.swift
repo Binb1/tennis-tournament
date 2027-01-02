@@ -78,14 +78,13 @@ struct PlayerView: View {
     private func rank(in year: Int) -> Ranked? { seasons.season?.everyone[year]?.first { $0.id == player.id } }
     private func preSeason(_ year: Int) -> Bool { seasons.season?.isPreSeason(year) ?? true }
 
-    /// The name, the place in the season, where they are still in, and the links; a blocked player has none.
+    /// The name, where they are still in, and the links; a blocked player has none.
     private var header: some View {
         PageHeader(title: name) {
             if let tour = store.tour {
-                let rank = preSeason(year(tour)) ? nil : rank(in: year(tour)), live = tour.stops(of: year(tour)).filter(\.stillIn).map(\.place)
-                VStack(spacing: 2) {
-                    Text(rank.map { .playerRankOf(rank: rankOrdinal($0.rank)) } ?? .playerReady)
-                    if !live.isEmpty { Text(.playerStillIn(places: live.formatted(.list(type: .and)))) }
+                let live = tour.stops(of: year(tour)).filter(\.stillIn).map(\.place)
+                Group {
+                    if preSeason(year(tour)) { Text(.playerReady) } else if !live.isEmpty { Text(.playerStillIn(places: live.formatted(.list(type: .and)))) }
                 }
                 .font(.subheadline).foregroundStyle(.quiet).multilineTextAlignment(.center)
             }
@@ -96,8 +95,11 @@ struct PlayerView: View {
     @ViewBuilder private func season(_ theirs: Tour, _ mine: Tour) -> some View {
         let year = year(theirs), stops = theirs.stops(of: year)
         YearTabs(years: years(theirs), year: Binding { year } set: { chosen = $0 })
-        if let rank = rank(in: year) {
-            Section { SeasonNumbers(me: rank, players: seasons.season?.everyone[year]?.count ?? 0, preSeason: preSeason(year)) } header: { CourtHeader(String(localized: .seasonTitle(year: "\(year)"))) }
+        if !preSeason(year), let rank = rank(in: year) {
+            Section {
+                MyFigures(me: rank, count: seasons.season?.everyone[year]?.count ?? 0)
+                PointsDetail(row: rank.row)
+            } header: { CourtHeader(String(localized: .seasonTitle(year: "\(year)"))) }
         }
         Versus(mine: mine.stops(of: year), theirs: stops, name: name).id(year)
         Stadiums(stops: stops, mine: false, zoom: zoom).id(year)
@@ -147,7 +149,7 @@ private final class PlayerStore {
 /// Me against them, in the tournaments we both finished: a bar for each, from the middle.
 private struct Versus: View {
     /// How many tournaments show before "Show all".
-    private static let many = 7
+    private static let many = 5
 
     private struct Duel: Identifiable {
         let stop: Stop

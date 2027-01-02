@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// One league (src/pages/League.tsx): the code to share, its members ranked on the season, and what the owner can do.
+/// One league (src/pages/League.tsx): its members ranked on the season, then the way to invite. The rest is in its menu.
 struct LeagueView: View {
     let store: SeasonStore
     let id: UUID
     @State private var form: LeagueForm?
     @State private var confirm: Confirm?
+    @State private var inviting = false
     @State private var error: String?
     @Namespace private var zoom
     @Environment(BlockedPlayers.self) private var blocked
@@ -41,16 +42,26 @@ struct LeagueView: View {
         .sensoryFeedback(.error, trigger: error) { $1 != nil }
         .barTitle(store.league(id)?.name ?? "")
         .toolbar {
-            if let league = store.league(id), league.ownerID == store.userID {
-                ToolbarItem(placement: .topBarTrailing) { Button(.leaguesRename) { form = .rename(league) } }.matchedTransitionSource(id: LeagueForm.rename(league).id, in: zoom)
+            if let league = store.league(id) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        if league.ownerID == store.userID {
+                            Button(.leaguesRename) { form = .rename(league) }
+                            Button(.leaguesNewCode) { confirm = .newCode }
+                        }
+                        Button(.leaguesLeave, role: .destructive) { confirm = .leave }
+                    } label: { Label(.playerMore, systemImage: "ellipsis") }
+                }
+                .matchedTransitionSource(id: "menu", in: zoom)
             }
         }
-        .sheet(item: $form) { LeagueFormView(form: $0, store: store).grows(from: $0.id, zoom) }
+        .sheet(item: $form) { LeagueFormView(form: $0, store: store).grows(from: "menu", zoom) }
+        .sheet(isPresented: $inviting) { if let league = store.league(id) { InviteView(league: league).grows(from: "invite", zoom) } }
         .sheet(item: $confirm) { confirm in
             ConfirmSheet(title: title(confirm), message: message(confirm), confirm: button(confirm), destructive: true) {
                 Task { await run(confirm) }
             }
-            .grows(from: confirm.id, zoom)
+            .grows(from: "menu", zoom)
         }
         .refreshable { await store.refresh() }
         .task { await store.loadLeagues() }
@@ -62,29 +73,8 @@ struct LeagueView: View {
         if let error { Section { Text(error).foregroundStyle(.danger) } }
         standings(league, owner: owner)
         Section {
-            VStack(spacing: Space.card) {
-                QRCode(text: league.inviteURL.absoluteString)
-                    .frame(width: 180, height: 180)
-                    .accessibilityLabel(Text(.leaguesQrLabel(name: league.name)))
-                Text(verbatim: league.code)
-                    .font(.display(40))
-                    .tracking(4)
-                    .textSelection(.enabled)
-                ShareLink(item: league.inviteURL, subject: Text(league.name), message: Text(.leaguesShareText(name: league.name))) {
-                    Text(.leaguesShare)
-                }
-                .buttonStyle(.primary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-        } header: {
-            CourtHeader(.leaguesInviteTitle)
-        } footer: {
-            Text(.leaguesInviteBody)
-        }
-        Section {
-            if owner { Button(.leaguesNewCode) { confirm = .newCode }.growsInto(Confirm.newCode.id, zoom) }
-            Button(role: .destructive) { confirm = .leave } label: { Text(.leaguesLeave).foregroundStyle(.danger) }.growsInto(Confirm.leave.id, zoom)
+            // Alone in it, that is what there is to do.
+            Button(.leaguesInviteTitle) { inviting = true }.buttonStyle(league.members.count > 1 ? .secondary : .primary).growsInto("invite", zoom).onCourtRow()
         }
     }
 
@@ -98,7 +88,6 @@ struct LeagueView: View {
                 let (x, y) = (preSeason ? nil : ranks[a.id]?.rank, preSeason ? nil : ranks[b.id]?.rank)
                 return x != y ? (x ?? .max) < (y ?? .max) : a.name.localizedCompare(b.name) == .orderedAscending
             }
-            if !preSeason, let me = ranks[store.userID] { Section { MyFigures(me: me, count: ranks.count) } }
             Section {
                 ForEach(members) { member in
                     let mine = member.id == store.userID
@@ -156,5 +145,40 @@ struct LeagueView: View {
         } catch {
             self.error = leagueError(error)
         }
+    }
+}
+
+/// The ways into a league: its QR code to scan, its code to type, its link to send.
+private struct InviteView: View {
+    let league: League
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        CourtStack(inSheet: true) {
+            CourtList {
+                Section {
+                    VStack(spacing: Space.card) {
+                        QRCode(text: league.inviteURL.absoluteString)
+                            .frame(width: 180, height: 180)
+                            .accessibilityLabel(Text(.leaguesQrLabel(name: league.name)))
+                        Text(verbatim: league.code)
+                            .font(.display(40))
+                            .tracking(4)
+                            .textSelection(.enabled)
+                        Text(.leaguesInviteBody).font(.subheadline).foregroundStyle(.quiet).multilineTextAlignment(.center)
+                        ShareLink(item: league.inviteURL, subject: Text(league.name), message: Text(.leaguesShareText(name: league.name))) {
+                            Text(.leaguesShare)
+                        }
+                        .buttonStyle(.primary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .onCourtRow()
+                }
+            }
+            .pageTitle(.leaguesInviteTitle)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } } }
+        }
+        .presentationDetents([.fraction(0.72), .large])
+        .trackScreen("league_invite")
     }
 }

@@ -29,14 +29,15 @@ struct LeaguesView: View {
                     Section { Text(.leaguesFull(max: String(League.maximum))) }
                 } else {
                     Section {
-                        VStack(spacing: Space.item) {
+                        // Side by side under my leagues, where they fit.
+                        ButtonPair(beside: !leagues.isEmpty) {
                             Button(.leaguesCreateTitle) { form = .create }.buttonStyle(leagues.isEmpty ? .primary : .secondary).growsInto(LeagueForm.create.id, zoom)
                             Button(.leaguesJoinTitle) { form = .join() }.buttonStyle(.secondary).growsInto(LeagueForm.join().id, zoom)
                         }
                         .onCourtRow()
                     }
                 }
-                Section { Text(.leaguesIntro(max: String(League.maximum))).courtNote() }
+                if leagues.isEmpty { Section { Text(.leaguesIntro(max: String(League.maximum))).courtNote() } }
             } else if store.leaguesError == nil {
                 LoadingView()
             }
@@ -66,6 +67,17 @@ extension League {
     func subtitle(for userID: UUID) -> String {
         let members = String(localized: .leaguesMembers(count: members.count))
         return ownerID == userID ? "\(members) · \(String(localized: .leaguesOwner))" : members
+    }
+}
+
+private struct ButtonPair<Content: View>: View {
+    let beside: Bool
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = beside && typeSize < .xxLarge ? AnyLayout(HStackLayout(spacing: Space.item)) : AnyLayout(VStackLayout(spacing: Space.item))
+        layout { content }
     }
 }
 

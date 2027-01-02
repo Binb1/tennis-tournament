@@ -14,39 +14,53 @@ struct GlobeView: View {
     var close: Closeness?
     /// The last leg is drawn as the camera goes to its end.
     var draws = false
-    /// A tap on a stop, unless it is only to look at.
-    var choose: ((UUID) -> Void)?
+    /// Turned by hand since it last went to a stop: back to false, it goes to the chosen one again. nil: it is only to look at.
+    var turned: Binding<Bool>?
+    /// A tap on a stop.
+    var choose: (UUID) -> Void = { _ in }
 
     enum Closeness: Double { case near = 9.8, nearer = 10.3, nearest = 10.8 }
 
-    @State private var flight: Flight?
-    @State private var flying = false
+    /// From one stop to another, or where the finger threw it.
+    @State private var motion: Motion?
+    @State private var moving = false
+    /// Under the fingers.
     @State private var held: Eye?
+    @State private var grip: Grip?
+    @State private var trail = Trail()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { box in
-            TimelineView(.animation(paused: !flying)) { now in
-                let eye = (flying ? flight?.eye(at: now.date) : flight?.to) ?? goal(box.size)
-                GlobeScene(pins: pins, route: route, done: done, chosen: chosen, tip: draws && flying ? flight?.progress(at: now.date) ?? 1 : 1, lens: Lens(eye: eye, size: box.size))
+            TimelineView(.animation(paused: !moving && grip == nil)) { now in
+                let eye = held ?? (moving ? motion?.eye(at: now.date) : motion?.end) ?? goal(box.size)
+                let lens = Lens(eye: eye, size: box.size)
+                GlobeScene(
+                    pins: pins, route: route, done: done, chosen: chosen, tip: draws && moving ? motion?.progress(at: now.date) ?? 1 : 1, lens: lens, drawn: moving || grip != nil ? trail.before(lens, at: now.date) : lens,
+                    touched: turned == nil ? nil : { touch($0, box.size) }
+                )
             }
-            .contentShape(.rect)
-            .gesture(Turn(enabled: choose != nil) { turn($0, box.size) })
-            .simultaneousGesture(pinch(box.size), isEnabled: choose != nil)
-            .simultaneousGesture(SpatialTapGesture().onEnded { tap($0.location, box.size) }, isEnabled: choose != nil)
             .onAppear {
-                guard flight == nil else { return }
+                guard motion == nil else { return }
                 let end = goal(box.size)
                 fly(from: Eye(latitude: end.latitude, longitude: end.longitude - 50, zoom: end.zoom - 0.2), to: end, 2.2)
             }
             .onChange(of: [chosen.map(AnyHashable.init), close.map(AnyHashable.init)]) { fly(from: eye(box.size), to: goal(box.size), 1.5) }
-            .onChange(of: box.size) { fly(from: goal(box.size), to: goal(box.size), 0) }
+            .onChange(of: turned?.wrappedValue) { if turned?.wrappedValue == false { fly(from: eye(box.size), to: goal(box.size), 1.2) } }
+            .onChange(of: box.size) { old, new in
+                if turned?.wrappedValue == true {
+                    held = eye(old)
+                    held?.zoom += Lens.whole(new) - Lens.whole(old)
+                } else {
+                    fly(from: goal(new), to: goal(new), 0)
+                }
+            }
         }
-        .task(id: flight?.start) {
-            guard let flight, flight.seconds > 0 else { flying = false; return }
-            flying = true
-            try? await Task.sleep(for: .seconds(flight.seconds + 0.05))
-            if !Task.isCancelled { flying = false }
+        .task(id: motion?.start) {
+            guard let motion, motion.seconds > 0 else { moving = false; return }
+            moving = true
+            try? await Task.sleep(for: .seconds(motion.seconds + 0.05))
+            if !Task.isCancelled { moving = false }
         }
         .accessibilityHidden(true)
     }
@@ -61,38 +75,37 @@ struct GlobeView: View {
         return Eye(latitude: close == nil ? max(-14, min(36, point.latitude)) : point.latitude, longitude: point.longitude, zoom: close?.rawValue ?? whole)
     }
 
-    private func eye(_ size: CGSize) -> Eye { flight?.eye(at: .now) ?? goal(size) }
+    private func eye(_ size: CGSize) -> Eye { held ?? motion?.eye(at: .now) ?? goal(size) }
 
-    private func fly(from: Eye, to: Eye, _ seconds: Double, _ curve: UnitCurve = .easeInOut) {
-        flight = Flight(from: from, to: to, start: .now, seconds: reduceMotion ? 0 : seconds, curve: curve)
+    private func fly(from: Eye, to: Eye, _ seconds: Double) {
+        (held, grip) = (nil, nil)
+        motion = .flight(from: from, to: to, seconds: reduceMotion ? 0 : seconds)
+        turned?.wrappedValue = false
     }
 
     // MARK: The fingers
 
-    /// The ground stays under the finger, then goes on a little.
-    private func turn(_ pan: Turn.Pan, _ size: CGSize) {
-        let start = held ?? eye(size)
-        func moved(_ by: CGSize) -> Eye { start.moved(by: by, whole: goal(size).zoom) }
-        switch pan {
-        case .began: held = eye(size)
-        case .moved(let by): fly(from: moved(by), to: moved(by), 0)
-        case .ended(let by, let speed):
-            let end = CGSize(width: by.width + 0.25 * speed.width, height: by.height + 0.25 * speed.height)
-            fly(from: moved(by), to: moved(end), 0.7, .easeOut)
+    private func touch(_ touch: Touch, _ size: CGSize) {
+        let eye = eye(size)
+        switch touch {
+        case .down:
+            held = eye // caught as it runs
+            if moving { turned?.wrappedValue = true }
+        case .hold(let at, let scale, let fingers):
+            // The point of the ground under the fingers stays there; another finger takes another point.
+            if grip?.fingers != fingers { grip = Grip(eye: eye, at: at, scale: scale, fingers: fingers, size: size) }
+            held = grip?.eye(at: at, scale: scale, size: size)
+            turned?.wrappedValue = true
+        case .up(let speed):
+            guard grip != nil, let held, !reduceMotion else { grip = nil; return }
+            (motion, self.held, grip) = (.run(from: held, speed: speed, size: size), nil, nil)
+        case .tap(let at):
+            tap(at, size)
+        case .twoTaps(let at):
             held = nil
+            motion = .flight(from: eye, to: Grip(eye: eye, at: at, scale: 1, fingers: 1, size: size).eye(at: at, scale: 2.5, size: size), seconds: reduceMotion ? 0 : 0.4)
+            turned?.wrappedValue = true
         }
-    }
-
-    private func pinch(_ size: CGSize) -> some Gesture {
-        MagnifyGesture()
-            .onChanged { pinch in
-                let start = held ?? eye(size)
-                if held == nil { held = start }
-                let whole = Lens.whole(size)
-                let eye = Eye(latitude: start.latitude, longitude: start.longitude, zoom: max(whole, min(12.5, start.zoom + log2(pinch.magnification))))
-                fly(from: eye, to: eye, 0)
-            }
-            .onEnded { _ in held = nil }
     }
 
     /// The nearest stop to the finger.
@@ -101,7 +114,7 @@ struct GlobeView: View {
         let near = pins.compactMap { pin in
             lens.point(pin.point).map { (pin.id, hypot($0.x - at.x, $0.y - (pin.id == chosen ? 20 : 0) - at.y)) }
         }.min { $0.1 < $1.1 }
-        if let near, near.1 < 32 { choose?(near.0) }
+        if let near, near.1 < 32 { choose(near.0) }
     }
 }
 
@@ -116,38 +129,21 @@ struct GlobePin: Identifiable {
     /// `now`: what there is to do or what is on. `done`, `won`: played. `mine`: I play it later. `other`: not mine.
     let kind: Kind
 
-    /// What they play on, in the colours of our courts: Roland-Garros, Wimbledon and, for every hard court, the US Open.
+    var color: Color { tournament.court.id.surface.color }
+}
+
+extension Theme.ID.Surface {
+    /// In the colours of our courts: Roland-Garros, Wimbledon and, for every hard court, the US Open.
     var color: Color {
-        switch tournament.court.id.surface {
+        switch self {
         case .clay: Theme[.clay].court(.light)
         case .grass: Theme[.wimbledon].court(.light)
         case .hard: Theme[.usopen].court(.light)
         }
     }
-}
 
-/// The colours of the stops, in words.
-struct SurfaceLegend: View {
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Space.card) { names }
-            VStack(alignment: .leading, spacing: 4) { names }
-        }
-        .font(.footnote)
-        .frame(maxWidth: .infinity)
-    }
-
-    @ViewBuilder private var names: some View {
-        name(.tourHard, .usopen)
-        name(.tourClay, .clay)
-        name(.tourGrass, .wimbledon)
-    }
-
-    private func name(_ name: LocalizedStringResource, _ court: Theme.ID) -> some View {
-        HStack(spacing: 6) {
-            Circle().fill(Theme[court].court(.light)).stroke(.white, lineWidth: 2).frame(width: 11, height: 11)
-            Text(name)
-        }
+    var name: LocalizedStringResource {
+        switch self { case .clay: .tourClay; case .grass: .tourGrass; case .hard: .tourHard }
     }
 }
 
@@ -156,31 +152,72 @@ struct SurfaceLegend: View {
 /// Over which point the camera is, and how near: a radian of ground is 2^zoom points on the screen.
 private struct Eye: Equatable {
     var latitude, longitude, zoom: Double
-
-    func moved(by: CGSize, whole: Double) -> Eye {
-        let degrees = 180 / .pi / exp2(zoom), limit = zoom < whole + 1 ? 40.0 : 65
-        let to = max(-limit, min(limit, latitude + by.height * degrees))
-        return Eye(latitude: to, longitude: longitude - by.width * degrees / cos(latitude * .pi / 180), zoom: zoom)
-    }
 }
 
-/// From one point to another by the shortest way. A long one goes up, then down.
-private struct Flight {
-    let from, to: Eye
-    let start: Date
+/// A movement of the camera by itself.
+private struct Motion {
+    let start = Date.now
     let seconds: Double
-    let curve: UnitCurve
+    /// Where it is after some seconds.
+    private let path: (Double) -> Eye
 
-    func progress(at now: Date) -> Double { seconds > 0 ? curve.value(at: min(1, max(0, now.timeIntervalSince(start) / seconds))) : 1 }
-
-    func eye(at now: Date) -> Eye {
-        let t = progress(at: now)
+    /// From one point to another by the shortest way. A long one goes up, then down.
+    static func flight(from: Eye, to: Eye, seconds: Double) -> Motion {
         let east = remainder(to.longitude - from.longitude, 360), north = to.latitude - from.latitude
         let up = min(1.6, hypot(east, north) / 35) * max(0, min(1, min(from.zoom, to.zoom) - 8.6))
-        return Eye(
-            latitude: from.latitude + north * t, longitude: from.longitude + east * t,
-            zoom: from.zoom + (to.zoom - from.zoom) * t - up * 4 * t * (1 - t)
-        )
+        return Motion(seconds: seconds) { now in
+            let t = Self.progress(now, of: seconds)
+            return Eye(latitude: from.latitude + north * t, longitude: from.longitude + east * t, zoom: from.zoom + (to.zoom - from.zoom) * t - up * 4 * t * (1 - t))
+        }
+    }
+
+    /// The ball runs on as fast as the finger let it go, in points a second, and slows down as everything that scrolls.
+    static func run(from: Eye, speed: CGPoint, size: CGSize) -> Motion {
+        let farthest = Lens.farthest(from.zoom, size)
+        let degrees = 180 / .pi / exp2(from.zoom), slower = -1000 * log(UIScrollView.DecelerationRate.normal.rawValue)
+        let fast = hypot(speed.x, speed.y) * degrees, tamed = min(1, min(220, 1500 * degrees) / max(1, fast)) // at most a third of a turn
+        let east = -speed.x * degrees * tamed / max(0.4, cos(from.latitude * .pi / 180)), north = speed.y * degrees * tamed
+        return Motion(seconds: max(0, log(max(1, fast * tamed / (40 * degrees))) / slower)) { now in
+            let run = (1 - exp(-slower * now)) / slower
+            return Eye(latitude: max(-farthest, min(farthest, from.latitude + north * run)), longitude: from.longitude + east * run, zoom: from.zoom)
+        }
+    }
+
+    var end: Eye { path(seconds) }
+    func eye(at now: Date) -> Eye { path(max(0, min(seconds, now.timeIntervalSince(start)))) }
+    func progress(at now: Date) -> Double { Self.progress(now.timeIntervalSince(start), of: seconds) }
+    private static func progress(_ now: Double, of seconds: Double) -> Double { seconds > 0 ? UnitCurve.easeInOut.value(at: max(0, min(1, now / seconds))) : 1 }
+
+    private init(seconds: Double, path: @escaping (Double) -> Eye) { (self.seconds, self.path) = (seconds, path) }
+}
+
+/// The point of the ground that the fingers hold. The camera turns round the earth, north up, so that it stays under them.
+private struct Grip {
+    let fingers: Int
+    private let scale, zoom: Double
+    /// In radians.
+    private let latitude, longitude: Double
+    /// What the edge of the ball adds, where the ground cannot be held: the same all along.
+    private var slip = (north: 0.0, east: 0.0)
+
+    init(eye: Eye, at: CGPoint, scale: Double, fingers: Int, size: CGSize) {
+        (self.fingers, self.scale, zoom) = (fingers, scale, eye.zoom)
+        let ray = Lens(eye: eye, size: size).ray(at), tilt = eye.latitude * .pi / 180
+        latitude = asin(max(-1, min(1, ray.y * cos(tilt) + ray.z * sin(tilt))))
+        longitude = eye.longitude * .pi / 180 + atan2(ray.x, ray.z * cos(tilt) - ray.y * sin(tilt))
+        let held = self.eye(at: at, scale: scale, size: size)
+        slip = (eye.latitude - held.latitude, eye.longitude - held.longitude)
+    }
+
+    func eye(at: CGPoint, scale: Double, size: CGSize) -> Eye {
+        let zoom = max(Lens.whole(size), min(13.5, zoom + log2(scale / self.scale)))
+        let ray = Lens(eye: Eye(latitude: 0, longitude: 0, zoom: zoom), size: size).ray(at)
+        // A point near a pole cannot go as far sideways as the finger: from there the ball only follows.
+        let side = ray.x / max(0.05, cos(latitude)), reach = 0.9
+        let turn = abs(side) < reach ? asin(side) : copysign(asin(reach) + (abs(side) - reach) * 2.3, side)
+        let tilt = atan2(sin(latitude), cos(latitude) * max(cos(asin(reach)), cos(turn))) - atan2(ray.y, ray.z)
+        let farthest = Lens.farthest(zoom, size)
+        return Eye(latitude: max(-farthest, min(farthest, tilt * 180 / .pi + slip.north)), longitude: (longitude - turn) * 180 / .pi + slip.east, zoom: zoom)
     }
 }
 
@@ -196,7 +233,7 @@ private struct Lens {
     static func focal(_ size: CGSize) -> Double { size.height / 2 / tan(.pi / 12) }
     /// The zoom that shows the whole ball.
     static func whole(_ size: CGSize) -> Double { log2(focal(size) / (sqrt(1 + pow(focal(size) / radius(size), 2)) - 1)) }
-    private static func radius(_ size: CGSize) -> Double { min(size.width * 0.44, size.height * 0.46) }
+    private static func radius(_ size: CGSize) -> Double { min(size.width * 0.44, size.height * 0.485) }
 
     init(eye: Eye, size: CGSize) {
         self.eye = eye
@@ -204,6 +241,9 @@ private struct Lens {
         focal = Self.focal(size)
         altitude = focal / exp2(eye.zoom)
     }
+
+    /// How far north or south the camera can be: further, Apple's map only comes nearer the ground.
+    static func farthest(_ zoom: Double, _ size: CGSize) -> Double { min(80, acos(min(1, max(size.width, size.height * 0.95) / .pi / exp2(zoom))) * 180 / .pi - 0.5) }
 
     /// The ball on the screen.
     var radius: Double { focal / sqrt(pow(1 + altitude, 2) - 1) }
@@ -217,6 +257,16 @@ private struct Lens {
         )
     }
 
+    /// The ground under a point of the screen, seen from the centre of the ball: to the right, up, and towards us. Near the edge, where
+    /// the ground turns away, and beside the ball, it goes on at the same pace.
+    func ray(_ at: CGPoint) -> (x: Double, y: Double, z: Double) {
+        let (x, y) = (at.x - centre.x, centre.y - at.y), far = hypot(x, y)
+        guard far > 0.01 else { return (0, 0, 1) }
+        func angle(_ far: Double) -> Double { let seen = atan(far / focal); return asin(min(1, (1 + altitude) * sin(seen))) - seen }
+        let sure = radius * 0.9, turn = far < sure ? angle(far) : min(1.5, angle(sure) * far / sure)
+        return (sin(turn) * x / far, sin(turn) * y / far, cos(turn))
+    }
+
     /// nil: behind the earth.
     func point(_ place: Place) -> CGPoint? { point(Ball(place)) }
 
@@ -228,6 +278,18 @@ private struct Lens {
         guard depth * (1 + altitude) > 1.01 else { return nil }
         let size = focal / (1 + altitude - depth)
         return CGPoint(x: centre.x + size * (at.y * cosLon - at.x * sinLon), y: centre.y - size * (at.z * cosLat - ahead * sinLat))
+    }
+}
+
+/// The camera of the frame before.
+private final class Trail {
+    private var date: Date?
+    private var now, last: Lens?
+
+    func before(_ lens: Lens, at date: Date) -> Lens {
+        if date != self.date { (self.date, last) = (date, now) }
+        now = lens
+        return last ?? lens
     }
 }
 
@@ -265,6 +327,9 @@ private struct GlobeScene: View {
     /// How much of the last leg there is, from 0 to 1.
     let tip: Double
     let lens: Lens
+    /// What Apple's map shows now: it draws one frame late, and the stops and the route wait for it.
+    let drawn: Lens
+    var touched: ((Touch) -> Void)?
     @State private var loaded = false
 
     var body: some View {
@@ -276,12 +341,12 @@ private struct GlobeScene: View {
             light.opacity(whole)
             ZStack {
                 Color(hex: 0x1b4f8f) // the sea, until the map is there or without a network
-                SatelliteMap(lens: lens, loaded: $loaded)
+                SatelliteMap(lens: lens, touched: touched, loaded: $loaded)
                     .saturation(1.25)
                     .overlay { Color(hex: 0x1d4f9a).opacity(0.3 * whole).blendMode(.plusLighter).allowsHitTesting(false) } // our blue, by night too
                     .opacity(loaded ? 1 : 0).animation(.smooth(duration: 0.6), value: loaded)
                 edge.opacity(whole)
-                Route(legs: legs, tip: tip, lens: lens)
+                Route(legs: legs, tip: tip, lens: drawn)
             }
             .clipShape(ball)
             standing
@@ -324,7 +389,7 @@ private struct GlobeScene: View {
         let stadiums = withStadium(shown)
         return ZStack {
             ForEach(shown) { pin in
-                let at = lens.point(pin.point)
+                let at = drawn.point(pin.point)
                 Spot(pin: pin, chosen: pin.id == chosen, stadium: stadiums.contains(pin.id))
                     .opacity(at == nil ? 0 : 1)
                     .animation(.arrive, value: at == nil)
@@ -341,7 +406,7 @@ private struct GlobeScene: View {
         guard lens.scale > 700 else { return chosen.map { [$0] } ?? [] }
         var list: [CGPoint] = [], ids: Set<UUID> = []
         for pin in pins.filter({ $0.kind != .other || $0.id == chosen }).sorted(by: { ($0.id == chosen ? -1 : $0.kind.rawValue) < ($1.id == chosen ? -1 : $1.kind.rawValue) }) {
-            guard let at = lens.point(pin.point), !list.contains(where: { abs($0.x - at.x) < 50 && abs($0.y - at.y) < 42 }) else { continue }
+            guard let at = drawn.point(pin.point), !list.contains(where: { abs($0.x - at.x) < 50 && abs($0.y - at.y) < 42 }) else { continue }
             list.append(at)
             ids.insert(pin.id)
         }
@@ -426,23 +491,37 @@ private struct Route: View {
 
 // MARK: - Apple's map
 
-/// The earth as Apple shows it, by day and by night, with its names in the language of the phone. The camera is ours.
+/// What the fingers do.
+private enum Touch {
+    case down
+    /// Where they are, the middle of two, and how far apart they went.
+    case hold(CGPoint, scale: Double, fingers: Int)
+    case up(speed: CGPoint)
+    case tap(CGPoint), twoTaps(CGPoint)
+}
+
+/// The earth as Apple shows it, by day and by night, with its names in the language of the phone. The camera is ours: Apple's own
+/// fingers come nearer the ground as they go north, and show a flat map.
 private struct SatelliteMap: UIViewRepresentable {
     let lens: Lens
+    /// nil: it is only to look at.
+    let touched: ((Touch) -> Void)?
     @Binding var loaded: Bool
 
-    func makeUIView(context: Context) -> MKMapView {
-        let map = MKMapView()
+    func makeUIView(context: Context) -> Globe {
+        let map = Globe()
         let look = MKHybridMapConfiguration(elevationStyle: .realistic)
         look.pointOfInterestFilter = .excludingAll
         map.preferredConfiguration = look
         (map.isScrollEnabled, map.isZoomEnabled, map.isRotateEnabled, map.isPitchEnabled, map.showsCompass) = (false, false, false, false, false)
         map.insetsLayoutMarginsFromSafeArea = false
         map.delegate = context.coordinator
+        if touched != nil { context.coordinator.watch(map) }
         return map
     }
 
-    func updateUIView(_ map: MKMapView, context: Context) {
+    func updateUIView(_ map: Globe, context: Context) {
+        context.coordinator.view = self
         // Apple's name and its legal link, where the ball is wide enough for them in every language. The same margins on both sides: they
         // move the centre too.
         let side = lens.size.width / 2 - 92, end = max(8, lens.centre.y - sqrt(max(0, pow(lens.radius, 2) - 84 * 84)) + 6)
@@ -450,54 +529,54 @@ private struct SatelliteMap: UIViewRepresentable {
         map.camera = lens.camera
     }
 
-    func makeCoordinator() -> Watcher { Watcher { loaded = true } }
+    func makeCoordinator() -> Watcher { Watcher(self) }
 
-    final class Watcher: NSObject, MKMapViewDelegate {
-        let ready: () -> Void
-        init(ready: @escaping () -> Void) { self.ready = ready }
-
-        func mapViewDidFinishLoadingMap(_ map: MKMapView) { ready() }
-        func mapViewDidFinishRenderingMap(_ map: MKMapView, fullyRendered: Bool) { if fullyRendered { ready() } }
-    }
-}
-
-// MARK: - The finger
-
-/// A finger that goes sideways turns the globe; up or down, it scrolls the page.
-private struct Turn: UIGestureRecognizerRepresentable {
-    enum Pan { case began, moved(CGSize), ended(CGSize, speed: CGSize) }
-
-    let enabled: Bool
-    let action: (Pan) -> Void
-
-    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let pan = UIPanGestureRecognizer()
-        pan.maximumNumberOfTouches = 1
-        pan.delegate = context.coordinator
-        return pan
+    /// The left edge of the screen stays to the system.
+    final class Globe: MKMapView {
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { super.point(inside: point, with: event) && convert(point, to: nil).x > 20 }
     }
 
-    func updateUIGestureRecognizer(_ pan: UIPanGestureRecognizer, context: Context) { pan.isEnabled = enabled }
+    final class Watcher: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
+        var view: SatelliteMap
+        private let down = UILongPressGestureRecognizer(), pan = UIPanGestureRecognizer(), pinch = UIPinchGestureRecognizer(), tap = UITapGestureRecognizer(), twoTaps = UITapGestureRecognizer()
 
-    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
-        func size(_ point: CGPoint) -> CGSize { CGSize(width: point.x, height: point.y) }
-        let by = size(pan.translation(in: pan.view))
-        switch pan.state {
-        case .began: action(.began)
-        case .changed: action(.moved(by))
-        case .ended: action(.ended(by, speed: size(pan.velocity(in: pan.view))))
-        case .cancelled, .failed: action(.ended(by, speed: .zero))
-        default: break
+        init(_ view: SatelliteMap) { self.view = view }
+
+        func mapViewDidFinishLoadingMap(_ map: MKMapView) { view.loaded = true }
+        func mapViewDidFinishRenderingMap(_ map: MKMapView, fullyRendered: Bool) { if fullyRendered { view.loaded = true } }
+
+        func watch(_ map: MKMapView) {
+            down.minimumPressDuration = 0
+            pan.maximumNumberOfTouches = 2
+            twoTaps.numberOfTapsRequired = 2
+            tap.require(toFail: twoTaps)
+            for recognizer in [down, pan, pinch, tap, twoTaps] {
+                recognizer.addTarget(self, action: #selector(act))
+                recognizer.delegate = self
+                recognizer.cancelsTouchesInView = recognizer == pan || recognizer == pinch // the legal link still opens
+                map.addGestureRecognizer(recognizer)
+            }
         }
-    }
 
-    func makeCoordinator(converter: CoordinateSpaceConverter) -> Sideways { Sideways() }
-
-    final class Sideways: NSObject, UIGestureRecognizerDelegate {
-        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
-            guard let pan = recognizer as? UIPanGestureRecognizer else { return true }
-            let speed = pan.velocity(in: pan.view)
-            return abs(speed.x) > abs(speed.y)
+        @objc private func act(_ recognizer: UIGestureRecognizer) {
+            let at = recognizer.location(in: recognizer.view)
+            switch recognizer {
+            case down: if down.state == .began { view.touched?(.down) }
+            case tap: view.touched?(.tap(at))
+            case twoTaps: view.touched?(.twoTaps(at))
+            default:
+                let on = [pan, pinch].filter { $0.state == .began || $0.state == .changed }
+                if let last = on.last {
+                    let two = last == pinch && pinch.numberOfTouches > 1
+                    view.touched?(.hold((two ? pinch : on[0]).location(in: recognizer.view), scale: two ? pinch.scale : 1, fingers: two ? 2 : on[0].numberOfTouches == 2 ? 3 : 1))
+                } else if recognizer.state != .began {
+                    view.touched?(.up(speed: pan.state == .ended ? pan.velocity(in: pan.view) : .zero))
+                }
+            }
         }
+
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { other.view == recognizer.view }
+        /// The page waits: it does not scroll under a finger that turns the globe.
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool { (recognizer == pan || recognizer == pinch) && other.view is UIScrollView }
     }
 }

@@ -45,36 +45,28 @@ struct YearTabs: View {
     }
 }
 
-/// A season in numbers: the place and the points, then what they are made of. Two rows of a card.
-struct SeasonNumbers: View {
-    let me: Ranked
-    /// The players in the ranking.
-    let players: Int
-    /// Nobody has played in this season yet: all at 0, and no place.
-    let preSeason: Bool
-    @Environment(\.dynamicTypeSize) private var typeSize
+/// What the points of a season are made of, one tap under them.
+struct PointsDetail: View {
+    let row: SeasonRow
 
     var body: some View {
-        let row = me.row, bonus = row.winnerBonus + row.championBonus
-        let tied = me.tied && !preSeason ? " · \(String(localized: .seasonTied))" : "", extra = bonus > 0 ? " · \(String(localized: .profileBonus(n: "\(bonus)")))" : ""
-        AdaptiveStack(alignment: .top, spacing: Space.card) {
-            BigFigure(value: me.rank, label: String(localized: .seasonOutOf(count: players)) + tied) { preSeason ? "–" : rankOrdinal($0) }
-            BigFigure(value: row.points, label: String(localized: .seasonPoints) + extra)
+        DisclosureGroup {
+            line(.profilePlayed, row.tournamentsPlayed)
+            line(.profileRoundsWon, row.roundsWon, row.roundPoints)
+            line(.profileWon, row.tournamentsWon, row.winnerBonus)
+            line(.profileChampions, row.championsPredicted, row.championBonus)
+        } label: {
+            Text(.tourPointsDetail).font(.headline)
         }
-        .padding(.top, 2)
-        // Four on a line; two when the words are larger.
-        let columns = typeSize.isAccessibilitySize ? 1 : typeSize > .xLarge ? 2 : 4
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top), count: columns), spacing: Space.item) {
-            figure(row.tournamentsPlayed, .profilePlayed)
-            figure(row.roundsWon, .profileRoundsWon, row.roundPoints)
-            figure(row.tournamentsWon, .profileWon, row.winnerBonus)
-            figure(row.championsPredicted, .profileChampions, row.championBonus)
-        }
-        .padding(.horizontal, columns == 4 ? -6 : 0)
     }
 
-    private func figure(_ value: Int, _ label: LocalizedStringResource, _ points: Int = 0) -> some View {
-        BigFigure(value: value, label: String(localized: label), note: points > 0 ? String(localized: .profilePlusPts(n: "\(points)")) : nil, size: 40)
+    private func line(_ label: LocalizedStringResource, _ count: Int, _ points: Int = 0) -> some View {
+        HStack(spacing: Space.item) {
+            Text(label).frame(maxWidth: .infinity, alignment: .leading)
+            if points > 0 { Text(.profilePlusPts(n: "\(points)")).font(.subheadline).foregroundStyle(.quiet) }
+            Text(count, format: .number).font(.display(26, relativeTo: .headline)).frame(minWidth: 34, alignment: .trailing)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -84,7 +76,7 @@ struct SeasonNumbers: View {
 struct Stadiums: View {
     private enum Tab { case played, ahead }
     /// How many show before "Show all".
-    private static let many = 12
+    private static let many = 9
 
     let stops: [Stop]
     let mine: Bool
