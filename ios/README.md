@@ -25,7 +25,8 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`. To see the 
 - `TennisDraft/Backend`: Supabase client and public keys, `Session` (who is signed in), analytics, the models and
   reads (`Tournament`, `TournamentDetail`), the pick rules (`PickRules`, which only explain: the database decides), the
   draw as a bracket (`Bracket`), what a tournament's page shows and saves (`TournamentStore`), scoring, flags, and `Offline` (reads fall back on their last answer when the network fails; writes never do).
-- `TennisDraft/Season`: the Season tab: my route on the globe (`RouteView`), my results (`ResultsView`) and the ranking. `GlobeView` is Apple's satellite map cut to
+- `TennisDraft/Season`: the Season tab: my route on the globe (`RouteView`), my results (`ResultsView`) and the ranking. Under the globe, the line of the year (`SeasonLine`)
+  and the tournaments side by side (`StopCard`) are one control: a finger on either moves the other, and the globe goes there once it stays on a stop. `GlobeView` is Apple's satellite map cut to
   the ball: the camera, the route and the stops are worked out by us (`Lens`), and so are the fingers (`Grip` holds the ground under them, `Motion` lets the ball run
   on), since the map's own come nearer the ground as they go north. The day and the night on it are the real ones, as Apple draws them.
 - `TennisDraft/Design`: `Theme` (the courts: the 13 of the biggest tournaments and seven for all the others; read with `@Environment(\.theme)`), `CourtFloor`
@@ -44,7 +45,6 @@ To see a language, add the launch argument `-AppleLanguages "(fr)"`. To see the 
   the folder of the large ones. `ArenaPicture` reduces a picture once to the pixels of the screen and keeps it, `ArenaView`
   places it and moves its crowd, `ArenaHeader` is the same stadium at the top of the tournament's page, `CardFacts` is what a
   card says, `TournamentCard` the card, and `CardParts` its ground (the pane of every other page too), its texts and how it is pressed.
-- `TennisDraft/Tournaments/SeasonCard.swift`: "Your season" on the Tournaments tab, as `MySeason.tsx` on the website.
 - `TennisDraft/Tournaments/CourtCard.swift`: what is under the tabs of a tournament. `HalfCourt` is a card drawn as half a court, for my
   pick (`PickCourt`) and for a place in the ranking (`RankCourt`); `StepRow` is a round of a run, `LockLine` the time left.
 - `TennisDraft/AppIcon*.icon`: the app icon and its three alternates, which open in Icon Composer. The player chooses in

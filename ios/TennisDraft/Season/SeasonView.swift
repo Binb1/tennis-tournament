@@ -66,7 +66,8 @@ struct SeasonView: View {
         }
     }
 
-    private func choose(_ id: UUID, from: String) {
+    /// nil: where I am now.
+    private func choose(_ id: UUID?, from: String) {
         guard id != picked else { return }
         Analytics.track(.seasonStopChosen(via: from))
         withAnimation(.arrive) { picked = id }

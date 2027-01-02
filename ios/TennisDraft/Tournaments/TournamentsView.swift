@@ -78,8 +78,6 @@ struct TournamentsView: View {
             Section { cards(week, list, now: now) } header: { CourtHeader(.tournamentsThisWeek) }
         }
 
-        SeasonCard(list: list, now: now)
-
         // This month as cards. The later ones are rows, which open into their cards.
         let months = groupByMonth(others.filter { other in !week.contains { $0.id == other.id } })
         ForEach(months.filter { $0.start <= now }, id: \.start) { month in
