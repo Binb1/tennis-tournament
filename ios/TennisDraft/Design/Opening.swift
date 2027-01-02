@@ -1,17 +1,19 @@
 import SwiftUI
 
-/// How the app opens, on a cold start only: the stadium fills up and does a wave while the app loads underneath.
-/// Signed out, the camera then pulls back to the stadium of the welcome screen; on a first launch, to the first one of `IntroView`;
-/// signed in, the app fades in.
+/// How the app opens, on a cold start only: we come down over a stadium, which turns into place, and everyone in it jumps up while
+/// the app loads underneath. Signed out, it then goes to its place on the welcome screen; on a first launch, to the first stadium of
+/// `IntroView`; signed in, we go on down to the court and the app fades in.
 @Observable
 final class Opening {
     fileprivate(set) var done = false
-    /// The camera pulls back: what is underneath comes in with the same movement.
+    /// What is underneath comes in with the same movement.
     fileprivate(set) var leaving = false
     /// Where the welcome screen has its own stadium.
     var landing: CGRect?
     /// It is another picture of the stadium: the opening's fades into it.
     fileprivate var fades = false
+    /// The time of the crowd, which goes on in the welcome screen.
+    let clock = UprightStadium.Clock()
 
     func land(in picture: CGRect) { (landing, fades) = (picture.insetBy(dx: picture.width * 0.24, dy: 0), true) }
 }
@@ -38,29 +40,27 @@ private struct OpeningView: View {
     let ready: Bool
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var clock = Stadium.Clock()
+    /// The lights are on: the stadium is there and comes to its place.
     @State private var appeared = false
     @State private var played = false
     @State private var settled = false
     private var leaving: Bool { opening.leaving }
     /// Where the stadium goes as the opening leaves; nil: it fades out.
     @State private var landing: CGRect?
-    private let start = Date(timeIntervalSinceReferenceDate: 0) // on `clock`
 
     var body: some View {
-        GeometryReader { proxy in
+        GeometryReader { screen in
+            let away = !appeared && !reduceMotion, size = screen.size
             // From one side of the screen to the other.
-            let board = Stadium.bowl(theme.id).board, scale = proxy.size.width / Bowl.screen
-            let size = CGSize(width: board.width * scale, height: board.height * scale)
-            let moving = !reduceMotion && !played
-            Stadium(arrival: moving ? start : nil, wave: moving ? Stadium.Wave(start: start + 0.7, duration: 0.85) : nil, clock: clock)
+            UprightStadium(court: theme.id, clock: opening.clock, still: reduceMotion)
                 .frame(width: size.width, height: size.height)
-                .scaleEffect(landing.map { $0.width / size.width } ?? (leaving && !reduceMotion ? 1.1 : 1))
-                .position(landing.map { CGPoint(x: $0.midX, y: $0.midY) } ?? CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2))
-                .opacity(!appeared || (leaving && (landing == nil || opening.fades)) ? 0 : 1)
+                .scaleEffect(landing.map { $0.width / size.width } ?? (leaving && !reduceMotion ? 1.35 : away ? 0.78 : 1))
+                .rotationEffect(.degrees(away ? -24 : 0))
+                .position(landing.map { CGPoint(x: $0.midX, y: $0.midY) } ?? CGPoint(x: size.width / 2, y: size.height / 2))
+                .opacity(leaving && (landing == nil || opening.fades) ? 0 : 1)
+                .overlay { StadiumLook.ink.opacity(appeared ? 0 : 1) } // as the launch screen; then the lights come on
         }
-        // From the launch screen's green, the ground of the clay stadium, to this court's ground.
-        .background { StadiumLook[appeared ? theme.id : .clay].ground.opacity(leaving ? 0 : 1) }
+        .background { Court().opacity(leaving ? 0 : 1) }
         .ignoresSafeArea()
         .contentShape(.rect)
         .onTapGesture { leave() }
@@ -72,12 +72,13 @@ private struct OpeningView: View {
         }
         .onChange(of: played && settled) { leave() }
         .task {
-            withAnimation(.easeOut(duration: 0.2)) { appeared = true }
+            let limit = Date.now + 4 // a slow phone is never held longer
+            await UprightPictures.picture(UprightStadium.file(theme.id).name)
+            withAnimation(reduceMotion ? .easeOut(duration: 0.25) : .spring(duration: 0.9, bounce: 0.12)) { appeared = true }
             if reduceMotion {
                 try? await Task.sleep(for: .seconds(0.9))
             } else {
-                let limit = Date.now + 4 // a slow phone is never held longer
-                while clock.now < start + 1.6, .now < limit, (try? await Task.sleep(for: .milliseconds(20))) != nil {}
+                while opening.clock.now < 1.6, .now < limit, (try? await Task.sleep(for: .milliseconds(20))) != nil {}
             }
             played = true
         }
@@ -86,6 +87,9 @@ private struct OpeningView: View {
     private func leave() {
         guard !leaving else { return }
         landing = reduceMotion ? nil : opening.landing
-        withAnimation(.smooth(duration: 0.4)) { opening.leaving = true } completion: { opening.done = true }
+        withAnimation(.smooth(duration: 0.4)) { opening.leaving = true } completion: {
+            opening.done = true
+            UprightPictures.forget()
+        }
     }
 }

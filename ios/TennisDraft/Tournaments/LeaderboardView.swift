@@ -9,6 +9,8 @@ struct LeaderboardView: View {
     @State private var query = ""
     /// The league the ranking is limited to: its id, or empty for everyone. Kept on the device, as on the website.
     @AppStorage("league-scope") private var scope = ""
+    /// Behind its button: the ranking is there to be read first.
+    @State private var searching = false
     @State private var showGrid = false
     @State private var showStats = false
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -56,7 +58,9 @@ struct LeaderboardView: View {
                 layout {
                     Button(.tournamentViewGrid) { showGrid = true }
                     Button(.tournamentViewStats) { showStats = true }
-                    if !leagues.isEmpty { leagueMenu(leagues) }
+                    Button { withAnimation(.move) { (searching, query) = (!searching, "") } } label: { Image(systemName: searching ? "xmark" : "magnifyingglass") }
+                        .buttonStyle(GlassButtonStyle(wide: false))
+                        .accessibilityLabel(Text(searching ? .shellClearSearch : .tournamentSearchBoard))
                 }
                 .buttonStyle(.secondary)
             }
@@ -64,7 +68,7 @@ struct LeaderboardView: View {
             .navigationDestination(isPresented: $showStats) { StatsPage(ranked: ranked, detail: detail, now: now).environment(\.theme, theme) }
             .onCourtRow()
         }
-        Section { SearchRow(prompt: .tournamentSearchBoard, query: $query) }
+        if searching { Section { SearchRow(prompt: .tournamentSearchBoard, query: $query) } }
         let shown = ranked.filter { $0.entry.matches(query, as: blocked.name(of: $0.entry.userID, $0.entry.name), in: detail) }
         Section {
             ForEach(shown) { row in
@@ -85,20 +89,10 @@ struct LeaderboardView: View {
                 .myRow(row.entry.userID == store.userID)
             }
             if shown.isEmpty { Text(.tournamentNoResults) }
-        }
-    }
-
-    /// The league the ranking is cut to, beside the two other buttons: the ranking starts higher.
-    private func leagueMenu(_ leagues: [League]) -> some View {
-        Menu {
-            Picker(.leaguesScopeLabel, selection: $scope) {
-                Text(.leaguesScopeAll).tag("")
-                ForEach(leagues) { Text($0.name).tag($0.id.uuidString) }
-            }
-        } label: {
-            HStack(spacing: 6) {
-                Text(leagues.first { $0.id.uuidString == scope }?.name ?? String(localized: .leaguesScopeAll)).lineLimit(1).minimumScaleFactor(0.8)
-                Image(systemName: "chevron.down").font(.caption2.weight(.bold)).accessibilityHidden(true)
+        } header: {
+            // The league the ranking is cut to.
+            if !leagues.isEmpty {
+                ChipMenu(.leaguesScopeLabel, selection: $scope, options: [("", String(localized: .leaguesScopeAll))] + leagues.map { ($0.id.uuidString, $0.name) })
             }
         }
     }

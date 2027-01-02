@@ -60,11 +60,12 @@ struct MyPickView: View {
     // MARK: My run
 
     @ViewBuilder private var run: some View {
-        // The open round has its own card above: it does not come back as the first row of the run.
+        // The open round has its own card above: it does not come back as the first row of the run. The next ones without a player are
+        // behind "Fill in every round", which goes through them.
         let steps = detail.run(now: store.now).filter {
-            !($0.state == .open && $0.round.id == store.openRounds.first?.id) && !($0.round.id == latest?.round.id && !store.openRounds.isEmpty)
+            !($0.state == .open && ($0.round.id == store.openRounds.first?.id || $0.player == nil)) && !($0.round.id == latest?.round.id && !store.openRounds.isEmpty)
         }
-        if !steps.isEmpty {
+        if !steps.isEmpty || store.openRounds.count > 1 {
             Section {
                 ForEach(steps) { step in
                     if step.state == .open {

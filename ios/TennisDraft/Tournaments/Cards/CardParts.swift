@@ -147,15 +147,23 @@ private extension Text {
     }
 }
 
-/// "On now", with its breathing dot. Too low and too small to be taken for a button.
+/// "On now", with its breathing dot.
 struct OnNow: View {
+    var body: some View { YellowMark(words: .tournamentsOnNow, live: true) }
+}
+
+/// What is on, or what there is to do. Too low and too small to be taken for a button.
+struct YellowMark: View {
+    let words: LocalizedStringResource
+    var live = false
+
     var body: some View {
         HStack(spacing: 5) {
-            LiveDot(color: .ballInk)
-            Text(.tournamentsOnNow).font(.text(13, relativeTo: .footnote).weight(.semibold)).lineLimit(1)
+            if live { LiveDot(color: .ballInk) }
+            Text(words).font(.text(13, relativeTo: .footnote).weight(.semibold)).lineLimit(1)
         }
         .foregroundStyle(.ballInk)
-        .padding(.leading, 7).padding(.trailing, 9).padding(.vertical, 3)
+        .padding(.leading, live ? 7 : 9).padding(.trailing, 9).padding(.vertical, 3)
         .background(.ball, in: .capsule)
         .fixedSize()
     }
