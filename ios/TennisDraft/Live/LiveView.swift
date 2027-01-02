@@ -95,7 +95,7 @@ struct LiveView: View {
     @ViewBuilder private func soon(_ tournaments: [Tournament], _ list: TournamentList, now: Date, hero: Bool = false) -> some View {
         if !tournaments.isEmpty {
             Section {
-                ForEach(tournaments) { TournamentLink(tournament: $0, list: list, now: now, toPick: list.roundToPick(in: $0, now: now), hero: hero && $0.id == tournaments.first?.id, zoom: zoom) }
+                ForEach(tournaments) { TournamentLink(tournament: $0, list: list, now: now, toPick: list.roundToPick(in: $0, now: now), size: hero && $0.id == tournaments.first?.id ? .hero : .regular, zoom: zoom) }
             } header: { CourtHeader(.liveSoon) }
         }
     }
@@ -114,7 +114,7 @@ struct LiveView: View {
             self.soon(soon, list, now: now, hero: true)
             if !next.isEmpty {
                 Section {
-                    ForEach(next) { TournamentLink(tournament: $0, list: list, now: now, hero: $0.id == next.first?.id, zoom: zoom) }
+                    ForEach(next) { TournamentLink(tournament: $0, list: list, now: now, size: $0.id == next.first?.id ? .hero : .regular, zoom: zoom) }
                 } header: {
                     CourtHeader(.liveNext)
                 }

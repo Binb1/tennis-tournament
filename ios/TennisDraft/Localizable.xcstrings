@@ -11595,29 +11595,6 @@
         }
       }
     },
-    "tournaments.toDo": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À faire"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To do"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pendiente"
-          }
-        }
-      }
-    },
     "tournaments.toPlay": {
       "extractionState": "manual",
       "localizations": {

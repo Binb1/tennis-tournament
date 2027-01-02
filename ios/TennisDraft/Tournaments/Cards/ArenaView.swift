@@ -40,8 +40,10 @@ extension ArenaPlace {
     enum Size {
         /// In the list.
         case regular
-        /// The next pick, with its countdown.
+        /// The next pick, with its countdown, in the Live tab.
         case hero
+        /// The same in the Tournaments tab, where more comes under it: the arena is beside the countdown.
+        case first
         /// The big one of the Live tab.
         case live
     }
@@ -56,9 +58,11 @@ extension ArenaPlace {
 
     static func of(_ tournament: Tournament, _ size: Size) -> ArenaPlace {
         if size == .live { return live(tournament) }
+        // Very large words leave no room beside them.
+        if size == .first, !UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory { return beside(Arena(tournament)) }
         let slam = tournament.category == .grandSlam
         // Over the words, in the middle: a Grand Slam, and the next pick.
-        if slam || size == .hero { return middle(Arena(tournament), slam ? 276 : 262) }
+        if slam || size != .regular { return middle(Arena(tournament), slam ? 276 : 262) }
         // Beside them, halfway up the card, and as large on every card. They all lie the same way, as seen from the same plane.
         let arena = Arena(tournament)
         if let seen = arena.flat?.seen {
@@ -74,6 +78,16 @@ extension ArenaPlace {
     private static let width = 104.0, air = 8.0
     /// What the words leave to it.
     static let wordsRight: CGFloat = air + width + 8
+
+    /// Beside the countdown: how high the two are, and what the words leave to the arena; over them, how high the name and its line are.
+    static let besideHeight = 126.0, besideRight = air + 160 + 8
+    static var besideTop: CGFloat { UIFontMetrics(forTextStyle: .title1).scaledValue(for: 72) }
+
+    private static func beside(_ arena: Arena) -> ArenaPlace {
+        let place = middle(arena, 160), points = min(place.points, arena.photo.map { besideHeight / $0.height } ?? .infinity)
+        let low = arena.photo.map { ($0.height / 2 - $0.middle) * points } ?? 0
+        return ArenaPlace(arena: arena, points: points, degrees: place.degrees, x: air + 80, y: Space.card + besideTop + besideHeight / 2 + low)
+    }
 
     /// As wide as the card, whatever the tournament and the phone.
     static func live(_ tournament: Tournament) -> ArenaPlace {
@@ -109,8 +123,8 @@ struct ArenaView: View {
             let picture = ArenaPicture(place, night: mood.night, scale: scale), part = picture.part
             let centre = centre(place, card.size.width), start = from.map { self.centre($0, card.size.width) } ?? centre
             let middle = UnitPoint(x: -part.minX / part.width, y: -part.minY / part.height)
-            // Beside the words it is small: its crowd stays still.
-            ZStack { if place.fromMiddle { StandingCrowd(picture: picture) } else { ArenaLayer(picture: picture) } }
+            // In a small card, its crowd stays still.
+            ZStack { if place.reach.width > 60 { StandingCrowd(picture: picture) } else { ArenaLayer(picture: picture) } }
                 .frame(width: part.width, height: part.height)
                 .scaleEffect((from?.points ?? place.points) / place.points, anchor: middle)
                 .rotationEffect(.degrees((from?.degrees ?? place.degrees) - place.degrees), anchor: middle)
